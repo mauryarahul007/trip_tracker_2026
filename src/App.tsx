@@ -3363,10 +3363,10 @@ export default function App() {
                 isOnline={isOnline}
                 currencySymbol={getCurrencySymbol(activeTrip.baseCurrency)}
                 myMemberId={myMemberId}
-                onOpenBalances={() => setActiveTab('balances')}
+                onOpenBalances={() => setActiveTab('expenses')}
                 onOpenNextUp={() => {
                   if (showNotesTab) setActiveTab('notes');
-                  else setActiveTab('spend');
+                  else setActiveTab('ledger');
                 }}
                 items={[
                   {

@@ -25,7 +25,7 @@ export function getHubNextUpLabel(passes: TravelPass[] | undefined | null): stri
     const diff = event - now;
     if (diff < -2 * 60 * 60 * 1000) continue; // stale
     if (diff > 72 * 60 * 60 * 1000) continue; // too far
-    const title = pass.title || pass.airline || pass.trainNumber || 'Pass';
+    const title = pass.title || pass.provider || pass.referenceCode || 'Pass';
     const hours = Math.round(diff / (60 * 60 * 1000));
     const when =
       hours <= 0 ? 'now' : hours < 24 ? `in ${hours}h` : `in ${Math.round(hours / 24)}d`;

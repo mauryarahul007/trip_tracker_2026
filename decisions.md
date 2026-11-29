@@ -6156,3 +6156,11 @@ This document logs all meaningful technical decisions, library choices, design p
   - When who-owes is ON, Timeline inline settlement lists and List settlement day-cards are hidden to avoid duplication (fallback lists remain if the flag is OFF).
   - No new Superadmin flag for this polish wave — surfaces are gated by the Horizon/Spend flags already shipped.
 
+## 317. Unblock OCI/Pages deploy + Pages Supabase env (v3.114.2)
+* **Context:** FEAT-227 landed TypeScript errors that failed `tsc -b`, so Deploy to OCI and GitHub Pages never shipped. Separately, `deploy-pages.yml` built without `VITE_SUPABASE_*`, so github.io used `dummy-project.supabase.co` and Google login could not connect. Production auth on blackmaroon.in was still healthy on the last good OCI build.
+* **Decision:**
+  - Fix TS blockers (Hub tab keys, ExpenseForm sheet ref casts, unused filter setter, duplicate OpsSearchField import, TravelPass field names in hubNextUp).
+  - Pass `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` (and explicit `VITE_BASE_PATH`) into the Pages build job, matching OCI.
+* **Trade-offs Accepted:**
+  - Pages and OCI still share the same repo secrets; if a secret is missing, Pages falls back to dummy again and auth stays broken there.
+

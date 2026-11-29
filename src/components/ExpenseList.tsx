@@ -179,7 +179,6 @@ export function ExpenseList({
   myMemberId,
   onClearFilters,
   onOpenFilters,
-  setFilterAmountMin,
   onReview,
   onEdit,
   onDelete,

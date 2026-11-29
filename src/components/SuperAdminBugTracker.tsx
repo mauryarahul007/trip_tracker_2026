@@ -29,7 +29,6 @@ import {
 import './admin/ops-deck.css';
 import { useOpsToast } from './admin/useOpsToast';
 import { OpsSearchField } from './admin/OpsSearchField';
-import { OpsSearchField } from './admin/OpsSearchField';
 
 type Props = {
   onBack?: () => void;

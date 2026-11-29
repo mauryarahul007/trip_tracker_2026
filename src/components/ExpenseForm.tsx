@@ -1426,7 +1426,7 @@ export function ExpenseForm({
     return (
       <div className="modal-backdrop" onClick={isFormEmpty ? onCancel : undefined}>
         <div
-          ref={sheetRef}
+          ref={sheetRef as React.RefObject<HTMLDivElement>}
           tabIndex={-1}
           className="modal-sheet expense-form-sheet horizon-expense-sheet"
           role="dialog"
@@ -1593,7 +1593,7 @@ export function ExpenseForm({
   return (
     <div className="modal-backdrop" onClick={isFormEmpty ? onCancel : undefined}>
       <form
-        ref={sheetRef}
+        ref={sheetRef as React.RefObject<HTMLFormElement>}
         tabIndex={-1}
         className="modal-sheet expense-form-sheet"
         role="dialog"
