@@ -11,6 +11,7 @@ import { avatarColorForName } from '../utils/avatarColor';
 import { triggerHaptic } from '../utils/haptics';
 import { tripDayNumber } from '../utils/dateRange';
 import { isRefund } from '../utils/refunds';
+import { horizonRowImpactLabel, rowImpact } from '../utils/rowImpact';
 import { usePullToRefresh } from '../utils/usePullToRefresh';
 import { PullToRefreshIndicator } from './PullToRefreshIndicator';
 import { useTripStore } from '../store/tripStore';
@@ -19,6 +20,7 @@ import { useHistoryBack } from '../utils/useHistoryBack';
 import { useEscapeKey } from '../utils/useEscapeKey';
 import { NextUpTravelCapsule } from './NextUpTravelCapsule';
 import { SettlementHistorySection } from './SettlementHistorySection';
+import { SpendWhoOwesSection } from './SpendWhoOwesSection';
 import { VisualTravelTimeline } from './VisualTravelTimeline';
 import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
 
@@ -206,6 +208,7 @@ export function ExpenseList({
   }, []);
   const refreshActiveTripExpenses = useTripStore((s) => s.refreshActiveTripExpenses);
   const isFeatureEnabled = useTripStore((s) => s.isFeatureEnabled);
+  const isHorizonUi = isFeatureEnabled('enableHorizonUi', { tripId: trip?.id });
   const compactLedgerPref = useCompactLedgerView();
   const compactLedgerActive = isFeatureEnabled('enableCompactLedgerView', { tripId: trip?.id }) && compactLedgerPref;
   const isTimelineFeatureEnabled = isFeatureEnabled('enableVisualTravelTimeline', { tripId: trip?.id });
@@ -285,7 +288,12 @@ export function ExpenseList({
   const DEFAULT_EXPANDED_DAYS = isSearchingOrFiltered ? 999 : 3;
 
   const [collapseOverrides, setCollapseOverrides] = useState<Record<string, boolean>>({});
-  
+  /** Who-owes footer — synced with Expand/Collapse all in List + Timeline. */
+  const [whoOwesOpen, setWhoOwesOpen] = useState(false);
+  const showWhoOwes = Boolean(
+    trip && isFeatureEnabled('enableSpendWhoOwesWhom', { tripId: trip.id }),
+  );
+
   // Reset pagination and expand matching days when filter criteria or search change
   useEffect(() => {
     setVisibleCount(50);
@@ -343,16 +351,39 @@ export function ExpenseList({
     const currentlyCollapsed = isDayCollapsed(date, groupIndex);
     setCollapseOverrides((prev) => ({ ...prev, [date]: !currentlyCollapsed }));
   };
-  const allDaysExpanded = dayGroups.length > 0 && dayGroups.every((g, idx) => !isDayCollapsed(g.date, idx));
+  const allExpenseDaysExpanded =
+    dayGroups.length > 0 && dayGroups.every((g, idx) => !isDayCollapsed(g.date, idx));
+  const allSettlementDaysExpanded =
+    showWhoOwes ||
+    settlementGroups.length === 0 ||
+    settlementGroups.every((g, idx) => !isDayCollapsed(`settlement:${g.date}`, idx));
+  const allDaysExpanded =
+    (dayGroups.length === 0 || allExpenseDaysExpanded) &&
+    allSettlementDaysExpanded &&
+    (!showWhoOwes || whoOwesOpen);
   const toggleAllDays = () => {
     triggerHaptic('light');
     const nextCollapsed = allDaysExpanded;
     setCollapseOverrides((prev) => {
       const next = { ...prev };
-      dayGroups.forEach((g) => { next[g.date] = nextCollapsed; });
+      dayGroups.forEach((g) => {
+        next[g.date] = nextCollapsed;
+      });
+      if (!showWhoOwes) {
+        settlementGroups.forEach((g) => {
+          next[`settlement:${g.date}`] = nextCollapsed;
+        });
+      }
       return next;
     });
+    if (showWhoOwes) setWhoOwesOpen(!nextCollapsed);
   };
+
+  const groupsMap = useTripStore((s) => s.groups);
+  const tripGroups = useMemo(() => {
+    if (!trip) return [];
+    return (trip.groupIds || []).map((id) => groupsMap[id]).filter(Boolean);
+  }, [trip, groupsMap]);
 
   // Expenses whose payer and/or split still reference a member who was
   // later removed from the trip — each one already gets its own inline
@@ -395,6 +426,11 @@ export function ExpenseList({
     // otherwise it's just noise repeating the line total.
     const myShare = myMemberId ? exp.resolvedShares[myMemberId] : undefined;
     const showMyShare = typeof myShare === 'number' && Math.abs(myShare - exp.amount) > 0.01;
+    // Horizon Spend personal line (Flutter expense_row._horizonImpact).
+    const horizonImpact =
+      isHorizonUi && isActualExpense(exp) && !isRefund(exp)
+        ? horizonRowImpactLabel(rowImpact(exp, myMemberId), (n) => formatAmount(n, currencySymbol))
+        : null;
 
     const reviewMessage = isPayerDeleted && hasDeletedParticipants
       ? 'Payer and a split member were removed — reassign the payer and update the split.'
@@ -562,11 +598,19 @@ export function ExpenseList({
                         </button>
                       )}
                     </div>
-                    {showMyShare && (
+                    {horizonImpact ? (
+                      <span
+                        className={`horizon-row-impact horizon-row-impact-${horizonImpact.tone}`}
+                        data-testid="row-impact"
+                        style={{ fontSize: '12px', fontWeight: 600, whiteSpace: 'nowrap' }}
+                      >
+                        {horizonImpact.text}
+                      </span>
+                    ) : !isHorizonUi && showMyShare ? (
                       <span style={{ fontSize: '11px', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                         your share {formatAmount(myShare as number, currencySymbol)}
                       </span>
-                    )}
+                    ) : null}
                   </div>
                 );
               })()}
@@ -713,25 +757,48 @@ export function ExpenseList({
               className="icon-sm"
               style={{ transition: 'transform 0.2s ease', transform: collapsed ? 'rotate(0deg)' : 'rotate(90deg)', flexShrink: 0 }}
             />
-            <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              {groupLabel}
-            </span>
-            <span
-              style={{
-                fontSize: '11px',
-                fontWeight: 600,
-                color: 'var(--text-muted)',
-                background: 'var(--bg-surface)',
-                padding: '1px 6px',
-                borderRadius: '10px',
-                border: '1px solid var(--border-color)',
-                flexShrink: 0,
-              }}
-            >
-              {group.expenses.length > 0 && group.expenses.every(isRefund)
-                ? `${group.expenses.length} refund${group.expenses.length === 1 ? '' : 's'}`
-                : group.expenses.length}
-            </span>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {groupLabel}
+                </span>
+                <span
+                  style={{
+                    fontSize: '11px',
+                    fontWeight: 600,
+                    color: 'var(--text-muted)',
+                    background: 'var(--bg-surface)',
+                    padding: '1px 6px',
+                    borderRadius: '10px',
+                    border: '1px solid var(--border-color)',
+                    flexShrink: 0,
+                  }}
+                >
+                  {group.expenses.length > 0 && group.expenses.every(isRefund)
+                    ? `${group.expenses.length} refund${group.expenses.length === 1 ? '' : 's'}`
+                    : group.expenses.length}
+                </span>
+              </div>
+              {collapsed && group.expenses.length > 0 && (
+                <span
+                  className="spend-day-collapsed-preview"
+                  style={{
+                    fontSize: '11.5px',
+                    color: 'var(--text-muted)',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    maxWidth: '100%',
+                  }}
+                >
+                  {group.expenses
+                    .slice(0, 2)
+                    .map((e) => e.title)
+                    .join(' · ')}
+                  {group.expenses.length > 2 ? ` · +${group.expenses.length - 2} more` : ''}
+                </span>
+              )}
+            </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
             {isHighBurn && (
@@ -970,10 +1037,10 @@ export function ExpenseList({
                 className="icon-sm"
                 style={{ transition: 'transform 0.2s ease', transform: chromeExpanded ? 'rotate(90deg)' : 'rotate(0deg)' }}
               />
-              {chromeExpanded ? 'Hide stats & quick filters' : 'Stats & quick filters'}
+              {chromeExpanded ? 'Hide more filters' : 'More filters'}
               {hasActiveFilters && <span className="expense-filters-btn-badge" aria-hidden="true" style={{ position: 'static' }} />}
             </span>
-            <span className="expense-chrome-toggle-total money">{formatAmount(animatedTotalSpent, currencySymbol)} total</span>
+            <span className="expense-chrome-toggle-total money">{formatAmount(animatedTotalSpent, currencySymbol)}</span>
           </button>
 
           {chromeExpanded && (
@@ -1188,38 +1255,7 @@ export function ExpenseList({
               Pending ⏳
             </button>
           )}
-          {categories.slice(0, 4).map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              className={`filter-chip ${filterCategory === c.id ? 'active' : ''}`}
-              onClick={() => {
-                triggerHaptic('light');
-                setFilterCategory(filterCategory === c.id ? '' : c.id);
-              }}
-              style={{ flexShrink: 0 }}
-            >
-              <CategoryIcon categoryId={c.id} fallbackEmoji={c.icon} size={13} />
-              <span>{c.name}</span>
-            </button>
-          ))}
-          {(() => {
-            const thresholdAmt = trip?.baseCurrency === 'INR' ? '1000' : '50';
-            const isHighActive = filterAmountMin === thresholdAmt;
-            return (
-              <button
-                type="button"
-                className={`filter-chip ${isHighActive ? 'active' : ''}`}
-                onClick={() => {
-                  triggerHaptic('light');
-                  setFilterAmountMin?.(isHighActive ? '' : thresholdAmt);
-                }}
-                style={{ flexShrink: 0 }}
-              >
-                &gt; {currencySymbol}{thresholdAmt}
-              </button>
-            );
-          })()}
+          {/* Categories / amount filters live under Stats & quick filters to keep this row lean. */}
           {hasActiveFilters && (
             <button
               type="button"
@@ -1234,23 +1270,43 @@ export function ExpenseList({
       )}
 
       {isTimelineFeatureEnabled && ledgerViewMode === 'timeline' ? (
-        <VisualTravelTimeline
-          trip={trip}
-          members={members}
-          categories={categories}
-          expenses={filteredExpenses}
-          passes={trip?.passes || []}
-          itinerary={trip?.itinerary || []}
-          currencySymbol={currencySymbol}
-          myMemberId={myMemberId}
-          isAdmin={isAdmin}
-          userId={userId}
-          onReviewExpense={onReview}
-          onEditExpense={onEdit}
-          onDeleteExpense={onDelete}
-          onAddExpenseForDate={(date, tpl) => onAddExpense?.({ date, ...tpl })}
-          getCatColor={getCatColor}
-        />
+        <>
+          <VisualTravelTimeline
+            trip={trip}
+            members={members}
+            categories={categories}
+            expenses={filteredExpenses}
+            passes={trip?.passes || []}
+            itinerary={trip?.itinerary || []}
+            currencySymbol={currencySymbol}
+            myMemberId={myMemberId}
+            isAdmin={isAdmin}
+            userId={userId}
+            onReviewExpense={onReview}
+            onEditExpense={onEdit}
+            onDeleteExpense={onDelete}
+            onAddExpenseForDate={(date, tpl) => onAddExpense?.({ date, ...tpl })}
+            getCatColor={getCatColor}
+            onBulkExpandChange={setWhoOwesOpen}
+            showInlineSettlements={!showWhoOwes}
+          />
+          {showWhoOwes && trip && (
+            <div className="spend-who-owes-slot spend-who-owes-slot--timeline">
+              <SpendWhoOwesSection
+                trip={trip}
+                members={members}
+                groups={tripGroups}
+                filteredExpenses={filteredExpenses}
+                currencySymbol={currencySymbol}
+                hasActiveFilters={Boolean(hasActiveFilters || search.trim())}
+                open={whoOwesOpen}
+                onOpenChange={setWhoOwesOpen}
+                layout="timeline"
+                onReviewExpense={onReview}
+              />
+            </div>
+          )}
+        </>
       ) : (
         <>
           {/* Clean Transaction Feed with Date Dividers or Quick Starters */}
@@ -1338,46 +1394,37 @@ export function ExpenseList({
         )
       ) : (
         <>
-          {dayGroups.length > 0 && (
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', padding: '0 4px' }}>
+          {(dayGroups.length > 0 || settlementGroups.length > 0) && (
+            <div className="spend-day-toolbar">
               <span className="u-hint">
-                {dayGroups.length} {dayGroups.length === 1 ? 'day' : 'days'} {avgDailySpend > 0 ? `· Avg ${formatAmount(avgDailySpend, currencySymbol)}/day` : ''}
+                {dayGroups.length > 0
+                  ? `${dayGroups.length} ${dayGroups.length === 1 ? 'day' : 'days'}${avgDailySpend > 0 ? ` · Avg ${formatAmount(avgDailySpend, currencySymbol)}/day` : ''}`
+                  : 'Settlements'}
               </span>
-              {dayGroups.length > 1 && (
-                <button
-                  type="button"
-                  onClick={toggleAllDays}
-                  aria-label={allDaysExpanded ? 'Collapse all days' : 'Expand all days'}
-                  title={allDaysExpanded ? 'Collapse all days' : 'Expand all days'}
-                  style={{
-                    display: 'flex', alignItems: 'center', gap: '4px',
-                    padding: '3px 8px',
-                    fontSize: '11px',
-                    fontWeight: 600,
-                    background: allDaysExpanded ? 'var(--bg-surface-hover)' : 'var(--bg-surface)',
-                    border: '1px solid var(--border-color)',
-                    borderRadius: '12px',
-                    color: allDaysExpanded ? 'var(--primary-accent)' : 'var(--text-secondary)',
-                    cursor: 'pointer',
-                    transition: 'background 0.15s ease, color 0.15s ease',
-                  }}
-                >
-                  <IconChevronRight
-                    size={12}
-                    className="icon-sm"
-                    style={{ transition: 'transform 0.2s ease', transform: allDaysExpanded ? 'rotate(-90deg)' : 'rotate(90deg)' }}
-                  />
-                  <span>{allDaysExpanded ? 'Collapse All' : 'Expand All'}</span>
-                </button>
-              )}
+              <button
+                type="button"
+                className={`spend-expand-all-btn${allDaysExpanded ? ' is-expanded' : ''}`}
+                onClick={toggleAllDays}
+                aria-label={allDaysExpanded ? 'Collapse all transactions' : 'Expand all transactions'}
+                title={allDaysExpanded ? 'Collapse all transactions' : 'Expand all transactions'}
+                data-testid="spend-expand-collapse-all"
+              >
+                <IconChevronRight
+                  size={12}
+                  className="icon-sm"
+                  style={{ transition: 'transform 0.2s ease', transform: allDaysExpanded ? 'rotate(-90deg)' : 'rotate(90deg)' }}
+                />
+                <span>{allDaysExpanded ? 'Collapse all' : 'Expand all'}</span>
+              </button>
             </div>
           )}
           {dayGroups.map((group, groupIdx) => renderDayGroupCard(group, groupIdx, { showBurn: true }))}
 
-          {settlementGroups.length > 0 && (
+          {/* When Who-owes is on, it is the single Settlements surface — skip duplicate day cards. */}
+          {!showWhoOwes && settlementGroups.length > 0 && (
             <>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '18px 0 10px', padding: '0 4px' }}>
-                <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+              <div className="spend-day-toolbar spend-day-toolbar--settlements">
+                <span className="spend-section-label">
                   Settlements · {settlementsDisplayed.length}
                 </span>
                 <span className="u-hint">
@@ -1395,6 +1442,21 @@ export function ExpenseList({
                 />
               )}
             </>
+          )}
+
+          {showWhoOwes && trip && (
+            <SpendWhoOwesSection
+              trip={trip}
+              members={members}
+              groups={tripGroups}
+              filteredExpenses={filteredExpenses}
+              currencySymbol={currencySymbol}
+              hasActiveFilters={Boolean(hasActiveFilters || search.trim())}
+              open={whoOwesOpen}
+              onOpenChange={setWhoOwesOpen}
+              layout="list"
+              onReviewExpense={onReview}
+            />
           )}
         </>
       )}

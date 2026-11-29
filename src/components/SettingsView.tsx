@@ -59,6 +59,12 @@ import { prefetchSettingsLeaves, prefetchSettingsLegal } from './settings/prefet
 import { formatBytes } from './settings/formatBytes';
 import { getDigestPreference, setDigestPreference } from '../services/notificationDigestApi';
 import { getQuietHoursPreference, setQuietHoursPreference, type QuietHoursPreference } from '../services/quietHoursApi';
+import {
+  getNotificationTypePrefs,
+  setNotificationTypePrefs,
+  type NotificationTypePrefs,
+} from '../services/notificationTypePrefsApi';
+import { getReduceMotionPref, setReduceMotionPref } from '../utils/reduceMotionPref';
 
 const SuperAdminBugTracker = lazy(() => import('./SuperAdminBugTracker').then((m) => ({ default: m.SuperAdminBugTracker })));
 const SettingsCategoriesScreen = lazy(() => import('./settings/SettingsCategoriesScreen').then((m) => ({ default: m.SettingsCategoriesScreen })));
@@ -498,10 +504,17 @@ export function SettingsView({
   // window, not a batching strategy.
   const [quietHours, setQuietHours] = useState<QuietHoursPreference>({ enabled: false, startTime: '22:00', endTime: '07:00', timezone: 'UTC' });
   const [quietHoursBusy, setQuietHoursBusy] = useState(false);
+  const [typePrefs, setTypePrefs] = useState<NotificationTypePrefs>({ expenses: true, payments: true, members: true });
+  const [reduceMotionOn, setReduceMotionOn] = useState(() => getReduceMotionPref());
   useEffect(() => {
     if (!userId) return;
     getQuietHoursPreference(userId).then(setQuietHours).catch(() => {});
   }, [userId]);
+  const typePrefsEnabled = isFeatureEnabled('enableNotificationTypePrefs');
+  useEffect(() => {
+    if (!userId || !typePrefsEnabled) return;
+    getNotificationTypePrefs(userId).then(setTypePrefs).catch(() => {});
+  }, [userId, typePrefsEnabled]);
 
   const saveQuietHours = (next: QuietHoursPreference) => {
     if (!userId || quietHoursBusy) return;
@@ -762,6 +775,16 @@ export function SettingsView({
         showPassReminders
         passRemindersOn={passRemindersOn}
         onTogglePassReminders={handleTogglePassReminders}
+        showTypePrefs={isFeatureEnabled('enableNotificationTypePrefs')}
+        typePrefsSignedIn={Boolean(userId)}
+        typePrefs={typePrefs}
+        onToggleTypePref={(key, next) => {
+          if (!userId) return;
+          const prev = typePrefs;
+          const updated = { ...typePrefs, [key]: next };
+          setTypePrefs(updated);
+          void setNotificationTypePrefs(userId, updated).catch(() => setTypePrefs(prev));
+        }}
       />
     );
   } else if (visibleScreen === 'categories' && isFeatureEnabled('enableKeywordTagging')) {
@@ -1385,6 +1408,22 @@ export function SettingsView({
                     </button>
                   )}
                 </div>
+                {isFeatureEnabled('enableReduceMotion') && (
+                  <div style={{ width: '100%', marginTop: 4 }}>
+                    <SettingsToggleRow
+                      icon={<IconSmartphone size={18} />}
+                      title="Reduce motion"
+                      subtitle="Skip non-essential animations"
+                      checked={reduceMotionOn}
+                      onChange={(on) => {
+                        triggerHaptic('light');
+                        setReduceMotionOn(on);
+                        setReduceMotionPref(on);
+                      }}
+                      label="Reduce motion"
+                    />
+                  </div>
+                )}
               </div>
             ) : (
               <div className="settings-row-item" style={{ cursor: 'default' }}>

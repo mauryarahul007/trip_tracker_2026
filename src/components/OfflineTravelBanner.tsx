@@ -22,6 +22,7 @@ export const OfflineTravelBanner: React.FC = () => {
   const syncQueue = useTripStore((s) => s.syncQueue);
   const processQueue = useTripStore((s) => s.processQueue);
   const inspectorOn = useTripStore((s) => s.isFeatureEnabled('enableSyncQueueInspector'));
+  const isHorizonUi = useTripStore((s) => s.isFeatureEnabled('enableHorizonUi'));
   const retrySyncItem = useTripStore((s) => s.retrySyncItem);
   const discardSyncItem = useTripStore((s) => s.discardSyncItem);
   const [confirmDiscardId, setConfirmDiscardId] = useState<string | null>(null);
@@ -75,9 +76,31 @@ export const OfflineTravelBanner: React.FC = () => {
     }
   };
 
+  // Horizon: slim butter-tinted inset banner (Flutter OfflineBanner), not the floating dark pill.
+  const horizonOffline = isHorizonUi && !isOnline;
+
   return (
     <>
-      {/* Floating In-Flight Status Pill */}
+      {horizonOffline ? (
+        <aside
+          aria-label="Offline sync status"
+          className="offline-horizon-banner fade-in"
+          data-testid="offline_banner"
+        >
+          <button
+            type="button"
+            className="offline-horizon-banner-btn"
+            onClick={() => {
+              triggerHaptic();
+              setShowDrawer(true);
+            }}
+          >
+            <span aria-hidden="true">☁</span>
+            <span>You are offline. Changes will sync when reconnected.</span>
+          </button>
+        </aside>
+      ) : (
+      /* Floating In-Flight Status Pill */
       <aside
         aria-label="Offline sync status"
         className="offline-travel-banner fade-in"
@@ -134,6 +157,7 @@ export const OfflineTravelBanner: React.FC = () => {
           </span>
         </button>
       </aside>
+      )}
 
       {/* Offline Queue Drawer / Modal */}
       {showDrawer && (

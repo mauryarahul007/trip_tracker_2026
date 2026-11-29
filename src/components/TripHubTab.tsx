@@ -1,7 +1,16 @@
-import React from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { triggerHaptic } from '../utils/haptics';
+import { useTripStore } from '../store/tripStore';
+import { IconChevronRight, IconMembers, IconShare, IconPin } from './Icons';
+import { SettingsSwitch } from './common/SettingsSwitch';
 import type { SquircleGlow } from './common/SettingsCell';
 import { useTripPhoto, COVER_WIDTH } from './TripStack';
+import { avatarColorForName } from '../utils/avatarColor';
+import { calculateSettlements } from '../utils/settlement';
+import { formatMoneyNumber } from '../utils/currency';
+import { getHubPinnedIds, toggleHubPinnedId } from '../utils/hubPinPrefs';
+import { getHubNextUpLabel } from '../utils/hubNextUp';
+import { getMyLocationShare, getActiveTripLocationShares } from '../services/locationShareApi';
 
 export interface TripHubItem {
   id: string;
@@ -12,119 +21,505 @@ export interface TripHubItem {
   onClick: () => void;
 }
 
+type HubSectionId = 'tools' | 'more';
+
+const SECTION_META: Record<HubSectionId, { label: string; order: number }> = {
+  tools: { label: 'Tools', order: 0 },
+  more: { label: 'More', order: 1 },
+};
+
+function sectionForItem(id: string): HubSectionId {
+  if (id === 'hub-mute' || id === 'hub-settings' || id === 'hub-switch-trip' || id === 'hub-wrapped') {
+    return 'more';
+  }
+  return 'tools';
+}
+
+function initial(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length >= 2) return `${parts[0][0] ?? ''}${parts[1][0] ?? ''}`.toUpperCase();
+  return (name.trim()[0] ?? '?').toUpperCase();
+}
+
 type Props = {
   tripName?: string;
   tripDestination?: string;
   coverImageUrl?: string;
   stops?: string[];
   items: TripHubItem[];
+  isOnline?: boolean;
+  currencySymbol?: string;
+  myMemberId?: string | null;
+  onOpenBalances?: () => void;
+  onOpenNextUp?: () => void;
 };
 
 /**
- * Calm Passport "Trip" hub (flag `enableCalmPassportUi`): a tile grid for everything that is not
- * the daily expense/balance loop, with an ambient destination-based blurred background photo.
+ * Trip Hub — secondary trip actions.
+ * Horizon (`enableHorizonUi`): destination hero, quick chips, widgets, list rows, pin.
+ * Flag OFF: Calm glass tiles.
  */
-export function TripHubTab({ tripName, tripDestination, coverImageUrl, stops, items }: Props) {
-  const photoUrl = useTripPhoto(tripDestination, coverImageUrl, tripName, COVER_WIDTH, stops);
+export function TripHubTab({
+  tripName,
+  tripDestination,
+  coverImageUrl,
+  stops,
+  items,
+  isOnline = true,
+  currencySymbol = '',
+  myMemberId,
+  onOpenBalances,
+  onOpenNextUp,
+}: Props) {
+  const activeTripId = useTripStore((s) => s.activeTripId);
+  const activeTrip = useTripStore((s) => s.trips.find((t) => t.id === s.activeTripId));
+  const members = useTripStore((s) => s.members);
+  const expenses = useTripStore((s) => s.expenses);
+  const groupsMap = useTripStore((s) => s.groups);
+  const isFeatureEnabled = useTripStore((s) => s.isFeatureEnabled);
+  const setTripMuted = useTripStore((s) => s.setTripMuted);
+  const isTripMuted = useTripStore((s) =>
+    s.activeTripId ? s.isTripMuted(s.activeTripId) : false,
+  );
+
+  const isHorizonUi = isFeatureEnabled('enableHorizonUi', { tripId: activeTripId || undefined });
+  const widgetsOn = isHorizonUi && isFeatureEnabled('enableHorizonHubWidgets', { tripId: activeTripId || undefined });
+  const pinOn = isHorizonUi && isFeatureEnabled('enableHorizonHubPin', { tripId: activeTripId || undefined });
+  const nextUpFlag = isFeatureEnabled('enableNextUpCapsule', { tripId: activeTripId || undefined });
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  const photoUrl = useTripPhoto(
+    tripDestination || activeTrip?.destination,
+    coverImageUrl || activeTrip?.coverImageUrl,
+    tripName || activeTrip?.name,
+    COVER_WIDTH,
+    stops,
+  );
+
+  const visibleMembers = useMemo(() => {
+    const trip = activeTrip;
+    if (!trip) return [];
+    return trip.memberIds
+      .map((id) => members[id])
+      .filter((m): m is NonNullable<typeof m> => Boolean(m) && !m.archived);
+  }, [activeTrip, members]);
+
+  const checklist = activeTrip?.checklist || [];
+  const checklistTotal = checklist.length;
+  const checklistDone = checklist.filter((c) => c.completed).length;
+
+  const tripGroups = useMemo(() => {
+    if (!activeTrip) return [];
+    return (activeTrip.groupIds || []).map((id) => groupsMap[id]).filter(Boolean);
+  }, [activeTrip, groupsMap]);
+
+  const myNet = useMemo(() => {
+    if (!activeTrip || !myMemberId) return 0;
+    const { balances } = calculateSettlements(activeTrip, members, expenses, tripGroups);
+    return balances.find((b) => b.memberId === myMemberId)?.balance ?? 0;
+  }, [activeTrip, members, expenses, tripGroups, myMemberId]);
+
+  const nextUpLabel = useMemo(() => {
+    if (!nextUpFlag || !widgetsOn) return null;
+    return getHubNextUpLabel(activeTrip?.passes);
+  }, [nextUpFlag, widgetsOn, activeTrip?.passes]);
+
+  const [pinnedIds, setPinnedIds] = useState<string[]>([]);
+  useEffect(() => {
+    if (!activeTripId || !pinOn) {
+      setPinnedIds([]);
+      return;
+    }
+    setPinnedIds(getHubPinnedIds(activeTripId));
+  }, [activeTripId, pinOn]);
+
+  const [liveSharing, setLiveSharing] = useState<boolean | null>(null);
+  const [liveOthers, setLiveOthers] = useState(0);
+  useEffect(() => {
+    if (!isHorizonUi || !activeTripId) return;
+    let cancelled = false;
+    Promise.all([getMyLocationShare(activeTripId), getActiveTripLocationShares(activeTripId)])
+      .then(([mine, active]) => {
+        if (cancelled) return;
+        setLiveSharing(Boolean(mine?.isSharing));
+        setLiveOthers(active.filter((s) => s.memberId !== myMemberId).length);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLiveSharing(null);
+          setLiveOthers(0);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isHorizonUi, activeTripId, myMemberId]);
+
+  const enrichedItems = useMemo(() => {
+    return items.map((item) => {
+      if (item.id === 'hub-people') {
+        const n = visibleMembers.length;
+        return { ...item, subtitle: `${n} traveler${n === 1 ? '' : 's'}` };
+      }
+      if (item.id === 'hub-invite' && activeTrip?.joinCode) {
+        return { ...item, subtitle: `Code ${activeTrip.joinCode}` };
+      }
+      if (item.id === 'hub-plans' && checklistTotal > 0) {
+        return { ...item, subtitle: `${checklistDone} of ${checklistTotal} checklist done` };
+      }
+      if (item.id === 'hub-live') {
+        if (liveSharing === true) {
+          return {
+            ...item,
+            subtitle: liveOthers > 0 ? `Sharing · ${liveOthers} seeing you` : 'Sharing now',
+          };
+        }
+        if (liveSharing === false) {
+          return { ...item, subtitle: liveOthers > 0 ? `${liveOthers} sharing · you’re off` : 'Off' };
+        }
+      }
+      if (item.id === 'hub-mute') {
+        return {
+          ...item,
+          title: isTripMuted ? 'Unmute alerts' : 'Mute alerts',
+          subtitle: isTripMuted ? 'Silenced on this device' : 'Silence this trip',
+        };
+      }
+      return item;
+    });
+  }, [items, visibleMembers.length, activeTrip?.joinCode, checklistDone, checklistTotal, liveSharing, liveOthers, isTripMuted]);
+
+  const sections = useMemo(() => {
+    const tools = enrichedItems.filter((i) => sectionForItem(i.id) === 'tools');
+    const more = enrichedItems.filter((i) => sectionForItem(i.id) === 'more');
+    const pinnedSet = new Set(pinnedIds);
+    const pinned = tools.filter((i) => pinnedSet.has(i.id));
+    const unpinned = tools.filter((i) => !pinnedSet.has(i.id));
+    const orderedTools = [...pinned, ...unpinned];
+
+    const out: Array<{ key: HubSectionId; label: string; items: TripHubItem[] }> = [];
+    if (orderedTools.length) out.push({ key: 'tools', label: SECTION_META.tools.label, items: orderedTools });
+    if (more.length) out.push({ key: 'more', label: SECTION_META.more.label, items: more });
+    return out;
+  }, [enrichedItems, pinnedIds]);
+
+  const peopleItem = enrichedItems.find((i) => i.id === 'hub-people');
+  const inviteItem = enrichedItems.find((i) => i.id === 'hub-invite');
+
+  const handlePin = (itemId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!activeTripId || !pinOn) return;
+    triggerHaptic('light');
+    setPinnedIds(toggleHubPinnedId(activeTripId, itemId));
+  };
+
+  if (isHorizonUi) {
+    const heroPrimary = tripDestination || activeTrip?.destination || tripName || activeTrip?.name;
+    const showBalanceWidget = widgetsOn && Math.abs(myNet) >= 0.01;
+    const showNextWidget = widgetsOn && Boolean(nextUpLabel);
+
+    return (
+      <div className="trip-hub-container horizon-hub fade-in" data-testid="horizon-hub">
+        <header className="horizon-hub-hero">
+          {photoUrl ? (
+            <div
+              className="horizon-hub-hero-media"
+              style={{ backgroundImage: `url("${photoUrl}")` }}
+              aria-hidden="true"
+            />
+          ) : (
+            <div className="horizon-hub-hero-media horizon-hub-hero-media--fallback" aria-hidden="true" />
+          )}
+          <div className="horizon-hub-hero-scrim" aria-hidden="true" />
+          <div className="horizon-hub-hero-copy">
+            {heroPrimary ? <h2 className="horizon-hub-title">{heroPrimary}</h2> : null}
+          </div>
+        </header>
+
+        <div className="horizon-hub-body">
+          {!isOnline && (
+            <div className="horizon-hub-offline" role="status">
+              You’re offline — Hub actions stay on this device until you’re back.
+            </div>
+          )}
+
+          {(peopleItem || inviteItem) && (
+            <div className="horizon-hub-chips" role="group" aria-label="Quick actions">
+              {peopleItem && (
+                <button type="button" className="horizon-hub-chip" onClick={() => { triggerHaptic('light'); peopleItem.onClick(); }}>
+                  <IconMembers size={16} aria-hidden="true" />
+                  <span>People</span>
+                  {visibleMembers.length > 0 && (
+                    <span className="horizon-hub-chip-avatars" aria-hidden="true">
+                      {visibleMembers.slice(0, 3).map((m) =>
+                        m.avatarUrl ? (
+                          <img key={m.id} src={m.avatarUrl} alt="" className="horizon-hub-chip-av" />
+                        ) : (
+                          <span key={m.id} className="horizon-hub-chip-av" style={{ background: avatarColorForName(m.name) }}>
+                            {initial(m.name)}
+                          </span>
+                        ),
+                      )}
+                      {visibleMembers.length > 3 ? (
+                        <span className="horizon-hub-chip-av horizon-hub-chip-av--more">+{visibleMembers.length - 3}</span>
+                      ) : null}
+                    </span>
+                  )}
+                </button>
+              )}
+              {inviteItem && (
+                <button type="button" className="horizon-hub-chip horizon-hub-chip--invite" onClick={() => { triggerHaptic('light'); inviteItem.onClick(); }}>
+                  <IconShare size={16} aria-hidden="true" />
+                  <span>Invite</span>
+                  {activeTrip?.joinCode ? <code className="horizon-hub-code">{activeTrip.joinCode}</code> : null}
+                </button>
+              )}
+            </div>
+          )}
+
+          {(showBalanceWidget || showNextWidget) && (
+            <div
+              className={`horizon-hub-widgets${showBalanceWidget && showNextWidget ? ' horizon-hub-widgets--compact' : ''}`}
+            >
+              {showBalanceWidget && (
+                <button
+                  type="button"
+                  className={`horizon-hub-widget${myNet > 0 ? ' is-owed' : ' is-owe'}`}
+                  onClick={() => { triggerHaptic('light'); onOpenBalances?.(); }}
+                  data-testid="hub-widget-balance"
+                >
+                  <span className="horizon-hub-widget-label">{myNet > 0 ? 'You’re owed' : 'You owe'}</span>
+                  <span className="horizon-hub-widget-value amount-mono">
+                    {currencySymbol}{formatMoneyNumber(Math.abs(myNet))}
+                  </span>
+                </button>
+              )}
+              {showNextWidget && nextUpLabel && (
+                <button
+                  type="button"
+                  className="horizon-hub-widget horizon-hub-widget--next"
+                  onClick={() => { triggerHaptic('light'); onOpenNextUp?.(); }}
+                  data-testid="hub-widget-nextup"
+                >
+                  <span className="horizon-hub-widget-label">Next up</span>
+                  <span className="horizon-hub-widget-value">{nextUpLabel}</span>
+                </button>
+              )}
+            </div>
+          )}
+
+          {sections.map((section) => {
+            if (section.key === 'more' && !moreOpen) {
+              return (
+                <button
+                  key="hub-more-toggle"
+                  type="button"
+                  className="horizon-hub-more-toggle"
+                  aria-expanded={false}
+                  onClick={() => {
+                    triggerHaptic('light');
+                    setMoreOpen(true);
+                  }}
+                >
+                  More tools
+                </button>
+              );
+            }
+            return (
+              <section key={section.key} className="horizon-hub-section" aria-labelledby={`hub-sec-${section.key}`}>
+                <h3 id={`hub-sec-${section.key}`} className="horizon-hub-section-label">
+                  {section.key === 'more' ? (
+                    <button
+                      type="button"
+                      className="horizon-hub-more-heading"
+                      aria-expanded={moreOpen}
+                      onClick={() => {
+                        triggerHaptic('light');
+                        setMoreOpen(false);
+                      }}
+                    >
+                      More tools
+                    </button>
+                  ) : (
+                    section.label
+                  )}
+                </h3>
+                <ul className="horizon-hub-list">
+                  {section.items.map((item) => (
+                    <li key={item.id}>
+                      {item.id === 'hub-mute' ? (
+                        <HubMuteRow
+                          item={item}
+                          muted={isTripMuted}
+                          onToggle={(next) => {
+                            if (!activeTripId) return;
+                            triggerHaptic('light');
+                            void setTripMuted(activeTripId, next);
+                          }}
+                        />
+                      ) : (
+                        <HubRow
+                          item={item}
+                          members={item.id === 'hub-people' ? visibleMembers : undefined}
+                          joinCode={item.id === 'hub-invite' ? activeTrip?.joinCode : undefined}
+                          pinned={pinOn && pinnedIds.includes(item.id)}
+                          showPin={pinOn && section.key === 'tools'}
+                          onPin={handlePin}
+                        />
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="trip-hub-container fade-in" style={{ position: 'relative', overflow: 'hidden', minHeight: '100%', padding: '16px 16px 120px' }}>
-      {/* Blurred destination background */}
+    <div className="trip-hub-container fade-in">
       {photoUrl && (
         <div
           className="trip-hub-ambient-backdrop"
-          style={{
-            position: 'absolute',
-            top: -24,
-            left: -24,
-            right: -24,
-            height: '420px',
-            backgroundImage: `url("${photoUrl}")`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center 20%',
-            filter: 'blur(34px) saturate(145%) brightness(0.92)',
-            opacity: 0.38,
-            transform: 'scale(1.15)',
-            pointerEvents: 'none',
-            maskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.6) 55%, rgba(0,0,0,0) 100%)',
-            WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.6) 55%, rgba(0,0,0,0) 100%)',
-            zIndex: 0,
-          }}
+          style={{ backgroundImage: `url("${photoUrl}")` }}
           aria-hidden="true"
         />
       )}
-
-      <div style={{ position: 'relative', zIndex: 1 }}>
+      <div className="trip-hub-content">
         {(tripName || tripDestination) && (
-          <div className="hub-route-card" style={{ marginBottom: '16px', padding: '14px 16px' }}>
-            {tripName && (
-              <h2 style={{ margin: 0, fontSize: 'clamp(1.1rem, 3vw, 1.4rem)', fontWeight: 700, letterSpacing: '-0.01em', color: 'inherit' }}>
-                {tripName}
-              </h2>
-            )}
-            {tripDestination && (
-              <p style={{ margin: '3px 0 0', fontSize: '13px', fontWeight: 500, opacity: 0.85 }}>{tripDestination}</p>
-            )}
+          <div className="hub-route-card">
+            {tripName && <h2 className="hub-route-title">{tripName}</h2>}
+            {tripDestination && <p className="hub-route-dest">{tripDestination}</p>}
           </div>
         )}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))',
-            gap: '10px',
-          }}
-        >
+        <div className="hub-tile-grid">
           {items.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className="glass-card hub-tile-btn"
-              onClick={() => {
-                triggerHaptic('light');
-                item.onClick();
-              }}
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'flex-start',
-                textAlign: 'left',
-                minHeight: '104px',
-                padding: '14px',
-                border: '1px solid var(--border-color)',
-                borderRadius: '16px',
-                background: 'color-mix(in srgb, var(--bg-surface) 86%, transparent)',
-                backdropFilter: 'blur(16px)',
-                WebkitBackdropFilter: 'blur(16px)',
-                boxShadow: '0 2px 8px -2px rgba(0, 0, 0, 0.06)',
-                cursor: 'pointer',
-                transition: 'transform 0.15s ease, background-color 0.15s ease',
-              }}
-            >
-              <div className={`settings-squircle squircle-${item.iconGlow ?? 'teal'}-glow`} aria-hidden="true">
-                {item.icon}
-              </div>
-              <span style={{ marginTop: '10px', fontSize: '15px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                {item.title}
-              </span>
-              {item.subtitle && (
-                <span
-                  style={{
-                    marginTop: '2px',
-                    fontSize: '12px',
-                    color: 'var(--text-muted)',
-                    display: '-webkit-box',
-                    WebkitLineClamp: 2,
-                    WebkitBoxOrient: 'vertical',
-                    overflow: 'hidden',
-                  }}
-                >
-                  {item.subtitle}
-                </span>
-              )}
-            </button>
+            <HubTile key={item.id} item={item} />
           ))}
         </div>
       </div>
     </div>
+  );
+}
+
+function HubMuteRow({
+  item,
+  muted,
+  onToggle,
+}: {
+  item: TripHubItem;
+  muted: boolean;
+  onToggle: (next: boolean) => void;
+}) {
+  return (
+    <div className="horizon-hub-row horizon-hub-row--mute" data-testid={item.id}>
+      <span className={`settings-squircle horizon-hub-row-icon squircle-${item.iconGlow ?? 'slate'}-glow`} aria-hidden="true">
+        {item.icon}
+      </span>
+      <span className="horizon-hub-row-copy">
+        <span className="horizon-hub-row-title">{item.title}</span>
+        {item.subtitle ? <span className="horizon-hub-row-sub">{item.subtitle}</span> : null}
+      </span>
+      <SettingsSwitch checked={muted} onChange={onToggle} label={item.title} />
+    </div>
+  );
+}
+
+function HubRow({
+  item,
+  members,
+  joinCode,
+  pinned,
+  showPin,
+  onPin,
+}: {
+  item: TripHubItem;
+  members?: Array<{ id: string; name: string; avatarUrl?: string | null }>;
+  joinCode?: string | null;
+  pinned?: boolean;
+  showPin?: boolean;
+  onPin?: (id: string, e: React.MouseEvent) => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={`horizon-hub-row${pinned ? ' is-pinned' : ''}`}
+      data-testid={item.id}
+      onClick={() => {
+        triggerHaptic('light');
+        item.onClick();
+      }}
+    >
+      <span className={`settings-squircle horizon-hub-row-icon squircle-${item.iconGlow ?? 'teal'}-glow`} aria-hidden="true">
+        {item.icon}
+      </span>
+      <span className="horizon-hub-row-copy">
+        <span className="horizon-hub-row-title">{item.title}</span>
+        {item.id === 'hub-people' && members && members.length > 0 ? (
+          <span className="horizon-hub-row-meta">
+            <span className="horizon-hub-avatar-stack" aria-hidden="true">
+              {members.slice(0, 4).map((m) =>
+                m.avatarUrl ? (
+                  <img key={m.id} src={m.avatarUrl} alt="" className="horizon-hub-av" />
+                ) : (
+                  <span key={m.id} className="horizon-hub-av" style={{ background: avatarColorForName(m.name) }}>
+                    {initial(m.name)}
+                  </span>
+                ),
+              )}
+            </span>
+            <span className="horizon-hub-row-sub">{item.subtitle}</span>
+          </span>
+        ) : item.id === 'hub-invite' && joinCode ? (
+          <span className="horizon-hub-row-meta">
+            <code className="horizon-hub-code">{joinCode}</code>
+            <span className="horizon-hub-row-sub">Code, link, QR</span>
+          </span>
+        ) : item.subtitle ? (
+          <span className="horizon-hub-row-sub">{item.subtitle}</span>
+        ) : null}
+      </span>
+      {showPin && onPin ? (
+        <span
+          role="button"
+          tabIndex={0}
+          className={`horizon-hub-pin${pinned ? ' is-on' : ''}`}
+          aria-label={pinned ? `Unpin ${item.title}` : `Pin ${item.title}`}
+          aria-pressed={pinned}
+          onClick={(e) => onPin(item.id, e)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onPin(item.id, e as unknown as React.MouseEvent);
+            }
+          }}
+        >
+          <IconPin size={14} aria-hidden="true" />
+        </span>
+      ) : null}
+      <IconChevronRight size={16} className="horizon-hub-row-chevron" aria-hidden="true" />
+    </button>
+  );
+}
+
+function HubTile({ item }: { item: TripHubItem }) {
+  return (
+    <button
+      type="button"
+      className="glass-card hub-tile-btn"
+      data-testid={item.id}
+      onClick={() => {
+        triggerHaptic('light');
+        item.onClick();
+      }}
+    >
+      <div className={`settings-squircle squircle-${item.iconGlow ?? 'teal'}-glow`} aria-hidden="true">
+        {item.icon}
+      </div>
+      <span className="hub-tile-title">{item.title}</span>
+      {item.subtitle ? <span className="hub-tile-sub">{item.subtitle}</span> : null}
+    </button>
   );
 }

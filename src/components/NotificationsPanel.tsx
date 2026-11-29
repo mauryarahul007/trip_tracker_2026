@@ -7,6 +7,9 @@ import { useTripStore } from '../store/tripStore';
 import { useHistoryBack } from '../utils/useHistoryBack';
 import { getWebNotificationPermission, isWebNotificationSupported, requestWebNotificationPermission } from '../utils/webNotifications';
 import { renderNotificationBody, getNotificationHeadline } from '../utils/notificationText';
+import { horizonActivityFallbackSub, horizonActivityLine } from '../utils/horizonActivityLine';
+import { avatarColorForName } from '../utils/avatarColor';
+import { initial } from '../utils/initials';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import {
   IconClose,
@@ -104,6 +107,9 @@ export function NotificationCard({
   const directionRef = useRef<'horizontal' | 'vertical' | null>(null);
   const dragXRef = useRef(0);
   const rowRef = useRef<HTMLDivElement>(null);
+  const isHorizonUi = useTripStore((s) =>
+    s.isFeatureEnabled('enableHorizonUi', { tripId: notification.tripId || undefined }),
+  );
 
   const handleStart = (x: number, y: number) => {
     startRef.current = { x, y };
@@ -146,6 +152,10 @@ export function NotificationCard({
 
   const meta = getNotificationMeta(notification.data?.type);
   const display = getNotificationDisplay(notification, tripName ?? null);
+  const horizonLine = isHorizonUi ? horizonActivityLine(notification) : null;
+  const horizonTitle = horizonLine?.title ?? (isHorizonUi ? display.body : null);
+  const horizonSub = horizonLine?.sub ?? (isHorizonUi ? horizonActivityFallbackSub(notification) : null);
+  const ariaTitle = horizonTitle || display.headline;
 
   return (
     <div className="notif-swipe-container">
@@ -156,10 +166,10 @@ export function NotificationCard({
 
       <div
         ref={rowRef}
-        className={`notif-card ${!notification.read ? 'unread' : 'read'}`}
+        className={`notif-card ${!notification.read ? 'unread' : 'read'}${isHorizonUi ? ' notif-card-horizon' : ''}`}
         role="button"
         tabIndex={0}
-        aria-label={`${notification.read ? 'Read' : 'Unread'} notification: ${display.headline}`}
+        aria-label={`${notification.read ? 'Read' : 'Unread'} notification: ${ariaTitle}`}
         onClick={() => {
           if (dragXRef.current === 0) onOpen();
         }}
@@ -205,31 +215,45 @@ export function NotificationCard({
             }
           }}
         >
-          <div className={`notif-squircle ${meta.colorClass}`}>
-            {meta.icon}
-          </div>
+          {horizonLine?.actor ? (
+            <div
+              className="notif-actor-avatar"
+              data-testid="activity-actor"
+              style={{ background: avatarColorForName(horizonLine.actor) }}
+              aria-hidden="true"
+            >
+              {initial(horizonLine.actor)}
+            </div>
+          ) : (
+            <div className={`notif-squircle ${meta.colorClass}`}>
+              {meta.icon}
+            </div>
+          )}
           {!notification.read && <span className="notif-unread-dot" />}
         </div>
 
         {/* Center Content */}
-        {(() => {
-          return (
-            <div className="notif-body">
-              <div className="notif-row-top">
-                <div className="notif-title-wrap">
-                  <h4 className="notif-card-title">{display.headline}</h4>
-                  {display.badge && (
-                    <span className={`notif-trip-badge ${isCurrentTrip ? 'current' : 'other'}`}>
-                      {display.badge}
-                    </span>
-                  )}
-                </div>
-                <span className="notif-time">{relativeTime(notification.createdAt)}</span>
+        {isHorizonUi ? (
+          <div className="notif-body">
+            <h4 className="notif-card-title">{horizonTitle}</h4>
+            <p className="notif-card-text notif-horizon-sub">{horizonSub}</p>
+          </div>
+        ) : (
+          <div className="notif-body">
+            <div className="notif-row-top">
+              <div className="notif-title-wrap">
+                <h4 className="notif-card-title">{display.headline}</h4>
+                {display.badge && (
+                  <span className={`notif-trip-badge ${isCurrentTrip ? 'current' : 'other'}`}>
+                    {display.badge}
+                  </span>
+                )}
               </div>
-              <p className="notif-card-text">{display.body}</p>
+              <span className="notif-time">{relativeTime(notification.createdAt)}</span>
             </div>
-          );
-        })()}
+            <p className="notif-card-text">{display.body}</p>
+          </div>
+        )}
 
         {/* Actions Toolbar for Read/Unread and Delete */}
         <div className="notif-hover-actions" onClick={(e) => e.stopPropagation()}>

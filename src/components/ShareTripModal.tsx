@@ -6,6 +6,9 @@ import { useFocusTrap } from '../hooks/useFocusTrap';
 import { buildCanonicalJoinLink } from '../utils/joinDeepLink';
 import { useTripStore } from '../store/tripStore';
 import { generateTripShareLink, revokeTripShareLink } from '../services/tripApi';
+import { generateQrCodeDataUrl } from '../utils/qrGenerator';
+import { shareTextOrWhatsApp } from '../utils/shareText';
+import { triggerHaptic } from '../utils/haptics';
 
 type Props = {
   trip: Trip;
@@ -23,13 +26,29 @@ export function ShareTripModal({ trip, onClose, onOpenOfflineSnapshot }: Props) 
   const [shareBusy, setShareBusy] = useState(false);
   const [contactError, setContactError] = useState('');
   const hasJoinCode = Boolean(trip.joinCode && trip.joinCode.trim().length > 0);
-  const joinLink = hasJoinCode ? buildCanonicalJoinLink(trip.joinCode) : '';
+  const joinLink = hasJoinCode ? buildCanonicalJoinLink(trip.joinCode!) : '';
   const sheetRef = useRef<HTMLDivElement>(null);
-
   const isContactInviteEnabled = useTripStore((s) => s.isFeatureEnabled('enableContactInvite', { tripId: trip.id }));
   const isTripShareLinkEnabled = useTripStore((s) => s.isFeatureEnabled('enableTripShareLink', { tripId: trip.id }));
+  const isHorizonUi = useTripStore((s) => s.isFeatureEnabled('enableHorizonUi', { tripId: trip.id }));
+  const [horizonMode, setHorizonMode] = useState<'add' | 'view'>('add');
+  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
 
   useFocusTrap(sheetRef, true, false, onClose);
+
+  useEffect(() => {
+    if (!isHorizonUi || !joinLink) {
+      setQrDataUrl(null);
+      return;
+    }
+    let cancelled = false;
+    void generateQrCodeDataUrl(joinLink, { size: 160 }).then((url) => {
+      if (!cancelled) setQrDataUrl(url);
+    }).catch(() => {
+      if (!cancelled) setQrDataUrl(null);
+    });
+    return () => { cancelled = true; };
+  }, [isHorizonUi, joinLink]);
 
   const copy = async (value: string, which: 'link' | 'code' | 'share') => {
     if (!value) return;
@@ -140,14 +159,114 @@ export function ShareTripModal({ trip, onClose, onOpenOfflineSnapshot }: Props) 
         </button>
 
 
-        <h3 id="share-trip-title" style={{ fontSize: '17px', marginBottom: '4px' }}>Invite to "{trip.name}"</h3>
+        <h3 id="share-trip-title" style={{ fontSize: '17px', marginBottom: '4px' }}>
+          {isHorizonUi ? 'Invite' : `Invite to "${trip.name}"`}
+        </h3>
+        {!isHorizonUi && (
         <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '16px' }}>
           {isTripShareLinkEnabled
             ? 'Copy a view-only link (no account) or a join code for people who will log expenses.'
             : 'Share a join code or link so companions can log expenses.'}
         </p>
+        )}
 
-        {isTripShareLinkEnabled && (
+        {isHorizonUi && hasJoinCode && (
+          <div className="horizon-invite" data-testid="horizon-invite">
+            <div className="horizon-invite-hero">
+              {qrDataUrl ? (
+                <img src={qrDataUrl} alt="Join QR code" className="horizon-invite-qr" width={120} height={120} />
+              ) : (
+                <div className="horizon-invite-qr horizon-invite-qr-placeholder" aria-hidden="true" />
+              )}
+              <div className="horizon-invite-code-wrap">
+                <span className="horizon-invite-code-label">Join code</span>
+                <span className="horizon-invite-code amount-mono">{trip.joinCode}</span>
+                <button
+                  type="button"
+                  className="horizon-invite-copy"
+                  onClick={() => { triggerHaptic('light'); void copy(trip.joinCode!, 'code'); }}
+                >
+                  {copied === 'code' ? 'Copied' : 'Copy'}
+                </button>
+              </div>
+            </div>
+            <div className="horizon-invite-modes" role="tablist" aria-label="Invite role">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={horizonMode === 'add'}
+                className={`horizon-invite-mode${horizonMode === 'add' ? ' active' : ''}`}
+                onClick={() => { triggerHaptic('light'); setHorizonMode('add'); }}
+              >
+                Can add expenses
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={horizonMode === 'view'}
+                className={`horizon-invite-mode${horizonMode === 'view' ? ' active' : ''}`}
+                onClick={() => { triggerHaptic('light'); setHorizonMode('view'); }}
+              >
+                View only
+              </button>
+            </div>
+            {horizonMode === 'add' ? (
+              <div className="horizon-invite-actions">
+                <button
+                  type="button"
+                  className="horizon-invite-primary"
+                  onClick={() => {
+                    triggerHaptic('light');
+                    void shareTextOrWhatsApp(
+                      'Trip invite',
+                      `Join our trip "${trip.name}" on Trip Tracker: ${joinLink}`,
+                    );
+                  }}
+                >
+                  WhatsApp
+                </button>
+                <button
+                  type="button"
+                  className="horizon-invite-secondary"
+                  onClick={() => { triggerHaptic('light'); void copy(joinLink, 'link'); }}
+                >
+                  {copied === 'link' ? 'Copied link' : 'Copy link'}
+                </button>
+              </div>
+            ) : (
+              <div className="horizon-invite-actions">
+                {isTripShareLinkEnabled ? (
+                  <>
+                    {!shareState.enabled ? (
+                      <button
+                        type="button"
+                        className="horizon-invite-primary"
+                        disabled={shareBusy}
+                        onClick={() => void handleGenerateShareLink({ copyOnSuccess: true })}
+                      >
+                        {shareBusy ? 'Generating…' : 'Copy view-only link'}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="horizon-invite-primary"
+                        onClick={() => shareState.token && copy(buildTripShareUrl(shareState.token), 'share')}
+                      >
+                        {copied === 'share' ? 'Copied' : 'Copy view-only link'}
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)' }}>
+                    View-only links are off for this trip.
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {!isHorizonUi && isTripShareLinkEnabled && (
           <div className="form-group" style={{ marginBottom: '16px' }}>
             <span className="form-label">View-only link</span>
             <p style={{ fontSize: '11.5px', color: 'var(--text-secondary)', margin: '2px 0 8px' }}>
@@ -182,7 +301,7 @@ export function ShareTripModal({ trip, onClose, onOpenOfflineSnapshot }: Props) 
           </div>
         )}
 
-        {!hasJoinCode ? (
+        {!isHorizonUi && (!hasJoinCode ? (
           <div
             style={{
               padding: '16px',
@@ -254,9 +373,9 @@ export function ShareTripModal({ trip, onClose, onOpenOfflineSnapshot }: Props) 
               </div>
             )}
           </>
-        )}
+        ))}
 
-        {onOpenOfflineSnapshot && (
+        {onOpenOfflineSnapshot && !isHorizonUi && (
         <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '14px', marginTop: '14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <button
             type="button"

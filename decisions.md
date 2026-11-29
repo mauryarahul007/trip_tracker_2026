@@ -6146,3 +6146,13 @@ This document logs all meaningful technical decisions, library choices, design p
   - Horizon ON overrides Calm Passport chrome on web the same way as Flutter; flag OFF keeps prior web UI.
   - Ops Deck search is client-side filter only; no new server query API.
 
+## 316. Horizon web UX polish — Spend, Settlements, Chat, Hub (v3.114.1)
+* **Context:** After Horizon landed on web, Spend Timeline/List expand-collapse, duplicate Settlements blocks, Chat composer/nav overlap, and dense money chrome still felt unfinished.
+* **Decision:**
+  - Spend: day expand/collapse + Expand all on List and Timeline; single Settlements surface via `SpendWhoOwesSection` (paid rows open expense review); lean quick chips; collapsed Timeline preview with receipt hint.
+  - Hub: denser Horizon hub (collapsed More, compact widgets, Trip Wrapped entry); Balances you-first stats + Pay now / Record payment CTAs; expense review your-share hero + FX line; Chat composer nav clearance, “Message your squad.”, empty-state chips.
+  - Reuses existing Core/Trip flags (`enableHorizonUi`, hub widgets/pin, who-owes, FX, chat, wrapped); documented as WEB-HORIZON-POLISH / WEB-SPEND-WHO.
+* **Trade-offs Accepted:**
+  - When who-owes is ON, Timeline inline settlement lists and List settlement day-cards are hidden to avoid duplication (fallback lists remain if the flag is OFF).
+  - No new Superadmin flag for this polish wave — surfaces are gated by the Horizon/Spend flags already shipped.
+

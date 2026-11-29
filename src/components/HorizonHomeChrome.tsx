@@ -1,0 +1,153 @@
+import { formatAmount, getCurrencySymbol } from '../utils/currency';
+
+/** Flutter HorizonGreeting — time-of-day line over first name. */
+export function HorizonGreeting({ name, now = new Date() }: { name: string; now?: Date }) {
+  const hour = now.getHours();
+  const hello = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const first = name.trim().split(/[\s@]/)[0] || '';
+  return (
+    <div className="horizon-greeting" data-testid="horizon-greeting">
+      <p className="horizon-greeting-hello">{hello}</p>
+      {first ? <p className="horizon-greeting-name">{first}</p> : null}
+    </div>
+  );
+}
+
+export type HorizonNet = { currency: string; net: number };
+
+/** Flutter HorizonBalanceHero — ACROSS N TRIPS + net + optional Get/Pay pills. */
+export function HorizonBalanceHero({
+  nets,
+  tripCount,
+  getAmount,
+  payAmount,
+  onTap,
+}: {
+  nets: HorizonNet[];
+  tripCount: number;
+  /** Formatted Get pill amount when single-currency; null hides pills. */
+  getAmount: string | null;
+  payAmount: string | null;
+  onTap: () => void;
+}) {
+  let amount: string;
+  let caption = '';
+  let tone: 'owed' | 'owe' | 'neutral' = 'neutral';
+  if (nets.length === 0) {
+    amount = 'All square';
+  } else if (nets.length > 1) {
+    amount = `${nets.length} currencies`;
+  } else if (nets[0].net > 0) {
+    const sym = getCurrencySymbol(nets[0].currency);
+    amount = `+${formatAmount(nets[0].net, sym)}`;
+    caption = 'owed to you';
+    tone = 'owed';
+  } else {
+    const sym = getCurrencySymbol(nets[0].currency);
+    amount = `−${formatAmount(-nets[0].net, sym)}`;
+    caption = 'you owe';
+    tone = 'owe';
+  }
+
+  const across =
+    tripCount === 1 ? 'Across 1 trip' : `Across ${tripCount} trips`;
+
+  return (
+    <button
+      type="button"
+      className="horizon-balance-hero"
+      data-testid="horizon-balance-hero"
+      onClick={onTap}
+      aria-label={`${across}: ${amount}${caption ? ` ${caption}` : ''}`}
+    >
+      <span className="horizon-balance-hero-glow" aria-hidden="true" />
+      <p className="horizon-balance-hero-eyebrow">{across.toUpperCase()}</p>
+      <div className="horizon-balance-hero-amount-row">
+        <span
+          className={`horizon-balance-hero-amount amount-mono horizon-balance-hero-amount-${tone}`}
+          data-testid="horizon-hero-amount"
+        >
+          {amount}
+        </span>
+        {caption ? <span className="horizon-balance-hero-caption">{caption}</span> : null}
+      </div>
+      {getAmount != null && payAmount != null ? (
+        <div className="horizon-balance-hero-pills">
+          <span className="horizon-balance-hero-pill" data-testid="horizon-hero-get">
+            ↓ Get {getAmount}
+          </span>
+          <span className="horizon-balance-hero-pill" data-testid="horizon-hero-pay">
+            ↑ Pay {payAmount}
+          </span>
+        </div>
+      ) : null}
+    </button>
+  );
+}
+
+export type HorizonQuickActionItem = {
+  key: string;
+  label: string;
+  tone: 'sky' | 'peach' | 'mint' | 'lilac';
+  onClick: () => void;
+};
+
+/** Flutter HorizonQuickActions — New trip, Join code, Quick add, Settle. */
+export function HorizonQuickActions({ actions }: { actions: HorizonQuickActionItem[] }) {
+  return (
+    <div className="horizon-quick-actions" data-testid="horizon-quick-actions" role="group" aria-label="Quick actions">
+      {actions.map((a) => (
+        <button
+          key={a.key}
+          type="button"
+          className={`horizon-quick-action horizon-quick-action-${a.tone}`}
+          onClick={a.onClick}
+        >
+          <span className="horizon-quick-action-icon" aria-hidden="true">
+            {a.key === 'new' ? '+' : a.key === 'join' ? '#' : a.key === 'quick-add' ? '⚡' : '⚖'}
+          </span>
+          <span className="horizon-quick-action-label">{a.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Flutter empty home — soft tile + Where to first? */
+export function HorizonEmptyHome({
+  onStartTrip,
+  onJoin,
+  onDemo,
+}: {
+  onStartTrip: () => void;
+  onJoin: () => void;
+  onDemo?: () => void;
+}) {
+  return (
+    <div className="horizon-empty-home" data-testid="horizon-empty">
+      <div className="horizon-empty-tile" aria-hidden="true">
+        <span className="horizon-empty-tile-icon">✈</span>
+      </div>
+      <h2 className="horizon-empty-title">Where to first?</h2>
+      <p className="horizon-empty-body">Start a trip or join one with a code from your group.</p>
+      <button type="button" className="horizon-empty-primary" onClick={onStartTrip}>
+        Start a trip
+      </button>
+      <button type="button" className="horizon-empty-secondary" onClick={onJoin}>
+        Join with code
+      </button>
+      {onDemo ? (
+        <button type="button" className="horizon-empty-demo" onClick={onDemo}>
+          or try a demo trip
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+/** Build nets list from byCurrency (skip near-zero). */
+export function netsFromByCurrency(byCurrency: Record<string, number>): HorizonNet[] {
+  return Object.entries(byCurrency)
+    .filter(([, net]) => Math.abs(net) >= 0.01)
+    .map(([currency, net]) => ({ currency, net }));
+}

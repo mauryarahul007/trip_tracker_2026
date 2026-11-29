@@ -10,6 +10,11 @@ export interface CrossTripBalances {
   // one number: FX rates drift, and a wrong blended total is worse than no
   // total for a money screen.
   byCurrency: Record<string, number>;
+  // Sum of positive trip nets / absolute negative trip nets per currency
+  // (Flutter tripNetPositions → Horizon Get/Pay pills). Same currency only
+  // for display; never blended across FX.
+  getByCurrency: Record<string, number>;
+  payByCurrency: Record<string, number>;
   // Trip-wide settled state (no transfers needed among any member), keyed
   // by trip id. Not user-specific -- matches the "Settled" state shown in
   // the trip's own detail view.
@@ -57,6 +62,8 @@ export function sumTripSpending(server: SpendRow[], local: SpendRow[]): Record<s
 export function useCrossTripBalances(trips: Trip[], userId: string | null): CrossTripBalances {
   const [result, setResult] = useState<CrossTripBalances>(() => ({
     byCurrency: {},
+    getByCurrency: {},
+    payByCurrency: {},
     settledTripIds: {},
     tripSpending: getLocalSpending(),
   }));
@@ -64,8 +71,9 @@ export function useCrossTripBalances(trips: Trip[], userId: string | null): Cros
 
   useEffect(() => {
     const localSpending = getLocalSpending();
+    const empty = { byCurrency: {}, getByCurrency: {}, payByCurrency: {}, settledTripIds: {}, tripSpending: localSpending };
     if (!userId || trips.length === 0 || !navigator.onLine) {
-      setResult({ byCurrency: {}, settledTripIds: {}, tripSpending: localSpending });
+      setResult(empty);
       return;
     }
     let cancelled = false;
@@ -75,6 +83,8 @@ export function useCrossTripBalances(trips: Trip[], userId: string | null): Cros
         if (cancelled) return;
         const { members: curMembers, groups: curGroups } = useTripStore.getState();
         const byCurrency: Record<string, number> = {};
+        const getByCurrency: Record<string, number> = {};
+        const payByCurrency: Record<string, number> = {};
         const settledTripIds: Record<string, boolean> = {};
         const tripSpending = sumTripSpending(allExpenses, useTripStore.getState().expenses || []);
 
@@ -87,11 +97,17 @@ export function useCrossTripBalances(trips: Trip[], userId: string | null): Cros
           if (!myMemberId) return;
           const mine = tripBalances.find((b) => b.memberId === myMemberId)?.balance ?? 0;
           if (Math.abs(mine) < 0.01) return;
-          byCurrency[trip.baseCurrency] = Number(((byCurrency[trip.baseCurrency] || 0) + mine).toFixed(2));
+          const cur = trip.baseCurrency;
+          byCurrency[cur] = Number(((byCurrency[cur] || 0) + mine).toFixed(2));
+          if (mine > 0) {
+            getByCurrency[cur] = Number(((getByCurrency[cur] || 0) + mine).toFixed(2));
+          } else {
+            payByCurrency[cur] = Number(((payByCurrency[cur] || 0) + -mine).toFixed(2));
+          }
         });
-        setResult({ byCurrency, settledTripIds, tripSpending });
+        setResult({ byCurrency, getByCurrency, payByCurrency, settledTripIds, tripSpending });
       })
-      .catch(() => { if (!cancelled) setResult({ byCurrency: {}, settledTripIds: {}, tripSpending: localSpending }); });
+      .catch(() => { if (!cancelled) setResult(empty); });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- members/groups read fresh via getState() at resolve time, not tracked as deps
   }, [tripIdsKey, userId]);

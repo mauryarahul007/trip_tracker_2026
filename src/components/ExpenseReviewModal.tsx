@@ -3,9 +3,11 @@ import type { Category, Expense, Member, Trip } from '../types';
 import { getReceiptSignedUrl } from '../services/tripApi';
 import { IconEdit, IconTrash, IconCopy, IconAlertCircle, IconClose, IconRefresh, IconCheck } from './Icons';
 import { getCurrencySymbol, formatMoneyNumber } from '../utils/currency';
+import { convertCurrency } from '../utils/currencyConverter';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { isRefund } from '../utils/refunds';
 import { SettingsToggleRow } from './common/SettingsSwitch';
+import { useTripStore } from '../store/tripStore';
 
 
 type Props = {
@@ -42,6 +44,8 @@ export function ExpenseReviewModal({ expense, members, categories, trip, canMana
   const refundAmount = Number(refundText);
   const refundValid = refundAmount > 0 && refundAmount <= refundable + 0.001;
   const currencySymbol = getCurrencySymbol(trip?.baseCurrency || '');
+  const isFeatureEnabled = useTripStore((s) => s.isFeatureEnabled);
+  const fxEnabled = isFeatureEnabled('enableCurrencyFx', { tripId: trip?.id });
   const [receiptUrl, setReceiptUrl] = useState<string | null>(null);
   const [thermalContrast, setThermalContrast] = useState(false);
   const [zoomReceipt, setZoomReceipt] = useState(false);
@@ -293,22 +297,58 @@ export function ExpenseReviewModal({ expense, members, categories, trip, canMana
           </div>
         )}
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          {/* Main amount display */}
-          <div style={{
-            background: 'rgba(47, 111, 237, 0.05)',
-            border: '1.5px dashed rgba(47, 111, 237, 0.25)',
-            borderRadius: 'var(--border-radius-md)',
-            padding: '16px',
-            textAlign: 'center'
-          }}>
-            <span style={{ fontSize: '13px', color: 'var(--text-secondary)', display: 'block', marginBottom: '4px' }}>
-              Total Expense
-            </span>
-            <span className="money" style={{ fontSize: '30px', fontWeight: '700', color: 'var(--primary-accent)' }}>
-              {currencySymbol} {formatMoneyNumber(expense.amount, currencySymbol)}
-            </span>
-          </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          {(() => {
+            const myShare =
+              myMemberId && typeof expense.resolvedShares[myMemberId] === 'number'
+                ? expense.resolvedShares[myMemberId]
+                : null;
+            const showMyShare =
+              typeof myShare === 'number' && Math.abs(myShare - expense.amount) > 0.01;
+            const base = trip?.baseCurrency || expense.currency;
+            const isForeign =
+              Boolean(expense.currency) &&
+              Boolean(base) &&
+              expense.currency.trim().toUpperCase() !== base.trim().toUpperCase();
+            const foreign = isForeign && fxEnabled
+              ? convertCurrency(
+                  expense.amount,
+                  base,
+                  expense.currency,
+                  trip?.fxConfig?.customRates,
+                )
+              : null;
+            return (
+              <div className="expense-review-hero">
+                {showMyShare ? (
+                  <>
+                    <span className="expense-review-hero-label">Your share</span>
+                    <span className="expense-review-hero-amount money amount-mono">
+                      {currencySymbol}{formatMoneyNumber(myShare as number, currencySymbol)}
+                    </span>
+                    <span className="expense-review-hero-sub">
+                      of {currencySymbol}{formatMoneyNumber(expense.amount, currencySymbol)} total
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="expense-review-hero-label">Total</span>
+                    <span className="expense-review-hero-amount money amount-mono">
+                      {currencySymbol}{formatMoneyNumber(expense.amount, currencySymbol)}
+                    </span>
+                  </>
+                )}
+                {foreign ? (
+                  <span className="expense-review-fx">
+                    ≈ {getCurrencySymbol(expense.currency)}
+                    {formatMoneyNumber(foreign.convertedAmount, getCurrencySymbol(expense.currency))}
+                    {' · '}
+                    1 {base} ≈ {foreign.rate.toFixed(4)} {expense.currency}
+                  </span>
+                ) : null}
+              </div>
+            );
+          })()}
 
           {/* Basic metadata */}
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '12px', fontSize: '14px' }}>

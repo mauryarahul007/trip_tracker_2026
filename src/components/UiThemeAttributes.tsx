@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useTripStore } from '../store/tripStore';
+import { applyReduceMotionAttr } from '../utils/reduceMotionPref';
 
 /**
  * Keeps :root data-calm-ui / data-horizon-ui in sync for every route
@@ -25,6 +26,10 @@ export function UiThemeAttributes() {
     else root.removeAttribute('data-horizon-ui');
     return () => root.removeAttribute('data-horizon-ui');
   }, [isHorizonUi]);
+
+  useEffect(() => {
+    applyReduceMotionAttr();
+  }, []);
 
   return null;
 }

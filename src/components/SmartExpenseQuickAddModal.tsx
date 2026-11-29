@@ -7,11 +7,12 @@ import {
   type SpeechRecognitionController,
 } from '../utils/speechRecognition';
 import { triggerHaptic } from '../utils/haptics';
-import { formatAmount } from '../utils/currency';
+import { formatAmount, getCurrencySymbol } from '../utils/currency';
 import { CategoryIcon } from './CategoryIcon';
 import { useEscapeKey } from '../utils/useEscapeKey';
 import { useHistoryBack } from '../utils/useHistoryBack';
 import { detectDuplicateExpense } from '../utils/duplicateExpenseDetector';
+import { useTripStore } from '../store/tripStore';
 
 interface Props {
   isOpen: boolean;
@@ -22,6 +23,8 @@ interface Props {
   visibleMembers: Member[];
   currentMemberId?: string | null;
   baseCurrency: string;
+  tripName?: string;
+  tripId?: string | null;
   onSaveQuickExpense: (expense: {
     title: string;
     amount: number;
@@ -51,9 +54,12 @@ export function SmartExpenseQuickAddModal({
   visibleMembers,
   currentMemberId = null,
   baseCurrency,
+  tripName,
+  tripId = null,
   onSaveQuickExpense,
   onOpenFullFormWithTemplate,
 }: Props) {
+  const isHorizonUi = useTripStore((s) => s.isFeatureEnabled('enableHorizonUi', { tripId: tripId || undefined }));
   const [inputText, setInputText] = useState('');
   const [isRecording, setIsRecording] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(false);
@@ -334,6 +340,158 @@ export function SmartExpenseQuickAddModal({
   };
 
   if (!isOpen) return null;
+
+  if (isHorizonUi) {
+    const payerName = selectedPayer
+      ? selectedPayer.id === currentMemberId
+        ? 'You paid'
+        : `${selectedPayer.name} paid`
+      : 'Who paid?';
+    const splitCount = parsed?.splitMemberIds?.length || visibleMembers.length || 0;
+    const previewSub = [payerName, `Equal · ${splitCount}`, 'Today'].join(' · ');
+    const saveLabel =
+      tripName && tripName.trim()
+        ? `Add to ${tripName}`
+        : parsed?.amount
+          ? `Save · ${parsed.title}`
+          : 'Save';
+
+    return (
+      <div className="modal-overlay" onClick={onClose}>
+        <div
+          className="horizon-quick-add"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="quick-add-title"
+          data-testid="horizon-quick-add"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, gap: 8 }}>
+            <h3 id="quick-add-title" className="horizon-quick-add-title">
+              Quick add
+            </h3>
+            <button
+              type="button"
+              className="secondary-btn"
+              style={{ padding: '6px 10px', fontSize: 13, borderRadius: 8, fontWeight: 600 }}
+              onClick={() => {
+                cancelAutoSaveCountdown();
+                triggerHaptic('light');
+                onClose();
+              }}
+              aria-label="Close"
+            >
+              ✕
+            </button>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
+            <label className="horizon-quick-add-field">
+              <span className="horizon-quick-add-label">Type it like a message</span>
+              <input
+                ref={inputRef}
+                type="text"
+                data-testid="quick-add-text"
+                className="horizon-quick-add-input"
+                placeholder='e.g. "lunch 2400" or "500 coffee"'
+                value={inputText}
+                onChange={(e) => {
+                  cancelAutoSaveCountdown();
+                  setInputText(e.target.value);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && parsed?.amount) {
+                    e.preventDefault();
+                    handle1TapSave();
+                  }
+                }}
+              />
+            </label>
+            {speechSupported && (
+              <button
+                type="button"
+                className="hit-area"
+                data-testid="quick-add-mic"
+                onClick={toggleRecording}
+                aria-label={isRecording ? 'Stop listening' : 'Start voice recording'}
+                style={{
+                  width: 44,
+                  height: 44,
+                  borderRadius: 12,
+                  border: 'none',
+                  background: isRecording ? 'rgba(239, 68, 68, 0.15)' : 'var(--horizon-primary-light, rgba(47, 111, 237, 0.12))',
+                  color: isRecording ? 'var(--color-danger)' : 'var(--primary-accent)',
+                  cursor: 'pointer',
+                  flexShrink: 0,
+                }}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                  <line x1="12" y1="19" x2="12" y2="22" />
+                </svg>
+              </button>
+            )}
+          </div>
+
+          {isRecording && (
+            <p data-testid="quick-add-listening" style={{ margin: '10px 0 0', fontSize: 13, color: 'var(--text-secondary)', fontStyle: 'italic' }}>
+              Listening… say &ldquo;500 lunch at the dhaba&rdquo;
+            </p>
+          )}
+
+          {parsed?.amount ? (
+            <div className="horizon-quick-add-preview" data-testid="quick-add-preview">
+              <div className="horizon-quick-add-preview-icon">
+                <CategoryIcon categoryId={parsed.categoryId || ''} size={20} />
+              </div>
+              <div className="horizon-quick-add-preview-copy">
+                <p className="horizon-quick-add-preview-title" data-testid="quick-add-preview-title">
+                  {parsed.title || 'Expense'}
+                </p>
+                <p className="horizon-quick-add-preview-sub" data-testid="quick-add-preview-sub">
+                  {previewSub}
+                </p>
+              </div>
+              <span className="horizon-quick-add-preview-amount amount-mono" data-testid="quick-add-preview-amount">
+                {formatAmount(
+                  parsed.amount,
+                  getCurrencySymbol(parsed.currency || baseCurrency),
+                )}
+              </span>
+            </div>
+          ) : null}
+
+          {errorMessage && (
+            <div style={{ color: 'var(--color-danger)', fontSize: 12, marginTop: 10 }} data-testid="quick-add-error">
+              {errorMessage}
+            </div>
+          )}
+
+          <button
+            type="button"
+            className="horizon-quick-add-save"
+            data-testid="quick-add-save"
+            disabled={!parsed?.amount || isSubmitting}
+            onClick={handle1TapSave}
+          >
+            {isSubmitting ? 'Saving…' : saveLabel}
+          </button>
+
+          {onOpenFullFormWithTemplate && parsed?.amount ? (
+            <button
+              type="button"
+              className="secondary-btn"
+              style={{ width: '100%', marginTop: 8, padding: '10px 14px', fontSize: 13 }}
+              onClick={handleCustomizeInFullForm}
+            >
+              Customize…
+            </button>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="modal-overlay" onClick={onClose}>

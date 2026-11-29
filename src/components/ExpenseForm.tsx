@@ -35,6 +35,7 @@ import { getPredictiveQuickChips } from '../utils/predictiveExpenses';
 import { getLatestNonSettlementExpense } from '../utils/lastExpense';
 import { loadDefaultSplit, saveDefaultSplit } from '../utils/defaultSplit';
 import { evaluateMathExpression } from '../utils/mathExpression';
+import { HorizonAmountFirst, HorizonSplitPanel } from './HorizonAmountFirst';
 
 
 const getTodayDateString = () => {
@@ -154,6 +155,9 @@ export function ExpenseForm({
   const [splitMode, setSplitMode] = useState<SplitMode>(
     (editingExpense?.splitMode as SplitMode) || initialTemplate?.splitMode || 'equal'
   );
+  const [horizonDetails, setHorizonDetails] = useState(false);
+  const [showHorizonSplit, setShowHorizonSplit] = useState(false);
+  const [horizonPick, setHorizonPick] = useState<'category' | 'payer' | null>(null);
   
   const [selectedSplitMembers, setSelectedSplitMembers] = useState<Record<string, boolean>>(() => {
     const initialSplit: Record<string, boolean> = {};
@@ -312,6 +316,10 @@ export function ExpenseForm({
   useEscapeKey(showCurrencyPicker, () => setShowCurrencyPicker(false));
   useHistoryBack(showQuickFill, () => setShowQuickFill(false));
   useEscapeKey(showQuickFill, () => setShowQuickFill(false));
+  useHistoryBack(showHorizonSplit, () => setShowHorizonSplit(false));
+  useEscapeKey(showHorizonSplit, () => setShowHorizonSplit(false));
+  useHistoryBack(!!horizonPick, () => setHorizonPick(null));
+  useEscapeKey(!!horizonPick, () => setHorizonPick(null));
 
   // Duplicate warning interactives state
   const [ignoredDuplicateId, setIgnoredDuplicateId] = useState<string | null>(null);
@@ -493,6 +501,7 @@ export function ExpenseForm({
   const enableVoiceInput = isFeatureEnabled('enableVoiceInput');
   const enableCurrencyFx = isFeatureEnabled('enableCurrencyFx', { tripId: trip?.id });
   const enableAutoCurrencyDetection = isFeatureEnabled('enableAutoCurrencyDetection', { tripId: trip?.id });
+  const isHorizonUi = isFeatureEnabled('enableHorizonUi', { tripId: trip?.id });
 
   // Duplicate expense detection
   const expenses = useTripStore((s) => s.expenses);
@@ -616,7 +625,7 @@ export function ExpenseForm({
     };
   }, [editingExpense, enableAutoCurrencyDetection, location, detectedCurrency]);
 
-  const sheetRef = useRef<HTMLFormElement>(null);
+  const sheetRef = useRef<HTMLElement>(null);
   const amountInputRef = useRef<HTMLInputElement>(null);
 
   useFocusTrap(sheetRef, true, true, onCancel);
@@ -1339,6 +1348,247 @@ export function ExpenseForm({
     location ? 'Place' : null,
     receiptImage ? 'Receipt' : null,
   ].filter(Boolean).join(' · ');
+
+  const useHorizonAdd = isHorizonUi && !editingExpense && !horizonDetails;
+  if (useHorizonAdd) {
+    const sym = getCurrencySymbol(selectedCurrency);
+    const equalShare =
+      splitMode === 'equal' && numericAmount > 0 && splitSelectedIds.length > 0
+        ? numericAmount / splitSelectedIds.length
+        : null;
+    const saveLabel =
+      equalShare != null && splitSelectedIds.length > 1
+        ? `Save · ${sym}${formatMoneyNumber(equalShare, selectedCurrency)} each`
+        : 'Save';
+    const catName = categories.find((c) => c.id === category)?.name || 'Category';
+    const payerMember = visibleMembers.find((m) => m.id === payer);
+    const payerLabel =
+      payerMode === 'multiple'
+        ? 'Multiple payers'
+        : !payerMember
+          ? 'Who paid?'
+          : payerMember.id === currentMemberId
+            ? 'You paid'
+            : `${payerMember.name} paid`;
+    const splitChip =
+      splitMode === 'equal'
+        ? `Equal · ${splitSelectedIds.length}`
+        : splitMode === 'custom'
+          ? `Shares · ${splitSelectedIds.length}`
+          : splitMode === 'exact'
+            ? `Exact · ${splitSelectedIds.length}`
+            : splitMode === 'percentage'
+              ? `% · ${splitSelectedIds.length}`
+              : 'Split';
+    const subLine = currencyConversion
+      ? `≈ ${getCurrencySymbol(baseCurrency)}${formatMoneyNumber(currencyConversion.convertedAmount, baseCurrency)} · ${baseCurrency}`
+      : null;
+
+    const handleHorizonKey = (k: string) => {
+      triggerHaptic('light');
+      setAmount((prev) => {
+        if (k === 'back') return prev.slice(0, -1);
+        if (k === '.') {
+          if (prev.includes('.')) return prev;
+          return prev === '' ? '0.' : `${prev}.`;
+        }
+        if (prev.includes('.') && (prev.split('.')[1]?.length ?? 0) >= 2) return prev;
+        return prev === '0' ? k : `${prev}${k}`;
+      });
+      if (formError) setFormError('');
+    };
+
+    const horizonModes = [
+      { id: 'equal', label: 'Equal' },
+      ...((enableAdvancedSplits || splitMode === 'custom' || splitMode === 'exact' || splitMode === 'percentage')
+        ? [
+            { id: 'custom', label: 'Shares' },
+            { id: 'exact', label: 'Exact' },
+            { id: 'percentage', label: '%' },
+          ]
+        : []),
+    ];
+    let splitWarning: string | null = null;
+    if ((splitMode === 'exact' || splitMode === 'percentage') && !splitConfigMatches) {
+      const target = splitConfigTarget ?? 0;
+      const gap = Math.abs(target - splitConfigSum);
+      const gapText =
+        splitMode === 'percentage'
+          ? `${gap.toFixed(gap % 1 === 0 ? 0 : 1)}%`
+          : `${sym}${formatMoneyNumber(gap, selectedCurrency)}`;
+      splitWarning = target >= splitConfigSum ? `${gapText} left to assign` : `${gapText} over assigned`;
+    }
+    const amountShown =
+      numericAmount > 0 ? `${sym}${formatMoneyNumber(numericAmount, selectedCurrency)}` : '';
+    const splitTitle = amountShown ? `Split ${amountShown}` : 'Split between';
+    const needsSplitInput = splitMode === 'custom' || splitMode === 'exact' || splitMode === 'percentage';
+
+    return (
+      <div className="modal-backdrop" onClick={isFormEmpty ? onCancel : undefined}>
+        <div
+          ref={sheetRef}
+          tabIndex={-1}
+          className="modal-sheet expense-form-sheet horizon-expense-sheet"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="expense-form-title"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div style={{ position: 'absolute', left: '-9999px', opacity: 0, pointerEvents: 'none', height: 0, overflow: 'hidden' }} aria-hidden="true">
+            <input
+              type="text"
+              name="expense_vendor_code_security"
+              tabIndex={-1}
+              autoComplete="off"
+              value={honeypotVal}
+              onChange={(e) => setHoneypotVal(e.target.value)}
+            />
+          </div>
+          {showHorizonSplit ? (
+            <HorizonSplitPanel
+              title={splitTitle}
+              modes={horizonModes}
+              mode={splitMode === 'itemized' ? 'equal' : splitMode}
+              onMode={(id) => {
+                triggerHaptic('light');
+                setSplitMode(id as SplitMode);
+              }}
+              members={visibleMembers.map((m) => ({
+                id: m.id,
+                name: m.id === currentMemberId ? 'You' : m.name,
+                selected: !!selectedSplitMembers[m.id],
+                shareLabel: equalShare != null ? `${sym}${formatMoneyNumber(equalShare, selectedCurrency)}` : null,
+                configValue: splitConfig[m.id] || '',
+              }))}
+              onToggle={(id) => {
+                triggerHaptic('light');
+                setSelectedSplitMembers((prev) => ({ ...prev, [id]: !prev[id] }));
+              }}
+              onConfig={(id, value) => {
+                setSplitConfig((prev) => ({ ...prev, [id]: value }));
+              }}
+              warning={splitWarning}
+              canFinish={splitSelectedIds.length > 0 && !splitWarning}
+              needsInput={needsSplitInput}
+              onReset={applyPresetEqualAll}
+              onFinish={() => setShowHorizonSplit(false)}
+              onBack={() => setShowHorizonSplit(false)}
+            />
+          ) : (
+            <HorizonAmountFirst
+              symbol={sym}
+              amountText={amount}
+              title={title}
+              onTitleChange={(v) => {
+                setTitle(v);
+                if (formError) setFormError('');
+              }}
+              chips={[
+                {
+                  key: 'horizon-chip-category',
+                  label: catName,
+                  onClick: () => {
+                    triggerHaptic('light');
+                    setHorizonPick('category');
+                  },
+                },
+                {
+                  key: 'horizon-chip-payer',
+                  label: payerLabel,
+                  onClick: () => {
+                    triggerHaptic('light');
+                    if (payerMode === 'multiple') setHorizonDetails(true);
+                    else setHorizonPick('payer');
+                  },
+                },
+                {
+                  key: 'horizon-chip-split',
+                  label: splitChip,
+                  onClick: () => {
+                    triggerHaptic('light');
+                    if (splitMode === 'itemized') setHorizonDetails(true);
+                    else setShowHorizonSplit(true);
+                  },
+                },
+                ...(enableReceiptUpload
+                  ? [
+                      {
+                        key: 'horizon-chip-receipt',
+                        label: receiptImage ? 'Receipt attached' : 'Receipt',
+                        onClick: () => {
+                          triggerHaptic('light');
+                          setHorizonDetails(true);
+                        },
+                      },
+                    ]
+                  : []),
+              ]}
+              onKey={handleHorizonKey}
+              saveLabel={saveLabel}
+              onSave={() => {
+                void handleSubmitLocal({ preventDefault() {} } as React.FormEvent);
+              }}
+              onMore={() => {
+                triggerHaptic('light');
+                setHorizonDetails(true);
+              }}
+              onCancel={onCancel}
+              subLine={subLine}
+              error={formError || null}
+              saving={isSubmitting}
+            />
+          )}
+          {horizonPick ? (
+            <div className="horizon-pick-sheet" role="dialog" aria-modal="true">
+              <div className="horizon-pick-sheet-scrim" onClick={() => setHorizonPick(null)} />
+              <div className="horizon-pick-sheet-panel">
+                <h3 className="horizon-pick-sheet-title">
+                  {horizonPick === 'category' ? 'Pick a category' : 'Who paid?'}
+                </h3>
+                <ul className="horizon-pick-sheet-list">
+                  {horizonPick === 'category'
+                    ? orderedPickerCategories.map((c) => (
+                        <li key={c.id}>
+                          <button
+                            type="button"
+                            className={`horizon-pick-sheet-item${c.id === category ? ' selected' : ''}`}
+                            onClick={() => {
+                              triggerHaptic('light');
+                              setCategory(c.id);
+                              setHorizonPick(null);
+                            }}
+                          >
+                            <CategoryIcon categoryId={c.id} size={18} />
+                            <span>{c.name}</span>
+                            {c.id === category ? <IconCheck size={16} /> : null}
+                          </button>
+                        </li>
+                      ))
+                    : visibleMembers.map((m) => (
+                        <li key={m.id}>
+                          <button
+                            type="button"
+                            className={`horizon-pick-sheet-item${m.id === payer ? ' selected' : ''}`}
+                            data-testid={`horizon-payer-${m.id}`}
+                            onClick={() => {
+                              triggerHaptic('light');
+                              setPayer(m.id);
+                              setHorizonPick(null);
+                            }}
+                          >
+                            <span>{m.id === currentMemberId ? 'You' : m.name}</span>
+                            {m.id === payer ? <IconCheck size={16} /> : null}
+                          </button>
+                        </li>
+                      ))}
+                </ul>
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="modal-backdrop" onClick={isFormEmpty ? onCancel : undefined}>

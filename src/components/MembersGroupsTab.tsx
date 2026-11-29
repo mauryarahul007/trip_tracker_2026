@@ -58,6 +58,7 @@ type Props = {
   lastSeenByUserId?: Record<string, string>;
   tripClosed?: boolean;
   tripArchived?: boolean;
+  onInvite?: () => void;
 };
 
 export function MembersGroupsTab({
@@ -87,13 +88,38 @@ export function MembersGroupsTab({
   lastSeenByUserId,
   tripClosed,
   tripArchived,
+  onInvite,
 }: Props) {
   const showLastSeen = useTripStore((s) => s.isFeatureEnabled('enableMemberLastSeen'));
   // enableMemberMoneyRow: a Remind button beside anyone (other than you) who
   // owes money, sharing a ready-made nudge through the phone's share sheet.
   const showMemberRemind = useTripStore((s) => s.isFeatureEnabled('enableMemberMoneyRow'));
+  const isHorizonUi = useTripStore((s) => s.isFeatureEnabled('enableHorizonUi', { tripId: s.activeTripId || undefined }));
+  const [horizonGroups, setHorizonGroups] = React.useState(false);
   const activeTrip = useTripStore((s) => s.trips.find((t) => t.id === s.activeTripId));
+  const tripExpenses = useTripStore((s) => s.expenses.filter((e) => e.tripId === s.activeTripId));
   const tripName = activeTrip?.name;
+  const myMemberId = React.useMemo(() => {
+    if (!currentUserId) return null;
+    return visibleMembers.find((m) => m.linkedUserId === currentUserId)?.id ?? null;
+  }, [visibleMembers, currentUserId]);
+  const paidByMember = React.useMemo(() => {
+    const paid: Record<string, number> = {};
+    const base = activeTrip?.baseCurrency;
+    for (const e of tripExpenses) {
+      if (e.isSettlement) continue;
+      if (base && e.currency && e.currency !== base) continue;
+      const shares = e.paidByShares;
+      if (shares && Object.keys(shares).length > 0) {
+        Object.entries(shares).forEach(([id, v]) => {
+          paid[id] = (paid[id] ?? 0) + v;
+        });
+      } else if (e.paidBy) {
+        paid[e.paidBy] = (paid[e.paidBy] ?? 0) + e.amount;
+      }
+    }
+    return paid;
+  }, [tripExpenses, activeTrip?.baseCurrency]);
   const isTripClosedOrArchived = Boolean(
     (tripClosed !== undefined ? tripClosed : activeTrip?.closed) ||
     (tripArchived !== undefined ? tripArchived : activeTrip?.archived)
@@ -722,6 +748,7 @@ export function MembersGroupsTab({
         </div>
       )}
       {/* 1. Add Members Section */}
+      {!isHorizonUi && (
       <div className="member-section-head">
         <h3 className="member-section-title">Trip Members</h3>
         {!showAddForm && (
@@ -745,6 +772,32 @@ export function MembersGroupsTab({
           </button>
         )}
       </div>
+      )}
+      {isHorizonUi && (
+        <div className="horizon-people-chrome" data-testid="tab-members">
+          <div className="horizon-people-segment" role="tablist" aria-label="People" data-testid="people-segment">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!horizonGroups}
+              className={`horizon-people-seg${horizonGroups ? '' : ' active'}`}
+              onClick={() => { triggerHaptic('light'); setHorizonGroups(false); }}
+            >
+              Members · {visibleMembers.length}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={horizonGroups}
+              className={`horizon-people-seg${horizonGroups ? ' active' : ''}`}
+              data-testid="people-groups"
+              onClick={() => { triggerHaptic('light'); setHorizonGroups(true); }}
+            >
+              Groups · {visibleTripGroups.length}
+            </button>
+          </div>
+        </div>
+      )}
 
       {isAdmin && showAddForm && createPortal(
         // Portal to <body> -- this tab's content lives inside .tab-pane,
@@ -1075,8 +1128,159 @@ export function MembersGroupsTab({
         document.body
       )}
 
+      {/* Members list — Horizon People density */}
+      {isHorizonUi && !horizonGroups && (
+        <div className="horizon-people-pane">
+          {visibleMembers.length === 0 ? (
+            <QuietStatus
+              sentence="No one is on this trip yet."
+              actionLabel={isAdmin && !isTripClosedOrArchived ? 'Add a person' : undefined}
+              onAction={isAdmin && !isTripClosedOrArchived ? () => setShowAddForm(true) : undefined}
+            />
+          ) : (
+            <ul className="horizon-people-card">
+              {visibleMembers.map((member) => {
+                const balance = balances.find((b) => b.memberId === member.id)?.balance ?? 0;
+                const settled = Math.abs(balance) < 0.005;
+                const paid = paidByMember[member.id] ?? 0;
+                const effectiveRole = memberRoles?.[member.id] || (isMemberAdmin(member) ? 'organizer' : 'contributor');
+                const roleLabel = effectiveRole === 'organizer' ? 'Organizer' : effectiveRole === 'viewer' ? 'Viewer' : 'Contributor';
+                const sub = [
+                  roleLabel,
+                  paid >= 0.005 ? `paid ${formatAmount(paid, currencySymbol)}` : null,
+                ].filter(Boolean).join(' · ');
+                const netLabel = settled
+                  ? 'settled'
+                  : `${balance > 0 ? '+' : '−'}${formatAmount(Math.abs(balance), currencySymbol)}`;
+                return (
+                  <li key={member.id} className="horizon-people-row" data-testid={`member-${member.id}`}>
+                    {member.avatarUrl ? (
+                      <img src={member.avatarUrl} alt="" className="horizon-people-avatar" loading="lazy" decoding="async" />
+                    ) : (
+                      <span className="horizon-people-avatar" style={{ background: avatarColorForName(member.name) }}>
+                        {initial(member.name)}
+                      </span>
+                    )}
+                    <div className="horizon-people-copy">
+                      <span className="horizon-people-name">
+                        {member.id === myMemberId ? 'You' : member.name}
+                      </span>
+                      <span className="horizon-people-sub">{sub}</span>
+                    </div>
+                    <span
+                      className={`horizon-people-net amount-mono${settled ? ' is-settled' : balance > 0 ? ' is-owed' : ' is-owe'}`}
+                      data-testid={`member-balance-${member.id}`}
+                    >
+                      {netLabel}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {isAdmin && !isTripClosedOrArchived && (
+            <button
+              type="button"
+              className="horizon-people-action"
+              data-testid="member-add"
+              onClick={() => { triggerHaptic('light'); setShowAddForm(true); }}
+            >
+              Add a person
+            </button>
+          )}
+          {onInvite && (
+            <button
+              type="button"
+              className="horizon-people-action"
+              data-testid="member-invite"
+              onClick={() => { triggerHaptic('light'); onInvite(); }}
+            >
+              Invite with link
+            </button>
+          )}
+          {archivedMembers.length > 0 && (
+            <>
+              <h4 className="horizon-people-archived-title">Archived</h4>
+              <ul className="horizon-people-card">
+                {archivedMembers.map((member) => (
+                  <li key={member.id} className="horizon-people-row is-archived">
+                    <span className="horizon-people-avatar" style={{ background: avatarColorForName(member.name) }}>
+                      {initial(member.name)}
+                    </span>
+                    <div className="horizon-people-copy">
+                      <span className="horizon-people-name">{member.name}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      )}
+
+      {isHorizonUi && horizonGroups && (
+        <div className="horizon-people-pane">
+          {visibleTripGroups.length === 0 ? (
+            <QuietStatus sentence="No groups yet." />
+          ) : (
+            <ul className="horizon-people-card">
+              {visibleTripGroups.map((grp) => (
+                <li key={grp.id} className="horizon-people-row" data-testid={`group-${grp.id}`}>
+                  <span className="horizon-people-avatar horizon-group-avatar" aria-hidden="true">👥</span>
+                  <div className="horizon-people-copy">
+                    <span className="horizon-people-name">{grp.name}</span>
+                    <span className="horizon-people-sub">{grp.memberIds.length} members</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          {isAdmin && showAddGroup ? (
+            <form className="glass-card fade-in" onSubmit={handleCreateGroupLocal} style={{ marginBottom: 16, marginTop: 12 }}>
+              <h4 style={{ marginBottom: 14, fontSize: 15 }}>{editingGroup ? 'Edit Group' : 'New Group'}</h4>
+              <div className="form-group">
+                <label className="form-label" htmlFor="horizon-group-name">Group Name</label>
+                <input
+                  id="horizon-group-name"
+                  type="text"
+                  required
+                  className="input-field"
+                  placeholder="e.g. Couple A & B or Family"
+                  value={newGroupName}
+                  onChange={(e) => {
+                    setNewGroupName(e.target.value);
+                    setIsGroupNameAuto(false);
+                  }}
+                />
+              </div>
+              <div style={{ display: 'flex', gap: 12 }}>
+                <button type="submit" className="gradient-btn" style={{ flex: 1 }}>Save</button>
+                <button type="button" className="secondary-btn" style={{ flex: 1 }} onClick={() => setShowAddGroup(false)}>Cancel</button>
+              </div>
+            </form>
+          ) : (
+            isAdmin && !isTripClosedOrArchived && visibleMembers.length > 0 && (
+              <button
+                type="button"
+                className="horizon-people-action"
+                data-testid="member-group-add"
+                onClick={() => {
+                  triggerHaptic('light');
+                  const all: Record<string, boolean> = {};
+                  visibleMembers.forEach((m) => { all[m.id] = true; });
+                  setSelectedGroupMembers(all);
+                  setShowAddGroup(true);
+                }}
+              >
+                Add group
+              </button>
+            )
+          )}
+        </div>
+      )}
+
       {/* Members list */}
-      {activeTripMembers.length === 0 ? (
+      {!isHorizonUi && (activeTripMembers.length === 0 ? (
         <QuietStatus
           sentence="No one is on this trip yet."
           actionLabel={isAdmin && !isTripClosedOrArchived ? 'Add a member' : undefined}
@@ -1280,9 +1484,10 @@ export function MembersGroupsTab({
             </div>
           )}
         </div>
-      )}
+      ))}
 
       {/* 2. Group Management Section */}
+      {!isHorizonUi && (<>
       <div className="member-groups-section">
         <div className="member-section-head">
           <h3 className="member-section-title">Groups</h3>
@@ -1430,6 +1635,7 @@ export function MembersGroupsTab({
           </div>
         )}
       </div>
+      </>)}
     </div>
   );
 }

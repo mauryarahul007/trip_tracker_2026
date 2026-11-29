@@ -69,6 +69,11 @@ const VOICE_MAX_MS = 60_000;
 const TYPING_DEBOUNCE_MS = 400;
 const TYPING_CLEAR_MS = 2500;
 const TRIPBOT_RE = /^@tripbot\s+/i;
+const EMPTY_CHAT_SUGGESTIONS = [
+  "Who's free for dinner?",
+  'Cab from airport?',
+  "What's the plan today?",
+];
 
 const EVENT_CARD_KINDS = new Set<TripMessageKind>([
   'expense_added',
@@ -241,6 +246,7 @@ export function TripChatPanel({
   const [expandedStacks, setExpandedStacks] = useState<Set<string>>(() => new Set());
 
   const listRef = useRef<HTMLDivElement>(null);
+  const composerInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const typingChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const typingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -1167,19 +1173,7 @@ export function TripChatPanel({
       : null;
 
   return (
-    <div
-      className="glass-card trip-chat-panel"
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        flex: '1 1 0%',
-        minHeight: 0,
-        height: '100%',
-        overflow: 'hidden',
-        padding: 0,
-        borderRadius: '16px 16px 0 0',
-      }}
-    >
+    <div className="trip-chat-panel">
       <LiveLocationChatBanner tripId={tripId} members={members} onShareMyLocation={onOpenLiveLocationShare} />
 
       {eventCardsEnabled && (
@@ -1245,12 +1239,29 @@ export function TripChatPanel({
             ))}
           </div>
         ) : messages.length === 0 ? (
-          <div style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: '12.5px', padding: '20px' }}>
-            No messages yet. Say hi to the squad 👋
+          <div className="trip-chat-empty">
+            <p className="trip-chat-empty-title">No messages yet</p>
+            <p className="trip-chat-empty-copy">Say hi to your squad.</p>
+            <div className="trip-chat-suggest-chips" role="group" aria-label="Suggested messages">
+              {EMPTY_CHAT_SUGGESTIONS.map((suggestion) => (
+                <button
+                  key={suggestion}
+                  type="button"
+                  className="trip-chat-suggest-chip"
+                  onClick={() => {
+                    setDraft(suggestion);
+                    composerInputRef.current?.focus();
+                  }}
+                >
+                  {suggestion}
+                </button>
+              ))}
+            </div>
           </div>
         ) : renderItems.length === 0 ? (
-          <div style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: '12.5px', padding: '20px' }}>
-            Bills are hidden. Chat is talk-only.
+          <div className="trip-chat-empty">
+            <p className="trip-chat-empty-title">Bills are hidden</p>
+            <p className="trip-chat-empty-copy">Chat is talk-only for now.</p>
           </div>
         ) : (
           renderItems.map((item) => {
@@ -1526,10 +1537,9 @@ export function TripChatPanel({
       )}
 
       <div
-        className={`trip-chat-composer${isInputFocused ? ' is-focused' : ''}${isRecording ? ' is-recording' : ''}`}
-        style={{
-          borderTop: sendError || editingMessage || replyingToMessage || typingLine ? 'none' : '1px solid var(--border-color)',
-        }}
+        className={`trip-chat-composer${isInputFocused ? ' is-focused' : ''}${isRecording ? ' is-recording' : ''}${
+          sendError || editingMessage || replyingToMessage || typingLine ? ' has-context' : ''
+        }`}
       >
         {attachmentsEnabled && !editingMessage && (
           <button
@@ -1549,6 +1559,7 @@ export function TripChatPanel({
           </div>
         ) : (
           <input
+            ref={composerInputRef}
             type="text"
             value={draft}
             onChange={(e) => {
@@ -1581,18 +1592,10 @@ export function TripChatPanel({
                 ? 'Edit message...'
                 : tripbotEnabled
                   ? 'Message or @tripbot Dinner 450…'
-                  : 'Message the squad...'
+                  : 'Message your squad.'
             }
             maxLength={2000}
-            style={{
-              flex: 1,
-              padding: '10px 14px',
-              borderRadius: '20px',
-              border: '1px solid var(--border-color)',
-              background: 'var(--bg-surface-elevated, rgba(0,0,0,0.02))',
-              color: 'var(--text-primary)',
-              fontSize: '16px',
-            }}
+            className="trip-chat-input"
           />
         )}
 
@@ -1621,10 +1624,9 @@ export function TripChatPanel({
         ) : (
           <button
             type="button"
-            className="gradient-btn"
+            className="trip-chat-send-btn"
             disabled={!draft.trim() || isSending || isRecording}
             onClick={handleSend}
-            style={{ borderRadius: '20px', padding: '10px 18px', fontSize: '13px', fontWeight: 700 }}
           >
             {editingMessage ? 'Update' : 'Send'}
           </button>

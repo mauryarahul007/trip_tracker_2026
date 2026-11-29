@@ -21,6 +21,13 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
+| 2026-11-29 | unreleased | WEB-HORIZON-POLISH | [Web Horizon UX polish wave](#web-horizon-polish--web-horizon-ux-polish-wave) |
+| 2026-11-29 | unreleased | WEB-SPEND-WHO | [Spend expand/collapse + who-owes-whom (web)](#web-spend-who--spend-expandcollapse--who-owes-whom-web) |
+| 2026-11-29 | unreleased | WEB-HORIZON-HUB | [Horizon Hub polish on web](#web-horizon-hub--horizon-hub-polish-on-web) |
+| 2026-11-29 | unreleased | WEB-HORIZON-PAGES | [Horizon People / Activity / Invite / Closeout / prefs on web](#web-horizon-pages--horizon-people--activity--invite--closeout--prefs-on-web) |
+| 2026-11-29 | unreleased | WEB-HORIZON-ADD | [Horizon Add / Split / Quick add on web (Flutter parity)](#web-horizon-add--horizon-add--split--quick-add-on-web-flutter-parity) |
+| 2026-11-29 | unreleased | WEB-HORIZON-HOME | [Horizon Trips home on web (Flutter parity)](#web-horizon-home--horizon-trips-home-on-web-flutter-parity) |
+| 2026-11-29 | unreleased | WEB-HORIZON-MONEY | [Horizon money layouts on web (Flutter parity)](#web-horizon-money--horizon-money-layouts-on-web-flutter-parity) |
 | 2026-11-29 | 3.114.0 | WEB-HORIZON-0 | [Horizon foundations on web](#web-horizon-0--horizon-foundations-on-web) |
 | 2026-11-29 | 3.114.0 | WEB-HORIZON-1 | [Horizon shell and dock on web](#web-horizon-1--horizon-shell-and-dock-on-web) |
 | 2026-11-29 | 3.114.0 | WEB-HORIZON-2 | [Horizon auth and public pages on web](#web-horizon-2--horizon-auth-and-public-pages-on-web) |
@@ -5297,7 +5304,7 @@ Flutter app signed in, with one trip that has expenses, one settled trip, at lea
 ## WEB-HORIZON-5 — Horizon trip secondary tabs on web
 
 ### Steps
-1. Hub tiles use Horizon radii; mint route accent where present.
+1. Hub: see **WEB-HORIZON-HUB** for hero + sectioned tiles (radii/tokens still Horizon).
 2. Chat bubbles: me = Horizon blue; others = cool grey fill.
 3. Activity / Members / Notes / Trip settings pick up Horizon tokens.
 
@@ -5351,3 +5358,238 @@ Flutter app signed in, with one trip that has expenses, one settled trip, at lea
 
 ### Pass
 - Light radius alignment only; Ops Deck remains its own product surface.
+
+---
+
+## WEB-SPEND-WHO — Spend expand/collapse + who-owes-whom (web)
+
+**Shipped:** unreleased. Web Spend: clearer Expand/Collapse all for day groups; Who owes whom footer from filtered expenses. Flag: `enableSpendWhoOwesWhom` (Trip, ON).
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| Who owes whom footer on Spend | `enableSpendWhoOwesWhom` | ON (Trip) |
+| Expand/Collapse all day cards | always (existing day collapse) | — |
+
+### Prep
+Trip with expenses across 2+ days and open balances. Optional: settlement payment expenses.
+
+### Steps
+1. Spend **Timeline** and **Ledger List**: one **Settlements** card only (Who-owes) — no second settlements list under the feed. Expand/Collapse all covers days + that Settlements card. Collapsed days show a compact summary; Settlements aligns with day cards.
+2. Trip header on Horizon: title and icons stay white on navy (readable); title is not clipped.
+3. Scroll to bottom: status reads **Still open · N** or **All settled**. Open rows show Due; recorded settlement payments show under **Paid · already recorded** with Settled.
+4. Collapse the section header; expand again. Long open/paid lists have show more / fewer.
+5. Apply a Spend filter: section recalculates (includes settlement payments in the math) and shows Filtered view.
+6. When balances are square after payments, open list is empty and the green “Nothing left to pay” banner shows.
+
+### Negative checks
+- `enableSpendWhoOwesWhom` OFF: no footer; Expand all still works.
+- Balances tab settle sheet / amounts unchanged for the full trip.
+- Recording a settlement still happens from Balances, not this read-only footer.
+
+### Pass
+- Header is legible; open vs paid settlements are unmistakable; filters include recorded payments in the math.
+
+---
+
+## WEB-HORIZON-HUB — Horizon Hub polish on web
+
+**Shipped:** unreleased. Professional Hub behind `enableHorizonUi` (Core, ON), plus widgets/pin flags.
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| Short destination hero, chips, list rows, sticky labels, mute switch, live/plan facts, offline banner, dark scrim | `enableHorizonUi` | ON (Core) |
+| You’re owed / You owe + Next-up widgets | `enableHorizonHubWidgets` | ON (Core) |
+| Pin tools to top of Tools (local) | `enableHorizonHubPin` | ON (Core) |
+| Next-up content also needs | `enableNextUpCapsule` | ON (Travel) |
+
+### Prep
+Trip with destination/cover, 3+ people, join code, checklist items, open balance, optional pass within 72h. Dock → Hub.
+
+### Steps
+1. Hero ~104px; destination only (no duplicate trip title / TRIP eyebrow).
+2. People + Invite chips under hero; Invite shows monospace join code; People shows avatar stack.
+3. Balance widget (if net ≠ 0) and Next-up (if pass imminent) when widget flag ON; taps open Balances / Plans|Spend.
+4. Tools rows: People avatars, Invite code chip, Plans “N of M checklist done”, Live “Sharing…” / “Off”.
+5. Mute is a switch in More (does not navigate).
+6. Pin a Tools row; it stays at top after refresh on this device.
+7. Section labels Tools / More stick while scrolling the card.
+8. Go offline: soft offline banner appears; destinations still work locally.
+9. Dark theme: hero scrim is lighter than light mode.
+
+### Negative checks
+- `enableHorizonUi` OFF: Calm glass grid returns.
+- `enableHorizonHubWidgets` OFF: no balance/Next-up strips.
+- `enableHorizonHubPin` OFF: no pin controls; default order.
+- Settlement math and mute persistence unchanged.
+
+### Pass
+- Hub feels composed (hero → chips → widgets → lists); flags OFF peel features without breaking destinations.
+
+---
+
+## WEB-HORIZON-PAGES — Horizon People / Activity / Invite / Closeout / prefs on web
+
+**Shipped:** unreleased. Web layout port of Flutter `HORIZON-PAGES` (People + Activity), Invite/Close out from `HORIZON-TRIP-PAGES`, Reduce motion / shaped skeletons from Flutter UX, and FEAT-225 Alert types on web. Flags: `enableHorizonUi` (Core, ON); type prefs `enableNotificationTypePrefs`; skeletons `enableSkeletonLoaders` + `enableShapedSkeletons`; Reduce motion `enableReduceMotion`.
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| People density, Activity event-first, Invite QR+roles, Close out checklist | `enableHorizonUi` | ON (Core) |
+| Alert types (New expenses / Payments / Members / Pass reminders) | `enableNotificationTypePrefs` | ON (Core) |
+| Reduce motion switch in Appearance | `enableReduceMotion` | ON (Trip) |
+| People-shaped loading placeholder | `enableSkeletonLoaders` + `enableShapedSkeletons` | ON |
+
+### Prep
+Webapp signed in. Trip with 3+ people and expenses paid by different people. A join code. Someone owes you. Open Notifications prefs once while online.
+
+### Steps
+1. Hub › People (Members tab): Members · N | Groups · N segment. Each person shows role · paid ₹X and green +/red − net (or "settled"); you show as "You". "Add a person" and "Invite with link" sit under the list.
+2. Groups: list + Add group.
+3. Activity: expense rows read "Asha added <title>" with an avatar and "₹amount · time" (or kind · relative for non-expense rows).
+4. Invite: QR beside the join code with Copy; Can add expenses / View only switch; WhatsApp and Copy link on Can add.
+5. Close out: open-payments row with Settle, freeze note, Freeze and close.
+6. Settings › Notifications: Alert types section with New expenses, Payments, Members (signed-in), and Pass reminders. Toggling persists.
+7. Settings › Appearance (Horizon): Reduce motion switch; when on, skeleton shimmer stops.
+8. Cold-load People with skeleton flags on: avatar rows (not luggage-tag tickets) while the tab loads.
+
+### Negative checks
+- `enableHorizonUi` OFF: luggage-tag People, classic Activity cards, old Invite/Close out copy return.
+- `enableNotificationTypePrefs` OFF: Alert types section hidden; Pass reminders stays in the general Notifications card.
+- No balance or push payload changes from layout alone.
+
+### Pass
+- People/Activity/Invite/Close out match Flutter Horizon structure; Alert types work on web; Reduce motion and shaped skeletons behave as flagged.
+
+---
+
+## WEB-HORIZON-ADD — Horizon Add / Split / Quick add on web (Flutter parity)
+
+**Shipped:** unreleased. Web layout port of Flutter `HORIZON-ADD` + Split portion of `HORIZON-MONEY` + Quick add message chrome / trip picker. Flag: `enableHorizonUi` (Core, default ON). Advanced split modes still need `enableAdvancedSplits` where they did before.
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| Amount-first new expense, Split page, Quick add message chrome, home trip picker | `enableHorizonUi` | ON (Core) |
+| Shares / Exact / % modes on Split | `enableAdvancedSplits` | (existing) |
+
+### Prep
+Webapp signed in. A trip with you and two others. Prefer one trip whose dates include today and one past/upcoming open trip. Voice Quick-Add needs `enableVoiceInput`.
+
+### Steps
+1. Open Add expense on a trip: amount is large and centered, "What for?" under it, chips for category / who paid / split / receipt, a number pad, and a sticky Save (shows "Save · ₹X each" when Equal among 2+).
+2. Tap the Split chip: title "Split ₹…", Equal (and Shares/Exact/% when advanced splits are on), one row per person with a tick, and Reset / Done.
+3. Exact mode: enter amounts that do not add up — a butter warning reads "₹… left to assign" (or over assigned). Done stays disabled until they match; then Done returns to amount-first.
+4. Keypad: digits, one decimal, backspace; Save persists the same expense the classic form would.
+5. More details opens the classic full form (date, receipt, etc.). Edit expense still uses the classic form.
+6. Trips home → Quick add: if a trip is in dates today, it opens Add on that trip. If none is live but open trips exist, a sheet asks "Add to which trip?"
+7. Inside a trip, open Voice / Smart Quick-Add with Horizon ON: title "Quick add", field labeled "Type it like a message", preview row when an amount parses, and Save reads "Add to {trip name}".
+
+### Negative checks
+- `enableHorizonUi` OFF: classic amount-hero Add expense; home Quick add falls through without the "which trip?" sheet styling/path for live-first; Voice Quick-Add returns to "Voice Quick-Add" chrome.
+- No change to saved amount, payer, or split math between ON and OFF for the same inputs.
+
+### Pass
+- New expense leads with amount + keypad; Split page matches Flutter structure; Quick add reads like a message and names the trip; home asks which trip when nothing is live today.
+
+---
+
+## WEB-HORIZON-HOME — Horizon Trips home on web (Flutter parity)
+
+**Shipped:** unreleased. Web layout port of Flutter `HORIZON-HOME` + empty/offline from `HORIZON-UI` 3c / `HORIZON-STATES`. Flags: `enableHorizonUi` (Core, ON); balance hero also needs `enableTripsOverview` (Trip, ON).
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| Greeting, quick actions, empty, offline banner, no stack/filters | `enableHorizonUi` | ON (Core) |
+| Across-trips balance hero + Get/Pay pills | `enableTripsOverview` | ON (Trip) |
+
+### Prep
+Webapp signed in. One trip whose dates include today, one past trip. Add an expense you paid for others. Optionally airplane mode.
+
+### Steps
+1. Trips home: greeting reads Good morning/afternoon/evening over your first name (search still on the right).
+2. Night-blue hero reads "ACROSS N TRIPS", your net (green "owed to you" or red "you owe"), and Get / Pay pills when a single currency.
+3. Tap the hero or Settle: Settings opens (All balances entry on web).
+4. Four quick actions: New trip, Join code, Quick add, Settle. Quick add opens add-expense on the live (in-dates) trip when one exists; otherwise asks "Add to which trip?" (see WEB-HORIZON-ADD).
+5. No stack/grid toggle and no All/Active/Past/Archived filter chips.
+6. Sign in with no trips: title "Your trips", "Where to first?" with Start a trip and Join with code.
+7. Airplane mode: a slim butter-yellow inset banner reads "You are offline. Changes will sync when reconnected."
+
+### Negative checks
+- `enableHorizonUi` OFF: Journeys title, filter chips, stack/grid toggle, floating offline pill, and Calm empty state return.
+- `enableTripsOverview` OFF with Horizon ON: greeting and quick actions remain; balance hero is absent.
+
+### Pass
+- Home greeting, hero, quick actions, empty, and offline match Flutter Horizon structure.
+
+---
+
+## WEB-HORIZON-MONEY — Horizon money layouts on web (Flutter parity)
+
+**Shipped:** unreleased. Web layout port of Flutter `HORIZON-UI` phase 3b / `HORIZON-TRIP` Balances+Spend / Settle portion of `HORIZON-MONEY`. Flag: `enableHorizonUi` (Core, default ON).
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| Position hero, Spend personal lines, Settle up list | `enableHorizonUi` | ON (Core) |
+
+### Prep
+Webapp signed in. A trip with you and two others. You paid ₹90 split three ways; someone else paid ₹300 split with you; a third expense you are not on. Ideally one payee has a UPI id.
+
+### Steps
+1. Open the trip Balances tab: a night-navy card shows. The eyebrow reads "YOUR POSITION" (or "YOU ARE OWED" / "YOU OWE" when not using the generic position label), and the amount is big and mono.
+2. Owed: green with a plus. Owe: red with a minus. Square: white, no sign.
+3. Under the amount: **Your share**, You paid, then Total spent (Total spent is visually quieter).
+4. Settle up section title reads "Settle up" with "N payments clear the whole trip." Payments to you come first with Remind and **Record payment**; yours show **Pay now**; others are dimmed and still tappable.
+5. Remind sends/shares a reminder. Record payment / Pay now opens the existing record-settlement flow.
+6. When the payee has a UPI id, the card shows the UPI id under the title.
+7. Spend tab: your ₹90 row says "you lent …" in green.
+8. The ₹300 row says "you owe …" in red.
+9. The expense you are not on says "not involved" in grey. Settlements and refunds show no such line.
+
+### Negative checks
+- `enableHorizonUi` OFF: the boarding-pass flip card returns; Spend shows "your share …" (not lent/owe/not involved); Settle section is "Who owes who" with the Calm settle cards.
+- No balance, split or total changes between ON and OFF: hero numbers match the Calm pass for the same trip.
+
+### Pass
+- Balances leads with your position; every Spend row tells you what it means for you; Settle up matches Flutter Horizon settle list structure.
+
+---
+
+## WEB-HORIZON-POLISH — Web Horizon UX polish wave
+
+**Shipped:** unreleased. Cross-tab polish on existing Horizon / Trip / Core flags (no new flag). Covers Balances emphasis, Spend filter slim-down, Chat empty chips + composer clearance, Hub density + Wrapped entry, review/FX honesty, settle CTAs, sync pill, receipt hint on collapsed Timeline days.
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| Horizon look + Balances/Settle/Hub chrome | `enableHorizonUi` | ON (Core) |
+| Hub widgets / pin | `enableHorizonHubWidgets`, `enableHorizonHubPin` | ON |
+| Quick Spend chips (All / My / Paid by me) | `enableExpenseQuickFilterChips` | ON |
+| FX line on expense review | `enableCurrencyFx` | ON (Trip) |
+| Trip Wrapped in Hub More | `enableTripWrapped` | ON (Core) |
+| Chat | `enableTripChat` | ON (Trip) |
+| Live location banner | `enableLiveLocationShare` | as configured |
+
+### Prep
+Horizon ON. Trip with expenses (incl. one foreign-currency if possible), settlements paid, and empty Chat on a second trip or clear messages.
+
+### Steps
+1. **Balances:** Hero amount dominates; stats order Your share → You paid → Total spent. Open settle cards: **Pay now** / **Record payment**.
+2. **Spend:** Search + Filters; slim chip row is All / My Expenses / Paid by Me (categories under **More filters**). Timeline collapsed day may show 📷 when a receipt exists. Settlements: one Who-owes card; paid rows open review.
+3. **Expense review:** Your share is the hero when it differs from total; foreign bills show ≈ foreign amount and rate.
+4. **Chat:** Composer clears the dock; placeholder “Message your squad.” Empty state shows three suggestion chips that fill the input.
+5. **Hub:** Tools first; **More tools** collapsed by default; Trip Wrapped under More when flag ON; widgets compact when both money + Next-up show.
+6. **Header:** Sync pill stays readable; tap still opens sync actions.
+7. **Dark/OLED:** Chat panel and Settlements borders remain legible.
+
+### Negative checks
+- `enableHorizonUi` OFF: Calm boarding pass / settle labels / Hub tiles return.
+- `enableExpenseQuickFilterChips` OFF: no All/My/Paid chip strip.
+- `enableCurrencyFx` OFF: review has no FX rate line.
+- `enableTripWrapped` OFF: no Hub Wrapped row.
+
+### Pass
+- Money loop feels you-first; Spend chrome is quieter; Chat/Hub/review match the polish checklist above without duplicate Settlements lists.

@@ -4,7 +4,6 @@ import type { Trip, Member, TripStop } from '../types';
 import { IconArchive, IconMapPin, IconSearch, IconPlus, IconEdit, IconTrash, IconCopy, IconRefresh, IconLayers, IconList, IconQrCode, IconX, IconShield, IconSparkles } from './Icons';
 import { ActionSheet } from './common/ActionSheet';
 import { DateRangePicker } from './DateRangePicker';
-import { getCurrencySymbol } from '../utils/currency';
 import { initial } from '../utils/initials';
 import { avatarColorForName } from '../utils/avatarColor';
 import { guessTripCurrency, suggestTripName } from '../utils/tripSuggest';
@@ -25,6 +24,15 @@ import { useHistoryBack } from '../utils/useHistoryBack';
 import { useEscapeKey } from '../utils/useEscapeKey';
 import { readStackChrome } from '../utils/stackChrome';
 import { TripSlideLauncher } from './TripSlideLauncher';
+import {
+  HorizonBalanceHero,
+  HorizonEmptyHome,
+  HorizonGreeting,
+  HorizonQuickActions,
+  netsFromByCurrency,
+} from './HorizonHomeChrome';
+import { formatAmount, getCurrencySymbol } from '../utils/currency';
+import { pickTripForQuickAdd } from '../utils/pickTripForQuickAdd';
 
 import { usePhotoTextTone } from '../utils/imageLuminance';
 import { extractPrimaryCity } from '../utils/tripDestination';
@@ -300,6 +308,12 @@ type Props = {
   onLoadDemoTrip?: () => void;
   userAvatarUrl?: string;
   userDisplayName?: string | null;
+  /** Cross-trip nets for Horizon home hero (enableHorizonUi + enableTripsOverview). */
+  crossTripByCurrency?: Record<string, number>;
+  crossTripGetByCurrency?: Record<string, number>;
+  crossTripPayByCurrency?: Record<string, number>;
+  /** Settle / hero tap — opens All balances (Settings on web). */
+  onOpenAllBalances?: () => void;
 };
 
 export function TripsListScreen({
@@ -338,17 +352,24 @@ export function TripsListScreen({
   onLoadDemoTrip,
   userAvatarUrl,
   userDisplayName,
+  crossTripByCurrency = {},
+  crossTripGetByCurrency = {},
+  crossTripPayByCurrency = {},
+  onOpenAllBalances,
 }: Props) {
   const navigate = useNavigate();
   const userId = useTripStore((s) => s.userId);
   const refreshTrips = useTripStore((s) => s.refreshTrips);
   const isFeatureEnabled = useTripStore((s) => s.isFeatureEnabled);
+  const isHorizonUi = isFeatureEnabled('enableHorizonUi', { userId: userId || undefined });
+  const tripsOverviewOn = isFeatureEnabled('enableTripsOverview', { userId: userId || undefined });
   const enableCrossTripSearch = isFeatureEnabled('enableCrossTripSearch', { userId: userId || undefined });
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const ptrIndicatorRef = useRef<HTMLDivElement>(null);
   const stepperTrackRef = useRef<HTMLDivElement>(null);
   const [isScrubbing, setIsScrubbing] = useState(false);
   const [showJoinTrip, setShowJoinTrip] = useState(false);
+  const [showQuickAddTripPick, setShowQuickAddTripPick] = useState(false);
   const [joinCode, setJoinCode] = useState('');
   const [honeypotVal, setHoneypotVal] = useState('');
   const [showList, setShowList] = useState(false);
@@ -452,11 +473,15 @@ export function TripsListScreen({
 
   useHistoryBack(showJoinTrip, () => setShowJoinTrip(false));
   useEscapeKey(showJoinTrip, () => setShowJoinTrip(false));
+  useHistoryBack(showQuickAddTripPick, () => setShowQuickAddTripPick(false));
+  useEscapeKey(showQuickAddTripPick, () => setShowQuickAddTripPick(false));
   useHistoryBack(showList, () => setShowList(false));
   useEscapeKey(showList, () => setShowList(false));
 
-  // Enables full luxury hero spotlight when stack view mode is chosen and not archived
+  // Enables full luxury hero spotlight when stack view mode is chosen and not archived.
+  // Horizon home has no card stack (Flutter HORIZON-HOME).
   const stackActive =
+    !isHorizonUi &&
     viewMode === 'stack' &&
     statusFilter !== 'archived' &&
     displayedTrips.length >= 1 &&
@@ -856,7 +881,7 @@ export function TripsListScreen({
       {stackActive && (
         <HomeAmbientBackdrop trip={focusedTrip || trips[0] || null} />
       )}
-      <header className="home-unified-header">
+      <header className={`home-unified-header${isHorizonUi ? ' home-unified-header-horizon' : ''}`}>
         {/* Row 1: Top Navigation Bar */}
         <div className="home-header-row1">
           <div className="home-header-left">
@@ -880,7 +905,13 @@ export function TripsListScreen({
           </div>
 
           <div className="home-header-center">
-            <h1 className="home-header-title">Journeys</h1>
+            {isHorizonUi && trips.length > 0 ? (
+              <HorizonGreeting name={userDisplayName || ''} />
+            ) : isHorizonUi ? (
+              <h1 className="home-header-title">Your trips</h1>
+            ) : (
+              <h1 className="home-header-title">Journeys</h1>
+            )}
           </div>
 
           <div className="home-header-right">
@@ -906,6 +937,7 @@ export function TripsListScreen({
                 <IconShield size={18} />
               </button>
             )}
+            {!isHorizonUi && (
             <button
               type="button"
               className="concept1-icon-btn view-toggle"
@@ -915,10 +947,12 @@ export function TripsListScreen({
             >
               {viewMode === 'stack' ? <IconList size={17} /> : <IconLayers size={17} />}
             </button>
+            )}
           </div>
         </div>
 
-        {/* Row 2: Status Filter Capsule */}
+        {/* Row 2: Status Filter Capsule — hidden under Horizon (Flutter HORIZON-HOME) */}
+        {!isHorizonUi && (
         <div className="home-header-row2">
           <div className="concept2-filter-capsule" role="tablist" aria-label="Filter trips">
             <button
@@ -959,11 +993,80 @@ export function TripsListScreen({
             </button>
           </div>
         </div>
+        )}
       </header>
 
-      <main className={`trips-screen-main${stackActive ? ' stack-main' : ''}`}>
-
-
+      <main className={`trips-screen-main${stackActive && !isHorizonUi ? ' stack-main' : ''}${isHorizonUi ? ' trips-screen-main-horizon' : ''}`}>
+        {isHorizonUi && trips.length > 0 && !showAddTrip && (
+          <div className="horizon-home-chrome" data-testid="horizon-home">
+            {tripsOverviewOn ? (() => {
+              const nets = netsFromByCurrency(crossTripByCurrency);
+              const single = nets.length === 1 ? nets[0] : null;
+              const sym = single ? getCurrencySymbol(single.currency) : '';
+              const getRaw = single ? (crossTripGetByCurrency[single.currency] || 0) : 0;
+              const payRaw = single ? (crossTripPayByCurrency[single.currency] || 0) : 0;
+              return (
+                <HorizonBalanceHero
+                  nets={nets}
+                  tripCount={trips.filter((t) => !t.archived).length || trips.length}
+                  getAmount={single ? formatAmount(getRaw, sym) : null}
+                  payAmount={single ? formatAmount(payRaw, sym) : null}
+                  onTap={() => {
+                    triggerHaptic('light');
+                    (onOpenAllBalances || onOpenSettings)();
+                  }}
+                />
+              );
+            })() : null}
+            <HorizonQuickActions
+              actions={[
+                {
+                  key: 'new',
+                  label: 'New trip',
+                  tone: 'sky',
+                  onClick: () => { triggerHaptic('medium'); setShowAddTrip(true); },
+                },
+                {
+                  key: 'join',
+                  label: 'Join code',
+                  tone: 'peach',
+                  onClick: () => { triggerHaptic('light'); setShowJoinTrip(true); },
+                },
+                {
+                  key: 'quick-add',
+                  label: 'Quick add',
+                  tone: 'mint',
+                  onClick: () => {
+                    triggerHaptic('light');
+                    const today = new Date().toISOString().slice(0, 10);
+                    const open = trips.filter((t) => !t.archived && !t.closed);
+                    const inDates = open.filter((t) => {
+                      const start = t.startDate || t.endDate;
+                      const end = t.endDate || t.startDate;
+                      return !!start && !!end && start <= today && today <= end;
+                    });
+                    if (inDates.length > 0 && onQuickAddExpense) {
+                      onQuickAddExpense(pickTripForQuickAdd(trips) || inDates[0]);
+                    } else if (open.length > 0 && onQuickAddExpense) {
+                      setShowQuickAddTripPick(true);
+                    } else {
+                      setShowAddTrip(true);
+                    }
+                  },
+                },
+                {
+                  key: 'settle',
+                  label: 'Settle',
+                  tone: 'lilac',
+                  onClick: () => {
+                    triggerHaptic('light');
+                    (onOpenAllBalances || onOpenSettings)();
+                  },
+                },
+              ]}
+            />
+          </div>
+        )}
 
         {/* Add/Edit trip form */}
         {showAddTrip && (
@@ -1087,6 +1190,13 @@ export function TripsListScreen({
 
         {/* Trips List Grid */}
         {trips.length === 0 ? (
+          isHorizonUi ? (
+            <HorizonEmptyHome
+              onStartTrip={() => setShowAddTrip(true)}
+              onJoin={() => setShowJoinTrip(true)}
+              onDemo={onLoadDemoTrip && isFeatureEnabled('enableDemoSeeding') ? onLoadDemoTrip : undefined}
+            />
+          ) : (
           <div className="luxury-boarding-empty">
             <QuietStatus
               sentence="No trips yet. Create one to start splitting expenses."
@@ -1161,6 +1271,7 @@ export function TripsListScreen({
               />
             )}
           </div>
+          )
         ) : displayedTrips.length === 0 ? (
           <div className="glass-card ledger-empty" style={{ borderStyle: 'dashed', padding: '32px 16px', textAlign: 'center', marginTop: '16px' }}>
             <p style={{ color: 'var(--text-secondary)', marginBottom: '12px' }}>
@@ -1230,7 +1341,7 @@ export function TripsListScreen({
                   </div>
                 )}
 
-                {!showAddTrip && !showJoinTrip && (
+                {!isHorizonUi && !showAddTrip && !showJoinTrip && (
                   <TripSlideLauncher
                     onCreateTrip={() => {
                       triggerHaptic('medium');
@@ -1258,7 +1369,7 @@ export function TripsListScreen({
                   ))}
                 </div>
 
-                {!showAddTrip && !showJoinTrip && (
+                {!isHorizonUi && !showAddTrip && !showJoinTrip && (
                   <div className="grid-floating-launcher">
                     <TripSlideLauncher
                       onCreateTrip={() => {
@@ -1346,6 +1457,55 @@ export function TripsListScreen({
               : []),
           ]}
         />
+      )}
+
+      {showQuickAddTripPick && onQuickAddExpense && (
+        <div
+          className="horizon-pick-sheet"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="quick-add-which-title"
+          data-testid="horizon-quick-add-trip-pick"
+        >
+          <div className="horizon-pick-sheet-scrim" onClick={() => setShowQuickAddTripPick(false)} />
+          <div className="horizon-pick-sheet-panel">
+            <h3 id="quick-add-which-title" className="horizon-pick-sheet-title">
+              Add to which trip?
+            </h3>
+            <ul className="horizon-pick-sheet-list">
+              {trips
+                .filter((t) => !t.archived && !t.closed)
+                .toSorted((a, b) => {
+                  const aTime = a.updatedAt || a.createdAt || 0;
+                  const bTime = b.updatedAt || b.createdAt || 0;
+                  return bTime - aTime;
+                })
+                .map((t) => (
+                  <li key={t.id}>
+                    <button
+                      type="button"
+                      className="horizon-pick-sheet-item"
+                      data-testid={`quick-add-trip-${t.id}`}
+                      onClick={() => {
+                        triggerHaptic('light');
+                        setShowQuickAddTripPick(false);
+                        onQuickAddExpense(t);
+                      }}
+                    >
+                      <span className="horizon-pick-sheet-item-copy">
+                        <span className="horizon-pick-sheet-item-name">{t.name}</span>
+                        {(t.startDate || t.endDate) ? (
+                          <span className="horizon-pick-sheet-item-sub">
+                            {formatTripCardDate(t.startDate, t.endDate)}
+                          </span>
+                        ) : null}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        </div>
       )}
 
       {/* Floating Transparent Modal for Joining a Trip by Code */}

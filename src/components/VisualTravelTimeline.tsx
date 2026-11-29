@@ -41,6 +41,13 @@ export type VisualTravelTimelineProps = {
   onAddExpenseForDate?: (date: string, template?: { title?: string; category?: string }) => void;
   onOpenPassDetails?: (pass: TravelPass) => void;
   getCatColor: (id: string, idx: number) => string;
+  /** Fires when Expand/Collapse all toggles days. */
+  onBulkExpandChange?: (allExpanded: boolean) => void;
+  /**
+   * When false (default), settlement payments are owned by SpendWhoOwesSection —
+   * do not render a second Settlements block on the timeline.
+   */
+  showInlineSettlements?: boolean;
 };
 
 function MemberAvatarBadge({
@@ -117,6 +124,8 @@ export function VisualTravelTimeline({
   onAddExpenseForDate,
   onOpenPassDetails,
   getCatColor,
+  onBulkExpandChange,
+  showInlineSettlements = false,
 }: VisualTravelTimelineProps) {
   const [filterKind, setFilterKind] = useState<'all' | 'activities' | 'expenses' | 'passes'>('all');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
@@ -125,6 +134,8 @@ export function VisualTravelTimeline({
     date?: string;
     item?: ItineraryItem | null;
   }>({ isOpen: false });
+  /** undefined = use default (first 3 days open); true = collapsed; false = expanded */
+  const [collapseOverrides, setCollapseOverrides] = useState<Record<string, boolean>>({});
 
   const dayRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
@@ -132,9 +143,17 @@ export function VisualTravelTimeline({
 
   // Filter out soft-deleted expenses
   const actualExpenses = useMemo(
-    () => expenses.filter((e) => !e.deletedAt && !e.isSettlement),
+    () => expenses.filter((e) => !e.deletedAt && !e.isSettlement && !e.title.startsWith('Settlement:')),
     [expenses]
   );
+  const settlementExpenses = useMemo(
+    () =>
+      showInlineSettlements
+        ? expenses.filter((e) => !e.deletedAt && (e.isSettlement || e.title.startsWith('Settlement:')))
+        : [],
+    [expenses, showInlineSettlements],
+  );
+  const [settlementsCollapsed, setSettlementsCollapsed] = useState(true);
 
   const addItineraryItem = useTripStore((s) => s.addItineraryItem);
   const updateItineraryItem = useTripStore((s) => s.updateItineraryItem);
@@ -187,6 +206,32 @@ export function VisualTravelTimeline({
   const handleDeleteActivity = async () => {
     if (!trip?.id || !activityModalState.item) return;
     await deleteItineraryItem(trip.id, activityModalState.item.id);
+  };
+
+  const DEFAULT_EXPANDED_DAYS = 3;
+  const isDayCollapsed = (date: string, groupIndex: number) =>
+    collapseOverrides[date] ?? groupIndex >= DEFAULT_EXPANDED_DAYS;
+  const allDaysExpanded =
+    dayGroups.length > 0 &&
+    dayGroups.every((g, idx) => !isDayCollapsed(g.date, idx)) &&
+    (settlementExpenses.length === 0 || !settlementsCollapsed);
+  const toggleDay = (date: string, groupIndex: number) => {
+    triggerHaptic('light');
+    const currentlyCollapsed = isDayCollapsed(date, groupIndex);
+    setCollapseOverrides((prev) => ({ ...prev, [date]: !currentlyCollapsed }));
+  };
+  const toggleAllDays = () => {
+    triggerHaptic('light');
+    const nextCollapsed = allDaysExpanded;
+    setCollapseOverrides(() => {
+      const next: Record<string, boolean> = {};
+      dayGroups.forEach((g) => {
+        next[g.date] = nextCollapsed;
+      });
+      return next;
+    });
+    if (settlementExpenses.length > 0) setSettlementsCollapsed(nextCollapsed);
+    onBulkExpandChange?.(!nextCollapsed);
   };
 
   return (
@@ -275,6 +320,27 @@ export function VisualTravelTimeline({
           >
             <span>{sortOrder === 'asc' ? 'Day 1 → End' : 'Latest First'}</span>
           </button>
+
+          {dayGroups.length > 0 && (
+            <button
+              type="button"
+              className={`spend-expand-all-btn vtt-expand-all-btn${allDaysExpanded ? ' is-expanded' : ''}`}
+              onClick={toggleAllDays}
+              aria-label={allDaysExpanded ? 'Collapse all days' : 'Expand all days'}
+              title={allDaysExpanded ? 'Collapse all days' : 'Expand all days'}
+              data-testid="spend-expand-collapse-all"
+            >
+              <IconChevronRight
+                size={12}
+                className="icon-sm"
+                style={{
+                  transition: 'transform 0.2s ease',
+                  transform: allDaysExpanded ? 'rotate(-90deg)' : 'rotate(90deg)',
+                }}
+              />
+              <span>{allDaysExpanded ? 'Collapse all' : 'Expand all'}</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -299,26 +365,103 @@ export function VisualTravelTimeline({
               return true;
             });
 
+            const collapsed = isDayCollapsed(group.date, groupIdx);
+            const previewTitles = visibleItems
+              .map((item) => {
+                if (item.kind === 'expense') return item.data.title;
+                if (item.kind === 'activity') return item.data.title;
+                if (item.kind === 'pass') return item.data.title || item.data.provider || 'Pass';
+                return '';
+              })
+              .filter(Boolean);
+            const previewShown = previewTitles.slice(0, 2);
+            const previewMore = previewTitles.length - previewShown.length;
+            const billCount = visibleItems.filter((i) => i.kind === 'expense').length;
+            const dayLabel = group.dayNumber ? `Day ${group.dayNumber}` : 'Travel Day';
+
             return (
               <div
                 key={group.date}
                 ref={(el) => {
                   dayRefs.current[group.date] = el;
                 }}
-                className="vtt-day-section"
+                className={`vtt-day-section${collapsed ? ' is-collapsed' : ''}`}
               >
-                {/* Day Header Node */}
+                {collapsed ? (
+                  <button
+                    type="button"
+                    className="vtt-collapsed-day"
+                    onClick={() => toggleDay(group.date, groupIdx)}
+                    aria-expanded={false}
+                    data-testid={`vtt-day-collapsed-${group.date}`}
+                  >
+                    <span className="vtt-collapsed-badge" aria-hidden="true">
+                      {group.dayNumber ? `D${group.dayNumber}` : `#${groupIdx + 1}`}
+                    </span>
+                    <span className="vtt-collapsed-copy">
+                      <span className="vtt-collapsed-title">
+                        {dayLabel}
+                        <span className="vtt-collapsed-date"> · {group.dateLabel}</span>
+                      </span>
+                      <span className="vtt-collapsed-preview">
+                        {previewShown.length > 0
+                          ? `${previewShown.join(' · ')}${previewMore > 0 ? ` · +${previewMore} more` : ''}`
+                          : 'No items — tap to open'}
+                        {visibleItems.some(
+                          (i) =>
+                            i.kind === 'expense' &&
+                            (i.data.receiptImage || i.data.receiptPath),
+                        )
+                          ? ' · 📷'
+                          : ''}
+                      </span>
+                    </span>
+                    <span className="vtt-collapsed-meta">
+                      <span className="vtt-collapsed-count">
+                        {billCount > 0
+                          ? `${billCount} bill${billCount === 1 ? '' : 's'}`
+                          : `${visibleItems.length} item${visibleItems.length === 1 ? '' : 's'}`}
+                      </span>
+                      {group.totalSpend > 0 ? (
+                        <span className="vtt-collapsed-amt amount-mono">
+                          {formatAmount(group.totalSpend, symbol)}
+                        </span>
+                      ) : null}
+                      {isHighBurn ? <span className="vtt-collapsed-burn">High</span> : null}
+                    </span>
+                    <IconChevronRight size={14} className="vtt-collapsed-chevron" aria-hidden="true" />
+                  </button>
+                ) : (
                 <div className="vtt-day-node">
+                  <button
+                    type="button"
+                    className="vtt-day-toggle"
+                    onClick={() => toggleDay(group.date, groupIdx)}
+                    aria-expanded
+                    aria-label={`Collapse ${group.dateLabel}`}
+                    title="Collapse day"
+                  >
+                    <IconChevronRight
+                      size={14}
+                      className="vtt-day-toggle-chevron"
+                      style={{ transform: 'rotate(90deg)' }}
+                    />
+                  </button>
                   <div className="vtt-node-badge">
                     <span className="vtt-node-day">
                       {group.dayNumber ? `D${group.dayNumber}` : `#${groupIdx + 1}`}
                     </span>
                   </div>
 
-                  <div className="vtt-day-info">
+                  <button
+                    type="button"
+                    className="vtt-day-info vtt-day-info-btn"
+                    onClick={() => toggleDay(group.date, groupIdx)}
+                    aria-expanded
+                  >
                     <div className="vtt-day-title-row">
                       <h3 className="vtt-day-title">
-                        {group.dayNumber ? `Day ${group.dayNumber}` : 'Travel Day'}
+                        {dayLabel}
                         <span className="vtt-day-date"> · {group.dateLabel}</span>
                       </h3>
                       {group.totalSpend > 0 && (
@@ -331,26 +474,26 @@ export function VisualTravelTimeline({
                               className="vtt-burn-pill"
                               title="Spending was >50% above daily average"
                             >
-                              High Burn 🔥
+                              High
                             </span>
                           )}
                         </div>
                       )}
                     </div>
-                  </div>
+                  </button>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <div className="vtt-day-actions">
                     <button
                       type="button"
-                      className="vtt-add-bill-btn"
+                      className="vtt-add-bill-btn vtt-add-bill-btn--activity"
                       onClick={() => {
                         triggerHaptic('medium');
                         setActivityModalState({ isOpen: true, date: group.date, item: null });
                       }}
                       title={`Add activity for ${group.dateLabel}`}
-                      style={{ backgroundColor: 'rgba(139, 92, 246, 0.12)', color: '#8b5cf6', borderColor: 'rgba(139, 92, 246, 0.3)' }}
+                      aria-label={`Add activity for ${group.dateLabel}`}
                     >
-                      <IconPlus size={14} />
+                      <IconPlus size={13} />
                       <span className="vtt-add-bill-label">Activity</span>
                     </button>
 
@@ -365,15 +508,16 @@ export function VisualTravelTimeline({
                         title={`Add expense for ${group.dateLabel}`}
                         aria-label={`Add expense for ${group.dateLabel}`}
                       >
-                        <IconPlus size={14} />
-                        <span className="vtt-add-bill-label">Add bill</span>
+                        <IconPlus size={13} />
+                        <span className="vtt-add-bill-label">Bill</span>
                       </button>
                     )}
                   </div>
                 </div>
+                )}
 
                 {/* Day Content Track */}
-                <div className="vtt-day-items">
+                {!collapsed && <div className="vtt-day-items">
                   {visibleItems.length === 0 ? (
                     <div className="vtt-empty-day-stub">
                       <span>No {filterKind === 'all' ? 'events' : filterKind} scheduled for this day</span>
@@ -643,18 +787,12 @@ export function VisualTravelTimeline({
 
                             <div className="vtt-item-subline">
                               <div className="vtt-payer-chip">
-                                <MemberAvatarBadge member={payerMember} size={16} />
-                                <span>{payerMember?.name || 'Removed member'}</span>
+                                <MemberAvatarBadge member={payerMember} size={14} />
+                                <span>{payerMember?.name || 'Removed'}</span>
                               </div>
                               <span className="vtt-split-summary">
-                                · {exp.splitMemberIds.length}{' '}
-                                {exp.splitMemberIds.length === 1 ? 'person' : 'people'}
+                                · {exp.splitMemberIds.length}
                               </span>
-                              {showMyShare && (
-                                <span className="vtt-my-share">
-                                  (Your share: {formatAmount(myShare, symbol)})
-                                </span>
-                              )}
                             </div>
                           </div>
 
@@ -662,6 +800,11 @@ export function VisualTravelTimeline({
                             <span className="vtt-expense-amount money">
                               {formatAmount(exp.amount, symbol)}
                             </span>
+                            {showMyShare ? (
+                              <span className="vtt-my-share">
+                                You {formatAmount(myShare, symbol)}
+                              </span>
+                            ) : null}
                             {exp.excludeFromTotals && (
                               <span className="vtt-excluded-tag">Excluded</span>
                             )}
@@ -670,10 +813,104 @@ export function VisualTravelTimeline({
                       );
                     })
                   )}
-                </div>
+                </div>}
               </div>
             );
           })
+        )}
+
+        {showInlineSettlements && settlementExpenses.length > 0 && (
+          <section className={`vtt-settlements${settlementsCollapsed ? ' is-collapsed' : ''}`} data-testid="vtt-settlements">
+            {settlementsCollapsed ? (
+              <button
+                type="button"
+                className="vtt-collapsed-day vtt-collapsed-day--settle"
+                onClick={() => {
+                  triggerHaptic('light');
+                  setSettlementsCollapsed(false);
+                }}
+                aria-expanded={false}
+              >
+                <span className="vtt-collapsed-badge vtt-collapsed-badge--settle" aria-hidden="true">$</span>
+                <span className="vtt-collapsed-copy">
+                  <span className="vtt-collapsed-title">Settlements</span>
+                  <span className="vtt-collapsed-preview">
+                    {settlementExpenses
+                      .slice(0, 2)
+                      .map((e) => e.title.replace(/^Settlement:\s*/i, '') || e.title)
+                      .join(' · ')}
+                    {settlementExpenses.length > 2 ? ` · +${settlementExpenses.length - 2} more` : ''}
+                  </span>
+                </span>
+                <span className="vtt-collapsed-meta">
+                  <span className="vtt-collapsed-count">
+                    {settlementExpenses.length} paid
+                  </span>
+                  <span className="vtt-collapsed-amt amount-mono is-paid">
+                    {formatAmount(
+                      settlementExpenses.reduce((s, e) => s + e.amount, 0),
+                      symbol,
+                    )}
+                  </span>
+                </span>
+                <IconChevronRight size={14} className="vtt-collapsed-chevron" aria-hidden="true" />
+              </button>
+            ) : (
+              <>
+                <div className="vtt-settlements-header">
+                  <button
+                    type="button"
+                    className="vtt-day-toggle"
+                    onClick={() => {
+                      triggerHaptic('light');
+                      setSettlementsCollapsed(true);
+                    }}
+                    aria-expanded
+                    aria-label="Collapse settlements"
+                  >
+                    <IconChevronRight size={14} style={{ transform: 'rotate(90deg)' }} />
+                  </button>
+                  <h3 className="vtt-settlements-title">Settlements · {settlementExpenses.length}</h3>
+                  <span className="vtt-collapsed-amt amount-mono is-paid">
+                    {formatAmount(
+                      settlementExpenses.reduce((s, e) => s + e.amount, 0),
+                      symbol,
+                    )}{' '}
+                    settled
+                  </span>
+                </div>
+                <ul className="vtt-settlements-list">
+                  {settlementExpenses.map((exp) => {
+                    const from = members[exp.paidBy]?.name || 'Someone';
+                    const toId = exp.splitMemberIds[0];
+                    const to = toId ? members[toId]?.name || 'Someone' : 'Someone';
+                    return (
+                      <li key={exp.id}>
+                        <button
+                          type="button"
+                          className="vtt-settlement-row"
+                          onClick={() => {
+                            triggerHaptic('light');
+                            onReviewExpense(exp);
+                          }}
+                        >
+                          <span className="vtt-settlement-copy">
+                            <strong>{from}</strong>
+                            {' → '}
+                            <strong>{to}</strong>
+                            <span className="vtt-settlement-date">{exp.date}</span>
+                          </span>
+                          <span className="vtt-collapsed-amt amount-mono is-paid">
+                            {formatAmount(exp.amount, symbol)}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            )}
+          </section>
         )}
       </div>
 

@@ -2,6 +2,7 @@ import { IconBell, IconClipboardList } from '../Icons';
 import { SettingsCell } from '../common/SettingsCell';
 import { SettingsToggleRow } from '../common/SettingsSwitch';
 import type { QuietHoursPreference } from '../../services/quietHoursApi';
+import type { NotificationTypePrefs } from '../../services/notificationTypePrefsApi';
 import { SettingsSubscreenFrame } from './SettingsNavHeader';
 
 type Props = {
@@ -24,6 +25,10 @@ type Props = {
   showPassReminders: boolean;
   passRemindersOn: boolean;
   onTogglePassReminders: (next: boolean) => void;
+  showTypePrefs?: boolean;
+  typePrefsSignedIn?: boolean;
+  typePrefs?: NotificationTypePrefs;
+  onToggleTypePref?: (key: keyof NotificationTypePrefs, next: boolean) => void;
 };
 
 export function SettingsNotificationsScreen({
@@ -46,6 +51,10 @@ export function SettingsNotificationsScreen({
   showPassReminders,
   passRemindersOn,
   onTogglePassReminders,
+  showTypePrefs = false,
+  typePrefsSignedIn = false,
+  typePrefs = { expenses: true, payments: true, members: true },
+  onToggleTypePref,
 }: Props) {
   return (
     <SettingsSubscreenFrame
@@ -54,6 +63,60 @@ export function SettingsNotificationsScreen({
       title="Notifications"
       subtitle="Inbox, quiet hours, and reminders."
     >
+      {showTypePrefs && (
+        <div className="settings-group">
+          <h3 className="settings-group-title">Alert types</h3>
+          <div className="settings-group-card" data-testid="notif-types-section">
+            {typePrefsSignedIn && (
+              <>
+                <div data-testid="notif-type-expenses">
+                  <SettingsToggleRow
+                    icon={<IconClipboardList size={18} />}
+                    title="New expenses"
+                    subtitle="Asha added dinner, you owe ₹1,250"
+                    checked={typePrefs.expenses}
+                    onChange={(v) => onToggleTypePref?.('expenses', v)}
+                    label="New expenses"
+                  />
+                </div>
+                <div data-testid="notif-type-payments">
+                  <SettingsToggleRow
+                    icon={<IconClipboardList size={18} />}
+                    title="Payments"
+                    subtitle="When someone pays or asks"
+                    checked={typePrefs.payments}
+                    onChange={(v) => onToggleTypePref?.('payments', v)}
+                    label="Payments"
+                  />
+                </div>
+                <div data-testid="notif-type-members">
+                  <SettingsToggleRow
+                    icon={<IconBell size={18} />}
+                    title="Members"
+                    subtitle="Joins and leaves"
+                    checked={typePrefs.members}
+                    onChange={(v) => onToggleTypePref?.('members', v)}
+                    label="Members"
+                  />
+                </div>
+              </>
+            )}
+            {showPassReminders && (
+              <div data-testid="notif-type-pass-reminders">
+                <SettingsToggleRow
+                  icon={<IconClipboardList size={18} />}
+                  title="Pass reminders"
+                  subtitle="3 hours before"
+                  checked={passRemindersOn}
+                  onChange={onTogglePassReminders}
+                  label="Pass reminders"
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       <div className="settings-group">
         <div className="settings-group-card">
           <SettingsCell
@@ -113,7 +176,7 @@ export function SettingsNotificationsScreen({
               )}
             </SettingsToggleRow>
           )}
-          {showPassReminders && (
+          {!showTypePrefs && showPassReminders && (
             <SettingsToggleRow
               icon={<IconClipboardList size={18} />}
               title="Pass reminders"

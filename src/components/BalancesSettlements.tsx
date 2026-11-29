@@ -19,7 +19,9 @@ import {
   getSettlementShareCardLayout,
 } from '../utils/settlementShareCard';
 import { BoardingPassHeroCard } from './BoardingPassHeroCard';
+import { HorizonPositionHero } from './HorizonPositionHero';
 import { memberCashAndShare } from '../utils/passBackStub';
+import { horizonSettleOrder } from '../utils/rowImpact';
 import { StickyBalanceBar } from './StickyBalanceBar';
 import { ConfettiBurst } from './ConfettiBurst';
 import { playTicketTear, playStampThud } from '../utils/soundEffects';
@@ -48,6 +50,8 @@ type Props = {
 
 
 type TransferRowProps = {
+  /** Horizon settle list layout (Remind + Mark paid / Pay). */
+  horizonUi?: boolean;
   transfer: Transfer;
   rowKey: string;
   tripId: string;
@@ -181,6 +185,7 @@ function TransferRow({
   members,
   onMemberClick,
   isShareCardEnabled,
+  horizonUi = false,
 }: Omit<TransferRowProps, 'isSettled'> & { isSettled?: boolean }) {
   const settleAmount = parseFloat(customValue) || t.amount;
   const [showAudit, setShowAudit] = useState(false);
@@ -211,9 +216,21 @@ function TransferRow({
 
   const isYouPayer = !t.from.startsWith('group:') && t.fromMemberId === myMemberId;
   const isYouReceiver = !t.to.startsWith('group:') && t.toMemberId === myMemberId;
+  const mine = isYouPayer || isYouReceiver;
   const otherMemberId = isYouPayer ? t.toMemberId : t.fromMemberId;
   const debtorMember = members[t.fromMemberId];
   const creditorMember = members[t.toMemberId];
+  const upiId = creditorMember?.upiId || '';
+  const horizonTitle = isYouReceiver
+    ? `${t.fromLabel} pays you`
+    : isYouPayer
+      ? `You pay ${t.toLabel}`
+      : `${t.fromLabel} pays ${t.toLabel}`;
+  const horizonAmountColor = isYouReceiver
+    ? 'var(--horizon-success, var(--color-success))'
+    : isYouPayer
+      ? 'var(--horizon-danger, var(--color-danger))'
+      : 'var(--text-secondary)';
 
   const displayAvatarUrl = isYouPayer
     ? creditorMember?.avatarUrl
@@ -226,6 +243,13 @@ function TransferRow({
     : isYouReceiver
     ? t.fromLabel
     : t.fromLabel;
+
+  const doMarkPaid = () => {
+    triggerHaptic('success');
+    fireCelebration();
+    const parties = settlementPartiesForRecorder(t, myMemberId, groups);
+    onSettle(parties.fromMemberId, parties.toMemberId, t.amount, t.fromLabel, t.toLabel, t.amount);
+  };
 
   const handleRemind = async () => {
     const fromLinkedUserId = members[t.fromMemberId]?.linkedUserId;
@@ -314,6 +338,78 @@ function TransferRow({
       void handleShareReminder();
     }
   };
+
+  if (horizonUi) {
+    const avatar = (member: Member | undefined, label: string) =>
+      member?.avatarUrl ? (
+        <img src={member.avatarUrl} alt="" className="horizon-settle-avatar" loading="lazy" decoding="async" />
+      ) : (
+        <span className="horizon-settle-avatar horizon-settle-avatar-fallback" style={{ background: avatarColorForName(label) }}>
+          {initial(label)}
+        </span>
+      );
+
+    const horizonRemindLabel =
+      reminderStatus === 'sending' ? 'Sending…' :
+      reminderStatus === 'sent' ? 'Reminded' :
+      reminderStatus === 'rateLimited' ? 'Already reminded' :
+      'Remind';
+
+    return (
+      <div
+        className={`traveler-settlement-card horizon-settle-card${mine ? '' : ' horizon-settle-card-dim'}${isTorn ? ' perforated-tear-active' : ''}`}
+        style={{ opacity: mine ? 1 : 0.75 }}
+        role={!mine && canSettle ? 'button' : undefined}
+        tabIndex={!mine && canSettle ? 0 : undefined}
+        onClick={!mine && canSettle ? doMarkPaid : undefined}
+        onKeyDown={!mine && canSettle ? (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            doMarkPaid();
+          }
+        } : undefined}
+        aria-label={!mine && canSettle ? `Record ${horizonTitle}` : undefined}
+      >
+        <ConfettiBurst active={celebrate && !dataSaverActive} />
+        <div className="horizon-settle-card-top">
+          <div className="horizon-settle-avatars" aria-hidden="true">
+            {avatar(debtorMember, t.fromLabel)}
+            <span className="horizon-settle-arrow">→</span>
+            {avatar(creditorMember, t.toLabel)}
+          </div>
+          <div className="horizon-settle-card-copy">
+            <p className="horizon-settle-card-title">{horizonTitle}</p>
+            {mine && upiId ? <p className="horizon-settle-upi">{upiId}</p> : null}
+            {note ? <p className="horizon-settle-note">{note}</p> : null}
+          </div>
+          <span className="horizon-settle-amount amount-mono" style={{ color: horizonAmountColor }}>
+            {currencySymbol}{formatMoneyNumber(t.amount, currencySymbol)}
+          </span>
+        </div>
+        {mine && canSettle ? (
+          <div className="horizon-settle-actions" onClick={(e) => e.stopPropagation()}>
+            {isYouReceiver ? (
+              <button
+                type="button"
+                className="horizon-settle-btn secondary"
+                disabled={reminderStatus === 'sending' || reminderStatus === 'sent' || reminderStatus === 'rateLimited'}
+                onClick={() => { void handleRemind(); }}
+              >
+                {horizonRemindLabel}
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className="horizon-settle-btn primary horizon-settle-btn--cta"
+              onClick={doMarkPaid}
+            >
+              {isYouPayer ? 'Pay now' : 'Record payment'}
+            </button>
+          </div>
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <div
@@ -927,6 +1023,7 @@ export function BalancesSettlements({
   // UpiPaymentModal owns its own Back/Escape stack — do not double-register here
 
   const isUpiEnabled = useTripStore((s) => s.isFeatureEnabled('enableUpiPayments', { tripId: trip.id }));
+  const isHorizonUi = useTripStore((s) => s.isFeatureEnabled('enableHorizonUi', { tripId: trip.id }));
   const isGlobalRailsEnabled = useTripStore((s) => s.isFeatureEnabled('enableGlobalPaymentRails', { tripId: trip.id }));
   const isShareCardEnabled = useTripStore((s) => s.isFeatureEnabled('enableWhatsAppSettlementShare', { tripId: trip.id }));
   // With the new pass back on, it owns the settled-travelers bar (so this section drops its copy) and the labels that separate your balance from the group total.
@@ -1029,6 +1126,35 @@ export function BalancesSettlements({
     .reduce((sum, e) => sum + netAmount(e), 0);
   const settledSoFar = activeTripExpenses.filter((e) => e.isSettlement).reduce((sum, e) => sum + e.amount, 0);
 
+  // Horizon position hero — same numbers as boarding pass; layout matches Flutter HorizonPositionHero.
+  const iAmIn = Boolean(myMemberId);
+  const heroBalance = iAmIn
+    ? (myGroup ? myGroup.balance : myNetBalance)
+    : totalOutstanding;
+  const iAmSquare = iAmIn && Math.abs(heroBalance) < 0.01;
+  const heroName = myGroup?.name ?? 'You';
+  const heroLabel = !iAmIn
+    ? (isFullySettled ? 'All square' : 'Still to settle')
+    : iAmSquare
+      ? (isFullySettled ? 'All square' : "You're square · others still owe")
+      : myGroup
+        ? (heroBalance > 0 ? `${heroName} is owed` : `${heroName} owes`)
+        : (heroBalance > 0 ? 'You are owed' : 'You owe');
+  const horizonEyebrow = iAmIn && !iAmSquare && !myGroup ? 'Your position' : heroLabel;
+  const horizonTone = !iAmIn || iAmSquare ? 0 : (heroBalance > 0 ? 1 : -1);
+  const horizonAmount = `${!iAmIn || iAmSquare ? '' : (heroBalance > 0 ? '+' : '−')}${formatAmount(Math.abs(heroBalance), currencySymbol)}`;
+  const horizonCaption = !iAmIn || iAmSquare ? '' : (heroBalance > 0 ? 'owed to you' : 'you owe');
+  const horizonStats: Array<{ label: string; value: string }> = [
+    ...(iAmIn
+      ? [
+          { label: 'Your share', value: formatAmount(myWallet.share, currencySymbol) },
+          { label: 'You paid', value: formatAmount(myWallet.paid, currencySymbol) },
+        ]
+      : []),
+    { label: 'Total spent', value: formatAmount(totalSpent, currencySymbol) },
+  ];
+  const orderedTransfers = isHorizonUi ? horizonSettleOrder(transfers, myMemberId) : transfers;
+
   const settledMemberCount = balances.filter((b) => Math.abs(b.balance) < 0.01).length;
   const settledPct = balances.length > 0 ? Math.round((settledMemberCount / balances.length) * 100) : 100;
 
@@ -1057,30 +1183,40 @@ export function BalancesSettlements({
         onScrollToTop={handleScrollToTop}
       />
 
-      {/* 3D Flip Boarding-pass balance summary */}
+      {/* Horizon position hero, or Calm boarding-pass flip card */}
       <div ref={heroRef} style={{ marginTop: '16px' }}>
-        <BoardingPassHeroCard
-          trip={trip}
-          currencySymbol={currencySymbol}
-          totalOutstanding={totalOutstanding}
-          isFullySettled={isFullySettled}
-          transfers={transfers}
-          balancesCount={balances.length}
-          currentMember={myMemberId ? members[myMemberId] : undefined}
-          onOpenSquadBadges={onOpenSquadBadges}
-          myNetBalance={myNetBalance}
-          myWallet={myWallet}
-          myGroup={myGroup}
-          settledMemberCount={settledMemberCount}
-          travelerNames={travelerNames}
-          lastUpdatedAt={lastUpdatedAt}
-          totalSpent={totalSpent}
-          settledSoFar={settledSoFar}
-        />
+        {isHorizonUi ? (
+          <HorizonPositionHero
+            eyebrow={horizonEyebrow}
+            amount={horizonAmount}
+            caption={horizonCaption}
+            tone={horizonTone}
+            stats={horizonStats}
+          />
+        ) : (
+          <BoardingPassHeroCard
+            trip={trip}
+            currencySymbol={currencySymbol}
+            totalOutstanding={totalOutstanding}
+            isFullySettled={isFullySettled}
+            transfers={transfers}
+            balancesCount={balances.length}
+            currentMember={myMemberId ? members[myMemberId] : undefined}
+            onOpenSquadBadges={onOpenSquadBadges}
+            myNetBalance={myNetBalance}
+            myWallet={myWallet}
+            myGroup={myGroup}
+            settledMemberCount={settledMemberCount}
+            travelerNames={travelerNames}
+            lastUpdatedAt={lastUpdatedAt}
+            totalSpent={totalSpent}
+            settledSoFar={settledSoFar}
+          />
+        )}
       </div>
 
-      {/* 1. Suggested Settlements Section ("Who Owes Who") */}
-      <section className="settlements-section" style={{ marginTop: '20px' }} aria-label="Who owes who settlements">
+      {/* 1. Suggested Settlements — Horizon "Settle up" or Calm "Who owes who" */}
+      <section className="settlements-section" style={{ marginTop: '20px' }} aria-label={isHorizonUi ? 'Settle up' : 'Who owes who settlements'}>
         <div
           style={{
             display: 'flex',
@@ -1090,10 +1226,19 @@ export function BalancesSettlements({
             padding: '0 4px',
           }}
         >
-          <div className="u-row-8">
+          <div className="u-row-8" style={{ flexDirection: isHorizonUi ? 'column' : 'row', alignItems: isHorizonUi ? 'flex-start' : 'center', gap: isHorizonUi ? 4 : 8 }}>
             <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
-              Who owes who
+              {isHorizonUi ? 'Settle up' : 'Who owes who'}
             </h2>
+            {isHorizonUi ? (
+              !isFullySettled ? (
+                <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-secondary)' }}>
+                  {transfers.length === 1
+                    ? '1 payment clears the whole trip.'
+                    : `${transfers.length} payments clear the whole trip.`}
+                </p>
+              ) : null
+            ) : (
             <span
               style={{
                 fontSize: '11px',
@@ -1106,6 +1251,7 @@ export function BalancesSettlements({
             >
               {isFullySettled ? 'All Settled' : `${transfers.length} Action${transfers.length === 1 ? '' : 's'}`}
             </span>
+            )}
           </div>
 
           <div className="u-row-8">
@@ -1363,9 +1509,45 @@ export function BalancesSettlements({
           </div>
         )}
 
-        {/* Transfer Cards List with Smart Grouping */}
+        {/* Transfer Cards List — Horizon flat ordered list, or Calm Your Settlements / Others grouping */}
         {transfers.length === 0 ? (
           <QuietStatus sentence="Everyone is settled. Nothing left to pay." />
+        ) : isHorizonUi ? (
+          <div className="horizon-settle-list" data-testid="horizon-settle-list" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            {orderedTransfers.map((t) => {
+              const rowKey = `${t.from}|${t.to}`;
+              const isGroupInvolved = t.from.startsWith('group:') || t.to.startsWith('group:');
+              return (
+                <TransferRow
+                  key={rowKey}
+                  transfer={t}
+                  rowKey={rowKey}
+                  tripId={trip.id}
+                  tripName={trip.name}
+                  note={isGroupInvolved ? 'group settlement — combined balance' : undefined}
+                  currencySymbol={currencySymbol}
+                  myMemberId={myMemberId}
+                  canSettle={canSettleTransfer(t)}
+                  customValue={customAmounts[rowKey] || ''}
+                  customOpen={!!customOpenKeys[rowKey]}
+                  onToggleCustom={() => toggleCustomOpen(rowKey)}
+                  onCustomChange={(v) => setCustom(rowKey, v)}
+                  onSettle={onSettle}
+                  onOpenUpi={(tr) => setUpiTargetTransfer(tr)}
+                  isUpiEnabled={isUpiEnabled}
+                  isGlobalRailsEnabled={isGlobalRailsEnabled}
+                  baseCurrency={trip.baseCurrency}
+                  balances={balances}
+                  groups={groups}
+                  activeTripExpenses={activeTripExpenses}
+                  members={members}
+                  onMemberClick={onMemberClick}
+                  isShareCardEnabled={isShareCardEnabled}
+                  horizonUi
+                />
+              );
+            })}
+          </div>
         ) : (
           (() => {
             const myTransfers = transfers.filter(

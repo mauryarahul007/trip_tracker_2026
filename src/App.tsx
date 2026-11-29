@@ -46,6 +46,8 @@ import { ExpenseList } from './components/ExpenseList';
 import { OfflineTravelBanner } from './components/OfflineTravelBanner';
 import { SummaryAttentionStrip } from './components/SummaryAttentionStrip';
 import { LuggageTagSkeleton } from './components/common/LuggageTagSkeleton';
+import { HorizonShapedSkeleton } from './components/common/HorizonShapedSkeleton';
+import { getReduceMotionPref } from './utils/reduceMotionPref';
 // Superadmin-only screens (Ops Deck + Bug Ledger) never load for a normal
 // traveler -- code-split so their combined ~2.4k lines don't inflate the
 // bundle everyone else downloads. RLS still gates the actual data/actions
@@ -85,7 +87,7 @@ import { FitHeading } from './components/FitHeading';
 import { triggerHaptic, configureHaptics } from './utils/haptics';
 import { getLatestNonSettlementExpense } from './utils/lastExpense';
 import { useEscapeKey } from './utils/useEscapeKey';
-import { IconCalendar, IconChevronLeft, IconChevronDown, IconChevronUp, IconShield, IconSearch, IconPlus, IconWallet, IconMapPin, IconCheck, IconMembers, IconClose, IconShare, IconSettings, IconBell, IconEdit, IconPieChart, IconReceipt, IconTag, IconLock, IconClipboardList } from './components/Icons';
+import { IconCalendar, IconChevronLeft, IconChevronDown, IconChevronUp, IconShield, IconSearch, IconPlus, IconWallet, IconMapPin, IconCheck, IconMembers, IconClose, IconShare, IconSettings, IconBell, IconEdit, IconPieChart, IconReceipt, IconTag, IconLock, IconClipboardList, IconSparkles } from './components/Icons';
 import { TripStartCard } from './components/TripStartCard';
 import { DeferredTripMapHero } from './components/DeferredTripMapHero';
 import { ActionSheet } from './components/common/ActionSheet';
@@ -223,7 +225,13 @@ export default function App() {
   const userId = useAuthStore((s) => s.session?.user.id ?? null);
   const userAvatarUrl = useAuthStore((s) => s.session?.user.user_metadata?.avatar_url as string | undefined);
   const userDisplayName = useTripStore((s) => s.userDisplayName);
-  const { byCurrency: crossTripBalances, settledTripIds, tripSpending } = useCrossTripBalances(trips, userId);
+  const {
+    byCurrency: crossTripBalances,
+    getByCurrency: crossTripGetByCurrency,
+    payByCurrency: crossTripPayByCurrency,
+    settledTripIds,
+    tripSpending,
+  } = useCrossTripBalances(trips, userId);
   const signOut = useAuthStore((s) => s.signOut);
   const deleteOwnAccount = useAuthStore((s) => s.deleteOwnAccount);
   const signInSuperadmin = useAuthStore((s) => s.signInSuperadmin);
@@ -1256,7 +1264,6 @@ export default function App() {
   const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    let lastScrollTop = 0;
     let ticking = false;
 
     const handleScroll = (e: Event) => {
@@ -1269,18 +1276,15 @@ export default function App() {
         window.requestAnimationFrame(() => {
           const currentScrollTop = target.scrollTop;
 
+          // Compact while scrolled; expand only at the true top. Early expand on
+          // scroll-up (near ~120px) grew the absolute header over Spend filters
+          // / page chrome before padding caught up — keep compact until ≤15px.
           if (currentScrollTop <= 15 && isHeaderScrolled) {
-            // Reached the top of the scroll container: always expand
             setIsHeaderScrolled(false);
           } else if (currentScrollTop > 45 && !isHeaderScrolled) {
-            // Scrolled down past threshold: smoothly collapse into compact glass mode
             setIsHeaderScrolled(true);
-          } else if (currentScrollTop < lastScrollTop - 25 && isHeaderScrolled && currentScrollTop < 120) {
-            // Scrolling up near top of page: expand early for a natural fluid feel
-            setIsHeaderScrolled(false);
           }
 
-          lastScrollTop = Math.max(0, currentScrollTop);
           ticking = false;
         });
         ticking = true;
@@ -1295,14 +1299,10 @@ export default function App() {
     setIsHeaderScrolled(false);
   }, [activeTripId, activeTab]);
 
-  // .tab-pane's padding-top used to be a fixed guess at the floating
-  // header's height. The header is no longer a fixed height -- the
-  // eyebrow's destination text, the "Upcoming"/"Completed" badge, and the
-  // route-stops chip row (added with the multi-stop planner) all vary its
-  // real height, so a hardcoded constant either overlapped the header or
-  // (as reported) left a large dead gap above the content. Measure it and
-  // expose the real number instead of guessing.
-  useEffect(() => {
+  // .tab-pane padding-top follows the floating header's live height. Measure
+  // in useLayoutEffect so expand/collapse at the top updates padding before
+  // paint (avoids one frame of Spend filters under the taller header).
+  useLayoutEffect(() => {
     const header = headerRef.current;
     if (!header) {
       document.documentElement.style.removeProperty('--trip-header-height');
@@ -1989,7 +1989,8 @@ export default function App() {
           });
           const reduceMotion =
             typeof window !== 'undefined' &&
-            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            (getReduceMotionPref() ||
+              window.matchMedia('(prefers-reduced-motion: reduce)').matches);
           if (motionOn && !reduceMotion) {
             if (justSavedTimer) clearTimeout(justSavedTimer);
             setJustSavedExpenseId(newId);
@@ -2769,6 +2770,13 @@ export default function App() {
           onLoadDemoTrip={handleLoadDemoTrip}
           userAvatarUrl={userAvatarUrl}
           userDisplayName={userDisplayName}
+          crossTripByCurrency={crossTripBalances}
+          crossTripGetByCurrency={crossTripGetByCurrency}
+          crossTripPayByCurrency={crossTripPayByCurrency}
+          onOpenAllBalances={() => {
+            void import('./components/GlobalSettingsModal');
+            setShowGlobalSettings(true);
+          }}
         />
       ) : (
         /* Screen 2: Active Trip Dashboard */
@@ -2786,7 +2794,10 @@ export default function App() {
           ) : (
             <DeferredTripMapHero trip={activeTrip ?? null} onToneChange={setHeaderTone} />
           )}
-          <header ref={headerRef} className={`app-header trip-dashboard-header ${isHeaderScrolled || sheetFull ? 'is-scrolled' : ''} ${headerTone === 'dark' ? 'tone-dark' : ''} ${sheetFull ? 'sheet-full' : ''}`} style={{ overflow: 'hidden' }}>
+          <header
+            ref={headerRef}
+            className={`app-header trip-dashboard-header ${isHeaderScrolled || sheetFull ? 'is-scrolled' : ''} ${headerTone === 'dark' ? 'tone-dark' : ''} ${sheetFull ? 'sheet-full' : ''}${isHorizonUi ? ' horizon-trip-header' : ''}`}
+          >
             <div className="app-header-top" style={{ position: 'relative', zIndex: 1 }}>
               <button
                 type="button"
@@ -3182,7 +3193,11 @@ export default function App() {
               <TabErrorBoundary label="Members">
               <div className="fade-in">
               {(hasVisitedMembers || tabSwipe.previewTab === 'members') && (
-              <Suspense fallback={<LuggageTagSkeleton count={2} />}>
+              <Suspense fallback={
+                isFeatureEnabled('enableSkeletonLoaders') && isFeatureEnabled('enableShapedSkeletons')
+                  ? <HorizonShapedSkeleton shape="people" count={4} />
+                  : <LuggageTagSkeleton count={2} />
+              }>
               <MembersGroupsTab
                 showMembersRequiredNotice={showMembersRequiredNotice}
                 dismissMembersRequiredNotice={() => setShowMembersRequiredNotice(false)}
@@ -3210,6 +3225,7 @@ export default function App() {
                 lastSeenByUserId={lastSeenByUserId}
                 tripClosed={activeTrip?.closed}
                 tripArchived={activeTrip?.archived}
+                onInvite={() => setShowShareTrip(true)}
               />
               </Suspense>
               )}
@@ -3344,6 +3360,14 @@ export default function App() {
                 tripDestination={activeTrip.destination}
                 coverImageUrl={activeTrip.coverImageUrl}
                 stops={activeTrip.stops?.map((s) => s.name).filter(Boolean)}
+                isOnline={isOnline}
+                currencySymbol={getCurrencySymbol(activeTrip.baseCurrency)}
+                myMemberId={myMemberId}
+                onOpenBalances={() => setActiveTab('balances')}
+                onOpenNextUp={() => {
+                  if (showNotesTab) setActiveTab('notes');
+                  else setActiveTab('spend');
+                }}
                 items={[
                   {
                     id: 'hub-people',
@@ -3387,6 +3411,16 @@ export default function App() {
                         title: 'Live location',
                         subtitle: 'Share where you are',
                         onClick: () => setShowLiveLocationShare(true),
+                      }]
+                    : []),
+                  ...(isFeatureEnabled('enableTripWrapped', { tripId: activeTrip.id, userId: userId || undefined })
+                    ? [{
+                        id: 'hub-wrapped',
+                        icon: <IconSparkles size={18} />,
+                        iconGlow: 'purple' as const,
+                        title: 'Trip Wrapped',
+                        subtitle: 'Highlights from this trip',
+                        onClick: () => setShowTripWrapped(true),
                       }]
                     : []),
                   {
@@ -4146,6 +4180,8 @@ export default function App() {
             visibleMembers={visibleMembers}
             currentMemberId={myMemberId}
             baseCurrency={activeTrip.baseCurrency}
+            tripName={activeTrip.name}
+            tripId={activeTrip.id}
             onSaveQuickExpense={handleSaveExpense}
             onOpenFullFormWithTemplate={(tmpl) => {
               setExpenseTemplate({
