@@ -9,10 +9,10 @@
 
 | Metric | Count | Status Notes |
 | :--- | :--- | :--- |
-| **Total Tracked** | **346** | All recorded bugs across sessions |
+| **Total Tracked** | **347** | All recorded bugs across sessions |
 | **🟢 Open** | **0** | No critical blockers, 0 High |
 | **🟡 In Progress** | **0** | Active investigation or fix |
-| **✅ Resolved** | **319** | Verified & closed |
+| **✅ Resolved** | **320** | Verified & closed |
 | **⚪ Won't Fix** | **27** | Expected behavior / deferred |
 
 ---
@@ -31,9 +31,6 @@
 
 | ID | Title | Category | Severity | Found By | Resolved By | Fix Note |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **BUG-351** | Flutter overflows and small touch targets on Notes, Spend and Balances | `ui-ux` | `low` | `agent` | `agent` | Expanded/FittedBox labels, 48px targets, scale-only dock. Commit 1e32a4c. |
-| **BUG-350** | Flutter trip sheet stopped halfway on a slow handle drag | `ui-ux` | `medium` | `agent` | `agent` | Scrim stays in the tree so the drag is not cancelled. Commit 1e32a4c. |
-| **BUG-349** | Flutter boarding login hid Staff toggle behind barcode long-press | `ui-ux` | `medium` | `human` | `agent` | Restored permanent Staff › bottom-right on boarding login. Commit c15f274. |
 | **BUG-012** | Member deletion left orphaned split IDs corrupting settlement balance math | `splits-math` | `high` | `human` | `antigravity` | Added automated exclusion of deleted members in App.tsx and settlement engine, redistributing equal shares automatically. |
 | **BUG-009** | iOS build failure due to Capacitor SPM Swift API mismatch on Xcode 16 | `general` | `critical` | `antigravity` | `antigravity` | Pinned capacitor-swift-pm to 8.2.0, committed Package.resolved, and created scripts/align-spm-versions.mjs. |
 | **BUG-008** | Android crash on startup due to uninitialized FirebaseApp in FCM plugin | `general` | `critical` | `claude-cli` | `claude-cli` | Added google-services.json template and Gradle google-services plugin configuration. |
@@ -350,6 +347,10 @@
 | **BUG-343** | Web: trip sheet needed two swipes (extra 80% rest point) | `ui-ux` | `medium` | `claude-cli` | `claude-cli` | Touch drags rest on full or collapsed only (sheetSnap.ts, 6vh commit or flick); 80% step kept for keyboard. Commit 6396261 (v3.85.2). |
 | **BUG-345** | Flutter: new users saw two intros back to back (carousel then tour) | `ui-ux` | `low` | `claude-cli` | `claude-cli` | Finishing or skipping the onboarding carousel now marks the first-run tour done (onboarding_state.dart tourDoneKey), so a new user sees one intro. Commit b0b1816 (v3.87.0). |
 | **BUG-348** | Agent skills setup missing: no issue tracker, triage label or domain-doc config for engineering skills | `general` | `low` | `claude-cli` | `claude-cli` | Added docs/agents/{issue-tracker,triage-labels,domain}.md + Agent skills block in CLAUDE.md; created 4 missing GitHub triage labels. Commit 335b921. |
+| **BUG-349** | Flutter boarding login hid Staff toggle behind barcode long-press | `ui-ux` | `medium` | `human` | `agent` | Restored permanent Staff › TextButton bottom-right next to the ticket barcode; updated boarding_login_test and FEATURE_TEST_STEPS. Commit c15f274 (v3.91.6). |
+| **BUG-350** | Flutter trip sheet stopped halfway on a slow handle drag | `ui-ux` | `medium` | `agent` | `agent` | Scrim always stays in the tree (transparent until the sheet moves); regression test with a timed drag. Commit 1e32a4c (v3.99.1). |
+| **BUG-351** | Flutter overflows and small touch targets on Notes, Spend and Balances | `ui-ux` | `low` | `agent` | `agent` | Expanded text, FittedBox labels, 48px rows, minimumSize on Set Budget, scale-only dock, transparent Material on More. Commit 1e32a4c (v3.99.1). |
+| **BUG-359** | Web deploy failed so OCI/Pages stuck; GitHub Pages Google login used dummy Supabase | `auth` | `high` | `human` | `cursor-agent` | Fixed TS blockers so OCI/Pages build again; inject VITE_SUPABASE_* into deploy-pages.yml. Commit eb2e1a94 (v3.114.2). |
 
 ---
 

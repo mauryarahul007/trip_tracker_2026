@@ -9921,5 +9921,31 @@
     "resolvedAt": "2026-11-24T18:35:00.000Z",
     "resolvedBy": "agent",
     "resolutionNote": "Expanded text, FittedBox labels, 48px rows, minimumSize on Set Budget, scale-only dock, transparent Material on More. Commit 1e32a4c (v3.99.1)."
+  },
+  {
+    "id": "BUG-359",
+    "title": "Web deploy failed so OCI/Pages stuck; GitHub Pages Google login used dummy Supabase",
+    "description": "After FEAT-227 push, tsc errors failed Deploy to OCI and Deploy to GitHub Pages. Mobile web home still loaded from the last good build. GitHub Pages builds also lacked VITE_SUPABASE_* so the client used dummy-project.supabase.co and Google login could not connect. Production blackmaroon.in still had real keys on the prior OCI deploy.",
+    "severity": "high",
+    "category": "auth",
+    "status": "resolved",
+    "foundBy": "human",
+    "environment": {
+      "platform": "web",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Navigate to application",
+      "Perform action that triggers bug"
+    ],
+    "expectedBehavior": "Deploy succeeds; Google OAuth reaches the real Supabase project",
+    "actualBehavior": "CI/Pages/OCI build failed; github.io Google login could not connect to Supabase",
+    "diagnostics": {},
+    "createdAt": "2026-11-29T09:45:44.884Z",
+    "updatedAt": "2026-11-29T09:45:48.093Z",
+    "resolvedBy": "cursor-agent",
+    "resolvedAt": "2026-11-29T09:45:48.092Z",
+    "resolutionNote": "Fixed TS blockers so OCI/Pages build again; inject VITE_SUPABASE_* into deploy-pages.yml. Commit eb2e1a94 (v3.114.2)."
   }
 ]
