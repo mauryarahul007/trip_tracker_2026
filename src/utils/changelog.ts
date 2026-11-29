@@ -9,6 +9,23 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.114.2',
+    date: '2026-11-29',
+    changes: [
+      'Production deploy unblocked so trip-tracker.blackmaroon.in can update again after a TypeScript build break.',
+      'GitHub Pages builds now ship real Supabase keys so Continue with Google works on the github.io host too.',
+    ],
+  },
+  {
+    version: '3.114.1',
+    date: '2026-11-29',
+    changes: [
+      'Spend: clearer day expand/collapse, one Settlements card, and leaner filter chips when Horizon is on.',
+      'Chat composer stays clear of the bottom dock; empty chat offers quick suggestion chips.',
+      'Hub and Balances denser: you-first share, settle CTAs, and Trip Wrapped under More.',
+    ],
+  },
+  {
     version: '3.114.0',
     date: '2026-11-29',
     changes: [
