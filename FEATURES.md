@@ -282,8 +282,8 @@ Automatic Android APK build from main (Flutter merged into main)
 | **FEAT-222** | Couples count as 2: pays for (Flutter) | `fintech` | `human` | `agent` | Commit 748c0ba (v3.111.0). |
 | **FEAT-223** | Pays for on every add path (Flutter) | `fintech` | `human` | `agent` | Commit 3374f05 (v3.112.0). |
 | **FEAT-224** | Pays-for default and delete a member (Flutter) | `core` | `human` | `agent` | Commit e251c2f (v3.113.0). |
-| **FEAT-225** | Per-type notification switches (Flutter) | `notifications` | `human` | `agent` | Shipped in v3.114.0 (enableNotificationTypePrefs, NOTIF-TYPE-PREFS). |
-| **FEAT-226** | Horizon UI on web + Ops Deck search | `ui-ux` | `agent` | `agent` | Shipped in v3.114.0 (enableHorizonUi, WEB-HORIZON-0..8 + OpsSearchField). |
+| **FEAT-225** | Per-type notification switches (Flutter) | `notifications` | `human` | `agent` | Commit 3979757e (v3.114.0). |
+| **FEAT-226** | Horizon UI on web + Ops Deck search | `ui-ux` | `agent` | `agent` | Commit 3979757e (v3.114.0). |
 
 ---
 

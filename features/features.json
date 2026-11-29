@@ -3575,10 +3575,10 @@
       "platform": "native"
     },
     "createdAt": "2026-11-29T00:00:00.000Z",
-    "updatedAt": "2026-11-29T00:00:00.000Z",
-    "shippedAt": "2026-11-29T00:00:00.000Z",
+    "updatedAt": "2026-11-29T07:25:15.846Z",
+    "shippedAt": "2026-11-29T07:25:15.844Z",
     "shippedBy": "agent",
-    "shippedNote": "Shipped in v3.114.0 (enableNotificationTypePrefs, NOTIF-TYPE-PREFS). Commit pending."
+    "shippedNote": "Commit 3979757e (v3.114.0)."
   },
   {
     "id": "FEAT-226",
@@ -3591,9 +3591,9 @@
       "platform": "web"
     },
     "createdAt": "2026-11-29T07:23:04.668Z",
-    "updatedAt": "2026-11-29T07:23:04.668Z",
-    "shippedAt": "2026-11-29T07:23:04.668Z",
+    "updatedAt": "2026-11-29T07:25:22.816Z",
+    "shippedAt": "2026-11-29T07:25:22.812Z",
     "shippedBy": "agent",
-    "shippedNote": "Shipped in v3.114.0 (enableHorizonUi, WEB-HORIZON-0..8 + OpsSearchField). Commit pending."
+    "shippedNote": "Commit 3979757e (v3.114.0)."
   }
 ]
