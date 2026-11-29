@@ -28,6 +28,8 @@ import {
 } from './Icons';
 import './admin/ops-deck.css';
 import { useOpsToast } from './admin/useOpsToast';
+import { OpsSearchField } from './admin/OpsSearchField';
+import { OpsSearchField } from './admin/OpsSearchField';
 
 type Props = {
   onBack?: () => void;
@@ -920,17 +922,12 @@ ${bug.diagnostics?.stackTrace ? `#### Stack Trace\n\`\`\`text\n${bug.diagnostics
       </div>
 
       <div className="ops-bug-toolbar">
-        <div className="ops-search-wrap">
-          <IconSearch size={16} />
-          <input
-            type="text"
-            className="ops-input"
-            placeholder="Search case, category, reporter..."
-            aria-label="Search cases"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
+        <OpsSearchField
+          placeholder="Search case, category, reporter..."
+          aria-label="Search cases"
+          value={searchQuery}
+          onChange={setSearchQuery}
+        />
 
         <select
           value={categoryFilter}

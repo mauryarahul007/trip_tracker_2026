@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { showNotesNavTab, visibleTripTabs } from './tripTabs';
+import {
+  showNotesNavTab,
+  visibleTripTabs,
+  calmDockTabs,
+  horizonDockTabs,
+  horizonDockTabFor,
+} from './tripTabs';
 
 describe('visible trip tabs', () => {
   it('matches the bottom bar: summary, expenses, members, then notes', () => {
@@ -27,5 +33,32 @@ describe('visible trip tabs', () => {
       isTripChatEnabled: true,
       isChatFirstNav: true,
     })).toBe(false);
+  });
+});
+
+describe('Horizon / Calm docks', () => {
+  it('Calm dock is Balances, Spend, Activity, Chat?, Hub', () => {
+    expect(calmDockTabs({ chatEnabled: true })).toEqual([
+      'expenses', 'ledger', 'activity', 'chat', 'hub',
+    ]);
+    expect(calmDockTabs({ chatEnabled: false })).toEqual([
+      'expenses', 'ledger', 'activity', 'hub',
+    ]);
+  });
+
+  it('Horizon dock drops Activity (header bell) and keeps centre Add outside the list', () => {
+    expect(horizonDockTabs({ chatEnabled: true })).toEqual([
+      'expenses', 'ledger', 'chat', 'hub',
+    ]);
+    expect(horizonDockTabs({ chatEnabled: false })).toEqual([
+      'expenses', 'ledger', 'hub',
+    ]);
+  });
+
+  it('Horizon lights Hub for Members, Notes and Activity', () => {
+    expect(horizonDockTabFor('members')).toBe('hub');
+    expect(horizonDockTabFor('notes')).toBe('hub');
+    expect(horizonDockTabFor('activity')).toBe('hub');
+    expect(horizonDockTabFor('ledger')).toBe('ledger');
   });
 });

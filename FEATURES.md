@@ -9,11 +9,11 @@
 
 | Metric | Count |
 | :--- | :--- |
-| **Total Tracked** | **218** |
+| **Total Tracked** | **225** |
 | **💡 Requested** | **3** |
 | **📋 Planned** | **0** |
 | **🟡 In Progress** | **0** |
-| **✅ Shipped** | **215** |
+| **✅ Shipped** | **222** |
 | **⚪ Won't Do** | **0** |
 
 ---
@@ -33,7 +33,7 @@
 ### FEAT-002: Test
 
 - **Category**: `ui-ux` | **Status**: `requested`
-- **Requested By**: `mauryarahul007@gmail.com` on 8/21/2026 (web)
+- **Requested By**: `mauryarahul007@gmail.com` on 21/8/2026 (web)
 - **Route**: `#nav-3`
 
 Test
@@ -43,7 +43,7 @@ Test
 ### FEAT-024: CI pipeline for lint, build, and test on push/PR
 
 - **Category**: `admin` | **Status**: `requested`
-- **Requested By**: `claude-cli` on 9/1/2026 (web)
+- **Requested By**: `claude-cli` on 1/9/2026 (web)
 
 CI pipeline for lint, build, and test on push/PR
 
@@ -52,18 +52,9 @@ CI pipeline for lint, build, and test on push/PR
 ### FEAT-167: Automatic Android APK build from main (Flutter merged into main)
 
 - **Category**: `ui-ux` | **Status**: `requested`
-- **Requested By**: `claude-cli` on 10/19/2026 (web)
+- **Requested By**: `claude-cli` on 19/10/2026 (web)
 
 Automatic Android APK build from main (Flutter merged into main)
-
----
-
-### FEAT-210: Horizon look for the Flutter app (colours, shapes, bars, all screens)
-
-- **Category**: `ui-ux` | **Status**: `shipped`
-- **Requested By**: `agent` on 11/24/2026 (native)
-
-Flutter-only redesign behind Core flag enableHorizonUi (default ON): Horizon blue action, sunset accent, night-navy hero, new category tints, new shapes, 5-slot bottom bars and all 55 screens from design/horizon. Ships in phases; OFF keeps Calm Passport. HORIZON-UI. Phase 1 d917630 (v3.94.0), phase 2 3eb97c6 (v3.95.0), phase 3a f8a2536 (v3.96.0), phase 3b 230c235 (v3.97.0), phase 3c 35f41ed (v3.98.0), follow-ups c993b7e (v3.99.0: per-person balances, header avatars, cover colours). Shipped: all phases merged to main (PRs #19-#24).
 
 ---
 
@@ -71,21 +62,6 @@ Flutter-only redesign behind Core flag enableHorizonUi (default ON): Horizon blu
 
 | ID | Title | Category | Requested By | Shipped By | Note |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **FEAT-224** | Pays-for default and delete a member (Flutter) | `core` | `human` | `agent` | Flags enableMemberWeights, enableMemberDelete (Trip). Commit e251c2f (v3.113.0). |
-| **FEAT-223** | Pays for on every add path (Flutter) | `fintech` | `human` | `agent` | Flag enableMemberWeights (Trip). Quick add + Apply chip. Commit 3374f05 (v3.112.0). |
-| **FEAT-222** | Couples count as 2: pays for (Flutter) | `fintech` | `human` | `agent` | Flag enableMemberWeights (Trip). Migration 0123. Commit 748c0ba (v3.111.0). |
-| **FEAT-221** | Couples count as 2 (Flutter) | `fintech` | `human` | `agent` | Flag enableMemberWeights (Trip). Migration 0122. Commit 3dbe4b9 (v3.110.0). |
-| **FEAT-220** | Reminders and join preview (Flutter) | `ui-ux` | `human` | `agent` | Flags enableJoinCodePreview (Core), enableRemindEveryone, enableReminderStatus (Trip). Commit 019160e (v3.109.0). |
-| **FEAT-219** | Horizon home and account (Flutter) | `ui-ux` | `human` | `agent` | Flag enableHorizonUi (Core). Commit 9f689aa (v3.108.0). |
-| **FEAT-218** | Horizon trip pages and sheets (Flutter) | `ui-ux` | `human` | `agent` | Flag enableHorizonUi (Core). Commit d0ea575 (v3.107.0). |
-| **FEAT-217** | Horizon money flows: Split page, Quick add, Settle up, UPI (Flutter) | `ui-ux` | `human` | `agent` | Flag enableHorizonUi (Core). Commit 7b4ffa7 (v3.106.0). |
-| **FEAT-216** | Horizon All balances, Alerts, Me, states and sheets (Flutter) | `ui-ux` | `human` | `agent` | Flag enableHorizonUi (Core). Commit 2277219 (v3.105.0). |
-| **FEAT-215** | Horizon trip pages: People, Activity, Insights, Categories, Checklist, Recycle bin (Flutter) | `ui-ux` | `human` | `agent` | Flag enableHorizonUi (Core). Commit c17ae3b (v3.104.0). |
-| **FEAT-214** | Horizon Add expense, itinerary timeline and Quick add trip picker (Flutter) | `ui-ux` | `human` | `agent` | Flag enableHorizonUi (Core). Commit 499b176 (v3.103.0). |
-| **FEAT-213** | Horizon trip screens: header, Balances, Spend and Hub (Flutter) | `ui-ux` | `human` | `agent` | Flag enableHorizonUi (Core). Commit 82accd3 (v3.102.0). |
-| **FEAT-212** | Horizon Trips home is the only view after sign-in (Flutter) | `ui-ux` | `human` | `agent` | Flag enableHorizonUi (Core). Commit c1b991c (v3.101.0). |
-| **FEAT-211** | Meal-time expense nudges on Spend (Flutter) | `ui-ux` | `human` | `agent` | Flag enableMealNudges (Trip). Commit ff346f2 (v3.100.0). |
-| **FEAT-210** | Horizon look for the Flutter app (colours, shapes, bars, all screens) | `ui-ux` | `agent` | `agent` | All phases merged to main via PRs #19-#24 (v3.94.0-v3.99.1). |
 | **FEAT-001** | Feature Additions Tracker | `admin` | `claude-cli` | `claude-cli` | Parallel system to the Bug Ledger. Migration 0063, featureApi.ts, feature.mjs CLI, FeatureRequestModal.tsx (Settings > Suggest a Feature), AdminFeaturesPage.tsx (Ops Deck Features tab) with flag-linking. Commit 1bf95d6. |
 | **FEAT-003** | Refresh button on Features tab | `admin` | `claude-cli` | `claude-cli` | reloadFleetData now returns a Promise so the button can await + spinner instead of requiring a full page reload. Commit 228c582. |
 | **FEAT-004** | Flight-themed 3D aerodynamic jetliner coachmark tooltip for expense logging | `ui-ux` | `antigravity` | `antigravity` | Shipped |
@@ -291,6 +267,23 @@ Flutter-only redesign behind Core flag enableHorizonUi (default ON): Horizon blu
 | **FEAT-207** | Daily Budget Pacing Dial & Itemized Receipt Bill Splitter (Web & Flutter) | `fintech` | `user` | `agent` | Shipped in v3.92.0: Option A Fintech & Pacing |
 | **FEAT-208** | Day-by-Day Visual Itinerary & Schedule Planner (Web & Flutter) | `travel` | `user` | `agent` | Shipped in v3.92.0: Option B Day-by-Day Itinerary |
 | **FEAT-209** | Flutter UX polish 10: motion, skeletons, images, nav | `ui-ux` | `agent` | `agent` | Shipped in 8026442 (v3.93.1): FLUTTER-UX-10 |
+| **FEAT-210** | Horizon look for the Flutter app (colours, shapes, bars, all screens) | `ui-ux` | `agent` | `agent` | Horizon look in all phases, merged to main via PRs #19-#24 (v3.94.0-v3.99.1). |
+| **FEAT-211** | Meal-time expense nudges on Spend (Flutter) | `ui-ux` | `human` | `agent` | Commit ff346f2 (v3.100.0). |
+| **FEAT-212** | Horizon Trips home is the only view after sign-in (Flutter) | `ui-ux` | `human` | `agent` | Commit c1b991c (v3.101.0). |
+| **FEAT-213** | Horizon trip screens: header, Balances, Spend and Hub (Flutter) | `ui-ux` | `human` | `agent` | Commit 82accd3 (v3.102.0). |
+| **FEAT-214** | Horizon Add expense, itinerary timeline and Quick add trip picker (Flutter) | `ui-ux` | `human` | `agent` | Commit 499b176 (v3.103.0). |
+| **FEAT-215** | Horizon trip pages: People, Activity, Insights, Categories, Checklist, Recycle bin (Flutter) | `ui-ux` | `human` | `agent` | Commit c17ae3b (v3.104.0). |
+| **FEAT-216** | Horizon All balances, Alerts, Me, states and sheets (Flutter) | `ui-ux` | `human` | `agent` | Commit 2277219 (v3.105.0). |
+| **FEAT-217** | Horizon money flows: Split page, Quick add, Settle up, UPI (Flutter) | `ui-ux` | `human` | `agent` | Commit 7b4ffa7 (v3.106.0). |
+| **FEAT-218** | Horizon trip pages and sheets (Flutter) | `ui-ux` | `human` | `agent` | Commit d0ea575 (v3.107.0). |
+| **FEAT-219** | Horizon home and account (Flutter) | `ui-ux` | `human` | `agent` | Commit 9f689aa (v3.108.0). |
+| **FEAT-220** | Reminders and join preview (Flutter) | `ui-ux` | `human` | `agent` | Commit 019160e (v3.109.0). |
+| **FEAT-221** | Couples count as 2 (Flutter) | `fintech` | `human` | `agent` | Commit 3dbe4b9 (v3.110.0). |
+| **FEAT-222** | Couples count as 2: pays for (Flutter) | `fintech` | `human` | `agent` | Commit 748c0ba (v3.111.0). |
+| **FEAT-223** | Pays for on every add path (Flutter) | `fintech` | `human` | `agent` | Commit 3374f05 (v3.112.0). |
+| **FEAT-224** | Pays-for default and delete a member (Flutter) | `core` | `human` | `agent` | Commit e251c2f (v3.113.0). |
+| **FEAT-225** | Per-type notification switches (Flutter) | `notifications` | `human` | `agent` | Shipped in v3.114.0 (enableNotificationTypePrefs, NOTIF-TYPE-PREFS). |
+| **FEAT-226** | Horizon UI on web + Ops Deck search | `ui-ux` | `agent` | `agent` | Shipped in v3.114.0 (enableHorizonUi, WEB-HORIZON-0..8 + OpsSearchField). |
 
 ---
 

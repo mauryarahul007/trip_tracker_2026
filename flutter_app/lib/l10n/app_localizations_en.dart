@@ -3782,4 +3782,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get horizonJoinTrip => 'Join trip';
+
+  @override
+  String get notifTypesSection => 'Alert types';
+
+  @override
+  String get notifTypeExpensesTitle => 'New expenses';
+
+  @override
+  String get notifTypeExpensesSubtitle => 'Asha added dinner, you owe ₹1,250';
+
+  @override
+  String get notifTypePaymentsTitle => 'Payments';
+
+  @override
+  String get notifTypePaymentsSubtitle => 'When someone pays or asks';
+
+  @override
+  String get notifTypeMembersTitle => 'Members';
+
+  @override
+  String get notifTypeMembersSubtitle => 'Joins and leaves';
+
+  @override
+  String get notifTypePassRemindersTitle => 'Pass reminders';
+
+  @override
+  String get notifTypePassRemindersSubtitle => '3 hours before';
+
+  @override
+  String get notifTypeSaveError => 'Could not save notification preference.';
 }

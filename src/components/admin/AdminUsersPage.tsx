@@ -2,7 +2,8 @@ import { useRef, useState } from 'react';
 import type { Trip } from '../../types';
 import type { AdminUserRow } from '../../types/admin';
 import { setUserBanned, deleteUserAccount, broadcastNotification } from '../../services/tripApi';
-import { IconSearch, IconAlertCircle, IconRefresh } from '../Icons';
+import { IconAlertCircle, IconRefresh } from '../Icons';
+import { OpsSearchField } from './OpsSearchField';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useTableDensity } from '../../hooks/useTableDensity';
 import { useHistoryBack } from '../../utils/useHistoryBack';
@@ -246,19 +247,14 @@ export function AdminUsersPage({ users, trips, superadminIds, onUsersChanged, on
       )}
 
       <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
-        <div className="ops-search-wrap">
-          <IconSearch size={16} />
-          <input
-            type="text"
-            className="ops-input"
-            placeholder="Search users by email or name..."
-            value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.target.value);
-              setPage(0);
-            }}
-          />
-        </div>
+        <OpsSearchField
+          placeholder="Search users by email or name..."
+          value={searchQuery}
+          onChange={(next) => {
+            setSearchQuery(next);
+            setPage(0);
+          }}
+        />
         <div className="ops-density-toggle" role="group" aria-label="Table density">
           <button type="button" data-active={density === 'comfortable'} onClick={() => density === 'compact' && toggleDensity()}>Comfortable</button>
           <button type="button" data-active={density === 'compact'} onClick={() => density === 'comfortable' && toggleDensity()}>Compact</button>

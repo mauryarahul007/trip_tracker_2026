@@ -3,7 +3,8 @@ import type { Trip } from '../../types';
 import type { AdminUserRow, AuditLogEntry } from '../../types/admin';
 import { purgeAuditLogsOlderThan } from '../../services/tripApi';
 import { formatRelativeTime } from '../../utils/relativeTime';
-import { IconSearch, IconRefresh } from '../Icons';
+import { IconRefresh } from '../Icons';
+import { OpsSearchField } from './OpsSearchField';
 import type { ConfirmRequest } from '../ConfirmDialog';
 import { useOpsToast } from './useOpsToast';
 
@@ -382,16 +383,12 @@ export function AdminAuditPage({ logs, trips, users, onLogsChanged, onRefresh, i
 
       {/* Multi-Filter Matrix Toolbar */}
       <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div className="ops-search-wrap" style={{ flex: '1 1 240px' }}>
-          <IconSearch size={16} />
-          <input
-            type="text"
-            className="ops-input"
-            placeholder="Search by action, actor, trip, or narrative..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
+        <OpsSearchField
+          style={{ flex: '1 1 240px' }}
+          placeholder="Search by action, actor, trip, or narrative..."
+          value={searchQuery}
+          onChange={setSearchQuery}
+        />
 
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
           <select

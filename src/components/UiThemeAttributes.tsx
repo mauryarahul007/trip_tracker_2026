@@ -1,0 +1,30 @@
+import { useEffect } from 'react';
+import { useTripStore } from '../store/tripStore';
+
+/**
+ * Keeps :root data-calm-ui / data-horizon-ui in sync for every route
+ * (including /login and other public pages that never mount App.tsx).
+ * Horizon ON overrides Calm look via CSS source order.
+ */
+export function UiThemeAttributes() {
+  const userId = useTripStore((s) => s.userId);
+  const isFeatureEnabled = useTripStore((s) => s.isFeatureEnabled);
+  const isCalmPassportUi = isFeatureEnabled('enableCalmPassportUi', { userId: userId || undefined });
+  const isHorizonUi = isFeatureEnabled('enableHorizonUi', { userId: userId || undefined });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (isCalmPassportUi) root.setAttribute('data-calm-ui', 'on');
+    else root.removeAttribute('data-calm-ui');
+    return () => root.removeAttribute('data-calm-ui');
+  }, [isCalmPassportUi]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (isHorizonUi) root.setAttribute('data-horizon-ui', 'on');
+    else root.removeAttribute('data-horizon-ui');
+    return () => root.removeAttribute('data-horizon-ui');
+  }, [isHorizonUi]);
+
+  return null;
+}

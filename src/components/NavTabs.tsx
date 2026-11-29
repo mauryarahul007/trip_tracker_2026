@@ -28,8 +28,11 @@ type Props = {
   /** Calm Passport dock (flag `enableCalmPassportUi`): Balances, Spend, Activity, Chat, Hub --
    * Members and Notes drop off the bar and move into the Hub tile list. */
   calmMode?: boolean;
+  /** Horizon dock (flag `enableHorizonUi`): Balances, Spend, raised centre Add, Chat, Hub.
+   * Activity moves to the header bell. Takes precedence over calmMode when both would apply. */
+  horizonMode?: boolean;
   activityUnreadCount?: number;
-  /** Calm dock only: whether trip chat gets its own dock slot (Flutter: `calmDockTabs(chatEnabled:)`). */
+  /** Calm / Horizon dock: whether trip chat gets its own dock slot. */
   chatEnabled?: boolean;
   /** Whether any modal, popup, drawer, or subpage is active */
   isSubpageOrModalOpen?: boolean;
@@ -66,6 +69,7 @@ export function NavTabs({
   chatHasUnread = false,
   chatUnreadCount = 0,
   calmMode = false,
+  horizonMode = false,
   activityUnreadCount = 0,
   chatEnabled = false,
   isSubpageOrModalOpen = false,
@@ -75,7 +79,11 @@ export function NavTabs({
   const isMembersTab = activeTab === 'members';
   // Calm Passport: Add-expense FAB only makes sense on Balances/Spend -- Activity, Chat and Hub
   // each either have no "add" concept or (Hub) route to their own screen's own add action.
+  // Horizon: centre Add stays visible on every dock tab.
   const calmFabVisible = activeTab === 'ledger' || activeTab === 'expenses';
+  const hubSelected = horizonMode
+    ? activeTab === 'hub' || activeTab === 'members' || activeTab === 'notes' || activeTab === 'activity'
+    : activeTab === 'hub';
   const navRef = useRef<HTMLElement | null>(null);
   const [pillStyle, setPillStyle] = useState<{ left: number; width: number; top?: number; height?: number } | null>(null);
   const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -218,10 +226,10 @@ export function NavTabs({
 
   const renderFab = (isFloating: boolean) => (
     <div
-      className={isFloating ? `nav-floating-fab-wrap ${isHidden ? 'is-hidden' : ''}` : 'nav-tab-fab-wrap'}
+      className={isFloating ? `nav-floating-fab-wrap ${isHidden ? 'is-hidden' : ''}` : `nav-tab-fab-wrap ${horizonMode ? 'horizon-dock-fab' : ''}`}
       role="presentation"
     >
-      {(calmMode ? calmFabVisible : activeTab !== 'settings' && activeTab !== 'notes' && activeTab !== 'chat') && (
+      {(horizonMode || (calmMode ? calmFabVisible : activeTab !== 'settings' && activeTab !== 'notes' && activeTab !== 'chat')) && (
         <FlightAddExpenseTooltip
           // Only reachable when activeTab is 'ledger' or 'expenses' here (calmFabVisible, or the
           // legacy guard above) -- both valid TooltipTab members; the cast just narrows the wider Tab type.
@@ -238,28 +246,33 @@ export function NavTabs({
           Only trip admins can add members
         </div>
       )}
-      {isMembersTab && !showDeniedHint && (
+      {isMembersTab && !showDeniedHint && !horizonMode && (
         <div className="nav-tab-fab-mode-label" aria-hidden="true">
           Add member
         </div>
       )}
       <button
         type="button"
-        className={isFloating ? `nav-floating-fab ${isMembersTab ? 'mode-member' : ''}` : `nav-tab-fab ${isMembersTab ? 'mode-member' : ''}`}
+        className={
+          isFloating
+            ? `nav-floating-fab ${isMembersTab ? 'mode-member' : ''}`
+            : `nav-tab-fab ${horizonMode ? 'horizon-raised-add' : ''} ${isMembersTab && !horizonMode ? 'mode-member' : ''}`
+        }
         // Calm mode: stay mounted (keeps this slot's CSS Grid column reserved so the rest of the
         // bar doesn't reflow between tabs) but invisible/inert off Balances-Spend.
-        style={calmMode && !calmFabVisible ? { visibility: 'hidden', pointerEvents: 'none' } : undefined}
-        tabIndex={calmMode && !calmFabVisible ? -1 : undefined}
-        aria-hidden={calmMode && !calmFabVisible ? true : undefined}
+        // Horizon: always visible (raised centre Add).
+        style={!horizonMode && calmMode && !calmFabVisible ? { visibility: 'hidden', pointerEvents: 'none' } : undefined}
+        tabIndex={!horizonMode && calmMode && !calmFabVisible ? -1 : undefined}
+        aria-hidden={!horizonMode && calmMode && !calmFabVisible ? true : undefined}
         onPointerDown={handlePointerDown}
         onPointerUp={clearLongPress}
         onPointerCancel={clearLongPress}
-        onMouseEnter={isMembersTab ? undefined : prefetchExpenseForm}
+        onMouseEnter={isMembersTab && !horizonMode ? undefined : prefetchExpenseForm}
         onClick={handleFabClick}
-        aria-label={isMembersTab ? (onAddMember ? 'Add Member' : 'Add Member (admins only)') : 'Add expense'}
-        title={isMembersTab ? (onAddMember ? 'Add Member' : 'Add Member (admins only)') : (onCloneLastExpense ? 'Add expense · long-press to copy last' : 'Add expense')}
+        aria-label={isMembersTab && !horizonMode ? (onAddMember ? 'Add Member' : 'Add Member (admins only)') : 'Add expense'}
+        title={isMembersTab && !horizonMode ? (onAddMember ? 'Add Member' : 'Add Member (admins only)') : (onCloneLastExpense ? 'Add expense · long-press to copy last' : 'Add expense')}
       >
-        <IconPlus size={isFloating ? 26 : 24} />
+        <IconPlus size={isFloating || horizonMode ? 26 : 24} />
       </button>
     </div>
   );
@@ -268,7 +281,7 @@ export function NavTabs({
     <>
       <nav
         ref={navRef}
-        className={`nav-tabs ${polish ? 'nav-polish' : ''} ${rail ? 'nav-rail' : ''} ${polish && isLowEndDevice() ? 'nav-solid' : ''} ${calmMode ? `calm-nav ${chatEnabled ? 'has-chat' : ''}` : isChatFirstNav ? 'has-chat-nav' : ''} ${hasNotesOrPassesTab ? 'has-notes' : 'no-notes'} ${isHidden ? 'is-hidden' : ''}`}
+        className={`nav-tabs ${polish ? 'nav-polish' : ''} ${rail ? 'nav-rail' : ''} ${polish && isLowEndDevice() ? 'nav-solid' : ''} ${horizonMode ? `horizon-nav ${chatEnabled ? 'has-chat' : ''}` : calmMode ? `calm-nav ${chatEnabled ? 'has-chat' : ''}` : isChatFirstNav ? 'has-chat-nav' : ''} ${hasNotesOrPassesTab ? 'has-notes' : 'no-notes'} ${isHidden ? 'is-hidden' : ''}`}
         role="tablist"
         aria-label="Trip navigation tabs"
       >
@@ -288,7 +301,7 @@ export function NavTabs({
           />
         )}
 
-        {calmMode ? (
+        {horizonMode || calmMode ? (
           <>
             {/* Balances tab -- the 'expenses' tab key renders BalancesSettlements/SummaryAttentionStrip
                 (see App.tsx's "Summary" pane); legacy naming is inverted from what it sounds like. */}
@@ -322,26 +335,27 @@ export function NavTabs({
               )}
             </button>
 
-            {/* Center Action (+) FAB: always mounted (reserves its grid column); hidden off
-                Balances/Spend by calmFabVisible inside renderFab itself. */}
+            {/* Horizon: raised centre Add in the dock. Calm: slot reserved; floating FAB used instead. */}
+            {horizonMode && !isSubpageOrModalOpen && renderFab(false)}
 
-
-            {/* Activity tab */}
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'activity'}
-              data-tab="activity"
-              className={`nav-tab-item ${activeTab === 'activity' ? 'active' : ''}`}
-              onClick={() => goTo('activity')}
-              aria-label={activityUnreadCount > 0 ? `Activity, ${activityUnreadCount} unread` : 'Activity'}
-            >
-              <span className="nav-tab-icon"><IconBell size={24} /></span>
-              <span>Activity</span>
-              {activityUnreadCount > 0 && (
-                <span className="nav-tab-badge" aria-label={`${activityUnreadCount} unread`}>{activityUnreadCount > 99 ? '99+' : activityUnreadCount}</span>
-              )}
-            </button>
+            {/* Activity tab -- Calm dock only; Horizon moves Activity to the header bell. */}
+            {calmMode && !horizonMode && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'activity'}
+                data-tab="activity"
+                className={`nav-tab-item ${activeTab === 'activity' ? 'active' : ''}`}
+                onClick={() => goTo('activity')}
+                aria-label={activityUnreadCount > 0 ? `Activity, ${activityUnreadCount} unread` : 'Activity'}
+              >
+                <span className="nav-tab-icon"><IconBell size={24} /></span>
+                <span>Activity</span>
+                {activityUnreadCount > 0 && (
+                  <span className="nav-tab-badge" aria-label={`${activityUnreadCount} unread`}>{activityUnreadCount > 99 ? '99+' : activityUnreadCount}</span>
+                )}
+              </button>
+            )}
 
             {/* Chat tab (drops out when trip chat is off) */}
             {chatEnabled && (
@@ -370,9 +384,9 @@ export function NavTabs({
             <button
               type="button"
               role="tab"
-              aria-selected={activeTab === 'hub'}
+              aria-selected={hubSelected}
               data-tab="hub"
-              className={`nav-tab-item ${activeTab === 'hub' ? 'active' : ''}`}
+              className={`nav-tab-item ${hubSelected ? 'active' : ''}`}
               onClick={() => goTo('hub')}
               aria-label="Trip"
             >
@@ -488,8 +502,9 @@ export function NavTabs({
 
       {/* Floating + for chat-first nav — hidden on Chat so it does not cover the composer */}
       {/* Floating + for calm mode (only active on Balances and Spend home pages, never in popups/subpages) */}
-      {calmMode && calmFabVisible && !isSubpageOrModalOpen && renderFab(true)}
-      {!calmMode && isChatFirstNav && activeTab !== 'chat' && renderFab(true)}
+      {/* Horizon keeps Add in the dock centre — no floating FAB. */}
+      {!horizonMode && calmMode && calmFabVisible && !isSubpageOrModalOpen && renderFab(true)}
+      {!horizonMode && !calmMode && isChatFirstNav && activeTab !== 'chat' && renderFab(true)}
     </>
   );
 }

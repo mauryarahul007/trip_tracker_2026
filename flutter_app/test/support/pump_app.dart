@@ -113,6 +113,7 @@ const _compassFlags = [
   'enableMemberWeights', // couples count as 2; its own tests opt in
   'enableMemberDelete', // delete a member; its own tests opt in
   'enableReminderStatus', // "Reminded 2d ago" on settle rows; its own tests opt in
+  'enableNotificationTypePrefs', // per-type alert switches on Notification preferences; its own tests opt in
 ];
 
 /// Boots the real app with every platform/backend seam faked.

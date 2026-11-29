@@ -1,6 +1,7 @@
 // supabase/functions/send-push/index.ts
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { GoogleAuth } from 'npm:google-auth-library@9';
+import { notificationTypeGroup } from './groups.ts';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -240,6 +241,32 @@ async function handleSendPush(req: Request): Promise<Response> {
   }
   if (pushEligibleUserIds.length === 0) {
     return jsonResponse({ sent: 0, total: 0 }, 200);
+  }
+
+  // Per-type notification switches (migration 0124): drop recipients who turned
+  // off pushes for this event's group. Missing row means all switches are on;
+  // chat_message and trip_deleted return null and always push. Fail-open on error.
+  const typeGroup = notificationTypeGroup(type);
+  if (typeGroup !== null) {
+    const { data: typePrefs, error: typePrefsError } = await supabaseAdmin
+      .from('notification_type_prefs')
+      .select(`user_id, ${typeGroup}`)
+      .in('user_id', pushEligibleUserIds);
+    if (typePrefsError) {
+      console.error('Failed to load notification type preferences, sending push to all recipients', typePrefsError);
+    } else if (typePrefs && typePrefs.length > 0) {
+      const disabledUserIds = new Set(
+        typePrefs
+          .filter((p) => (p as Record<string, unknown>)[typeGroup] === false)
+          .map((p) => p.user_id)
+      );
+      if (disabledUserIds.size > 0) {
+        pushEligibleUserIds = pushEligibleUserIds.filter((id) => !disabledUserIds.has(id));
+      }
+    }
+    if (pushEligibleUserIds.length === 0) {
+      return jsonResponse({ sent: 0, total: 0 }, 200);
+    }
   }
 
   // Quiet hours (migration 0092) -- per-user time window, independent of

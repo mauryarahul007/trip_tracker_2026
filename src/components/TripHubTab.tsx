@@ -56,14 +56,14 @@ export function TripHubTab({ tripName, tripDestination, coverImageUrl, stops, it
 
       <div style={{ position: 'relative', zIndex: 1 }}>
         {(tripName || tripDestination) && (
-          <div style={{ marginBottom: '16px' }}>
+          <div className="hub-route-card" style={{ marginBottom: '16px', padding: '14px 16px' }}>
             {tripName && (
-              <h2 style={{ margin: 0, fontSize: 'clamp(1.1rem, 3vw, 1.4rem)', fontWeight: 700, letterSpacing: '-0.01em', color: 'var(--text-primary)' }}>
+              <h2 style={{ margin: 0, fontSize: 'clamp(1.1rem, 3vw, 1.4rem)', fontWeight: 700, letterSpacing: '-0.01em', color: 'inherit' }}>
                 {tripName}
               </h2>
             )}
             {tripDestination && (
-              <p style={{ margin: '3px 0 0', fontSize: '13px', fontWeight: 500, color: 'var(--text-muted)' }}>{tripDestination}</p>
+              <p style={{ margin: '3px 0 0', fontSize: '13px', fontWeight: 500, opacity: 0.85 }}>{tripDestination}</p>
             )}
           </div>
         )}

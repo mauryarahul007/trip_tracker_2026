@@ -19,8 +19,9 @@ import {
 import { useTripStore } from '../../store/tripStore';
 import { fetchAppConfig, setAppConfigValue } from '../../services/tripApi';
 import type { ConfirmRequest } from '../ConfirmDialog';
-import { IconAlertCircle, IconRefresh, IconSearch, IconChevronDown, IconChevronUp, IconX } from '../Icons';
+import { IconAlertCircle, IconRefresh, IconChevronDown, IconChevronUp, IconX } from '../Icons';
 import { useOpsToast } from './useOpsToast';
+import { OpsSearchField } from './OpsSearchField';
 
 const FLAG_CATEGORY_LABELS: Record<string, string> = {
   core: 'Core',
@@ -33,6 +34,28 @@ const FLAG_CATEGORY_LABELS: Record<string, string> = {
   admin: 'Admin',
   security: 'Security',
 };
+
+/** Clamp long Superadmin flag copy to 3 lines; full text stays one tap away. */
+function FlagDescription({ text }: { text: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const longEnough = text.length > 160;
+  if (!longEnough) {
+    return <div className="ops-flag-desc">{text}</div>;
+  }
+  return (
+    <div>
+      <div className={`ops-flag-desc${expanded ? '' : ' is-clamped'}`}>{text}</div>
+      <button
+        type="button"
+        className="ops-flag-desc-toggle"
+        onClick={() => setExpanded((v) => !v)}
+        aria-expanded={expanded}
+      >
+        {expanded ? 'Show less' : 'Show more'}
+      </button>
+    </div>
+  );
+}
 
 interface Props {
   trips: Trip[];
@@ -112,13 +135,11 @@ function OverridePanel({
       {selectedId ? (
         <div style={{ marginTop: '12px' }}>
           <div style={{ marginBottom: '10px' }}>
-            <input
-              type="text"
-              className="ops-input"
-              style={{ width: '100%', fontSize: '11px', padding: '6px 10px' }}
+            <OpsSearchField
               placeholder="Filter overrides by feature name..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={setSearch}
+              inputStyle={{ fontSize: '11px', padding: '6px 10px 6px 32px' }}
             />
           </div>
 
@@ -267,6 +288,7 @@ export function AdminFlagsPage({ trips, members, onRequestConfirm }: Props) {
   const [selectedUserId, setSelectedUserId] = useState('');
   const { showToast, toastNode } = useOpsToast();
   const [flagSearch, setFlagSearch] = useState('');
+  const [packSearch, setPackSearch] = useState('');
   const [flagCategoryFilter, setFlagCategoryFilter] = useState<string>('all');
 
   const [config, setConfig] = useState<Partial<Record<AppConfigKey, unknown>>>({});
@@ -591,10 +613,30 @@ export function AdminFlagsPage({ trips, members, onRequestConfirm }: Props) {
       {/* VIEW 1: CUSTOMER RELEASE PHASES */}
       {activeSubTab === 'packs' && (
         <div className="ops-phases-section">
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '12px' }}>
+            <OpsSearchField
+              placeholder="Search packs or flags by name, key, or description..."
+              value={packSearch}
+              onChange={setPackSearch}
+            />
+          </div>
           <div className="ops-phase-summary-grid">
             {CONSUMER_PACKS.map((pack) => {
               const stats = getPackStatus(pack.id, featureFlags);
               const isExpanded = expandedPacks[pack.id];
+              const pq = packSearch.trim().toLowerCase();
+              if (pq) {
+                const packHit = pack.title.toLowerCase().includes(pq) || pack.code.toLowerCase().includes(pq);
+                const flagHit = pack.flagKeys.some((k) => {
+                  const meta = FEATURE_FLAGS_META[k];
+                  return (
+                    k.toLowerCase().includes(pq) ||
+                    meta.label.toLowerCase().includes(pq) ||
+                    meta.description.toLowerCase().includes(pq)
+                  );
+                });
+                if (!packHit && !flagHit) return null;
+              }
               return (
                 <button
                   key={pack.id}
@@ -623,7 +665,19 @@ export function AdminFlagsPage({ trips, members, onRequestConfirm }: Props) {
           {CONSUMER_PACKS.map((pack) => {
             const stats = getPackStatus(pack.id, featureFlags);
             const isExpanded = expandedPacks[pack.id];
+            const pq = packSearch.trim().toLowerCase();
             const packEntries = pack.flagKeys.map((k) => [k, FEATURE_FLAGS_META[k]] as [FeatureFlagKey, typeof FEATURE_FLAGS_META[FeatureFlagKey]]);
+            const visiblePackEntries = pq
+              ? packEntries.filter(([key, meta]) =>
+                  key.toLowerCase().includes(pq) ||
+                  meta.label.toLowerCase().includes(pq) ||
+                  meta.description.toLowerCase().includes(pq) ||
+                  pack.title.toLowerCase().includes(pq) ||
+                  pack.code.toLowerCase().includes(pq),
+                )
+              : packEntries;
+            if (pq && visiblePackEntries.length === 0) return null;
+            const showFlags = isExpanded || Boolean(pq);
 
             return (
               <div key={pack.id} id={`pack-section-${pack.id}`} className={`ops-phase-card ${stats.status}`}>
@@ -682,7 +736,7 @@ export function AdminFlagsPage({ trips, members, onRequestConfirm }: Props) {
                 </div>
 
                 <div className="ops-phase-feature-chips">
-                  {pack.flagKeys.map((k) => {
+                  {(pq ? visiblePackEntries.map(([k]) => k) : pack.flagKeys).map((k) => {
                     const isArmed = featureFlags[k] ?? FEATURE_FLAGS_META[k]?.defaultEnabledForUsers ?? false;
                     return (
                       <span key={k} className={`ops-phase-chip ${isArmed ? 'armed' : 'safed'}`}>
@@ -693,23 +747,25 @@ export function AdminFlagsPage({ trips, members, onRequestConfirm }: Props) {
                   })}
                 </div>
 
-                <button
-                  type="button"
-                  className="ops-phase-toggle-expand"
-                  style={{ alignSelf: 'flex-start', marginTop: '6px' }}
-                  onClick={() => togglePackExpand(pack.id)}
-                  aria-label={`Toggle ${pack.title} individual flags`}
-                >
-                  {isExpanded ? (
-                    <>Hide Detailed Flag Relays <IconChevronUp size={12} /></>
-                  ) : (
-                    <>Tune Individual Flags ({stats.activeCount}/{stats.totalCount}) <IconChevronDown size={12} /></>
-                  )}
-                </button>
+                {!pq && (
+                  <button
+                    type="button"
+                    className="ops-phase-toggle-expand"
+                    style={{ alignSelf: 'flex-start', marginTop: '6px' }}
+                    onClick={() => togglePackExpand(pack.id)}
+                    aria-label={`Toggle ${pack.title} individual flags`}
+                  >
+                    {isExpanded ? (
+                      <>Hide Detailed Flag Relays <IconChevronUp size={12} /></>
+                    ) : (
+                      <>Tune Individual Flags ({stats.activeCount}/{stats.totalCount}) <IconChevronDown size={12} /></>
+                    )}
+                  </button>
+                )}
 
-                {isExpanded && (
+                {showFlags && (
                   <div className="ops-flag-grid" style={{ marginTop: '8px' }}>
-                    {packEntries.map(([key, meta]) => {
+                    {visiblePackEntries.map(([key, meta]) => {
                       const isEnabled = featureFlags[key] ?? meta.defaultEnabledForUsers;
                       return (
                         <div key={key} className="ops-card ops-flag-card">
@@ -731,7 +787,7 @@ export function AdminFlagsPage({ trips, members, onRequestConfirm }: Props) {
                               <span className="ops-puck" />
                             </button>
                           </div>
-                          <div className="ops-flag-desc">{meta.description}</div>
+                          <FlagDescription text={meta.description} />
                           <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
                             <span className={`ops-state-tag ${isEnabled ? 'on' : 'off'}`}>
                               {isEnabled ? 'ARMED' : 'SAFED'}
@@ -799,17 +855,13 @@ export function AdminFlagsPage({ trips, members, onRequestConfirm }: Props) {
             <p className="ops-section-sub">Search or filter across all system flags simultaneously.</p>
           </div>
 
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-            <div className="ops-search-wrap" style={{ minWidth: '200px', flex: '1 1 200px' }}>
-              <IconSearch size={16} />
-              <input
-                type="text"
-                className="ops-input"
-                placeholder="Search flags by name or key..."
-                value={flagSearch}
-                onChange={(e) => setFlagSearch(e.target.value)}
-              />
-            </div>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+            <OpsSearchField
+              style={{ minWidth: '200px', flex: '1 1 200px' }}
+              placeholder="Search flags by name or key..."
+              value={flagSearch}
+              onChange={setFlagSearch}
+            />
             <div className="ops-filter-row" style={{ marginBottom: 0 }}>
               <button type="button" className="ops-chip" data-active={flagCategoryFilter === 'all'} onClick={() => setFlagCategoryFilter('all')}>
                 All
@@ -849,7 +901,7 @@ export function AdminFlagsPage({ trips, members, onRequestConfirm }: Props) {
                           <span className="ops-puck" />
                         </button>
                       </div>
-                      <div className="ops-flag-desc">{meta.description}</div>
+                      <FlagDescription text={meta.description} />
                       <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
                         <span className={`ops-state-tag ${isEnabled ? 'on' : 'off'}`}>{isEnabled ? 'ARMED' : 'SAFED'}</span>
                         <span className="ops-state-tag off">{FLAG_CATEGORY_LABELS[meta.category] || meta.category}</span>

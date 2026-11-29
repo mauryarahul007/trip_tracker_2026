@@ -104,6 +104,7 @@ export type FeatureFlagKey =
   | 'enableReminderStatus'
   | 'enableMemberWeights'
   | 'enableMemberDelete'
+  | 'enableNotificationTypePrefs'
   | 'enableNavPolish'
   | 'enableNotchNav'
   | 'enableDynamicColor'

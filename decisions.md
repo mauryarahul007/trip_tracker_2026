@@ -6127,3 +6127,22 @@ This document logs all meaningful technical decisions, library choices, design p
   - If the partner really is not on an expense, the payer must switch it to Equal by hand.
   - No redistribution of expenses on delete (the web does that); Flutter only deletes members with no expenses.
 
+## 314. Per-type notification switches (v3.114.0)
+* **Context:** Travelers could mute a whole trip, pause alerts during quiet hours, or batch into a daily digest, but could not turn off push notifications for specific alert categories (new expenses, payments, members, or pass reminders) in Notification preferences.
+* **Decision:**
+  - `enableNotificationTypePrefs` (Core, ON; flag count 229): Notification preferences shows an "Alert types" section at the top with switches for New expenses, Payments, Members (all 3 server-backed in `public.notification_type_prefs`, hidden for signed-out/local-only users), and Pass reminders (reusing `passRemindersEnabledProvider`). Server switches update optimistically and revert with a snackbar on error.
+  - Migration `0124_notification_type_prefs.sql` creates `public.notification_type_prefs` (`expenses`, `payments`, `members` boolean columns defaulting `true`, owner-only RLS matching `0092_quiet_hours.sql`).
+  - `supabase/functions/send-push/index.ts` imports pure `notificationTypeGroup` from `groups.ts` and suppresses FCM pushes for disabled groups after `trip_mutes` filtering while still inserting the in-app `notifications` row. `chat_message` and `trip_deleted` return `null` and always push.
+* **Trade-offs Accepted:**
+  - In-app `notifications` rows are still written when a group is switched off (same contract as `trip_mutes` and `quiet_hours_prefs`), so travelers only silence phone pushes.
+  - Web notification preferences UI is unchanged (out of scope for this Flutter PR).
+
+## 315. Horizon UI on web + Ops Deck search (v3.114.0)
+* **Context:** Flutter already shipped Horizon behind `enableHorizonUi`; the web app still looked Calm Passport even when that Core flag was ON. Superadmin also needed faster Flags/Trips/Bugs triage and a readable SA menu.
+* **Decision:**
+  - Web reuses `enableHorizonUi` (no new flag): `data-horizon-ui` on `:root` via `UiThemeAttributes`, Horizon CSS token remap + Bricolage/Figtree fonts, Horizon dock tabs with raised center Add, and phased restyles for auth/public, Trips home, money loop, trip secondary tabs, Settings, Travel/Pro chrome, and a light Ops Deck radius/accent pass (WEB-HORIZON-0..8).
+  - Ops Deck: solid SA menu panel (no transparent glass), clamped flag descriptions with Show more, shared `OpsSearchField` on Flags/Trips/Users/Features/Audit/Bugs.
+* **Trade-offs Accepted:**
+  - Horizon ON overrides Calm Passport chrome on web the same way as Flutter; flag OFF keeps prior web UI.
+  - Ops Deck search is client-side filter only; no new server query API.
+

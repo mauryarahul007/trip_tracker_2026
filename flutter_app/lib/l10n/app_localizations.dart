@@ -6426,6 +6426,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Join trip'**
   String get horizonJoinTrip;
+
+  /// No description provided for @notifTypesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert types'**
+  String get notifTypesSection;
+
+  /// No description provided for @notifTypeExpensesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New expenses'**
+  String get notifTypeExpensesTitle;
+
+  /// No description provided for @notifTypeExpensesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Asha added dinner, you owe ₹1,250'**
+  String get notifTypeExpensesSubtitle;
+
+  /// No description provided for @notifTypePaymentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get notifTypePaymentsTitle;
+
+  /// No description provided for @notifTypePaymentsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When someone pays or asks'**
+  String get notifTypePaymentsSubtitle;
+
+  /// No description provided for @notifTypeMembersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get notifTypeMembersTitle;
+
+  /// No description provided for @notifTypeMembersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Joins and leaves'**
+  String get notifTypeMembersSubtitle;
+
+  /// No description provided for @notifTypePassRemindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass reminders'**
+  String get notifTypePassRemindersTitle;
+
+  /// No description provided for @notifTypePassRemindersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'3 hours before'**
+  String get notifTypePassRemindersSubtitle;
+
+  /// No description provided for @notifTypeSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save notification preference.'**
+  String get notifTypeSaveError;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

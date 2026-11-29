@@ -3563,5 +3563,37 @@
     "shippedAt": "2026-11-25T00:00:00.000Z",
     "shippedBy": "agent",
     "shippedNote": "Commit e251c2f (v3.113.0)."
+  },
+  {
+    "id": "FEAT-225",
+    "title": "Per-type notification switches (Flutter)",
+    "description": "Under Core flag enableNotificationTypePrefs: per-type push switches (New expenses, Payments, Members backed by notification_type_prefs + send-push filter, plus Pass reminders via passRemindersEnabledProvider) on Notification preferences. NOTIF-TYPE-PREFS.",
+    "category": "notifications",
+    "status": "shipped",
+    "requestedBy": "human",
+    "environment": {
+      "platform": "native"
+    },
+    "createdAt": "2026-11-29T00:00:00.000Z",
+    "updatedAt": "2026-11-29T00:00:00.000Z",
+    "shippedAt": "2026-11-29T00:00:00.000Z",
+    "shippedBy": "agent",
+    "shippedNote": "Shipped in v3.114.0 (enableNotificationTypePrefs, NOTIF-TYPE-PREFS). Commit pending."
+  },
+  {
+    "id": "FEAT-226",
+    "title": "Horizon UI on web + Ops Deck search",
+    "description": "Web app Horizon design parity behind enableHorizonUi (tokens, dock, auth/home/money/trip/settings/travel chrome) plus Ops Deck solid SA menu, flag description clamp, and OpsSearchField on Flags/Trips/Users/Features/Audit/Bugs. WEB-HORIZON-0..8.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "agent",
+    "environment": {
+      "platform": "web"
+    },
+    "createdAt": "2026-11-29T07:23:04.668Z",
+    "updatedAt": "2026-11-29T07:23:04.668Z",
+    "shippedAt": "2026-11-29T07:23:04.668Z",
+    "shippedBy": "agent",
+    "shippedNote": "Shipped in v3.114.0 (enableHorizonUi, WEB-HORIZON-0..8 + OpsSearchField). Commit pending."
   }
 ]

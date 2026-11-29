@@ -9,6 +9,15 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.114.0',
+    date: '2026-11-29',
+    changes: [
+      'Notification preferences now includes switches for New expenses, Payments, Members, and Pass reminders so you control which push alerts reach your phone (Flutter).',
+      'Web app Horizon look (dock, trips home, money, settings, and travel chrome) when Horizon UI is on — matches the Flutter redesign.',
+      'Ops Deck: searchable Flags, Trips, Users, Features, Audit, and Bugs lists, plus a solid SA menu and shorter flag descriptions.',
+    ],
+  },
+  {
     version: '3.113.0',
     date: '2026-11-25',
     changes: [

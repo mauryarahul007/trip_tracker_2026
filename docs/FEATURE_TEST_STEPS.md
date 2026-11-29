@@ -21,6 +21,16 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
+| 2026-11-29 | 3.114.0 | WEB-HORIZON-0 | [Horizon foundations on web](#web-horizon-0--horizon-foundations-on-web) |
+| 2026-11-29 | 3.114.0 | WEB-HORIZON-1 | [Horizon shell and dock on web](#web-horizon-1--horizon-shell-and-dock-on-web) |
+| 2026-11-29 | 3.114.0 | WEB-HORIZON-2 | [Horizon auth and public pages on web](#web-horizon-2--horizon-auth-and-public-pages-on-web) |
+| 2026-11-29 | 3.114.0 | WEB-HORIZON-3 | [Horizon Trips home on web](#web-horizon-3--horizon-trips-home-on-web) |
+| 2026-11-29 | 3.114.0 | WEB-HORIZON-4 | [Horizon money loop on web](#web-horizon-4--horizon-money-loop-on-web) |
+| 2026-11-29 | 3.114.0 | WEB-HORIZON-5 | [Horizon trip secondary tabs on web](#web-horizon-5--horizon-trip-secondary-tabs-on-web) |
+| 2026-11-29 | 3.114.0 | WEB-HORIZON-6 | [Horizon Settings on web](#web-horizon-6--horizon-settings-on-web) |
+| 2026-11-29 | 3.114.0 | WEB-HORIZON-7 | [Horizon Travel/Pro chrome on web](#web-horizon-7--horizon-travelpro-chrome-on-web) |
+| 2026-11-29 | 3.114.0 | WEB-HORIZON-8 | [Horizon Ops Deck radius pass](#web-horizon-8--horizon-ops-deck-radius-pass) |
+| 2026-11-29 | 3.114.0 | NOTIF-TYPE-PREFS | [Per-type notification switches (Flutter)](#notif-type-prefs--per-type-notification-switches-flutter) |
 | 2026-11-25 | 3.113.0 | MEMBER-DELETE | [Pays-for default and delete a member (Flutter)](#member-delete--pays-for-default-and-delete-a-member-flutter) |
 | 2026-11-25 | 3.112.0 | MEMBER-COVERS-APPLY | [Pays for: quick add and Apply chip (Flutter)](#member-covers-apply--pays-for-quick-add-and-apply-chip-flutter) |
 | 2026-11-25 | 3.111.0 | MEMBER-COVERS | [Couples count as 2: pays for (Flutter)](#member-covers--couples-count-as-2-pays-for-flutter) |
@@ -4512,6 +4522,40 @@ Join screen signed-out; a live location share token; Trips search with expense a
 ### Pass
 - Guest friction lower; live age honest; search lands on the right tab/id without changing balances.
 
+## NOTIF-TYPE-PREFS — Per-type notification switches (Flutter)
+
+**Shipped:** v3.114.0 / FEAT-225. Flutter-only. Migration `0124_notification_type_prefs.sql` + `send-push` edge function update.
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| Per-type switches on Notification preferences | `enableNotificationTypePrefs` | ON (Core) |
+
+### Prep
+Signed in to the Flutter app with push enabled on a physical device; a second device on the same trip to trigger expense, payment, member, and chat events.
+
+### Steps
+1. Open Me › Notification preferences: at the top under "Alert types", see four switches:
+   - New expenses ("Asha added dinner, you owe ₹1,250")
+   - Payments ("When someone pays or asks")
+   - Members ("Joins and leaves")
+   - Pass reminders ("3 hours before")
+2. Turn off **New expenses** and add an expense from the second device: no push arrives on this phone, while the row still appears inside in-app Alerts.
+3. Turn off **Payments** and send a settlement reminder from the second device: no push arrives, in-app Alerts still records it.
+4. Turn off **Members** and add/join a member: no push arrives, in-app Alerts still records it.
+5. Send a chat message from the second device: the push still arrives regardless of the switches above.
+6. Toggle **Pass reminders**: Me › Travel pass reminders stays in sync.
+7. Sign out / use local-only mode and open Notification preferences: only Pass reminders is shown under Alert types.
+
+### Negative checks
+- `enableNotificationTypePrefs` OFF: all four Alert types rows are hidden; Push notifications, Quiet hours, Daily digest, and Muted trips remain unchanged.
+- Offline / failed write on a server switch: switch reverts to its previous state and a snackbar ("Could not save notification preference.") appears.
+
+### Pass
+- Disabled groups silence only FCM pushes for that group while keeping in-app Alerts intact; `chat_message` and `trip_deleted` always push.
+
+---
+
 ## MEMBER-DELETE — Pays-for default and delete a member (Flutter)
 
 **Shipped:** v3.113.0. Flutter-only. No migration.
@@ -5155,8 +5199,155 @@ Flutter app signed in, with one trip that has expenses, one settled trip, at lea
 
 ### Negative checks
 - `enableHorizonUi` OFF in Ops Deck, then restart the app: the Calm look comes back exactly (paper #F4F3EE, teal buttons, night-green trip header).
-- The web app does not change with the flag either way.
 - No balance, split, total or sync result changes between ON and OFF.
+- Web app: see WEB-HORIZON-0 … WEB-HORIZON-8 for the same flag on web.
 
 ### Pass
 - Every screen reads clearly in light and dark; no leftover teal on Horizon; OFF restores Calm with no other difference.
+
+---
+
+## WEB-HORIZON-0 — Horizon foundations on web
+
+**Shipped:** unreleased. Flag: `enableHorizonUi` (Core, default ON) — now Flutter + web.
+
+**Prep:** Webapp signed in. Ops Deck to flip `enableHorizonUi`.
+
+### Steps
+1. Flag ON: `<html>` has `data-horizon-ui="on"`. Page ground is cool grey `#F5F6FA`, primary actions Horizon blue `#2950E8`.
+2. Titles use Bricolage Grotesque; body uses Figtree.
+3. Cards show 1px edge and 12–20px radii; chips are filled with 8px corners.
+4. Toggle Dark / OLED: Horizon dark navy / black grounds; action colour becomes light blue `#7D9BFF`.
+
+### Negative checks
+- Flag OFF: `data-horizon-ui` absent; Calm Passport / legacy palette returns (`data-calm-ui` may remain if Calm is ON).
+- No expense/balance/sync logic changes.
+
+### Pass
+- Semantic tokens and fonts match Flutter Horizon; OFF restores prior web look.
+
+---
+
+## WEB-HORIZON-1 — Horizon shell and dock on web
+
+**Flags:** `enableHorizonUi` ON.
+
+### Steps
+1. Open a trip (phone width). Bottom dock: Balances, Spend, raised centre blue Add, Chat (if trip chat on), Hub. No Activity tab in the dock.
+2. Header shows a trip Activity bell; tap it → Activity pane.
+3. Raised Add opens add-expense; no floating FAB on Balances/Spend.
+4. Desktop rail (if `enableDesktopRail`): same Horizon paint on the rail.
+
+### Negative checks
+- Flag OFF: Calm dock returns (Balances, Spend, Activity, Chat, Hub) with floating Add on Balances/Spend.
+- Hub / Activity / Chat deep links still open the right panes when Horizon is ON.
+
+### Pass
+- Dock IA matches Flutter Horizon; OFF restores Calm dock.
+
+---
+
+## WEB-HORIZON-2 — Horizon auth and public pages on web
+
+### Steps
+1. `/login` with Horizon ON: Night Sky hero, blue primary sign-in, Horizon radii on the form card.
+2. `/reset-password`, `/join/:code`, share and live pages pick up Horizon blue / cool grey.
+
+### Negative checks
+- Flag OFF: login returns to previous teal/Calm treatment.
+- Auth logic unchanged (Google / email flows still work).
+
+### Pass
+- Public routes feel Horizon; OFF is Calm/legacy.
+
+---
+
+## WEB-HORIZON-3 — Horizon Trips home on web
+
+### Steps
+1. Trips list: cool grey canvas, white cards with 1px edge, blue CTAs.
+2. Trip header / active trip chrome uses night-navy `#14204A`.
+3. Create-trip sheet uses Horizon radii and primary blue.
+
+### Negative checks
+- Flag OFF: paper/teal Calm home returns.
+- Creating/joining a trip still works.
+
+### Pass
+- Home matches Flutter Horizon paint; OFF restores Calm.
+
+---
+
+## WEB-HORIZON-4 — Horizon money loop on web
+
+### Steps
+1. Balances: owe amounts red with minus cue; owed green with plus cue.
+2. Spend: day cards use Horizon card edge; filters use filled chips.
+3. Add expense: amount display uses title font; primary actions are Horizon blue.
+4. Settle sheets use Horizon sheet top radius (24px).
+
+### Negative checks
+- Flag OFF: Calm teal money chrome returns; amounts/splits identical.
+
+### Pass
+- Money surfaces look Horizon; math unchanged.
+
+---
+
+## WEB-HORIZON-5 — Horizon trip secondary tabs on web
+
+### Steps
+1. Hub tiles use Horizon radii; mint route accent where present.
+2. Chat bubbles: me = Horizon blue; others = cool grey fill.
+3. Activity / Members / Notes / Trip settings pick up Horizon tokens.
+
+### Negative checks
+- Feature flags for Notes/Chat/Passes still hide their own surfaces when OFF.
+- `enableHorizonUi` OFF restores Calm/legacy chrome only.
+
+### Pass
+- Secondary tabs restyled; feature gates unchanged.
+
+---
+
+## WEB-HORIZON-6 — Horizon Settings on web
+
+### Steps
+1. Settings → Appearance: three big tiles Light / Dark / System (plus Pure black if AMOLED flag on).
+2. Selected tile has Horizon blue ring.
+3. Settings rows/sections use Horizon radii.
+
+### Negative checks
+- Flag OFF: segmented theme control returns.
+- Theme choice still applies light/dark/oled/system.
+
+### Pass
+- Appearance matches Flutter Horizon tiles; OFF restores segmented control.
+
+---
+
+## WEB-HORIZON-7 — Horizon Travel/Pro chrome on web
+
+### Steps
+1. With Travel/Pro flags ON: passes / Next-Up cards use Night Sky; insights heroes use Slate; packing/vault/OCR cards use Horizon radii.
+
+### Negative checks
+- Feature flags OFF: those surfaces stay hidden (Horizon does not invent them).
+- `enableHorizonUi` OFF: remaining surfaces use Calm/legacy paint.
+
+### Pass
+- Only already-reachable Travel/Pro UI is restyled.
+
+---
+
+## WEB-HORIZON-8 — Horizon Ops Deck radius pass
+
+### Steps
+1. Superadmin Ops Deck with Horizon ON: card/button radii track 12/16/20; Ops Deck violet IA unchanged.
+
+### Negative checks
+- Flag OFF: Ops Deck radii return to prior Ops tokens.
+- No Ops Deck navigation or flag tools change.
+
+### Pass
+- Light radius alignment only; Ops Deck remains its own product surface.

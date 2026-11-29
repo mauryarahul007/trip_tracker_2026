@@ -9,6 +9,32 @@ All tokens live in `src/index.css`. Components consume them through CSS
 variables and a small set of shared classes; components almost never hardcode
 a color or font outside these tokens.
 
+## Horizon look (flag `enableHorizonUi`)
+
+When `enableHorizonUi` is ON, `App.tsx` sets `:root[data-horizon-ui="on"]`, which
+repoints the semantic tokens below to the Horizon set (ported from Flutter
+`AppTokens.horizonLight/Dark/Amoled`). Horizon **overrides** Calm Passport when
+both flags are on.
+
+| Token role | Light | Dark |
+|---|---|---|
+| Ground (`--bg-page`) | `#F5F6FA` | `#0A0E1A` |
+| Surface | `#FFFFFF` | `#131A2B` |
+| Primary / CTA | `#2950E8` | `#7D9BFF` |
+| Sunset accent | `#FF7A45` | `#FF9466` |
+| Hero / header | `#14204A` → `#1E2F6E` | `#0F1736` |
+| Owe / Owed | `#C62F2A` / `#0E7A43` | `#FF7B73` / `#3FD68C` |
+| Radii sm/md/lg | 12 / 16 / 20 | same |
+
+**Type (Horizon only):** Bricolage Grotesque (titles), Figtree (body), IBM Plex Mono (money).
+Self-hosted under `src/assets/fonts/`.
+
+**Context heroes:** `.hero-night` / `.hero-ember` / `.hero-slate` / `.hero-dusk`
+(CSS gradients under `[data-horizon-ui]`).
+
+**Dock:** Balances · Spend · raised centre Add · Chat · Hub; Activity via header bell
+(`horizonDockTabs` in `src/utils/tripTabs.ts`).
+
 ---
 
 ## Color palette

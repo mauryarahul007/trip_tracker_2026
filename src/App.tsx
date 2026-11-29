@@ -96,7 +96,7 @@ import { pushTab, popTab } from './utils/tabTrail';
 import { parseDeepLink, withDeepLink, type DeepLink } from './utils/deepLink';
 import { getCatColor } from './utils/categoryColor';
 import { useTabSwipe } from './utils/useTabSwipe';
-import { showNotesNavTab, visibleTripTabs, calmDockTabs } from './utils/tripTabs';
+import { showNotesNavTab, visibleTripTabs, calmDockTabs, horizonDockTabs } from './utils/tripTabs';
 // ChecklistNotesTab (1,183 lines) stays mounted once visited -- code-split
 // and gate on hasVisitedNotes, same pattern as MembersGroupsTab above.
 const ChecklistNotesTab = lazy(lazyImport(() =>
@@ -284,6 +284,11 @@ export default function App() {
   // Global, not per-trip: the Calm Passport look should not change as you switch
   // trips. Every enableCalmPassportUi CSS rule is scoped under :root[data-calm-ui].
   const isCalmPassportUi = isFeatureEnabled('enableCalmPassportUi', { userId: userId || undefined });
+  // Horizon blue look (flag `enableHorizonUi`): overrides Calm colours when ON.
+  // CSS under :root[data-horizon-ui] wins over data-calm-ui (same as Flutter).
+  const isHorizonUi = isFeatureEnabled('enableHorizonUi', { userId: userId || undefined });
+  // Hub + Activity panes exist for either Calm or Horizon docks.
+  const isDockUi = isCalmPassportUi || isHorizonUi;
   const isNavPolish = isFeatureEnabled('enableNavPolish', { userId: userId || undefined });
   const isDesktopRail = isFeatureEnabled('enableDesktopRail', { userId: userId || undefined });
   const isDesktopCommandCenter = isFeatureEnabled('enableDesktopCommandCenter', { tripId: activeTripId || undefined, userId: userId || undefined });
@@ -319,12 +324,8 @@ export default function App() {
       window.dispatchEvent(new CustomEvent('tt-ledger-view-mode-changed', { detail: next }));
     },
   });
-  useEffect(() => {
-    const root = document.documentElement;
-    if (isCalmPassportUi) root.setAttribute('data-calm-ui', 'on');
-    else root.removeAttribute('data-calm-ui');
-    return () => root.removeAttribute('data-calm-ui');
-  }, [isCalmPassportUi]);
+  // data-calm-ui / data-horizon-ui are owned by UiThemeAttributes in main.tsx
+  // so public routes (/login, /join, …) get the same look without mounting App.
 
   // Global, not per-trip: motion should not change as you switch trips.
   // Every enableMotionPolish CSS rule is scoped under :root[data-motion].
@@ -355,10 +356,12 @@ export default function App() {
     isChatFirstNav,
   });
   const currentTabOrder = useMemo(
-    () => isCalmPassportUi
-      ? calmDockTabs({ chatEnabled: isTripChatEnabled })
-      : visibleTripTabs({ isChatFirstNav, showNotesTab }),
-    [isCalmPassportUi, isTripChatEnabled, isChatFirstNav, showNotesTab],
+    () => isHorizonUi
+      ? horizonDockTabs({ chatEnabled: isTripChatEnabled })
+      : isCalmPassportUi
+        ? calmDockTabs({ chatEnabled: isTripChatEnabled })
+        : visibleTripTabs({ isChatFirstNav, showNotesTab }),
+    [isHorizonUi, isCalmPassportUi, isTripChatEnabled, isChatFirstNav, showNotesTab],
   );
 
   const [activeTab, setActiveTabRaw] = useState<Tab>('expenses');
@@ -410,15 +413,15 @@ export default function App() {
     if (activeTab === 'notes' && !showNotesTab) {
       setActiveTabRaw('expenses');
     }
-    // Calm Passport dock gives Chat its own real tab (gated on isTripChatEnabled, not
+    // Calm / Horizon docks give Chat its own real tab (gated on isTripChatEnabled, not
     // isChatFirstNav, which is a legacy-nav-only concept) -- don't bounce it back.
-    if (activeTab === 'chat' && !isChatFirstNav && !(isCalmPassportUi && isTripChatEnabled)) {
+    if (activeTab === 'chat' && !isChatFirstNav && !(isDockUi && isTripChatEnabled)) {
       setActiveTabRaw('expenses');
     }
-    if ((activeTab === 'hub' || activeTab === 'activity') && !isCalmPassportUi) {
+    if ((activeTab === 'hub' || activeTab === 'activity') && !isDockUi) {
       setActiveTabRaw('expenses');
     }
-  }, [activeTab, showNotesTab, isChatFirstNav, isCalmPassportUi, isTripChatEnabled]);
+  }, [activeTab, showNotesTab, isChatFirstNav, isDockUi, isTripChatEnabled]);
 
   // Activity tab (Calm Passport): this trip's own notifications, newest first.
   // Mark-all/delete-all loop the single-item store actions rather than the
@@ -867,7 +870,7 @@ export default function App() {
         break;
       }
       case 'chat_message':
-        if (isChatFirstNav || isCalmPassportUi) {
+        if (isChatFirstNav || isDockUi) {
           setActiveTab('chat');
         } else {
           setActiveTab('notes');
@@ -877,7 +880,7 @@ export default function App() {
       default:
         break;
     }
-  }, [setActiveTab, expenses, activeTripId, isChatFirstNav, isCalmPassportUi, setSelectedReviewExpense]);
+  }, [setActiveTab, expenses, activeTripId, isChatFirstNav, isDockUi, setSelectedReviewExpense]);
   // Queue of expense ids still to review after "Review N affected expenses"
   // (a member was removed) — save/cancel on the open form advances to the
   // next id instead of just closing, so the whole batch can be worked
@@ -2889,6 +2892,22 @@ export default function App() {
                   {showCmdKHint && <span className="header-badge-dot" aria-hidden="true" />}
                 </button>
                 <NotificationsBellButton />
+                {isHorizonUi && (
+                  <button
+                    type="button"
+                    className="header-action-circle-btn"
+                    onClick={() => setActiveTab('activity')}
+                    title="Trip activity"
+                    aria-label={tripActivityUnreadCount > 0 ? `Trip activity, ${tripActivityUnreadCount} unread` : 'Trip activity'}
+                  >
+                    <IconBell size={15} />
+                    {tripActivityUnreadCount > 0 && (
+                      <span className="header-action-badge" aria-hidden="true">
+                        {tripActivityUnreadCount > 99 ? '99+' : tripActivityUnreadCount}
+                      </span>
+                    )}
+                  </button>
+                )}
                 <button
                   type="button"
                   data-action="trips-back"
@@ -3022,7 +3041,7 @@ export default function App() {
           >
           <main className="app-main" ref={setSwipeHost}>
             {/* View Switching Tab Content */}
-            {(isChatFirstNav || (isCalmPassportUi && isTripChatEnabled)) && (
+            {(isChatFirstNav || (isDockUi && isTripChatEnabled)) && (
               <div
                 className={`tab-pane ${activeTab === 'chat' ? 'chat-tab-pane' : ''}`}
                 style={
@@ -3309,7 +3328,7 @@ export default function App() {
               </TabErrorBoundary>
             </div>
 
-            {isCalmPassportUi && (
+            {isDockUi && (
                         <div
               className="tab-pane"
               style={
@@ -3401,7 +3420,7 @@ export default function App() {
             </div>
             )}
 
-            {isCalmPassportUi && (
+            {isDockUi && (
                         <div
               className="tab-pane activity-tab-pane"
               style={
@@ -3533,7 +3552,8 @@ export default function App() {
             chatHasUnread={chatHasUnread}
             chatUnreadCount={chatUnreadCount}
             isHidden={chatComposerFocused && (activeTab === 'notes' || activeTab === 'chat')}
-            calmMode={isCalmPassportUi}
+            calmMode={isCalmPassportUi && !isHorizonUi}
+            horizonMode={isHorizonUi}
             chatEnabled={isTripChatEnabled}
             activityUnreadCount={tripActivityUnreadCount}
             polish={isNavPolish}

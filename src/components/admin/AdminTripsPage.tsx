@@ -3,7 +3,8 @@ import type { Trip, Expense, Member } from '../../types';
 import { useTripStore } from '../../store/tripStore';
 import { getCurrencySymbol } from '../../utils/currency';
 import { logSuperadminAction } from '../../services/tripApi';
-import { IconSearch, IconRefresh, IconChevronDown, IconChevronUp, IconX } from '../Icons';
+import { IconRefresh, IconChevronDown, IconChevronUp, IconX } from '../Icons';
+import { OpsSearchField } from './OpsSearchField';
 import type { ConfirmRequest } from '../ConfirmDialog';
 import { useTableDensity } from '../../hooks/useTableDensity';
 import { useHistoryBack } from '../../utils/useHistoryBack';
@@ -207,16 +208,11 @@ export function AdminTripsPage({ trips, expenses, members, onInspectTrip, onRefr
       {toastNode}
 
       <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '14px' }}>
-        <div className="ops-search-wrap">
-          <IconSearch size={16} />
-          <input
-            type="text"
-            className="ops-input"
-            placeholder="Search trips by name or currency..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
+        <OpsSearchField
+          placeholder="Search trips by name or currency..."
+          value={searchQuery}
+          onChange={setSearchQuery}
+        />
         <div className="ops-filter-row" style={{ marginBottom: 0 }}>
           {(['all', 'active', 'closed', 'frozen', 'archived'] as const).map((filter) => {
             const count =

@@ -43,6 +43,36 @@ class SupabaseNotificationPrefsRepository implements NotificationPrefsRepository
   }
 
   @override
+  Future<NotificationTypePrefs> getTypePrefs() async {
+    final uid = _uid;
+    if (uid == null) return const NotificationTypePrefs();
+    final row = await _client!
+        .from('notification_type_prefs')
+        .select('expenses, payments, members')
+        .eq('user_id', uid)
+        .maybeSingle();
+    if (row == null) return const NotificationTypePrefs();
+    return NotificationTypePrefs(
+      expenses: row['expenses'] != false,
+      payments: row['payments'] != false,
+      members: row['members'] != false,
+    );
+  }
+
+  @override
+  Future<void> setTypePrefs(NotificationTypePrefs p) async {
+    final uid = _uid;
+    if (uid == null) return;
+    await _client!.from('notification_type_prefs').upsert({
+      'user_id': uid,
+      'expenses': p.expenses,
+      'payments': p.payments,
+      'members': p.members,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    }, onConflict: 'user_id');
+  }
+
+  @override
   Future<bool> getDigest() async {
     final uid = _uid;
     if (uid == null) return false;

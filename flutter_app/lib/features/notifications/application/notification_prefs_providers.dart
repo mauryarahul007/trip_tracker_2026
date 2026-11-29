@@ -14,6 +14,9 @@ final notificationPrefsRepositoryProvider = Provider<NotificationPrefsRepository
 final quietHoursProvider = FutureProvider.autoDispose<QuietHoursPref>(
   (ref) => ref.watch(notificationPrefsRepositoryProvider).getQuietHours(),
 );
+final notificationTypePrefsProvider = FutureProvider.autoDispose<NotificationTypePrefs>(
+  (ref) => ref.watch(notificationPrefsRepositoryProvider).getTypePrefs(),
+);
 final digestProvider = FutureProvider.autoDispose<bool>(
   (ref) => ref.watch(notificationPrefsRepositoryProvider).getDigest(),
 );

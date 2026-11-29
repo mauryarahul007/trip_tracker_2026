@@ -8,6 +8,11 @@ class ChangelogEntry {
 }
 
 const List<ChangelogEntry> changelogEntries = [
+  ChangelogEntry('3.114.0', '2026-11-29', [
+    'Notification preferences now includes switches for New expenses, Payments, Members, and Pass reminders so you control which push alerts reach your phone (Flutter).',
+    'Web app Horizon look (dock, trips home, money, settings, and travel chrome) when Horizon UI is on — matches the Flutter redesign.',
+    'Ops Deck: searchable Flags, Trips, Users, Features, Audit, and Bugs lists, plus a solid SA menu and shorter flag descriptions.',
+  ]),
   ChangelogEntry('3.113.0', '2026-11-25', [
     'Pays for: a new expense now always covers your partner when you are on it, even if the last split left them out, so it opens as Shares with you counting as 2 (Flutter).',
     'Organisers can delete a member from People. Someone on no expense is removed after a confirm; someone on any expense can only be archived, so balances never change (Flutter).',
@@ -59,8 +64,5 @@ const List<ChangelogEntry> changelogEntries = [
     'Add expense opens on the amount: a big number pad, "What for?", and quick chips for category, who paid, the split and a receipt. Save shows each person\'s share. "More details" opens the full form (Flutter).',
     'Itinerary redesign: pick a day from a date strip, see stops on a timeline with the next one highlighted, and tap a stop for directions, add bill, done, edit or delete. The day\'s bills fold into one Spent row (Flutter).',
     'Quick add on Trips home asks which trip when none is happening today, and the add screen shows which trip the expense goes to (Flutter).',
-  ]),
-  ChangelogEntry('3.102.0', '2026-11-25', [
-    'Trip screens now follow the new look: a cleaner trip header with "Day N of M", a budget pace card and a short settle plan on Balances, day-grouped Spend with category chips and search, and a tinted Hub grid with a route card and Insights (Flutter).',
   ]),
 ];

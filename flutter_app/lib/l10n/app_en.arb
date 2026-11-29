@@ -1659,5 +1659,15 @@
   "horizonJoinTitle": "Join a trip",
   "horizonJoinHint": "Ask the organiser for the 6-letter code.",
   "horizonJoinPasted": "Pasted the code you copied.",
-  "horizonJoinTrip": "Join trip"
+  "horizonJoinTrip": "Join trip",
+  "notifTypesSection": "Alert types",
+  "notifTypeExpensesTitle": "New expenses",
+  "notifTypeExpensesSubtitle": "Asha added dinner, you owe ₹1,250",
+  "notifTypePaymentsTitle": "Payments",
+  "notifTypePaymentsSubtitle": "When someone pays or asks",
+  "notifTypeMembersTitle": "Members",
+  "notifTypeMembersSubtitle": "Joins and leaves",
+  "notifTypePassRemindersTitle": "Pass reminders",
+  "notifTypePassRemindersSubtitle": "3 hours before",
+  "notifTypeSaveError": "Could not save notification preference."
 }

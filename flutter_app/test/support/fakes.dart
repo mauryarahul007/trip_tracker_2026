@@ -411,12 +411,22 @@ class FakeFeedback implements FeedbackRepository {
 
 class FakeNotificationPrefs implements NotificationPrefsRepository {
   QuietHoursPref quiet = const QuietHoursPref();
+  NotificationTypePrefs typePrefs = const NotificationTypePrefs();
+  Object? failTypePrefs;
   bool digest = false;
   final muted = <String>{};
   @override
   Future<QuietHoursPref> getQuietHours() async => quiet;
   @override
   Future<void> setQuietHours(QuietHoursPref pref) async => quiet = pref;
+  @override
+  Future<NotificationTypePrefs> getTypePrefs() async => typePrefs;
+  @override
+  Future<void> setTypePrefs(NotificationTypePrefs prefs) async {
+    if (failTypePrefs != null) throw failTypePrefs!;
+    typePrefs = prefs;
+  }
+
   @override
   Future<bool> getDigest() async => digest;
   @override

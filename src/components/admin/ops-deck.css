@@ -21,6 +21,13 @@
    4px radius: a deliberately near-square console panel, not a card, so it
    doesn't belong on the card/button radius scale at all. */
 
+/* When traveler Horizon look is on, keep Ops Deck IA but align radii to Horizon 12/16/20. */
+:root[data-horizon-ui="on"] .ops-deck {
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 20px;
+}
+
 .ops-deck {
   --r-xs: 8px;
   --r-sm: 12px;
@@ -448,14 +455,15 @@
   top: 48px;
   right: 0;
   width: 250px;
-  background: rgba(14, 11, 20, 0.95);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-  border: 1px solid rgba(255, 122, 0, 0.35);
+  /* Solid opaque fill — translucent + backdrop-filter often composites as
+     invisible glass on mobile WebKit/Chrome over scrolled content. */
+  background: #1A1528;
+  border: 1px solid rgba(255, 122, 0, 0.45);
   border-radius: var(--r-md);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85), 0 0 20px rgba(255, 122, 0, 0.15);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.9), 0 0 20px rgba(255, 122, 0, 0.18);
   padding: 14px;
-  z-index: 100;
+  z-index: 5000;
+  isolation: isolate;
   animation: ops-profile-pop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -480,6 +488,9 @@
     border-radius: var(--r-md) !important;
     flex-wrap: nowrap !important;
     box-sizing: border-box !important;
+    overflow: visible !important; /* SA profile menu must paint below the bar */
+    position: relative !important;
+    z-index: 40 !important;
   }
 
   .ops-status-right {
@@ -843,6 +854,26 @@
 .ops-flag-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .ops-flag-name { font-size: 12.5px; font-weight: 600; color: var(--text-primary); }
 .ops-flag-desc { font-size: 11px; color: var(--text-secondary); line-height: 1.5; }
+.ops-flag-desc.is-clamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+.ops-flag-desc-toggle {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #FFA24A;
+  font: 600 10.5px var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.ops-flag-desc-toggle:hover { color: #FF7A00; text-decoration: underline; }
 .ops-flag-key { font-family: var(--mono); font-size: 9px; color: var(--text-tertiary); letter-spacing: 0.02em; }
 
 .ops-relay { position: relative; width: 36px; height: 19px; border-radius: var(--r-sm); border: none; background: var(--bg-inset); flex-shrink: 0; cursor: pointer; padding: 0; }
@@ -1132,8 +1163,23 @@
 .ops-recipe-save { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
 .ops-recipe-save .ops-input { flex: 1 1 180px; min-width: 0; }
 
-.ops-search-wrap { position: relative; flex: 1 1 240px; }
-.ops-search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-tertiary); pointer-events: none; }
+.ops-search-field {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.ops-search-wrap { position: relative; flex: 1 1 auto; min-width: 0; }
+.ops-search-wrap > svg:first-child {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-tertiary);
+  pointer-events: none;
+  z-index: 1;
+}
 
 .ops-input {
   width: 100%;
@@ -1147,8 +1193,42 @@
 }
 .ops-input.mono { font-family: var(--mono); font-size: 11.5px; }
 .ops-search-wrap .ops-input { padding-left: 32px; }
+.ops-search-wrap.has-value .ops-input { padding-right: 36px; }
+.ops-search-clear-icon {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  padding: 0;
+}
+.ops-search-clear-icon:hover {
+  color: var(--text-primary);
+  background: var(--bg-panel-raised, rgba(255, 255, 255, 0.06));
+}
+.ops-search-clear-btn {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
 .ops-input::placeholder { color: var(--text-tertiary); }
 .ops-input:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+/* Hide native search clear so we own a consistent Clear control */
+.ops-search-wrap input[type="search"]::-webkit-search-cancel-button,
+.ops-search-wrap input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
 
 .ops-manifest { width: 100%; border-collapse: collapse; font-size: 12px; }
 .ops-manifest th { text-align: left; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.09em; color: var(--text-tertiary); text-transform: uppercase; padding: 0 10px 8px; border-bottom: 1px solid var(--line-strong); }

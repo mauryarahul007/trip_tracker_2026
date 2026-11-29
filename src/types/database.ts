@@ -188,6 +188,29 @@ export interface Database {
         }>;
         Relationships: [];
       };
+      notification_type_prefs: {
+        Row: {
+          user_id: string;
+          expenses: boolean;
+          payments: boolean;
+          members: boolean;
+          updated_at: string;
+        };
+        Insert: {
+          user_id: string;
+          expenses?: boolean;
+          payments?: boolean;
+          members?: boolean;
+          updated_at?: string;
+        };
+        Update: Partial<{
+          expenses: boolean;
+          payments: boolean;
+          members: boolean;
+          updated_at: string;
+        }>;
+        Relationships: [];
+      };
       member_locations: {
         Row: {
           id: string;

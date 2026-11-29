@@ -603,7 +603,7 @@ export function AdminPortalLayout({
                 </button>
 
                 {mobileProfileOpen && (
-                  <div className="ops-mobile-profile-menu fade-in" ref={profileMenuRef}>
+                  <div className="ops-mobile-profile-menu" ref={profileMenuRef} role="menu">
                     <div className="ops-mobile-profile-user">
                       <div className="ops-vitals-who-avatar">{initialsFrom(userDisplayName)}</div>
                       <div>

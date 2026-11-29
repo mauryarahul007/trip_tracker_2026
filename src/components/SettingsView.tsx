@@ -340,6 +340,7 @@ export function SettingsView({
   const isTravelerPreview = useTripStore((s) => s.isTravelerPreview);
   const isSuperadmin = isSuperadminRaw && !isTravelerPreview;
   const isFeatureEnabled = useTripStore((s) => s.isFeatureEnabled);
+  const isHorizonUi = isFeatureEnabled('enableHorizonUi', { userId: userId || undefined });
   const [hapticPref, setHapticPref] = useState<HapticPreference>(() => getHapticPreference());
   const refreshTrips = useTripStore((s) => s.refreshTrips);
   const trips = useTripStore((s) => s.trips);
@@ -1333,7 +1334,59 @@ export function SettingsView({
 
       {(showAppearance || showCompactLedger || showHaptics) && (
         <SettingsSection title="Appearance">
-            {showAppearance && (
+            {showAppearance && (isHorizonUi ? (
+              <div className="settings-row-item horizon-appearance-block" style={{ cursor: 'default', flexDirection: 'column', alignItems: 'stretch', gap: 12 }}>
+                <div className="settings-row-left" style={{ width: '100%' }}>
+                  <div className="settings-squircle">
+                    {themePref === 'oled' ? <IconOled size={18} /> : themePref === 'dark' ? <IconMoon size={18} /> : themePref === 'light' ? <IconSun size={18} /> : <IconSmartphone size={18} />}
+                  </div>
+                  <div className="settings-row-texts">
+                    <span className="settings-row-title">Appearance</span>
+                    <span className="settings-row-subtitle">{themeLabel}</span>
+                  </div>
+                </div>
+                <div className="horizon-appearance-tiles" role="group" aria-label="Theme preference">
+                  <button
+                    type="button"
+                    className={`appearance-tile${themePref === 'light' ? ' selected' : ''}`}
+                    aria-pressed={themePref === 'light'}
+                    onClick={() => { triggerHaptic('light'); setThemePref('light'); }}
+                  >
+                    <IconSun size={22} />
+                    <span>Light</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`appearance-tile${themePref === 'dark' ? ' selected' : ''}`}
+                    aria-pressed={themePref === 'dark'}
+                    onClick={() => { triggerHaptic('light'); setThemePref('dark'); }}
+                  >
+                    <IconMoon size={22} />
+                    <span>Dark</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`appearance-tile${themePref === 'system' ? ' selected' : ''}`}
+                    aria-pressed={themePref === 'system'}
+                    onClick={() => { triggerHaptic('light'); setThemePref('system'); }}
+                  >
+                    <IconSmartphone size={22} />
+                    <span>System</span>
+                  </button>
+                  {isAmoledEnabled && (
+                    <button
+                      type="button"
+                      className={`appearance-tile${themePref === 'oled' ? ' selected' : ''}`}
+                      aria-pressed={themePref === 'oled'}
+                      onClick={() => { triggerHaptic('light'); setThemePref('oled'); }}
+                    >
+                      <IconOled size={22} />
+                      <span>Pure black</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            ) : (
               <div className="settings-row-item" style={{ cursor: 'default' }}>
                 <div className="settings-row-left">
                   <div className="settings-squircle">
@@ -1385,7 +1438,7 @@ export function SettingsView({
                   </button>
                 </div>
               </div>
-            )}
+            ))}
 
             {showCompactLedger && (
               <SettingsToggleRow

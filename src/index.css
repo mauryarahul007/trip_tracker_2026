@@ -47,6 +47,20 @@
   font-display: swap;
   src: url('./assets/fonts/plusjakarta-800.woff2') format('woff2');
 }
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('./assets/fonts/bricolage-grotesque-variable.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('./assets/fonts/figtree-variable.ttf') format('truetype');
+}
 
 :root {
   --font-family-title: 'Plus Jakarta Sans', 'Iowan Old Style', sans-serif;
@@ -229,6 +243,70 @@
   --calm-cat-activities: #A66BE8;
   --calm-cat-shopping: #E4578A;
   --calm-cat-default: #8A9A94;
+
+  /* ==========================================================================
+     HORIZON TOKENS (Flutter design-system port, Phase 0)
+     Additive -- from flutter_app/lib/shared/theme/{app_colors,app_tokens}.dart
+     horizonLight. Wired via :root[data-horizon-ui] below (enableHorizonUi).
+     ========================================================================== */
+  --horizon-bg-page: #F5F6FA;
+  --horizon-bg-app: #F5F6FA;
+  --horizon-bg-surface: #FFFFFF;
+  --horizon-bg-surface-hover: #EDF0F7;
+  --horizon-border: #E1E5EE;
+  --horizon-border-focus: rgba(41, 80, 232, 0.35);
+
+  --horizon-primary: #2950E8;
+  --horizon-primary-light: #E8EEFF;
+  --horizon-primary-ink: #1F3FBF;
+  --horizon-secondary: #131A2E;
+  --horizon-accent-orange: #FF7A45;
+  --horizon-sunset-tint: #FFEDE4;
+  --horizon-sunset-ink: #A3400F;
+
+  --horizon-success: #0E7A43;
+  --horizon-danger: #C62F2A;
+  --horizon-warning: #9A5300;
+
+  --horizon-text-primary: #131A2E;
+  --horizon-text-secondary: #3D4663;
+  --horizon-text-muted: #687089;
+
+  --horizon-cta-bg: #2950E8;
+  --horizon-cta-fg: #FFFFFF;
+
+  --horizon-header-start: #14204A;
+  --horizon-header-end: #1E2F6E;
+  --horizon-header-gradient-solid: linear-gradient(135deg, var(--horizon-header-start), var(--horizon-header-end));
+
+  --horizon-night: linear-gradient(160deg, #17354F 0%, #0A121C 55%, #010203 100%);
+  --horizon-ember: linear-gradient(160deg, #7E4529 0%, #2C1810 55%, #0C0706 100%);
+  --horizon-slate: linear-gradient(160deg, #2D4759 0%, #0F161B 55%, #05080A 100%);
+  --horizon-dusk: linear-gradient(160deg, #4B50AA 0%, #8A68B6 40%, #2B3080 70%, #0F1446 100%);
+
+  --horizon-shadow-sm: 0 1px 2px rgba(19, 26, 46, 0.04), 0 4px 12px -4px rgba(19, 26, 46, 0.08);
+  --horizon-shadow-md: 0 4px 12px rgba(19, 26, 46, 0.08), 0 12px 32px -8px rgba(19, 26, 46, 0.14);
+  --horizon-shadow-lg: 0 8px 24px rgba(19, 26, 46, 0.12), 0 20px 48px -12px rgba(19, 26, 46, 0.2);
+  --horizon-glass-shadow: 0 1px 3px rgba(19, 26, 46, 0.06), 0 6px 20px -6px rgba(19, 26, 46, 0.12);
+
+  --horizon-radius-sm: 12px;
+  --horizon-radius-md: 16px;
+  --horizon-radius-lg: 20px;
+  --horizon-radius-full: 9999px;
+
+  --horizon-tile-mint-bg: #D9F3EE;
+  --horizon-tile-mint-accent: #11685A;
+  --horizon-tile-butter-bg: #FFF2C2;
+  --horizon-tile-butter-accent: #7A5800;
+  --horizon-tile-peach-bg: #FFE7D6;
+  --horizon-tile-peach-accent: #9A3E12;
+  --horizon-tile-sky-bg: #E3E9FF;
+  --horizon-tile-sky-accent: #2D45A8;
+  --horizon-tile-lilac-bg: #F1E4FF;
+  --horizon-tile-lilac-accent: #6B3AA8;
+
+  --horizon-font-title: 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif;
+  --horizon-font-body: 'Figtree', 'IBM Plex Sans', -apple-system, sans-serif;
 }
 
 /* Native View Transitions (trip select, tab switch -- see utils/viewTransition.ts)
@@ -357,6 +435,43 @@
     --calm-tile-sky-accent: #9CC8EC;
     --calm-tile-lilac-bg: #2A2340;
     --calm-tile-lilac-accent: #C3AEF5;
+
+    /* Horizon dark (Phase 0, additive) */
+    --horizon-bg-page: #0A0E1A;
+    --horizon-bg-app: #0A0E1A;
+    --horizon-bg-surface: #131A2B;
+    --horizon-bg-surface-hover: #1B2338;
+    --horizon-border: #26304A;
+    --horizon-border-focus: rgba(125, 155, 255, 0.4);
+    --horizon-primary: #7D9BFF;
+    --horizon-primary-light: #1E2A55;
+    --horizon-primary-ink: #A9BCFF;
+    --horizon-secondary: #EEF1FA;
+    --horizon-accent-orange: #FF9466;
+    --horizon-success: #3FD68C;
+    --horizon-danger: #FF7B73;
+    --horizon-warning: #F5B544;
+    --horizon-text-primary: #EEF1FA;
+    --horizon-text-secondary: #C3CADC;
+    --horizon-text-muted: #8C96B0;
+    --horizon-cta-bg: #7D9BFF;
+    --horizon-cta-fg: #0A0E1A;
+    --horizon-header-start: #0F1736;
+    --horizon-header-end: #0A0E1A;
+    --horizon-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.064), 0 4px 12px -4px rgba(0, 0, 0, 0.128);
+    --horizon-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.128), 0 12px 32px -8px rgba(0, 0, 0, 0.224);
+    --horizon-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.192), 0 20px 48px -12px rgba(0, 0, 0, 0.32);
+    --horizon-glass-shadow: 0 1px 3px rgba(0, 0, 0, 0.096), 0 6px 20px -6px rgba(0, 0, 0, 0.192);
+    --horizon-tile-mint-bg: #0F302B;
+    --horizon-tile-mint-accent: #6FDCC6;
+    --horizon-tile-butter-bg: #352B0E;
+    --horizon-tile-butter-accent: #F2CF62;
+    --horizon-tile-peach-bg: #3A2416;
+    --horizon-tile-peach-accent: #FFB48F;
+    --horizon-tile-sky-bg: #1E2A55;
+    --horizon-tile-sky-accent: #A9BCFF;
+    --horizon-tile-lilac-bg: #2C1F45;
+    --horizon-tile-lilac-accent: #CDB0FF;
   }
 }
 :root[data-theme="dark"] {
@@ -449,6 +564,43 @@
   --calm-tile-sky-accent: #9CC8EC;
   --calm-tile-lilac-bg: #2A2340;
   --calm-tile-lilac-accent: #C3AEF5;
+
+  /* Horizon dark (Phase 0, additive) */
+  --horizon-bg-page: #0A0E1A;
+  --horizon-bg-app: #0A0E1A;
+  --horizon-bg-surface: #131A2B;
+  --horizon-bg-surface-hover: #1B2338;
+  --horizon-border: #26304A;
+  --horizon-border-focus: rgba(125, 155, 255, 0.4);
+  --horizon-primary: #7D9BFF;
+  --horizon-primary-light: #1E2A55;
+  --horizon-primary-ink: #A9BCFF;
+  --horizon-secondary: #EEF1FA;
+  --horizon-accent-orange: #FF9466;
+  --horizon-success: #3FD68C;
+  --horizon-danger: #FF7B73;
+  --horizon-warning: #F5B544;
+  --horizon-text-primary: #EEF1FA;
+  --horizon-text-secondary: #C3CADC;
+  --horizon-text-muted: #8C96B0;
+  --horizon-cta-bg: #7D9BFF;
+  --horizon-cta-fg: #0A0E1A;
+  --horizon-header-start: #0F1736;
+  --horizon-header-end: #0A0E1A;
+  --horizon-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.064), 0 4px 12px -4px rgba(0, 0, 0, 0.128);
+  --horizon-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.128), 0 12px 32px -8px rgba(0, 0, 0, 0.224);
+  --horizon-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.192), 0 20px 48px -12px rgba(0, 0, 0, 0.32);
+  --horizon-glass-shadow: 0 1px 3px rgba(0, 0, 0, 0.096), 0 6px 20px -6px rgba(0, 0, 0, 0.192);
+  --horizon-tile-mint-bg: #0F302B;
+  --horizon-tile-mint-accent: #6FDCC6;
+  --horizon-tile-butter-bg: #352B0E;
+  --horizon-tile-butter-accent: #F2CF62;
+  --horizon-tile-peach-bg: #3A2416;
+  --horizon-tile-peach-accent: #FFB48F;
+  --horizon-tile-sky-bg: #1E2A55;
+  --horizon-tile-sky-accent: #A9BCFF;
+  --horizon-tile-lilac-bg: #2C1F45;
+  --horizon-tile-lilac-accent: #CDB0FF;
 }
 
 /* ==========================================================================
@@ -545,6 +697,39 @@
   --calm-tile-sky-accent: #8EC4F0;
   --calm-tile-lilac-bg: #1B1629;
   --calm-tile-lilac-accent: #B9A2F5;
+
+  /* Horizon AMOLED (Phase 0) -- dark set with black ground */
+  --horizon-bg-page: #000000;
+  --horizon-bg-app: #000000;
+  --horizon-bg-surface: #0B0F1A;
+  --horizon-bg-surface-hover: #131A2B;
+  --horizon-border: #1C2438;
+  --horizon-border-focus: rgba(125, 155, 255, 0.4);
+  --horizon-primary: #7D9BFF;
+  --horizon-primary-light: #1E2A55;
+  --horizon-primary-ink: #A9BCFF;
+  --horizon-secondary: #EEF1FA;
+  --horizon-accent-orange: #FF9466;
+  --horizon-success: #3FD68C;
+  --horizon-danger: #FF7B73;
+  --horizon-warning: #F5B544;
+  --horizon-text-primary: #EEF1FA;
+  --horizon-text-secondary: #C3CADC;
+  --horizon-text-muted: #8C96B0;
+  --horizon-cta-bg: #7D9BFF;
+  --horizon-cta-fg: #000000;
+  --horizon-header-start: #0F1736;
+  --horizon-header-end: #000000;
+  --horizon-tile-mint-bg: #0F302B;
+  --horizon-tile-mint-accent: #6FDCC6;
+  --horizon-tile-butter-bg: #352B0E;
+  --horizon-tile-butter-accent: #F2CF62;
+  --horizon-tile-peach-bg: #3A2416;
+  --horizon-tile-peach-accent: #FFB48F;
+  --horizon-tile-sky-bg: #1E2A55;
+  --horizon-tile-sky-accent: #A9BCFF;
+  --horizon-tile-lilac-bg: #2C1F45;
+  --horizon-tile-lilac-accent: #CDB0FF;
 }
 
 /* ==========================================================================
@@ -589,6 +774,137 @@
   --border-radius-md: var(--calm-radius-md);
   --border-radius-lg: var(--calm-radius-lg);
   --border-radius-pill: var(--calm-radius-full);
+}
+
+/* ==========================================================================
+   HORIZON WIRING -- `enableHorizonUi` flag, toggled via data-horizon-ui by
+   App.tsx. Placed after Calm so Horizon wins when both attributes are set
+   (same precedence as Flutter: Horizon ON overrides Calm look).
+   ========================================================================== */
+:root[data-horizon-ui="on"] {
+  --font-family-title: var(--horizon-font-title);
+  --font-family-body: var(--horizon-font-body);
+
+  --bg-page: var(--horizon-bg-page);
+  --bg-app: var(--horizon-bg-app);
+  --bg-surface: var(--horizon-bg-surface);
+  --bg-surface-hover: var(--horizon-bg-surface-hover);
+  --border-color: var(--horizon-border);
+  --border-color-focus: var(--horizon-border-focus);
+
+  --primary-accent: var(--horizon-primary);
+  --primary-accent-light: var(--horizon-primary-light);
+  --secondary-accent: var(--horizon-secondary);
+  --accent-orange: var(--horizon-accent-orange);
+
+  --color-success: var(--horizon-success);
+  --color-danger: var(--horizon-danger);
+  --color-warning: var(--horizon-warning);
+  --color-success-text: var(--horizon-success);
+  --color-warning-text: var(--horizon-warning);
+
+  --text-primary: var(--horizon-text-primary);
+  --text-secondary: var(--horizon-text-secondary);
+  --text-muted: var(--horizon-text-muted);
+
+  --bg-header: var(--horizon-header-start);
+  --header-gradient-solid: var(--horizon-header-gradient-solid);
+  --header-gradient: linear-gradient(135deg, rgba(20, 32, 74, 0.72) 0%, rgba(30, 47, 110, 0.72) 100%);
+  --header-gradient-scrolled: linear-gradient(135deg, rgba(20, 32, 74, 0.88) 0%, rgba(10, 14, 26, 0.9) 100%);
+  --bg-nav-item-active: rgba(41, 80, 232, 0.12);
+  --color-nav-item-active: var(--horizon-primary);
+
+  --glass-shadow: var(--horizon-glass-shadow);
+  --shadow-sm: var(--horizon-shadow-sm);
+  --shadow-md: var(--horizon-shadow-md);
+  --shadow-lg: var(--horizon-shadow-lg);
+
+  --border-radius-sm: var(--horizon-radius-sm);
+  --border-radius-md: var(--horizon-radius-md);
+  --border-radius-lg: var(--horizon-radius-lg);
+  --border-radius-pill: var(--horizon-radius-full);
+}
+
+:root[data-horizon-ui="on"] body {
+  font-family: var(--horizon-font-body);
+}
+
+:root[data-horizon-ui="on"] h1,
+:root[data-horizon-ui="on"] h2,
+:root[data-horizon-ui="on"] h3,
+:root[data-horizon-ui="on"] .fit-heading,
+:root[data-horizon-ui="on"] .trip-name,
+:root[data-horizon-ui="on"] .amount-mono,
+:root[data-horizon-ui="on"] .money {
+  font-family: var(--horizon-font-title);
+}
+
+/* Horizon primitive remaps: 1px card edge, filled chips, CTA blue, hero surfaces */
+:root[data-horizon-ui="on"] .glass-card,
+:root[data-horizon-ui="on"] .member-card,
+:root[data-horizon-ui="on"] .trip-card,
+:root[data-horizon-ui="on"] .settings-section,
+:root[data-horizon-ui="on"] .kpi-card {
+  border: 1px solid var(--horizon-border);
+  border-radius: var(--horizon-radius-lg);
+  box-shadow: var(--horizon-shadow-sm);
+}
+
+:root[data-horizon-ui="on"] .btn-primary,
+:root[data-horizon-ui="on"] button.primary,
+:root[data-horizon-ui="on"] .primary-btn {
+  background: var(--horizon-cta-bg);
+  color: var(--horizon-cta-fg);
+  border-radius: var(--horizon-radius-sm);
+}
+
+:root[data-horizon-ui="on"] .chip,
+:root[data-horizon-ui="on"] .filter-chip,
+:root[data-horizon-ui="on"] .category-chip {
+  border-radius: 8px;
+  background: var(--horizon-bg-surface-hover);
+}
+
+:root[data-horizon-ui="on"] .chip.on,
+:root[data-horizon-ui="on"] .chip.active,
+:root[data-horizon-ui="on"] .filter-chip.active,
+:root[data-horizon-ui="on"] .category-chip.selected {
+  background: var(--horizon-primary-light);
+  color: var(--horizon-primary-ink);
+}
+
+:root[data-horizon-ui="on"] .modal-sheet,
+:root[data-horizon-ui="on"] .action-sheet {
+  border-radius: 24px 24px 0 0;
+}
+
+:root[data-horizon-ui="on"] .hero-night,
+:root[data-horizon-ui="on"] .horizon-hero-night {
+  background: var(--horizon-night);
+  color: #fff;
+}
+:root[data-horizon-ui="on"] .hero-ember,
+:root[data-horizon-ui="on"] .horizon-hero-ember {
+  background: var(--horizon-ember);
+  color: #fff;
+}
+:root[data-horizon-ui="on"] .hero-slate,
+:root[data-horizon-ui="on"] .horizon-hero-slate {
+  background: var(--horizon-slate);
+  color: #fff;
+}
+:root[data-horizon-ui="on"] .hero-dusk,
+:root[data-horizon-ui="on"] .horizon-hero-dusk {
+  background: var(--horizon-dusk);
+  color: #fff;
+}
+
+:root[data-theme="dark"][data-horizon-ui="on"],
+:root[data-theme="oled"][data-horizon-ui="on"] {
+  --bg-nav-item-active: rgba(125, 155, 255, 0.16);
+  --color-nav-item-active: var(--horizon-primary);
+  --header-gradient: linear-gradient(135deg, rgba(15, 23, 54, 0.72) 0%, rgba(10, 14, 26, 0.8) 100%);
+  --header-gradient-scrolled: linear-gradient(135deg, rgba(15, 23, 54, 0.9) 0%, #000000 100%);
 }
 
 :root[data-theme="oled"] .glass-card {
@@ -2461,6 +2777,42 @@ html.capacitor-ios .tab-pane {
 .nav-tabs.calm-nav.has-chat {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   max-width: 460px;
+}
+
+/* Horizon dock: Balances · Spend · raised Add · Chat? · Hub */
+.nav-tabs.horizon-nav {
+  grid-template-columns: 1fr 1fr 56px 1fr;
+  max-width: 420px;
+  align-items: end;
+}
+.nav-tabs.horizon-nav.has-chat {
+  grid-template-columns: 1fr 1fr 56px 1fr 1fr;
+  max-width: 480px;
+}
+.nav-tabs.horizon-nav .horizon-dock-fab {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 6px;
+  z-index: 2;
+}
+.nav-tabs.horizon-nav .nav-tab-fab.horizon-raised-add {
+  width: 56px;
+  height: 56px;
+  margin-top: -18px;
+  border-radius: 50%;
+  background: var(--primary-accent, #2950E8);
+  color: #fff;
+  box-shadow: 0 8px 20px -6px rgba(41, 80, 232, 0.55), 0 2px 6px rgba(19, 26, 46, 0.12);
+  border: 3px solid var(--bg-nav-glass, #fff);
+}
+.nav-tabs.horizon-nav .nav-tab-fab.horizon-raised-add:active {
+  transform: scale(0.94);
+}
+:root[data-theme="dark"] .nav-tabs.horizon-nav .nav-tab-fab.horizon-raised-add,
+:root[data-theme="oled"] .nav-tabs.horizon-nav .nav-tab-fab.horizon-raised-add {
+  color: var(--horizon-cta-fg, #0A0E1A);
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 
 .nav-tabs.is-hidden {
@@ -17443,4 +17795,235 @@ body:has([role="dialog"]) .nav-floating-fab-wrap {
   background: var(--primary-accent) !important;
   color: #fff !important;
   border-color: var(--primary-accent) !important;
+}
+/* ==========================================================================
+   HORIZON PAGE CHROME (Phases 2–8) — scoped under [data-horizon-ui]
+   Layout IA stays; paint + heroes + type match Flutter Horizon.
+   ========================================================================== */
+
+/* Phase 2 — Auth / public */
+:root[data-horizon-ui="on"] .login-screen-wrap {
+  --login-accent: var(--horizon-primary);
+}
+:root[data-horizon-ui="on"] .login-landing-hero,
+:root[data-horizon-ui="on"] .login-landing-scenic-scrim {
+  background: var(--horizon-night);
+}
+:root[data-horizon-ui="on"] .login-landing-title {
+  font-family: var(--horizon-font-title);
+  letter-spacing: -0.03em;
+}
+:root[data-horizon-ui="on"] .login-landing-badge,
+:root[data-horizon-ui="on"] .login-feature-pill {
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+}
+:root[data-horizon-ui="on"] .boarding-pass.login-boarding-pass,
+:root[data-horizon-ui="on"] .join-trip-glass-card {
+  border-radius: var(--horizon-radius-lg);
+  border: 1px solid var(--horizon-border);
+  box-shadow: var(--horizon-shadow-md);
+}
+:root[data-horizon-ui="on"] .login-screen-wrap .btn-primary,
+:root[data-horizon-ui="on"] .login-screen-wrap button[type="submit"] {
+  background: var(--horizon-cta-bg);
+  color: var(--horizon-cta-fg);
+  border-radius: var(--horizon-radius-sm);
+}
+
+/* Phase 3 — Trips home */
+:root[data-horizon-ui="on"] .trips-screen-scroll,
+:root[data-horizon-ui="on"] .trips-screen-main {
+  background: var(--horizon-bg-page);
+}
+:root[data-horizon-ui="on"] .concept2-card,
+:root[data-horizon-ui="on"] .trip-card-surface {
+  border-radius: var(--horizon-radius-lg);
+  border: 1px solid var(--horizon-border);
+  box-shadow: var(--horizon-shadow-sm);
+  background: var(--horizon-bg-surface);
+}
+:root[data-horizon-ui="on"] .concept2-card-name {
+  font-family: var(--horizon-font-title);
+}
+:root[data-horizon-ui="on"] .concept2-filter-capsule .chip,
+:root[data-horizon-ui="on"] .concept2-filter-capsule [role="tab"] {
+  border-radius: 8px;
+}
+:root[data-horizon-ui="on"] .luxury-boarding-cta-btn,
+:root[data-horizon-ui="on"] .trip-form-stamp {
+  background: var(--horizon-cta-bg);
+  color: var(--horizon-cta-fg);
+  border-radius: var(--horizon-radius-sm);
+}
+:root[data-horizon-ui="on"] .trip-dashboard-header,
+:root[data-horizon-ui="on"] .app-header.trip-dashboard-header {
+  background: var(--horizon-header-gradient-solid);
+}
+
+/* Phase 4 — Money loop */
+:root[data-horizon-ui="on"] .traveler-settlement-card,
+:root[data-horizon-ui="on"] .balances-hero,
+:root[data-horizon-ui="on"] .summary-attention-strip,
+:root[data-horizon-ui="on"] .settlements-section .glass-card {
+  border-radius: var(--horizon-radius-lg);
+  border: 1px solid var(--horizon-border);
+}
+:root[data-horizon-ui="on"] .traveler-settlement-amount.owe,
+:root[data-horizon-ui="on"] .amount-owe,
+:root[data-horizon-ui="on"] .neg {
+  color: var(--horizon-danger);
+}
+:root[data-horizon-ui="on"] .traveler-settlement-amount.owed,
+:root[data-horizon-ui="on"] .amount-owed,
+:root[data-horizon-ui="on"] .pos {
+  color: var(--horizon-success);
+}
+:root[data-horizon-ui="on"] .expense-day-card,
+:root[data-horizon-ui="on"] .expense-list-day,
+:root[data-horizon-ui="on"] .day-group {
+  border-radius: var(--horizon-radius-md);
+  border: 1px solid var(--horizon-border);
+  background: var(--horizon-bg-surface);
+  overflow: hidden;
+}
+:root[data-horizon-ui="on"] .expense-row,
+:root[data-horizon-ui="on"] .expense-item {
+  border-color: var(--horizon-border);
+}
+:root[data-horizon-ui="on"] .fab-add-expense:not(.nav-tab-fab) {
+  background: var(--horizon-cta-bg);
+}
+:root[data-horizon-ui="on"] .expense-form .amount-input,
+:root[data-horizon-ui="on"] .expense-form .amount-display {
+  font-family: var(--horizon-font-title);
+  font-size: 2.4rem;
+  letter-spacing: -0.03em;
+}
+
+/* Phase 5 — Trip secondary */
+:root[data-horizon-ui="on"] .trip-hub-tab,
+:root[data-horizon-ui="on"] .hub-tile,
+:root[data-horizon-ui="on"] .hub-route-card {
+  border-radius: var(--horizon-radius-md);
+  border: 1px solid var(--horizon-border);
+}
+:root[data-horizon-ui="on"] .hub-route-card,
+:root[data-horizon-ui="on"] .horizon-hub-route {
+  background: var(--horizon-tile-mint-bg);
+  color: var(--horizon-tile-mint-accent);
+}
+:root[data-horizon-ui="on"] .chat-bubble-me {
+  background: var(--horizon-primary);
+  color: #fff;
+}
+:root[data-horizon-ui="on"] .chat-bubble-other {
+  background: var(--horizon-bg-surface-hover);
+}
+:root[data-horizon-ui="on"] .activity-tab-pane .notif-row {
+  border-radius: var(--horizon-radius-sm);
+}
+:root[data-horizon-ui="on"] .itinerary-timeline .timeline-dot {
+  background: var(--horizon-primary);
+}
+
+/* Phase 6 — Settings */
+:root[data-horizon-ui="on"] .settings-section,
+:root[data-horizon-ui="on"] .settings-cell {
+  border-radius: var(--horizon-radius-md);
+}
+:root[data-horizon-ui="on"] .appearance-tile,
+:root[data-horizon-ui="on"] .theme-tile {
+  border-radius: var(--horizon-radius-md);
+  border: 1.5px solid var(--horizon-border);
+  background: var(--horizon-bg-surface);
+}
+:root[data-horizon-ui="on"] .appearance-tile.selected,
+:root[data-horizon-ui="on"] .theme-tile.selected,
+:root[data-horizon-ui="on"] .appearance-tile[aria-pressed="true"] {
+  border-color: var(--horizon-primary);
+  box-shadow: 0 0 0 2px var(--horizon-primary-light);
+}
+
+/* Phase 7 — Travel / Pro chrome */
+:root[data-horizon-ui="on"] .pass-card,
+:root[data-horizon-ui="on"] .travel-pass-card,
+:root[data-horizon-ui="on"] .next-up-card {
+  border-radius: var(--horizon-radius-lg);
+  background: var(--horizon-night);
+  color: #fff;
+}
+:root[data-horizon-ui="on"] .insights-hero,
+:root[data-horizon-ui="on"] .spend-insights-hero {
+  background: var(--horizon-slate);
+  color: #fff;
+  border-radius: var(--horizon-radius-lg);
+}
+:root[data-horizon-ui="on"] .packing-tile,
+:root[data-horizon-ui="on"] .vault-card,
+:root[data-horizon-ui="on"] .ocr-review-card {
+  border-radius: var(--horizon-radius-md);
+  border: 1px solid var(--horizon-border);
+}
+
+/* Phase 8 — Ops Deck light accent pass */
+:root[data-horizon-ui="on"] .ops-deck,
+:root[data-horizon-ui="on"] .ops-deck-layout {
+  --ops-accent: var(--horizon-primary);
+}
+:root[data-horizon-ui="on"] .ops-deck .ops-btn-primary,
+:root[data-horizon-ui="on"] .ops-deck button.primary {
+  background: var(--horizon-primary);
+  border-radius: var(--horizon-radius-sm);
+}
+:root[data-horizon-ui="on"] .ops-deck .ops-card,
+:root[data-horizon-ui="on"] .ops-deck .ops-panel {
+  border-radius: var(--horizon-radius-md);
+}
+
+/* Desktop rail / command center Horizon paint */
+:root[data-horizon-ui="on"] .nav-tabs.nav-rail {
+  background: var(--horizon-bg-surface);
+  border-right: 1px solid var(--horizon-border);
+}
+:root[data-horizon-ui="on"] .desktop-command-center,
+:root[data-horizon-ui="on"] .desktop-inspector {
+  border-left: 1px solid var(--horizon-border);
+  background: var(--horizon-bg-surface);
+}
+
+/* Empty / error tiles (Horizon soft tint) */
+:root[data-horizon-ui="on"] .empty-state-icon,
+:root[data-horizon-ui="on"] .friendly-error-icon {
+  background: var(--horizon-primary-light);
+  color: var(--horizon-primary-ink);
+  border-radius: var(--horizon-radius-md);
+}
+
+/* Horizon Settings appearance tiles */
+:root[data-horizon-ui="on"] .horizon-appearance-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: 100%;
+}
+:root[data-horizon-ui="on"] .horizon-appearance-tiles .appearance-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 88px;
+  padding: 14px 8px;
+  border-radius: var(--horizon-radius-md);
+  border: 1.5px solid var(--horizon-border);
+  background: var(--horizon-bg-surface);
+  color: var(--horizon-text-primary);
+  font: 600 13px var(--horizon-font-body);
+  cursor: pointer;
+}
+:root[data-horizon-ui="on"] .horizon-appearance-tiles .appearance-tile.selected {
+  border-color: var(--horizon-primary);
+  box-shadow: 0 0 0 3px var(--horizon-primary-light);
+  color: var(--horizon-primary-ink);
 }

@@ -8,6 +8,7 @@ import App from './App.tsx'
 import { RequireAuth } from './components/RequireAuth'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { JoinDeepLinkListener } from './components/JoinDeepLinkListener'
+import { UiThemeAttributes } from './components/UiThemeAttributes'
 import { UpdateBanner } from './components/UpdateBanner'
 import { registerServiceWorkerUpdateWatcher } from './services/serviceWorker'
 import { initAutoBugReporter } from './utils/autoBugReporter'
@@ -107,6 +108,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <UpdateBanner />
     <BrowserRouter basename={import.meta.env.BASE_URL}>
+      <UiThemeAttributes />
       <JoinDeepLinkListener />
       <Routes>
         <Route

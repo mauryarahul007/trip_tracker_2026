@@ -40,3 +40,18 @@ export function calmDockTabs(input: { chatEnabled: boolean }): readonly TripNavT
 export function calmDockTabFor(current: TripNavTab): TripNavTab {
   return current === 'members' || current === 'notes' ? 'hub' : current;
 }
+
+/** Horizon trip dock (flag `enableHorizonUi`): Balances, Spend, centre Add, Chat, Hub.
+ * Activity opens from the header bell; Plans from Hub; People from header.
+ * Mirrors `horizonDockTabs` in flutter_app/lib/features/trip_details/domain/trip_tabs.dart. */
+export function horizonDockTabs(input: { chatEnabled: boolean }): readonly TripNavTab[] {
+  const tabs: TripNavTab[] = ['expenses', 'ledger'];
+  if (input.chatEnabled) tabs.push('chat');
+  tabs.push('hub');
+  return tabs;
+}
+
+/** Horizon dock highlight: Members, Notes and Activity belong to the Hub. */
+export function horizonDockTabFor(current: TripNavTab): TripNavTab {
+  return current === 'members' || current === 'notes' || current === 'activity' ? 'hub' : current;
+}

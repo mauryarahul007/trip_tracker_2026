@@ -126,6 +126,7 @@ const Map<String, bool> defaultFeatureFlags = {
   'enableNotificationDayGroups': true,
   'enableNotificationGrouping': true,
   'enableNotificationInboxPolish': true,
+  'enableNotificationTypePrefs': true,
   'enableOfflineFeedback': true,
   'enableOfflineMapTiles': false,
   'enableOfflineSnapshot': false,
@@ -682,9 +683,9 @@ const Map<String, ({String label, String pack, String description})> flagMeta = 
     description: 'Flutter app: replaces the Trips overflow menu with a bottom dock (Trips, Balances, + New trip, Activity, Me). Balances shows your net across every trip; Me hosts Settings. Default ON. When OFF, the Trips screen keeps its settings menu and New trip button.',
   ),
   'enableHorizonUi': (
-    label: 'Horizon Blue Look (Flutter)',
+    label: 'Horizon Blue Look',
     pack: 'core',
-    description: 'Flutter app only. ON: the app takes the Horizon look -- cool grey ground (#F5F6FA, dark #0A0E1A), white or deep-navy cards, one Horizon blue action colour (#2950E8, dark #7D9BFF), a sunset orange accent (#FF7A45) for highlights and badges, a night-navy trip hero (#14204A), owe amounts in red (#C62F2A) with a minus sign and owed amounts in green (#0E7A43) with a plus sign, and new category tints. It applies in light, dark and pure-black themes. OFF: the Calm Passport look (paper ground, teal action) stays exactly as before. Does not change the web app, and does not change any expense, balance, split, sync, notification or login logic. It also gives buttons, cards, chips, inputs and sheets the Horizon shapes (12-24px corners, filled chips, floating snackbars), and changes both bottom bars: a raised blue Add button sits in the centre, and the trip bar shows Balances, Spend, Add, Chat, Hub (Activity moves to the header bell; Plans and People stay in the Hub). OFF: the Calm bars come back, with Activity in the trip bar and the floating Add button. Later Horizon phases (screen layouts) read this same flag.',
+    description: 'Flutter app and web app. ON: the app takes the Horizon look -- cool grey ground (#F5F6FA, dark #0A0E1A), white or deep-navy cards, one Horizon blue action colour (#2950E8, dark #7D9BFF), a sunset orange accent (#FF7A45) for highlights and badges, a night-navy trip hero (#14204A), owe amounts in red (#C62F2A) with a minus sign and owed amounts in green (#0E7A43) with a plus sign, and new category tints. It applies in light, dark and pure-black themes. OFF: the Calm Passport look (paper ground, teal action) stays exactly as before. Does not change any expense, balance, split, sync, notification or login logic. It also gives buttons, cards, chips, inputs and sheets the Horizon shapes (12-24px corners, filled chips, floating snackbars), and changes both bottom bars: a raised blue Add button sits in the centre, and the trip bar shows Balances, Spend, Add, Chat, Hub (Activity moves to the header bell; Plans and People stay in the Hub). OFF: the Calm bars come back, with Activity in the trip bar and the floating Add button. Later Horizon phases (screen layouts) read this same flag.',
   ),
   'enableIcsExport': (
     label: 'ICS Calendar Export for Passes',
@@ -858,6 +859,11 @@ const Map<String, ({String label, String pack, String description})> flagMeta = 
     label: 'Notification Inbox Polish (Flutter)',
     pack: 'trip',
     description: 'Flutter app: ON: Alerts and trip Activity use denser custom rows (unread pip, type icon, primary action) and quieter filter chips. OFF: stock ListTile and ChoiceChip layout. Does not change notification delivery.',
+  ),
+  'enableNotificationTypePrefs': (
+    label: 'Per-Type Notification Switches (Flutter)',
+    pack: 'core',
+    description: 'Flutter app: ON: Notification preferences shows switches for New expenses, Payments, Members, and Pass reminders so travelers can mute push alerts by category while keeping in-app Alerts rows. Signed-out or local-only users see only Pass reminders. OFF: those four rows are hidden and Notification preferences shows only Push status, Quiet hours, Daily digest, and Muted trips. Does not mute chat messages or trip deletion alerts, and does not hide items from the in-app Alerts list.',
   ),
   'enableOfflineFeedback': (
     label: 'Offline Bug Reports and Suggestions (Flutter)',
@@ -1467,6 +1473,7 @@ const Map<String, List<String>> consumerPacks = {
     'enableCalmPassportUi',
     'enableHorizonUi',
     'enableJoinCodePreview',
+    'enableNotificationTypePrefs',
     'enableNavPolish',
     'enableNotchNav',
     'enableDynamicColor',

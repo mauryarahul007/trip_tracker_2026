@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import type { FeatureRecord } from '../../services/featureApi';
 import { updateFeature, createFeatureRequest } from '../../services/featureApi';
 import { logSuperadminAction } from '../../services/tripApi';
-import { IconCheck, IconRefresh, IconSearch, IconPlus, IconX } from '../Icons';
+import { IconCheck, IconRefresh, IconPlus, IconX } from '../Icons';
+import { OpsSearchField } from './OpsSearchField';
 import { useHistoryBack } from '../../utils/useHistoryBack';
 import { useEscapeKey } from '../../utils/useEscapeKey';
 import { useOpsToast } from './useOpsToast';
@@ -217,16 +218,11 @@ export function AdminFeaturesPage({ features, onFeaturesChanged }: Props) {
 
       {/* Toolbar & View Switcher */}
       <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div className="ops-search-wrap">
-          <IconSearch size={16} />
-          <input
-            type="text"
-            className="ops-input"
-            placeholder="Search by case ID, title, description, or requester..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
+        <OpsSearchField
+          placeholder="Search by case ID, title, description, or requester..."
+          value={searchQuery}
+          onChange={setSearchQuery}
+        />
 
         <div className="u-row-10">
           <div className="ops-view-switcher">

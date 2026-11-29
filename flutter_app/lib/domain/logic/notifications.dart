@@ -115,6 +115,15 @@ String notificationTabFor(String? type) => switch (type) {
   _ => 'expenses',
 };
 
+/// Mirrors `notificationTypeGroup` in `supabase/functions/send-push/groups.ts`:
+/// returns `'expenses'`, `'payments'`, `'members'`, or `null` when always pushed.
+String? notificationTypeGroup(String? type) => switch (type) {
+  'expense_added' || 'expense_updated' || 'expense_deleted' || 'expense_restored' => 'expenses',
+  'settlement_reminder' || 'settlement_confirmation_requested' => 'payments',
+  'member_added' || 'member_added_notice' || 'member_joined' => 'members',
+  _ => null,
+};
+
 const Set<String> moneyNotificationTypes = {
   'settlement',
   'settle',
