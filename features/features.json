@@ -3595,5 +3595,21 @@
     "shippedAt": "2026-11-29T07:25:22.812Z",
     "shippedBy": "agent",
     "shippedNote": "Commit 3979757e (v3.114.0)."
+  },
+  {
+    "id": "FEAT-227",
+    "title": "Horizon web Spend/Chat/Hub polish + single Settlements",
+    "description": "Spend expand/collapse + Who-owes Settlements (paid rows open review), Chat composer clearance and empty chips, Hub densify + Wrapped, Balances you-first and Pay now/Record payment, review FX line. WEB-HORIZON-POLISH / WEB-SPEND-WHO. v3.114.1.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "agent",
+    "environment": {
+      "platform": "web"
+    },
+    "createdAt": "2026-11-29T09:24:08.209Z",
+    "updatedAt": "2026-11-29T09:24:12.250Z",
+    "shippedAt": "2026-11-29T09:24:12.249Z",
+    "shippedBy": "agent",
+    "shippedNote": "Commit 5007d8d2 (v3.114.1)."
   }
 ]

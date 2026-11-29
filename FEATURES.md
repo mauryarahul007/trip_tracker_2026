@@ -9,11 +9,11 @@
 
 | Metric | Count |
 | :--- | :--- |
-| **Total Tracked** | **225** |
+| **Total Tracked** | **226** |
 | **💡 Requested** | **3** |
 | **📋 Planned** | **0** |
 | **🟡 In Progress** | **0** |
-| **✅ Shipped** | **222** |
+| **✅ Shipped** | **223** |
 | **⚪ Won't Do** | **0** |
 
 ---
@@ -284,6 +284,7 @@ Automatic Android APK build from main (Flutter merged into main)
 | **FEAT-224** | Pays-for default and delete a member (Flutter) | `core` | `human` | `agent` | Commit e251c2f (v3.113.0). |
 | **FEAT-225** | Per-type notification switches (Flutter) | `notifications` | `human` | `agent` | Commit 3979757e (v3.114.0). |
 | **FEAT-226** | Horizon UI on web + Ops Deck search | `ui-ux` | `agent` | `agent` | Commit 3979757e (v3.114.0). |
+| **FEAT-227** | Horizon web Spend/Chat/Hub polish + single Settlements | `ui-ux` | `agent` | `agent` | Commit 5007d8d2 (v3.114.1). |
 
 ---
 
