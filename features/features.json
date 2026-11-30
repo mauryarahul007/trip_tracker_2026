@@ -1543,9 +1543,9 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-09-28T05:37:37.669Z",
-    "updatedAt": "2026-09-28T05:37:37.669Z",
-    "shippedAt": "2026-09-28T05:37:37.669Z",
+    "createdAt": "2026-09-28T05:37:37.669+00:00",
+    "updatedAt": "2026-09-28T05:37:37.669+00:00",
+    "shippedAt": "2026-09-28T05:37:37.669+00:00",
     "shippedBy": "rahul",
     "shippedNote": "Shipped in dc59c9d (v3.42.1)."
   },
@@ -1559,9 +1559,9 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-09-30T21:43:11.800Z",
-    "updatedAt": "2026-09-30T21:43:11.800Z",
-    "shippedAt": "2026-09-30T21:43:11.800Z",
+    "createdAt": "2026-09-30T21:43:11.8+00:00",
+    "updatedAt": "2026-09-30T21:43:11.8+00:00",
+    "shippedAt": "2026-09-30T21:43:11.8+00:00",
     "shippedBy": "rahul",
     "shippedNote": "Shipped in v3.43.1. ADR 246. Flag cycleDestinationCovers (Core, default ON)."
   },
@@ -1575,10 +1575,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-01T20:05:27.395Z",
-    "updatedAt": "2026-10-01T20:05:30.238Z",
+    "createdAt": "2026-10-01T20:05:27.395+00:00",
+    "updatedAt": "2026-10-01T20:05:30.238+00:00",
+    "shippedAt": "2026-10-01T20:05:30.238+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-01T20:05:30.238Z",
     "shippedNote": "Shipped in commit 1cf0b67 (v3.43.3). decisions.md #248. QA steps in FEATURE_TEST_STEPS.md: PASS-STUB-SIMPLIFY."
   },
   {
@@ -1591,10 +1591,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-06T18:39:46.729Z",
-    "updatedAt": "2026-10-06T18:41:42.169Z",
+    "createdAt": "2026-10-06T18:39:46.729+00:00",
+    "updatedAt": "2026-10-06T18:41:42.169+00:00",
+    "shippedAt": "2026-10-06T18:41:42.168+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-06T18:41:42.168Z",
     "shippedNote": "Shipped in commit 42ef52a (v3.46.0). Headless-verified only; device, Firebase and store checks open (see docs/flutter-migration/BACKLOG.md)."
   },
   {
@@ -1607,9 +1607,9 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-08T09:59:59.747Z",
-    "updatedAt": "2026-10-08T09:59:59.747Z",
-    "shippedAt": "2026-10-08T09:59:59.747Z",
+    "createdAt": "2026-10-08T09:59:59.747+00:00",
+    "updatedAt": "2026-10-08T09:59:59.747+00:00",
+    "shippedAt": "2026-10-08T09:59:59.747+00:00",
     "shippedBy": "rahul",
     "shippedNote": "Shipped"
   },
@@ -1639,9 +1639,9 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-09T11:08:42.268Z",
-    "updatedAt": "2026-10-09T11:08:50.046Z",
-    "shippedAt": "2026-10-09T11:08:50.045Z",
+    "createdAt": "2026-10-09T11:08:42.268+00:00",
+    "updatedAt": "2026-10-09T11:08:50.046+00:00",
+    "shippedAt": "2026-10-09T11:08:50.045+00:00",
     "shippedBy": "claude-cli",
     "shippedNote": "Shipped in commit 75d35f8 (v3.52.0): boarding-pass Summary hero, progress card, donut spend report, Add expense on Summary. Verified in tests; on-device look pending user review."
   },
@@ -1655,10 +1655,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-09T14:59:57.242Z",
-    "updatedAt": "2026-10-09T14:59:57.360Z",
+    "createdAt": "2026-10-09T14:59:57.242+00:00",
+    "updatedAt": "2026-10-09T14:59:57.36+00:00",
+    "shippedAt": "2026-10-09T14:59:57.36+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-09T14:59:57.360Z",
     "shippedNote": "Shipped in commit 20249e8 (v3.54.0): boarding-pass Summary, receipt-card Expenses with category runway, boarding-pass Passes with QR stub, App settings entry inside a trip. Verified in tests and on a Motorola Edge 70 Fusion."
   },
   {
@@ -1671,10 +1671,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-09T16:46:05.171Z",
-    "updatedAt": "2026-10-09T16:46:05.276Z",
+    "createdAt": "2026-10-09T16:46:05.171+00:00",
+    "updatedAt": "2026-10-09T16:46:05.276+00:00",
+    "shippedAt": "2026-10-09T16:46:05.276+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-09T16:46:05.276Z",
     "shippedNote": "Shipped in commit 510f2a4 (v3.55.0): the Superadmin login lands in the app; same Supabase tables and RPCs as the web Ops Deck. Installed on a Motorola Edge 70 Fusion; on-device walkthrough pending user review."
   },
   {
@@ -1687,10 +1687,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-09T16:46:05.352Z",
-    "updatedAt": "2026-10-09T16:46:05.463Z",
+    "createdAt": "2026-10-09T16:46:05.352+00:00",
+    "updatedAt": "2026-10-09T16:46:05.463+00:00",
+    "shippedAt": "2026-10-09T16:46:05.463+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-09T16:46:05.463Z",
     "shippedNote": "Shipped in commit 510f2a4 (v3.55.0): Growth, Overview, Financial, Engagement and Health tabs; ports opsGrowthMetrics.ts and the AdminAnalyticsPage spend panels. Unit-tested on a fixed fleet."
   },
   {
@@ -1703,10 +1703,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-09T16:46:05.538Z",
-    "updatedAt": "2026-10-09T16:46:05.646Z",
+    "createdAt": "2026-10-09T16:46:05.538+00:00",
+    "updatedAt": "2026-10-09T16:46:05.646+00:00",
+    "shippedAt": "2026-10-09T16:46:05.646+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-09T16:46:05.646Z",
     "shippedNote": "Shipped in commit 510f2a4 (v3.55.0): list / cards switch behind enableTripCardStack (Trip pack, default ON); swipe right to open, left to skip, long-press menu; photo from cover or destination."
   },
   {
@@ -1719,10 +1719,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-09T20:01:11.132Z",
-    "updatedAt": "2026-10-09T20:01:19.959Z",
+    "createdAt": "2026-10-09T20:01:11.132+00:00",
+    "updatedAt": "2026-10-09T20:01:19.959+00:00",
+    "shippedAt": "2026-10-09T20:01:19.959+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-09T20:01:19.959Z",
     "shippedNote": "Shipped in commit adb88c7 (v3.56.0): boardingPassLogin flag in prod, always on dev/staging."
   },
   {
@@ -1735,10 +1735,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-09T20:01:11.212Z",
-    "updatedAt": "2026-10-09T20:01:20.025Z",
+    "createdAt": "2026-10-09T20:01:11.212+00:00",
+    "updatedAt": "2026-10-09T20:01:20.025+00:00",
+    "shippedAt": "2026-10-09T20:01:20.025+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-09T20:01:20.025Z",
     "shippedNote": "Shipped in commit adb88c7 (v3.56.0): behind enableTripCardStack; swipes flip the deck, tap opens, runway slider for New Trip / Join."
   },
   {
@@ -1768,10 +1768,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-17T16:25:45.239Z",
-    "updatedAt": "2026-10-17T16:25:45.309Z",
+    "createdAt": "2026-10-17T16:25:45.239+00:00",
+    "updatedAt": "2026-10-17T16:25:45.309+00:00",
+    "shippedAt": "2026-10-17T16:25:45.309+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-17T16:25:45.309Z",
     "shippedNote": "Shipped in commit e58c883 (v3.57.0): flat list, one page per category; search behind enableSettingsSearch (Trip pack, default ON). Replaces the old page outright."
   },
   {
@@ -1784,10 +1784,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-17T16:25:45.382Z",
-    "updatedAt": "2026-10-17T16:25:45.455Z",
+    "createdAt": "2026-10-17T16:25:45.382+00:00",
+    "updatedAt": "2026-10-17T16:25:45.455+00:00",
+    "shippedAt": "2026-10-17T16:25:45.455+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-17T16:25:45.455Z",
     "shippedNote": "Shipped in commit e58c883 (v3.57.0): simpler tile, You pay / Pays you chips, own payments first, animated sections and hero amount. Replaces the old layout outright."
   },
   {
@@ -1800,10 +1800,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-17T16:25:45.527Z",
-    "updatedAt": "2026-10-17T16:25:45.603Z",
+    "createdAt": "2026-10-17T16:25:45.527+00:00",
+    "updatedAt": "2026-10-17T16:25:45.603+00:00",
+    "shippedAt": "2026-10-17T16:25:45.602+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-17T16:25:45.602Z",
     "shippedNote": "Shipped in commit e58c883 (v3.57.0): Members / Groups switch on Who paid, behind enableGroupSpend (Trip pack, default ON)."
   },
   {
@@ -1816,10 +1816,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-17T16:25:45.678Z",
-    "updatedAt": "2026-10-17T16:25:45.747Z",
+    "createdAt": "2026-10-17T16:25:45.678+00:00",
+    "updatedAt": "2026-10-17T16:25:45.747+00:00",
+    "shippedAt": "2026-10-17T16:25:45.747+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-17T16:25:45.747Z",
     "shippedNote": "Shipped in commit e58c883 (v3.57.0): behind enableSettleAll and enableShareSummaryImage (Trip pack, default ON)."
   },
   {
@@ -1832,10 +1832,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-17T16:25:45.820Z",
-    "updatedAt": "2026-10-17T16:25:45.897Z",
+    "createdAt": "2026-10-17T16:25:45.82+00:00",
+    "updatedAt": "2026-10-17T16:25:45.897+00:00",
+    "shippedAt": "2026-10-17T16:25:45.897+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-17T16:25:45.897Z",
     "shippedNote": "Shipped in commit e58c883 (v3.57.0): behind enableDailyTimeline and enableTripBudget (Trip pack, default ON); the budget is not synced."
   },
   {
@@ -1848,10 +1848,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-17T16:25:45.971Z",
-    "updatedAt": "2026-10-17T16:25:46.042Z",
+    "createdAt": "2026-10-17T16:25:45.971+00:00",
+    "updatedAt": "2026-10-17T16:25:46.042+00:00",
+    "shippedAt": "2026-10-17T16:25:46.042+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-17T16:25:46.042Z",
     "shippedNote": "Shipped in commit e58c883 (v3.57.0): behind enableChecklistCategoryProgress (Trip pack, default ON)."
   },
   {
@@ -1864,10 +1864,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-17T17:41:48.540Z",
-    "updatedAt": "2026-10-17T17:41:48.664Z",
+    "createdAt": "2026-10-17T17:41:48.54+00:00",
+    "updatedAt": "2026-10-17T17:41:48.664+00:00",
+    "shippedAt": "2026-10-17T17:41:48.663+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-17T17:41:48.663Z",
     "shippedNote": "Shipped in commit 87189ac (v3.58.0): behind enableTripListMoney and enableTripListSections (Trip pack, default ON)."
   },
   {
@@ -1880,10 +1880,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-17T17:41:48.795Z",
-    "updatedAt": "2026-10-17T17:41:48.922Z",
+    "createdAt": "2026-10-17T17:41:48.795+00:00",
+    "updatedAt": "2026-10-17T17:41:48.922+00:00",
+    "shippedAt": "2026-10-17T17:41:48.922+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-17T17:41:48.922Z",
     "shippedNote": "Shipped in commit 87189ac (v3.58.0): behind enableTripHeaderStrip and enableQuickAddSpeedDial (Trip pack, default ON)."
   },
   {
@@ -1896,10 +1896,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-17T17:41:49.024Z",
-    "updatedAt": "2026-10-17T17:41:49.127Z",
+    "createdAt": "2026-10-17T17:41:49.024+00:00",
+    "updatedAt": "2026-10-17T17:41:49.127+00:00",
+    "shippedAt": "2026-10-17T17:41:49.127+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-17T17:41:49.127Z",
     "shippedNote": "Shipped in commit 87189ac (v3.58.0): behind enableSummaryNextAction and enableNotesQuickCapture (Trip pack, default ON)."
   },
   {
@@ -1912,10 +1912,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-17T17:41:49.247Z",
-    "updatedAt": "2026-10-17T17:41:49.373Z",
+    "createdAt": "2026-10-17T17:41:49.247+00:00",
+    "updatedAt": "2026-10-17T17:41:49.373+00:00",
+    "shippedAt": "2026-10-17T17:41:49.373+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-17T17:41:49.373Z",
     "shippedNote": "Shipped in commit 87189ac (v3.58.0): behind enableCoachHints (Trip pack, default ON); dismissed tips are remembered on the device."
   },
   {
@@ -1928,10 +1928,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-17T17:41:49.526Z",
-    "updatedAt": "2026-10-17T17:41:49.643Z",
+    "createdAt": "2026-10-17T17:41:49.526+00:00",
+    "updatedAt": "2026-10-17T17:41:49.643+00:00",
+    "shippedAt": "2026-10-17T17:41:49.642+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-17T17:41:49.642Z",
     "shippedNote": "Shipped in commit 87189ac (v3.58.0): behind enableSettlementViewSwitch (Trip pack, default ON); per-viewer view state, balances unchanged."
   },
   {
@@ -1944,10 +1944,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-17T18:51:59.099Z",
-    "updatedAt": "2026-10-17T18:51:59.178Z",
+    "createdAt": "2026-10-17T18:51:59.099+00:00",
+    "updatedAt": "2026-10-17T18:51:59.178+00:00",
+    "shippedAt": "2026-10-17T18:51:59.178+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-17T18:51:59.178Z",
     "shippedNote": "Shipped in commit 561a2c1 (v3.59.0): compact rows with thumbnails, status and money; photo hero for the trip happening now; pinned Happening now / Upcoming / Past headers; overview line behind enableTripsOverview (Trip pack, default ON)."
   },
   {
@@ -1960,10 +1960,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-17T18:51:59.247Z",
-    "updatedAt": "2026-10-17T18:51:59.340Z",
+    "createdAt": "2026-10-17T18:51:59.247+00:00",
+    "updatedAt": "2026-10-17T18:51:59.34+00:00",
+    "shippedAt": "2026-10-17T18:51:59.34+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-17T18:51:59.340Z",
     "shippedNote": "Shipped in commit 561a2c1 (v3.59.0): budget pace, daily allowance and up to three tips behind enableTripSuggestions (Trip pack, default ON); analytics reordered."
   },
   {
@@ -1976,10 +1976,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-17T18:51:59.427Z",
-    "updatedAt": "2026-10-17T18:51:59.508Z",
+    "createdAt": "2026-10-17T18:51:59.427+00:00",
+    "updatedAt": "2026-10-17T18:51:59.508+00:00",
+    "shippedAt": "2026-10-17T18:51:59.508+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-17T18:51:59.508Z",
     "shippedNote": "Shipped in commit 561a2c1 (v3.59.0): a single switch drives Who pays whom and Who paid; the duplicate switch in Who paid is removed."
   },
   {
@@ -1992,10 +1992,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-18T05:03:50.402Z",
-    "updatedAt": "2026-10-18T05:03:50.510Z",
+    "createdAt": "2026-10-18T05:03:50.402+00:00",
+    "updatedAt": "2026-10-18T05:03:50.51+00:00",
+    "shippedAt": "2026-10-18T05:03:50.51+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-18T05:03:50.510Z",
     "shippedNote": "Shipped in commit e14a650 (v3.60.0): behind enableTripGridTiles, enableTripPins, enableGlobalSearch (Trip pack, default ON)."
   },
   {
@@ -2008,10 +2008,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-18T05:03:50.599Z",
-    "updatedAt": "2026-10-18T05:03:50.695Z",
+    "createdAt": "2026-10-18T05:03:50.599+00:00",
+    "updatedAt": "2026-10-18T05:03:50.695+00:00",
+    "shippedAt": "2026-10-18T05:03:50.694+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-18T05:03:50.694Z",
     "shippedNote": "Shipped in commit e14a650 (v3.60.0): behind enableFirstRunTour and enableLastSyncedCaption (Trip pack, default ON)."
   },
   {
@@ -2024,10 +2024,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-18T05:03:50.780Z",
-    "updatedAt": "2026-10-18T05:03:50.860Z",
+    "createdAt": "2026-10-18T05:03:50.78+00:00",
+    "updatedAt": "2026-10-18T05:03:50.86+00:00",
+    "shippedAt": "2026-10-18T05:03:50.859+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-18T05:03:50.859Z",
     "shippedNote": "Shipped in commit e14a650 (v3.60.0): behind enableTripCoverHeader, enableSyncLine, enableTripSwitcher, enableTripAccent (Trip pack, default ON)."
   },
   {
@@ -2040,10 +2040,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-18T05:03:50.948Z",
-    "updatedAt": "2026-10-18T05:03:51.045Z",
+    "createdAt": "2026-10-18T05:03:50.948+00:00",
+    "updatedAt": "2026-10-18T05:03:51.045+00:00",
+    "shippedAt": "2026-10-18T05:03:51.045+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-18T05:03:51.045Z",
     "shippedNote": "Shipped in commit e14a650 (v3.60.0): behind enableTodayCard, enableCloseoutPrompt, enableSpendRing, enableReceiptGallery, enableSummaryCollapse (Trip pack, default ON)."
   },
   {
@@ -2056,10 +2056,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-18T05:03:51.134Z",
-    "updatedAt": "2026-10-18T05:03:51.222Z",
+    "createdAt": "2026-10-18T05:03:51.134+00:00",
+    "updatedAt": "2026-10-18T05:03:51.222+00:00",
+    "shippedAt": "2026-10-18T05:03:51.222+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-18T05:03:51.222Z",
     "shippedNote": "Shipped in commit e14a650 (v3.60.0): behind enableAmountKeypad, enableSmartExpenseDefaults, enableNotificationActions (Trip pack, default ON)."
   },
   {
@@ -2072,10 +2072,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-18T05:03:51.312Z",
-    "updatedAt": "2026-10-18T05:03:51.420Z",
+    "createdAt": "2026-10-18T05:03:51.312+00:00",
+    "updatedAt": "2026-10-18T05:03:51.42+00:00",
+    "shippedAt": "2026-10-18T05:03:51.42+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-18T05:03:51.420Z",
     "shippedNote": "Shipped in commit e14a650 (v3.60.0): behind enableFeedbackPack, enableReduceMotion, enableNotificationDayGroups (Trip pack, default ON); photos are now kept on the device."
   },
   {
@@ -2088,10 +2088,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-18T06:51:56.228Z",
-    "updatedAt": "2026-10-18T06:51:56.312Z",
+    "createdAt": "2026-10-18T06:51:56.228+00:00",
+    "updatedAt": "2026-10-18T06:51:56.312+00:00",
+    "shippedAt": "2026-10-18T06:51:56.312+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-18T06:51:56.312Z",
     "shippedNote": "Shipped in commit b903b73 (v3.61.0): headline strip plus Categories/People/Days/Details tabs; top switch removed."
   },
   {
@@ -2104,10 +2104,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-18T06:51:56.388Z",
-    "updatedAt": "2026-10-18T06:51:56.462Z",
+    "createdAt": "2026-10-18T06:51:56.388+00:00",
+    "updatedAt": "2026-10-18T06:51:56.462+00:00",
+    "shippedAt": "2026-10-18T06:51:56.462+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-18T06:51:56.462Z",
     "shippedNote": "Shipped in commit b903b73 (v3.61.0): behind enableSettledCelebration, enableSettleRounding (Trip pack, default ON)."
   },
   {
@@ -2120,10 +2120,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-18T06:51:56.540Z",
-    "updatedAt": "2026-10-18T06:51:56.608Z",
+    "createdAt": "2026-10-18T06:51:56.54+00:00",
+    "updatedAt": "2026-10-18T06:51:56.608+00:00",
+    "shippedAt": "2026-10-18T06:51:56.607+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-18T06:51:56.607Z",
     "shippedNote": "Shipped in commit b903b73 (v3.61.0): behind enableAppShortcuts, enableExpenseHistory, enablePendingDots (Trip pack, default ON)."
   },
   {
@@ -2136,10 +2136,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-18T06:51:56.688Z",
-    "updatedAt": "2026-10-18T06:51:56.758Z",
+    "createdAt": "2026-10-18T06:51:56.688+00:00",
+    "updatedAt": "2026-10-18T06:51:56.758+00:00",
+    "shippedAt": "2026-10-18T06:51:56.758+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-18T06:51:56.758Z",
     "shippedNote": "Shipped in commit b903b73 (v3.61.0): behind enableTripTemplates, enableSummaryTwoPane, enableInviteCard, enableExpenseQuickFilterChips (Trip pack, default ON)."
   },
   {
@@ -2152,10 +2152,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-18T06:51:56.833Z",
-    "updatedAt": "2026-10-18T06:51:56.903Z",
+    "createdAt": "2026-10-18T06:51:56.833+00:00",
+    "updatedAt": "2026-10-18T06:51:56.903+00:00",
+    "shippedAt": "2026-10-18T06:51:56.902+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-18T06:51:56.902Z",
     "shippedNote": "Shipped in commit b903b73 (v3.61.0): behind enableOfflineFeedback (Trip pack, default ON); queued on the device and sent on reconnect."
   },
   {
@@ -2168,10 +2168,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-18T08:13:02.957Z",
-    "updatedAt": "2026-10-18T08:13:03.045Z",
+    "createdAt": "2026-10-18T08:13:02.957+00:00",
+    "updatedAt": "2026-10-18T08:13:03.045+00:00",
+    "shippedAt": "2026-10-18T08:13:03.045+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-18T08:13:03.045Z",
     "shippedNote": "Shipped in commit 7dc8912 (v3.62.0): behind enableExpenseExclusion (Trip pack, default ON)."
   },
   {
@@ -2184,10 +2184,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-18T08:13:03.119Z",
-    "updatedAt": "2026-10-18T08:13:03.208Z",
+    "createdAt": "2026-10-18T08:13:03.119+00:00",
+    "updatedAt": "2026-10-18T08:13:03.208+00:00",
+    "shippedAt": "2026-10-18T08:13:03.208+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-18T08:13:03.208Z",
     "shippedNote": "Shipped in commit 7dc8912 (v3.62.0): behind enableTripSwitcher (reworded); arrows and strip swipe removed."
   },
   {
@@ -2200,10 +2200,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-18T08:13:03.286Z",
-    "updatedAt": "2026-10-18T08:13:03.357Z",
+    "createdAt": "2026-10-18T08:13:03.286+00:00",
+    "updatedAt": "2026-10-18T08:13:03.357+00:00",
+    "shippedAt": "2026-10-18T08:13:03.357+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-18T08:13:03.357Z",
     "shippedNote": "Shipped in commit 7dc8912 (v3.62.0): behind enableUndoSettlement (Trip pack, default ON)."
   },
   {
@@ -2216,10 +2216,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-18T08:13:03.445Z",
-    "updatedAt": "2026-10-18T08:13:03.525Z",
+    "createdAt": "2026-10-18T08:13:03.445+00:00",
+    "updatedAt": "2026-10-18T08:13:03.525+00:00",
+    "shippedAt": "2026-10-18T08:13:03.525+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-18T08:13:03.525Z",
     "shippedNote": "Shipped in commit 7dc8912 (v3.62.0): behind enableSavedFilters (Trip pack, default ON); swipe right toggles Personal."
   },
   {
@@ -2232,10 +2232,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-18T09:22:59.395Z",
-    "updatedAt": "2026-10-18T09:22:59.473Z",
+    "createdAt": "2026-10-18T09:22:59.395+00:00",
+    "updatedAt": "2026-10-18T09:22:59.473+00:00",
+    "shippedAt": "2026-10-18T09:22:59.473+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-18T09:22:59.473Z",
     "shippedNote": "Shipped in commit b25ff7b (v3.63.0): behind enableCleanTopBar (Trip pack); enableTripCoverHeader and enableTripHeaderStrip moved to Labs OFF; sync icon only when needed."
   },
   {
@@ -2248,10 +2248,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-18T09:22:59.553Z",
-    "updatedAt": "2026-10-18T09:22:59.625Z",
+    "createdAt": "2026-10-18T09:22:59.553+00:00",
+    "updatedAt": "2026-10-18T09:22:59.625+00:00",
+    "shippedAt": "2026-10-18T09:22:59.625+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-18T09:22:59.625Z",
     "shippedNote": "Shipped in commit b25ff7b (v3.63.0): behind enableContextFab, enableSummaryFocus, enableJumpToToday (Trip pack, default ON)."
   },
   {
@@ -2264,10 +2264,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-18T09:22:59.696Z",
-    "updatedAt": "2026-10-18T09:22:59.763Z",
+    "createdAt": "2026-10-18T09:22:59.696+00:00",
+    "updatedAt": "2026-10-18T09:22:59.763+00:00",
+    "shippedAt": "2026-10-18T09:22:59.762+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-18T09:22:59.762Z",
     "shippedNote": "Shipped in commit b25ff7b (v3.63.0): behind enableQuickAmounts, enableCoachEmptyStates, enableSkeletonLoaders (Trip pack, default ON)."
   },
   {
@@ -2280,10 +2280,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-18T09:22:59.841Z",
-    "updatedAt": "2026-10-18T09:22:59.912Z",
+    "createdAt": "2026-10-18T09:22:59.841+00:00",
+    "updatedAt": "2026-10-18T09:22:59.912+00:00",
+    "shippedAt": "2026-10-18T09:22:59.912+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-18T09:22:59.912Z",
     "shippedNote": "Shipped in commit b25ff7b (v3.63.0): behind enableHighContrast, enableHapticsSetting (Trip pack, default ON); Their part wording replaces Share."
   },
   {
@@ -2296,10 +2296,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-19T08:36:04.084Z",
-    "updatedAt": "2026-10-19T08:36:04.167Z",
+    "createdAt": "2026-10-19T08:36:04.084+00:00",
+    "updatedAt": "2026-10-19T08:36:04.167+00:00",
+    "shippedAt": "2026-10-19T08:36:04.167+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-19T08:36:04.167Z",
     "shippedNote": "Shipped in commit 0e14556 (v3.65.0): behind enableYouPaidVsShare (Trip pack, default ON); replaces the To receive / To pay tiles."
   },
   {
@@ -2312,10 +2312,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-19T08:36:04.248Z",
-    "updatedAt": "2026-10-19T08:36:04.320Z",
+    "createdAt": "2026-10-19T08:36:04.248+00:00",
+    "updatedAt": "2026-10-19T08:36:04.32+00:00",
+    "shippedAt": "2026-10-19T08:36:04.32+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-19T08:36:04.320Z",
     "shippedNote": "Shipped in commit 0e14556 (v3.65.0): behind enableBalanceExplainer (Trip pack, default ON); tap the strip to list expenses where paid differs from share."
   },
   {
@@ -2328,10 +2328,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-19T08:36:04.393Z",
-    "updatedAt": "2026-10-19T08:36:04.468Z",
+    "createdAt": "2026-10-19T08:36:04.393+00:00",
+    "updatedAt": "2026-10-19T08:36:04.468+00:00",
+    "shippedAt": "2026-10-19T08:36:04.468+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-19T08:36:04.468Z",
     "shippedNote": "Shipped in commit 0e14556 (v3.65.0): behind enableSavedOfflineToast (Trip pack, default ON)."
   },
   {
@@ -2344,10 +2344,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-19T09:36:30.496Z",
-    "updatedAt": "2026-10-19T09:36:30.587Z",
+    "createdAt": "2026-10-19T09:36:30.496+00:00",
+    "updatedAt": "2026-10-19T09:36:30.587+00:00",
+    "shippedAt": "2026-10-19T09:36:30.586+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-19T09:36:30.586Z",
     "shippedNote": "Shipped in commit 4ea2901 (v3.66.0): behind enableTidyExpenses (Trip pack, default ON)."
   },
   {
@@ -2360,10 +2360,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-19T09:36:30.677Z",
-    "updatedAt": "2026-10-19T09:36:30.758Z",
+    "createdAt": "2026-10-19T09:36:30.677+00:00",
+    "updatedAt": "2026-10-19T09:36:30.758+00:00",
+    "shippedAt": "2026-10-19T09:36:30.757+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-19T09:36:30.757Z",
     "shippedNote": "Shipped in commit 4ea2901 (v3.66.0): behind enableTidyNotes (Trip pack, default ON)."
   },
   {
@@ -2376,10 +2376,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-19T09:36:30.836Z",
-    "updatedAt": "2026-10-19T09:36:30.913Z",
+    "createdAt": "2026-10-19T09:36:30.836+00:00",
+    "updatedAt": "2026-10-19T09:36:30.913+00:00",
+    "shippedAt": "2026-10-19T09:36:30.913+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-19T09:36:30.913Z",
     "shippedNote": "Shipped in commit 4ea2901 (v3.66.0): behind enableTidyMembers (Trip pack, default ON)."
   },
   {
@@ -2392,10 +2392,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-19T09:36:30.992Z",
-    "updatedAt": "2026-10-19T09:36:31.073Z",
+    "createdAt": "2026-10-19T09:36:30.992+00:00",
+    "updatedAt": "2026-10-19T09:36:31.073+00:00",
+    "shippedAt": "2026-10-19T09:36:31.073+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-19T09:36:31.073Z",
     "shippedNote": "Shipped in commit 4ea2901 (v3.66.0): behind enablePassEditDelete (Trip pack, default ON)."
   },
   {
@@ -2408,10 +2408,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-19T12:31:04.843Z",
-    "updatedAt": "2026-10-19T12:31:10.131Z",
+    "createdAt": "2026-10-19T12:31:04.843+00:00",
+    "updatedAt": "2026-10-19T12:31:10.131+00:00",
+    "shippedAt": "2026-10-19T12:31:10.131+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-19T12:31:10.131Z",
     "shippedNote": "Shipped in commit c2a39dd (v3.67.0): behind enableSettingsDataHub (Trip pack, default ON); reuses enableGeotagging, enableDataSaverMode, enableDemoSeeding, enableHapticsSetting."
   },
   {
@@ -2424,10 +2424,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-19T12:31:05.056Z",
-    "updatedAt": "2026-10-19T12:31:10.344Z",
+    "createdAt": "2026-10-19T12:31:05.056+00:00",
+    "updatedAt": "2026-10-19T12:31:10.344+00:00",
+    "shippedAt": "2026-10-19T12:31:10.343+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-19T12:31:10.343Z",
     "shippedNote": "Shipped in commit c2a39dd (v3.67.0): behind enableTripHeaderActions (Trip pack, default ON)."
   },
   {
@@ -2440,10 +2440,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-19T12:31:05.269Z",
-    "updatedAt": "2026-10-19T12:31:10.556Z",
+    "createdAt": "2026-10-19T12:31:05.269+00:00",
+    "updatedAt": "2026-10-19T12:31:10.556+00:00",
+    "shippedAt": "2026-10-19T12:31:10.555+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-19T12:31:10.555Z",
     "shippedNote": "Shipped in commit c2a39dd (v3.67.0): behind enableSummaryUpgrades (Trip pack, default ON)."
   },
   {
@@ -2456,10 +2456,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-19T14:23:35.178Z",
-    "updatedAt": "2026-10-19T14:23:41.644Z",
+    "createdAt": "2026-10-19T14:23:35.178+00:00",
+    "updatedAt": "2026-10-19T14:23:41.644+00:00",
+    "shippedAt": "2026-10-19T14:23:41.644+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-19T14:23:41.644Z",
     "shippedNote": "Shipped in commit cfd2363 (v3.68.0): behind enableTripHeaderActions."
   },
   {
@@ -2472,10 +2472,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-19T14:23:35.549Z",
-    "updatedAt": "2026-10-19T14:23:41.877Z",
+    "createdAt": "2026-10-19T14:23:35.549+00:00",
+    "updatedAt": "2026-10-19T14:23:41.877+00:00",
+    "shippedAt": "2026-10-19T14:23:41.877+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-19T14:23:41.877Z",
     "shippedNote": "Shipped in commit cfd2363 (v3.68.0): behind enablePassEditDelete."
   },
   {
@@ -2488,10 +2488,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-19T14:23:35.828Z",
-    "updatedAt": "2026-10-19T14:23:42.100Z",
+    "createdAt": "2026-10-19T14:23:35.828+00:00",
+    "updatedAt": "2026-10-19T14:23:42.1+00:00",
+    "shippedAt": "2026-10-19T14:23:42.1+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-19T14:23:42.100Z",
     "shippedNote": "Shipped in commit cfd2363 (v3.68.0): behind no flag, restyle."
   },
   {
@@ -2504,10 +2504,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-19T14:23:36.087Z",
-    "updatedAt": "2026-10-19T14:23:42.350Z",
+    "createdAt": "2026-10-19T14:23:36.087+00:00",
+    "updatedAt": "2026-10-19T14:23:42.35+00:00",
+    "shippedAt": "2026-10-19T14:23:42.35+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-19T14:23:42.350Z",
     "shippedNote": "Shipped in commit cfd2363 (v3.68.0): behind enableSummaryUpgrades."
   },
   {
@@ -2520,10 +2520,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-19T14:23:36.333Z",
-    "updatedAt": "2026-10-19T14:23:42.572Z",
+    "createdAt": "2026-10-19T14:23:36.333+00:00",
+    "updatedAt": "2026-10-19T14:23:42.572+00:00",
+    "shippedAt": "2026-10-19T14:23:42.572+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-19T14:23:42.572Z",
     "shippedNote": "Shipped in commit cfd2363 (v3.68.0): behind enableYouPaidVsShare."
   },
   {
@@ -2536,10 +2536,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-19T14:23:36.639Z",
-    "updatedAt": "2026-10-19T14:23:42.835Z",
+    "createdAt": "2026-10-19T14:23:36.639+00:00",
+    "updatedAt": "2026-10-19T14:23:42.835+00:00",
+    "shippedAt": "2026-10-19T14:23:42.835+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-19T14:23:42.835Z",
     "shippedNote": "Shipped in commit cfd2363 (v3.68.0): behind enableVoiceInput."
   },
   {
@@ -2552,10 +2552,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-19T15:11:28.614Z",
-    "updatedAt": "2026-10-19T15:11:32.199Z",
+    "createdAt": "2026-10-19T15:11:28.614+00:00",
+    "updatedAt": "2026-10-19T15:11:32.199+00:00",
+    "shippedAt": "2026-10-19T15:11:32.198+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-19T15:11:32.198Z",
     "shippedNote": "Shipped in commit 036887f (v3.68.2): behind enableTripHeaderActions."
   },
   {
@@ -2568,10 +2568,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-19T15:56:19.670Z",
-    "updatedAt": "2026-10-19T15:56:26.374Z",
+    "createdAt": "2026-10-19T15:56:19.67+00:00",
+    "updatedAt": "2026-10-19T15:56:26.374+00:00",
+    "shippedAt": "2026-10-19T15:56:26.374+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-19T15:56:26.374Z",
     "shippedNote": "Shipped in commit b18b0eb (v3.68.3): behind enableTripHeaderActions."
   },
   {
@@ -2584,10 +2584,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-19T15:56:19.894Z",
-    "updatedAt": "2026-10-19T15:56:26.588Z",
+    "createdAt": "2026-10-19T15:56:19.894+00:00",
+    "updatedAt": "2026-10-19T15:56:26.588+00:00",
+    "shippedAt": "2026-10-19T15:56:26.587+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-19T15:56:26.587Z",
     "shippedNote": "Shipped in commit b18b0eb (v3.68.3): behind enableCloseoutPrompt."
   },
   {
@@ -2600,10 +2600,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-19T15:56:20.113Z",
-    "updatedAt": "2026-10-19T15:56:26.800Z",
+    "createdAt": "2026-10-19T15:56:20.113+00:00",
+    "updatedAt": "2026-10-19T15:56:26.8+00:00",
+    "shippedAt": "2026-10-19T15:56:26.8+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-19T15:56:26.800Z",
     "shippedNote": "Shipped in commit b18b0eb (v3.68.3): behind enableSettlementConfirmation."
   },
   {
@@ -2616,8 +2616,8 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-19T17:43:38.590Z",
-    "updatedAt": "2026-10-19T17:43:38.590Z"
+    "createdAt": "2026-10-19T17:43:38.59+00:00",
+    "updatedAt": "2026-10-19T17:43:38.59+00:00"
   },
   {
     "id": "FEAT-104",
@@ -2677,10 +2677,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-21T06:18:02.161Z",
-    "updatedAt": "2026-10-21T06:18:05.277Z",
+    "createdAt": "2026-10-21T06:18:02.161+00:00",
+    "updatedAt": "2026-10-21T06:18:05.277+00:00",
+    "shippedAt": "2026-10-21T06:18:05.277+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-21T06:18:05.277Z",
     "shippedNote": "Shipped in commit e7373a7 (v3.72.0), all six flags default ON"
   },
   {
@@ -2693,10 +2693,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-21T08:58:44.092Z",
-    "updatedAt": "2026-10-21T08:58:44.295Z",
+    "createdAt": "2026-10-21T08:58:44.092+00:00",
+    "updatedAt": "2026-10-21T08:58:44.295+00:00",
+    "shippedAt": "2026-10-21T08:58:44.295+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-21T08:58:44.295Z",
     "shippedNote": "Shipped in commit ac91dcb (v3.73.0)"
   },
   {
@@ -2709,10 +2709,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-22T05:16:26.408Z",
-    "updatedAt": "2026-10-22T05:16:31.842Z",
+    "createdAt": "2026-10-22T05:16:26.408+00:00",
+    "updatedAt": "2026-10-22T05:16:31.842+00:00",
+    "shippedAt": "2026-10-22T05:16:31.842+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-22T05:16:31.842Z",
     "shippedNote": "Shipped in commit 4953f9b (v3.74.0), reuses Compass flags default ON"
   },
   {
@@ -2725,10 +2725,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-22T05:50:01.795Z",
-    "updatedAt": "2026-10-22T05:50:01.923Z",
+    "createdAt": "2026-10-22T05:50:01.795+00:00",
+    "updatedAt": "2026-10-22T05:50:01.923+00:00",
+    "shippedAt": "2026-10-22T05:50:01.923+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-22T05:50:01.923Z",
     "shippedNote": "Shipped in commit a9da495 (v3.75.0), flag enableCompassTripPages default ON"
   },
   {
@@ -2741,10 +2741,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-22T07:22:38.580Z",
-    "updatedAt": "2026-10-22T07:22:38.773Z",
+    "createdAt": "2026-10-22T07:22:38.58+00:00",
+    "updatedAt": "2026-10-22T07:22:38.773+00:00",
+    "shippedAt": "2026-10-22T07:22:38.772+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-22T07:22:38.772Z",
     "shippedNote": "Shipped in commit f3df4c0 (v3.76.0); polls and guest flags default ON, reactions flag unchanged (OFF)"
   },
   {
@@ -2757,10 +2757,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-22T15:02:39.063Z",
-    "updatedAt": "2026-10-22T15:02:42.951Z",
+    "createdAt": "2026-10-22T15:02:39.063+00:00",
+    "updatedAt": "2026-10-22T15:02:42.951+00:00",
+    "shippedAt": "2026-10-22T15:02:42.951+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-22T15:02:42.951Z",
     "shippedNote": "Shipped in commit 57860d8 (v3.77.0), flag enableExpenseRefunds default ON"
   },
   {
@@ -2773,10 +2773,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-22T16:30:20.609Z",
-    "updatedAt": "2026-10-22T16:30:20.748Z",
+    "createdAt": "2026-10-22T16:30:20.609+00:00",
+    "updatedAt": "2026-10-22T16:30:20.748+00:00",
+    "shippedAt": "2026-10-22T16:30:20.748+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-22T16:30:20.748Z",
     "shippedNote": "Shipped in commit 9251b52 (v3.77.1), flag enableCompassTripPages default ON"
   },
   {
@@ -2789,10 +2789,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-22T17:10:55.424Z",
-    "updatedAt": "2026-10-22T17:10:55.614Z",
+    "createdAt": "2026-10-22T17:10:55.424+00:00",
+    "updatedAt": "2026-10-22T17:10:55.614+00:00",
+    "shippedAt": "2026-10-22T17:10:55.614+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-22T17:10:55.614Z",
     "shippedNote": "Shipped in commit f86e249 (v3.77.3), inside existing flags enableTripCardStack and enableTripCardQuickAdd"
   },
   {
@@ -2805,10 +2805,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-22T17:37:24.482Z",
-    "updatedAt": "2026-10-22T17:37:31.485Z",
+    "createdAt": "2026-10-22T17:37:24.482+00:00",
+    "updatedAt": "2026-10-22T17:37:31.485+00:00",
+    "shippedAt": "2026-10-22T17:37:31.485+00:00",
     "shippedBy": "agent",
-    "shippedAt": "2026-10-22T17:37:31.485Z",
     "shippedNote": "Commit f55130d"
   },
   {
@@ -2821,10 +2821,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-22T17:58:45.544Z",
-    "updatedAt": "2026-10-22T17:58:45.791Z",
+    "createdAt": "2026-10-22T17:58:45.544+00:00",
+    "updatedAt": "2026-10-22T17:58:45.791+00:00",
+    "shippedAt": "2026-10-22T17:58:45.791+00:00",
     "shippedBy": "agent",
-    "shippedAt": "2026-10-22T17:58:45.791Z",
     "shippedNote": "Commit 272b92e"
   },
   {
@@ -2837,10 +2837,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-23T18:08:00.753Z",
-    "updatedAt": "2026-10-23T18:08:01.265Z",
+    "createdAt": "2026-10-23T18:08:00.753+00:00",
+    "updatedAt": "2026-10-23T18:08:01.265+00:00",
+    "shippedAt": "2026-10-23T18:08:01.264+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-23T18:08:01.264Z",
     "shippedNote": "Commit 9e9bc42 (v3.78.0)"
   },
   {
@@ -2853,10 +2853,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-23T18:08:00.827Z",
-    "updatedAt": "2026-10-23T18:08:01.338Z",
+    "createdAt": "2026-10-23T18:08:00.827+00:00",
+    "updatedAt": "2026-10-23T18:08:01.338+00:00",
+    "shippedAt": "2026-10-23T18:08:01.338+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-23T18:08:01.338Z",
     "shippedNote": "Commit 9e9bc42 (v3.78.0)"
   },
   {
@@ -2869,10 +2869,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-23T18:08:00.902Z",
-    "updatedAt": "2026-10-23T18:08:01.418Z",
+    "createdAt": "2026-10-23T18:08:00.902+00:00",
+    "updatedAt": "2026-10-23T18:08:01.418+00:00",
+    "shippedAt": "2026-10-23T18:08:01.418+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-23T18:08:01.418Z",
     "shippedNote": "Commit 9e9bc42 (v3.78.0)"
   },
   {
@@ -2885,10 +2885,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-23T18:08:00.971Z",
-    "updatedAt": "2026-10-23T18:08:01.485Z",
+    "createdAt": "2026-10-23T18:08:00.971+00:00",
+    "updatedAt": "2026-10-23T18:08:01.485+00:00",
+    "shippedAt": "2026-10-23T18:08:01.485+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-23T18:08:01.485Z",
     "shippedNote": "Commit 9e9bc42 (v3.78.0)"
   },
   {
@@ -2901,10 +2901,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-23T18:08:01.048Z",
-    "updatedAt": "2026-10-23T18:08:01.558Z",
+    "createdAt": "2026-10-23T18:08:01.048+00:00",
+    "updatedAt": "2026-10-23T18:08:01.558+00:00",
+    "shippedAt": "2026-10-23T18:08:01.558+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-23T18:08:01.558Z",
     "shippedNote": "Commit 9e9bc42 (v3.78.0)"
   },
   {
@@ -2917,10 +2917,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-23T18:08:01.125Z",
-    "updatedAt": "2026-10-23T18:08:01.627Z",
+    "createdAt": "2026-10-23T18:08:01.125+00:00",
+    "updatedAt": "2026-10-23T18:08:01.627+00:00",
+    "shippedAt": "2026-10-23T18:08:01.627+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-23T18:08:01.627Z",
     "shippedNote": "Commit 9e9bc42 (v3.78.0)"
   },
   {
@@ -2933,10 +2933,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-23T18:08:01.191Z",
-    "updatedAt": "2026-10-23T18:08:01.705Z",
+    "createdAt": "2026-10-23T18:08:01.191+00:00",
+    "updatedAt": "2026-10-23T18:08:01.705+00:00",
+    "shippedAt": "2026-10-23T18:08:01.704+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-23T18:08:01.704Z",
     "shippedNote": "Commit 9e9bc42 (v3.78.0)"
   },
   {
@@ -2949,10 +2949,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-24T17:52:35.411Z",
-    "updatedAt": "2026-10-24T17:52:39.877Z",
+    "createdAt": "2026-10-24T17:52:35.411+00:00",
+    "updatedAt": "2026-10-24T17:52:39.877+00:00",
+    "shippedAt": "2026-10-24T17:52:39.876+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-24T17:52:39.876Z",
     "shippedNote": "Shipped in commit 05c0f68 (v3.79.0), flag enableCalmPassportUi default ON"
   },
   {
@@ -2965,10 +2965,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-24T18:50:42.734Z",
-    "updatedAt": "2026-10-24T18:50:42.842Z",
+    "createdAt": "2026-10-24T18:50:42.734+00:00",
+    "updatedAt": "2026-10-24T18:50:42.842+00:00",
+    "shippedAt": "2026-10-24T18:50:42.842+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-24T18:50:42.842Z",
     "shippedNote": "Shipped in commit 05ccff0 (v3.80.0), flag enableCalmPassportUi default ON"
   },
   {
@@ -2981,10 +2981,10 @@
     "environment": {
       "platform": "android"
     },
-    "createdAt": "2026-10-27T12:40:00.000Z",
-    "updatedAt": "2026-10-27T12:40:00.000Z",
+    "createdAt": "2026-10-27T12:40:00+00:00",
+    "updatedAt": "2026-10-27T12:40:00+00:00",
+    "shippedAt": "2026-10-27T12:40:00+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-27T12:40:00.000Z",
     "shippedNote": "Shipped in commit 4d38bb9 (v3.81.0), flag enableCalmPassportUi now picks layout only"
   },
   {
@@ -2997,10 +2997,10 @@
     "environment": {
       "platform": "android"
     },
-    "createdAt": "2026-10-27T13:36:00.000Z",
-    "updatedAt": "2026-10-27T13:36:00.000Z",
+    "createdAt": "2026-10-27T13:36:00+00:00",
+    "updatedAt": "2026-10-27T13:36:00+00:00",
+    "shippedAt": "2026-10-27T13:36:00+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-27T13:36:00.000Z",
     "shippedNote": "Shipped in commit 67a0abd (v3.82.0), flags enableClearErrorStates, enableSaveConfirmation, enableOnboardingArt, enableDockedKeypad, enableShapedSkeletons default ON"
   },
   {
@@ -3253,9 +3253,9 @@
     "environment": {
       "platform": "native"
     },
-    "createdAt": "2026-11-12T13:35:00.000Z",
-    "updatedAt": "2026-11-12T13:35:00.000Z",
-    "shippedAt": "2026-11-12T13:35:00.000Z",
+    "createdAt": "2026-11-12T13:35:00+00:00",
+    "updatedAt": "2026-11-12T13:35:00+00:00",
+    "shippedAt": "2026-11-12T13:35:00+00:00",
     "shippedBy": "agent",
     "shippedNote": "Shipped in 6295723 (v3.91.5): FLUTTER-UI-ROADMAP"
   },
@@ -3351,9 +3351,9 @@
     "environment": {
       "platform": "native"
     },
-    "createdAt": "2026-11-24T16:05:06.897Z",
-    "updatedAt": "2026-11-24T18:35:00.000Z",
-    "shippedAt": "2026-11-24T18:35:00.000Z",
+    "createdAt": "2026-11-24T16:05:06.897+00:00",
+    "updatedAt": "2026-11-24T18:35:00+00:00",
+    "shippedAt": "2026-11-24T18:35:00+00:00",
     "shippedBy": "agent",
     "shippedNote": "Horizon look in all phases, merged to main via PRs #19-#24 (v3.94.0-v3.99.1)."
   },
@@ -3367,155 +3367,11 @@
     "environment": {
       "platform": "native"
     },
-    "createdAt": "2026-11-24T19:00:00.000Z",
-    "updatedAt": "2026-11-24T19:00:00.000Z",
-    "shippedAt": "2026-11-24T19:00:00.000Z",
+    "createdAt": "2026-11-24T19:00:00+00:00",
+    "updatedAt": "2026-11-24T19:00:00+00:00",
+    "shippedAt": "2026-11-24T19:00:00+00:00",
     "shippedBy": "agent",
     "shippedNote": "Commit ff346f2 (v3.100.0)."
-  },
-  {
-    "id": "FEAT-212",
-    "title": "Horizon Trips home is the only view after sign-in (Flutter)",
-    "description": "Under Core flag enableHorizonUi: Trips home matches the Trips home mockup (greeting, search, bell, balance hero with Get/Pay, quick actions, Live now card, Upcoming and Past trips rows) and the Where to first? empty state. Card stack, list/grid and view toggles and filter chips removed under Horizon. HORIZON-HOME.",
-    "category": "ui-ux",
-    "status": "shipped",
-    "requestedBy": "human",
-    "environment": {
-      "platform": "native"
-    },
-    "createdAt": "2026-11-25T00:00:00.000Z",
-    "updatedAt": "2026-11-25T00:00:00.000Z",
-    "shippedAt": "2026-11-25T00:00:00.000Z",
-    "shippedBy": "agent",
-    "shippedNote": "Commit c1b991c (v3.101.0)."
-  },
-  {
-    "id": "FEAT-213",
-    "title": "Horizon trip screens: header, Balances, Spend and Hub (Flutter)",
-    "description": "Under Core flag enableHorizonUi: shared polish (body font on chips and buttons, Horizon switches, avatars, Me tab, trip tab icons, slim header with Day N of M and a round bell) plus trip Balances (budget pace, settle plan), Spend (day groups, category chips, search) and Hub (route card, tinted grid, Insights) matching the Horizon mockups. HORIZON-TRIP.",
-    "category": "ui-ux",
-    "status": "shipped",
-    "requestedBy": "human",
-    "environment": {
-      "platform": "native"
-    },
-    "createdAt": "2026-11-25T00:00:00.000Z",
-    "updatedAt": "2026-11-25T00:00:00.000Z",
-    "shippedAt": "2026-11-25T00:00:00.000Z",
-    "shippedBy": "agent",
-    "shippedNote": "Commit 82accd3 (v3.102.0)."
-  },
-  {
-    "id": "FEAT-214",
-    "title": "Horizon Add expense, itinerary timeline and Quick add trip picker (Flutter)",
-    "description": "Under Core flag enableHorizonUi: amount-first Add expense (number pad, What for?, category/payer/split/receipt chips, Save each, Repeat last, trip name in the bar), exact split left-to-assign chip, itinerary as date strip + one-day timeline with next-up highlight and stop actions sheet (directions, add bill, done, edit, delete), bills folded per day, and a trip picker for home Quick add when no trip is live. HORIZON-ADD.",
-    "category": "ui-ux",
-    "status": "shipped",
-    "requestedBy": "human",
-    "environment": {
-      "platform": "native"
-    },
-    "createdAt": "2026-11-25T00:00:00.000Z",
-    "updatedAt": "2026-11-25T00:00:00.000Z",
-    "shippedAt": "2026-11-25T00:00:00.000Z",
-    "shippedBy": "agent",
-    "shippedNote": "Commit 499b176 (v3.103.0)."
-  },
-  {
-    "id": "FEAT-215",
-    "title": "Horizon trip pages: People, Activity, Insights, Categories, Checklist, Recycle bin (Flutter)",
-    "description": "Under Core flag enableHorizonUi: People (Members/Groups segment, paid and net per person, Add a person and Invite rows), Activity rows lead with the event, Insights category donut and tip, Categories card with counts and a Your own section, checklist progress bar, recycle bin Restore pill, Receipts count in the title. HORIZON-PAGES.",
-    "category": "ui-ux",
-    "status": "shipped",
-    "requestedBy": "human",
-    "environment": {
-      "platform": "native"
-    },
-    "createdAt": "2026-11-25T00:00:00.000Z",
-    "updatedAt": "2026-11-25T00:00:00.000Z",
-    "shippedAt": "2026-11-25T00:00:00.000Z",
-    "shippedBy": "agent",
-    "shippedNote": "Commit c17ae3b (v3.104.0)."
-  },
-  {
-    "id": "FEAT-216",
-    "title": "Horizon All balances, Alerts, Me, states and sheets (Flutter)",
-    "description": "Under Core flag enableHorizonUi: All balances Owed/Owe filter with a Settle CTA, Alerts Mark all read, Me title, trip count and Edit pill, Queued tag on unsynced rows, navy undo toast, missing-trip page, expense detail share chip, Quick add names the trip, conflict title names the expense, cleaner Filters and UPI sheets. HORIZON-STATES.",
-    "category": "ui-ux",
-    "status": "shipped",
-    "requestedBy": "human",
-    "environment": {
-      "platform": "native"
-    },
-    "createdAt": "2026-11-25T00:00:00.000Z",
-    "updatedAt": "2026-11-25T00:00:00.000Z",
-    "shippedAt": "2026-11-25T00:00:00.000Z",
-    "shippedBy": "agent",
-    "shippedNote": "Commit 2277219 (v3.105.0)."
-  },
-  {
-    "id": "FEAT-217",
-    "title": "Horizon money flows: Split page, Quick add, Settle up, UPI (Flutter)",
-    "description": "Under Core flag enableHorizonUi: Split page with Equal/Shares/Exact/% and left to assign, keypad under the chips, Quick add message box with preview and Change split / Scan bill, Settle up list with Remind and Mark paid, UPI apps first when a UPI id is saved. HORIZON-MONEY.",
-    "category": "ui-ux",
-    "status": "shipped",
-    "requestedBy": "human",
-    "environment": {
-      "platform": "native"
-    },
-    "createdAt": "2026-11-25T00:00:00.000Z",
-    "updatedAt": "2026-11-25T00:00:00.000Z",
-    "shippedAt": "2026-11-25T00:00:00.000Z",
-    "shippedBy": "agent",
-    "shippedNote": "Commit 7b4ffa7 (v3.106.0)."
-  },
-  {
-    "id": "FEAT-218",
-    "title": "Horizon trip pages and sheets (Flutter)",
-    "description": "Under Core flag enableHorizonUi: Trip settings cards with Delete trip, Close out checklist with Freeze and close, Invite code beside QR with WhatsApp and View only switch, side-by-side sync conflict, Expense detail paid/split rows with More, Filter spend chips and date switch, live Hub facts, Activity sentences with avatars, Tools with a Trip Wrapped row. HORIZON-TRIP-PAGES.",
-    "category": "ui-ux",
-    "status": "shipped",
-    "requestedBy": "human",
-    "environment": {
-      "platform": "native"
-    },
-    "createdAt": "2026-11-25T00:00:00.000Z",
-    "updatedAt": "2026-11-25T00:00:00.000Z",
-    "shippedAt": "2026-11-25T00:00:00.000Z",
-    "shippedBy": "agent",
-    "shippedNote": "Commit d0ea575 (v3.107.0)."
-  },
-  {
-    "id": "FEAT-219",
-    "title": "Horizon home and account (Flutter)",
-    "description": "Under Core flag enableHorizonUi: Create trip with Starts/Ends, Currency and Budget, cover colours and Create and invite; Join with code auto-paste; Me first card; Storage usage bar with Data saver; Diagnostics Sync/Queue cards with Copy log; Legal section list; Delete account Cancel/Delete side by side. HORIZON-ACCOUNT.",
-    "category": "ui-ux",
-    "status": "shipped",
-    "requestedBy": "human",
-    "environment": {
-      "platform": "native"
-    },
-    "createdAt": "2026-11-25T00:00:00.000Z",
-    "updatedAt": "2026-11-25T00:00:00.000Z",
-    "shippedAt": "2026-11-25T00:00:00.000Z",
-    "shippedBy": "agent",
-    "shippedNote": "Commit 9f689aa (v3.108.0)."
-  },
-  {
-    "id": "FEAT-220",
-    "title": "Reminders and join preview (Flutter)",
-    "description": "Join with code trip preview (enableJoinCodePreview, Core), Remind everyone on All balances (enableRemindEveryone, Trip), Reminded Nd ago status on settle rows (enableReminderStatus, Trip). HORIZON-REMINDERS.",
-    "category": "ui-ux",
-    "status": "shipped",
-    "requestedBy": "human",
-    "environment": {
-      "platform": "native"
-    },
-    "createdAt": "2026-11-25T00:00:00.000Z",
-    "updatedAt": "2026-11-25T00:00:00.000Z",
-    "shippedAt": "2026-11-25T00:00:00.000Z",
-    "shippedBy": "agent",
-    "shippedNote": "Commit 019160e (v3.109.0)."
   },
   {
     "id": "FEAT-221",
@@ -3580,6 +3436,150 @@
     "shippedAt": "2026-11-25T00:00:00.000Z",
     "shippedBy": "agent",
     "shippedNote": "Commit e251c2f (v3.113.0)."
+  },
+  {
+    "id": "FEAT-217",
+    "title": "Horizon money flows: Split page, Quick add, Settle up, UPI (Flutter)",
+    "description": "Under Core flag enableHorizonUi: Split page with Equal/Shares/Exact/% and left to assign, keypad under the chips, Quick add message box with preview and Change split / Scan bill, Settle up list with Remind and Mark paid, UPI apps first when a UPI id is saved. HORIZON-MONEY.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "human",
+    "environment": {
+      "platform": "native"
+    },
+    "createdAt": "2026-11-25T00:00:00+00:00",
+    "updatedAt": "2026-11-25T00:00:00+00:00",
+    "shippedAt": "2026-11-25T00:00:00+00:00",
+    "shippedBy": "agent",
+    "shippedNote": "Commit 7b4ffa7 (v3.106.0)."
+  },
+  {
+    "id": "FEAT-218",
+    "title": "Horizon trip pages and sheets (Flutter)",
+    "description": "Under Core flag enableHorizonUi: Trip settings cards with Delete trip, Close out checklist with Freeze and close, Invite code beside QR with WhatsApp and View only switch, side-by-side sync conflict, Expense detail paid/split rows with More, Filter spend chips and date switch, live Hub facts, Activity sentences with avatars, Tools with a Trip Wrapped row. HORIZON-TRIP-PAGES.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "human",
+    "environment": {
+      "platform": "native"
+    },
+    "createdAt": "2026-11-25T00:00:00+00:00",
+    "updatedAt": "2026-11-25T00:00:00+00:00",
+    "shippedAt": "2026-11-25T00:00:00+00:00",
+    "shippedBy": "agent",
+    "shippedNote": "Commit d0ea575 (v3.107.0)."
+  },
+  {
+    "id": "FEAT-219",
+    "title": "Horizon home and account (Flutter)",
+    "description": "Under Core flag enableHorizonUi: Create trip with Starts/Ends, Currency and Budget, cover colours and Create and invite; Join with code auto-paste; Me first card; Storage usage bar with Data saver; Diagnostics Sync/Queue cards with Copy log; Legal section list; Delete account Cancel/Delete side by side. HORIZON-ACCOUNT.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "human",
+    "environment": {
+      "platform": "native"
+    },
+    "createdAt": "2026-11-25T00:00:00+00:00",
+    "updatedAt": "2026-11-25T00:00:00+00:00",
+    "shippedAt": "2026-11-25T00:00:00+00:00",
+    "shippedBy": "agent",
+    "shippedNote": "Commit 9f689aa (v3.108.0)."
+  },
+  {
+    "id": "FEAT-220",
+    "title": "Reminders and join preview (Flutter)",
+    "description": "Join with code trip preview (enableJoinCodePreview, Core), Remind everyone on All balances (enableRemindEveryone, Trip), Reminded Nd ago status on settle rows (enableReminderStatus, Trip). HORIZON-REMINDERS.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "human",
+    "environment": {
+      "platform": "native"
+    },
+    "createdAt": "2026-11-25T00:00:00+00:00",
+    "updatedAt": "2026-11-25T00:00:00+00:00",
+    "shippedAt": "2026-11-25T00:00:00+00:00",
+    "shippedBy": "agent",
+    "shippedNote": "Commit 019160e (v3.109.0)."
+  },
+  {
+    "id": "FEAT-212",
+    "title": "Horizon Trips home is the only view after sign-in (Flutter)",
+    "description": "Under Core flag enableHorizonUi: Trips home matches the Trips home mockup (greeting, search, bell, balance hero with Get/Pay, quick actions, Live now card, Upcoming and Past trips rows) and the Where to first? empty state. Card stack, list/grid and view toggles and filter chips removed under Horizon. HORIZON-HOME.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "human",
+    "environment": {
+      "platform": "native"
+    },
+    "createdAt": "2026-11-25T00:00:00+00:00",
+    "updatedAt": "2026-11-25T00:00:00+00:00",
+    "shippedAt": "2026-11-25T00:00:00+00:00",
+    "shippedBy": "agent",
+    "shippedNote": "Commit c1b991c (v3.101.0)."
+  },
+  {
+    "id": "FEAT-214",
+    "title": "Horizon Add expense, itinerary timeline and Quick add trip picker (Flutter)",
+    "description": "Under Core flag enableHorizonUi: amount-first Add expense (number pad, What for?, category/payer/split/receipt chips, Save each, Repeat last, trip name in the bar), exact split left-to-assign chip, itinerary as date strip + one-day timeline with next-up highlight and stop actions sheet (directions, add bill, done, edit, delete), bills folded per day, and a trip picker for home Quick add when no trip is live. HORIZON-ADD.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "human",
+    "environment": {
+      "platform": "native"
+    },
+    "createdAt": "2026-11-25T00:00:00+00:00",
+    "updatedAt": "2026-11-25T00:00:00+00:00",
+    "shippedAt": "2026-11-25T00:00:00+00:00",
+    "shippedBy": "agent",
+    "shippedNote": "Commit 499b176 (v3.103.0)."
+  },
+  {
+    "id": "FEAT-215",
+    "title": "Horizon trip pages: People, Activity, Insights, Categories, Checklist, Recycle bin (Flutter)",
+    "description": "Under Core flag enableHorizonUi: People (Members/Groups segment, paid and net per person, Add a person and Invite rows), Activity rows lead with the event, Insights category donut and tip, Categories card with counts and a Your own section, checklist progress bar, recycle bin Restore pill, Receipts count in the title. HORIZON-PAGES.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "human",
+    "environment": {
+      "platform": "native"
+    },
+    "createdAt": "2026-11-25T00:00:00+00:00",
+    "updatedAt": "2026-11-25T00:00:00+00:00",
+    "shippedAt": "2026-11-25T00:00:00+00:00",
+    "shippedBy": "agent",
+    "shippedNote": "Commit c17ae3b (v3.104.0)."
+  },
+  {
+    "id": "FEAT-216",
+    "title": "Horizon All balances, Alerts, Me, states and sheets (Flutter)",
+    "description": "Under Core flag enableHorizonUi: All balances Owed/Owe filter with a Settle CTA, Alerts Mark all read, Me title, trip count and Edit pill, Queued tag on unsynced rows, navy undo toast, missing-trip page, expense detail share chip, Quick add names the trip, conflict title names the expense, cleaner Filters and UPI sheets. HORIZON-STATES.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "human",
+    "environment": {
+      "platform": "native"
+    },
+    "createdAt": "2026-11-25T00:00:00+00:00",
+    "updatedAt": "2026-11-25T00:00:00+00:00",
+    "shippedAt": "2026-11-25T00:00:00+00:00",
+    "shippedBy": "agent",
+    "shippedNote": "Commit 2277219 (v3.105.0)."
+  },
+  {
+    "id": "FEAT-213",
+    "title": "Horizon trip screens: header, Balances, Spend and Hub (Flutter)",
+    "description": "Under Core flag enableHorizonUi: shared polish (body font on chips and buttons, Horizon switches, avatars, Me tab, trip tab icons, slim header with Day N of M and a round bell) plus trip Balances (budget pace, settle plan), Spend (day groups, category chips, search) and Hub (route card, tinted grid, Insights) matching the Horizon mockups. HORIZON-TRIP.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "human",
+    "environment": {
+      "platform": "native"
+    },
+    "createdAt": "2026-11-25T00:00:00+00:00",
+    "updatedAt": "2026-11-25T00:00:00+00:00",
+    "shippedAt": "2026-11-25T00:00:00+00:00",
+    "shippedBy": "agent",
+    "shippedNote": "Commit 82accd3 (v3.102.0)."
   },
   {
     "id": "FEAT-225",
@@ -3660,5 +3660,21 @@
     "shippedAt": "2026-11-30T13:50:20.316+00:00",
     "shippedBy": "agent",
     "shippedNote": "Shipped in 6ea7d811 (v3.114.5)."
+  },
+  {
+    "id": "FEAT-230",
+    "title": "Spend Expand/Timeline + centered pulse loader",
+    "description": "Web: Expand/Collapse and List/Timeline under Horizon polish, quieter Spend filters, centered Uiverse PulseLoader on login/logout and traveler screens. SPEND-EXPAND-FILTER / SPEND-TIMELINE-PULSE. v3.114.6.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "agent",
+    "environment": {
+      "platform": "web"
+    },
+    "createdAt": "2026-11-30T14:24:48.561+00:00",
+    "updatedAt": "2026-11-30T14:24:49.229+00:00",
+    "shippedAt": "2026-11-30T14:24:49.229+00:00",
+    "shippedBy": "agent",
+    "shippedNote": "Shipped in 88916c77 (v3.114.6)."
   }
 ]

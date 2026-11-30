@@ -9,11 +9,11 @@
 
 | Metric | Count |
 | :--- | :--- |
-| **Total Tracked** | **229** |
+| **Total Tracked** | **230** |
 | **💡 Requested** | **4** |
 | **📋 Planned** | **0** |
 | **🟡 In Progress** | **0** |
-| **✅ Shipped** | **225** |
+| **✅ Shipped** | **226** |
 | **⚪ Won't Do** | **0** |
 
 ---
@@ -280,24 +280,25 @@ Automatic Android APK build from main (Flutter merged into main)
 | **FEAT-209** | Flutter UX polish 10: motion, skeletons, images, nav | `ui-ux` | `agent` | `agent` | Shipped in 8026442 (v3.93.1): FLUTTER-UX-10 |
 | **FEAT-210** | Horizon look for the Flutter app (colours, shapes, bars, all screens) | `ui-ux` | `agent` | `agent` | Horizon look in all phases, merged to main via PRs #19-#24 (v3.94.0-v3.99.1). |
 | **FEAT-211** | Meal-time expense nudges on Spend (Flutter) | `ui-ux` | `human` | `agent` | Commit ff346f2 (v3.100.0). |
-| **FEAT-212** | Horizon Trips home is the only view after sign-in (Flutter) | `ui-ux` | `human` | `agent` | Commit c1b991c (v3.101.0). |
-| **FEAT-213** | Horizon trip screens: header, Balances, Spend and Hub (Flutter) | `ui-ux` | `human` | `agent` | Commit 82accd3 (v3.102.0). |
-| **FEAT-214** | Horizon Add expense, itinerary timeline and Quick add trip picker (Flutter) | `ui-ux` | `human` | `agent` | Commit 499b176 (v3.103.0). |
-| **FEAT-215** | Horizon trip pages: People, Activity, Insights, Categories, Checklist, Recycle bin (Flutter) | `ui-ux` | `human` | `agent` | Commit c17ae3b (v3.104.0). |
-| **FEAT-216** | Horizon All balances, Alerts, Me, states and sheets (Flutter) | `ui-ux` | `human` | `agent` | Commit 2277219 (v3.105.0). |
-| **FEAT-217** | Horizon money flows: Split page, Quick add, Settle up, UPI (Flutter) | `ui-ux` | `human` | `agent` | Commit 7b4ffa7 (v3.106.0). |
-| **FEAT-218** | Horizon trip pages and sheets (Flutter) | `ui-ux` | `human` | `agent` | Commit d0ea575 (v3.107.0). |
-| **FEAT-219** | Horizon home and account (Flutter) | `ui-ux` | `human` | `agent` | Commit 9f689aa (v3.108.0). |
-| **FEAT-220** | Reminders and join preview (Flutter) | `ui-ux` | `human` | `agent` | Commit 019160e (v3.109.0). |
 | **FEAT-221** | Couples count as 2 (Flutter) | `fintech` | `human` | `agent` | Commit 3dbe4b9 (v3.110.0). |
 | **FEAT-222** | Couples count as 2: pays for (Flutter) | `fintech` | `human` | `agent` | Commit 748c0ba (v3.111.0). |
 | **FEAT-223** | Pays for on every add path (Flutter) | `fintech` | `human` | `agent` | Commit 3374f05 (v3.112.0). |
 | **FEAT-224** | Pays-for default and delete a member (Flutter) | `core` | `human` | `agent` | Commit e251c2f (v3.113.0). |
+| **FEAT-217** | Horizon money flows: Split page, Quick add, Settle up, UPI (Flutter) | `ui-ux` | `human` | `agent` | Commit 7b4ffa7 (v3.106.0). |
+| **FEAT-218** | Horizon trip pages and sheets (Flutter) | `ui-ux` | `human` | `agent` | Commit d0ea575 (v3.107.0). |
+| **FEAT-219** | Horizon home and account (Flutter) | `ui-ux` | `human` | `agent` | Commit 9f689aa (v3.108.0). |
+| **FEAT-220** | Reminders and join preview (Flutter) | `ui-ux` | `human` | `agent` | Commit 019160e (v3.109.0). |
+| **FEAT-212** | Horizon Trips home is the only view after sign-in (Flutter) | `ui-ux` | `human` | `agent` | Commit c1b991c (v3.101.0). |
+| **FEAT-214** | Horizon Add expense, itinerary timeline and Quick add trip picker (Flutter) | `ui-ux` | `human` | `agent` | Commit 499b176 (v3.103.0). |
+| **FEAT-215** | Horizon trip pages: People, Activity, Insights, Categories, Checklist, Recycle bin (Flutter) | `ui-ux` | `human` | `agent` | Commit c17ae3b (v3.104.0). |
+| **FEAT-216** | Horizon All balances, Alerts, Me, states and sheets (Flutter) | `ui-ux` | `human` | `agent` | Commit 2277219 (v3.105.0). |
+| **FEAT-213** | Horizon trip screens: header, Balances, Spend and Hub (Flutter) | `ui-ux` | `human` | `agent` | Commit 82accd3 (v3.102.0). |
 | **FEAT-225** | Per-type notification switches (Flutter) | `notifications` | `human` | `agent` | Commit 3979757e (v3.114.0). |
 | **FEAT-226** | Horizon UI on web + Ops Deck search | `ui-ux` | `agent` | `agent` | Commit 3979757e (v3.114.0). |
 | **FEAT-227** | Horizon web Spend/Chat/Hub polish + single Settlements | `ui-ux` | `agent` | `agent` | Commit 5007d8d2 (v3.114.1). |
 | **FEAT-228** | Web Horizon visual parity, currency spacing, switch-to-Balances | `ui-ux` | `agent` | `claude-cli` | Shipped in v3.114.3 (a37439fa). |
 | **FEAT-229** | Hub Route drop + SA Ops elevate + Horizon polish | `ui-ux` | `agent` | `agent` | Shipped in 6ea7d811 (v3.114.5). |
+| **FEAT-230** | Spend Expand/Timeline + centered pulse loader | `ui-ux` | `agent` | `agent` | Shipped in 88916c77 (v3.114.6). |
 
 ---
 
