@@ -21,6 +21,10 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
+| 2026-11-30 | unreleased | HUB-DROP-ROUTE | [Hub drops Route card (web + Flutter)](#hub-drop-route--hub-drops-route-card-web--flutter) |
+| 2026-11-30 | unreleased | WEB-VISUAL-POLISH-2 | [Web Horizon polish wave 2 (12 items)](#web-visual-polish-2--web-horizon-polish-wave-2-12-items) |
+| 2026-11-30 | unreleased | BUDGET-EDIT-CUE | [Budget edit cue on Horizon pace](#budget-edit-cue--budget-edit-cue-on-horizon-pace) |
+| 2026-11-30 | unreleased | REPORT-ABOVE-DOCK | [Report form above bottom dock](#report-above-dock--report-form-above-bottom-dock) |
 | 2026-11-30 | unreleased | WEB-VISUAL-POLISH | [Web Horizon visual parity](#web-visual-polish--web-horizon-visual-parity) |
 | 2026-11-30 | unreleased | WEB-SWITCH-BALANCES | [Switch trip lands on Balances](#web-switch-balances--switch-trip-lands-on-balances) |
 | 2026-11-30 | unreleased | WEB-CURRENCY-SPACE | [Currency spacing across web amounts](#web-currency-space--currency-spacing-across-web-amounts) |
@@ -5619,16 +5623,17 @@ Webapp with Horizon ON. Trip with a budget and some spend. Prefer comparing to F
 3. Over budget: pill/bar use warning colour; caption “… over budget”.
 4. **Settle plan**: “Settle plan · N payments” + **Settle up**; compact rows (40px avatar, signed mono). Empty: “All settled up” / “Nobody owes anything.”
 5. Tap **Settle up** (or a row): detailed cards with “N payments clear…”, buttons **Remind** / **Pay** / **Mark paid**.
-6. **Hub**: mint Route card + bento tiles (People lilac, Plans sky, Invite butter).
+6. **Hub**: tinted bento tiles only (People lilac, Plans sky, Invite butter) — no mint Route card under the destination heading.
 7. Hero ~38px mono; desktop Hub ≤720px. Spending breakdown still has denser Daily Budget Pacing.
 
 ### Negative checks
 - `enableWebVisualPolish` OFF → no Budget pace under hero; no Settle plan / Hub bento; prior Horizon chips + settle cards.
 - `enableHorizonUi` OFF → Calm boarding pass; no Horizon pace / settle plan / bento.
 - `enableTripBudget` OFF → no Budget pace card even if polish ON.
+- Hub never shows a Route / Showing route card (web or Flutter); destination heading must not overlap a route graphic.
 
 ### Pass
-- Web Balances (pace + settle plan + empty) and Hub (route + tiles) match Flutter Horizon structure.
+- Web Balances (pace + settle plan + empty) and Hub (bento tiles, no Route card) match Flutter Horizon structure.
 
 ---
 
@@ -5675,3 +5680,120 @@ Webapp signed in. Open a trip with budget set and non-zero spend (e.g. Himachal-
 
 ### Pass
 - No glued `₹123` or `INR123` on Hub pacing, Spend stats, Balances, or expense review for INR trips.
+
+---
+
+## BUDGET-EDIT-CUE — Budget edit cue on Horizon pace
+
+**Shipped:** unreleased. Web + Flutter. Makes update discoverable after a trip budget is set. No new flag (same Horizon + trip-budget surface).
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| Horizon look | `enableHorizonUi` | ON |
+| Web visual parity (Budget pace under hero) | `enableWebVisualPolish` | ON (web only) |
+| Trip budget surfaces | `enableTripBudget` | ON |
+
+### Prep
+Trip with budget already set and some spend. Web: Horizon + polish ON. Flutter: Horizon ON.
+
+### Steps
+1. Open **Balances**. Budget pace card shows title **Budget pace**, % pill, **edit icon**, bar, and caption (or **Set a budget** + chevron when unset).
+2. Tap the card → **Set Trip Budget** dialog (wallet title, trip/day copy, ₹-prefixed input, Quick add chips, Clear / Cancel / Save Budget). Dock hidden; same dialog from Spending breakdown budget edit.
+3. Change the amount → **Save Budget** → pill/caption update. Enter key also saves.
+4. Open edit again → **Clear** → budget returns to **Set a budget** + chevron.
+5. Flutter: same edit icon beside the pill on Horizon Budget pace; tap still opens `_editBudget`.
+
+### Negative checks
+- `enableTripBudget` OFF → no Budget pace card.
+- Web `enableWebVisualPolish` OFF → no Horizon pace under hero (Spending breakdown edit icon still works).
+- Unset budget still shows chevron only (no edit icon).
+
+### Pass
+- With budget set, both platforms show a clear edit affordance and save updates the pace card.
+
+---
+
+## REPORT-ABOVE-DOCK — Report form above bottom dock
+
+**Shipped:** unreleased. Web Settings leaf. Case summary and report actions stay clear of the floating bottom dock. Flutter `/settings/report-bug` already has no home dock (verify only).
+
+### Flags
+None — layout fix on existing Report a Problem / Suggest a Feature overlays.
+
+### Prep
+Webapp signed in. Open Settings from a trip (dock visible) or Me tab.
+
+### Steps
+1. Settings → Help & About → **Report a Problem**.
+2. Confirm the bottom dock and dock scrim are **hidden** while the overlay is open.
+3. **Case summary**, description, severity, and Submit / Copy actions are fully visible with no content under the dock band.
+4. Focus Case summary (and other fields); keyboard/`scrollIntoView` keeps the field above the former dock area.
+5. Back to Settings home → dock returns.
+6. Repeat for **Suggest a Feature** (dock hidden; form clear).
+7. Flutter: Me → Report a problem → full-screen form with no home dock; title field and submit above the system safe area.
+
+### Negative checks
+- Settings home (no overlay) still shows the dock.
+- Other trip tabs unchanged when Settings overlay is closed.
+
+### Pass
+- Web report/suggest leaves never show Case summary or actions behind the bottom navigation.
+
+---
+
+## WEB-VISUAL-POLISH-2 — Web Horizon polish wave 2 (12 items)
+
+**Shipped:** unreleased. Flag: `enableWebVisualPolish` (needs `enableHorizonUi`). Flutter-matching Spend/Hub/Settle/global chrome.
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| Horizon look | `enableHorizonUi` | ON |
+| Visual polish wave (all 12) | `enableWebVisualPolish` | ON |
+
+### Prep
+Webapp, Horizon ON, polish ON. Trip with several expenses across 2+ days and categories; at least one open settlement if testing Settle up.
+
+### Steps
+1. **Dim decimals:** Spend row / Balances settle amounts show muted `.00` (JPY stays undimmed).
+2. **Spend days:** Day headers read `TODAY · …` / `WED …`; days always open; no Expand/Collapse; no chevron.
+3. **Day cards:** Each day is one 18px rounded card with inset dividers between rows.
+4. **Chip runway:** Spend header shows `All · N` + top 3 categories; search is an icon that expands the field; Filters opens the drawer.
+5. **Quieter chrome:** No always-on stats strip / More filters toggle under polish.
+6. **Timeline toggle:** Ledger List / Travel Timeline segmented control is hidden; Spend stays on list.
+7. **Empty Spend:** True empty uses Horizon empty tile (sky tile + strong title); filter-no-match is a quiet clear-filters state.
+8. **Hub bento:** Six tiles — Plans, People, Receipts, Insights, Invite, Tools (as available); photo hero + destination/route heading hidden (trip name stays in the top bar only); no mint Route card (web + Flutter).
+9. **Hub list card:** Live / Settings / Edit / Mute / Switch (etc.) sit in one 18px list card.
+10. **Sheet chrome:** Settle sheet (and polish action sheets) use 40×4 handle + 20/w800 title.
+11. **Settle up sheet:** Settle up / plan row opens a portaled bottom sheet with Pay / Mark paid / Remind; dock hidden; compact plan stays on Balances.
+12. **Undo toast:** Delete an expense → floating navy Horizon snackbar with Undo (not postmark stamp).
+
+### Negative checks
+- `enableWebVisualPolish` OFF → collapsible day cards, legacy Spend chrome, Hub photo hero + chips, inline/non-sheet settle detail path for Horizon cards, postmark undo toast.
+- `enableHorizonUi` OFF → Calm Spend/Hub; polish rules do not apply.
+
+### Pass
+- All 12 behaviors match Flutter Horizon structure on web with polish ON; flag OFF restores prior web chrome.
+
+---
+
+## HUB-DROP-ROUTE — Hub drops Route card (web + Flutter)
+
+**Shipped:** unreleased. Removes the mint Hub Route / Showing route card that sat under the destination heading (overlap bug). Map toggle via trip chrome/More (if present) is unchanged.
+
+### Flags
+None new — applies whenever Horizon Hub is shown (`enableHorizonUi`; web polish uses `enableWebVisualPolish` for the bento).
+
+### Steps
+1. Open a trip → **Hub** on web (Horizon + polish ON) and on Flutter Horizon Hub.
+2. Confirm there is no large destination/route heading under the sticky trip bar (trip name only in the top bar).
+3. Confirm Hub starts with tinted bento tiles (People / Plans / Invite / etc.) and the list card rows — nothing clipped behind the header.
+
+### Negative checks
+- No `Route` / `Showing route` pill card on Hub.
+- No plain “Gangtok → …” (or similar) destination title on polished Hub.
+- No `hub-map` tile under Hub More on Flutter.
+
+### Pass
+- Nothing from Hub content sits behind the trip header; Hub is tiles + list only.

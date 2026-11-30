@@ -9,6 +9,15 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.114.5',
+    date: '2026-11-30',
+    changes: [
+      'Hub is tiles-only: Route card removed on web and Flutter so the trip name is not clipped under the sticky header.',
+      'Verified Superadmins (including Google sign-in) land on Ops Deck via is_superadmin(); Preview Traveler View still available.',
+      'Horizon polish: clearer money amounts, budget edit from pace, report forms above the dock, and denser Spend/Balances/Hub chrome.',
+    ],
+  },
+  {
     version: '3.114.4',
     date: '2026-11-30',
     changes: [
@@ -21,7 +30,7 @@ export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
     changes: [
       'Money amounts show a space after ₹ or INR across the web app.',
       'Switching trips from Hub opens Balances, matching the money-first loop.',
-      'Horizon visual parity: Budget pace under Balances, Settle plan + All settled empty, Hub Route card and tinted tiles (flag enableWebVisualPolish).',
+      'Horizon visual parity: Budget pace under Balances, Settle plan + All settled empty, Hub tinted tiles (flag enableWebVisualPolish).',
     ],
   },
   {

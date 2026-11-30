@@ -29,6 +29,42 @@ async function flushSignupAttribution(userId: string) {
   }
 }
 
+/** Elevate to Ops Deck when the live session passes is_superadmin(); never trust email alone. */
+async function elevateIfSuperadmin(session: Session | null | undefined): Promise<void> {
+  const trip = useTripStore.getState();
+  // Offline / unconfigured env: leave whatever signInSuperadmin mock set alone.
+  if (isMissingSupabaseEnv) return;
+  if (!session?.user) {
+    if (trip.isSuperadmin) trip.setIsSuperadmin(false);
+    return;
+  }
+
+  const provider = session.user.app_metadata?.provider;
+  const isMock =
+    session.user.id === 'demo-user-superadmin' ||
+    session.user.id === 'guest-traveler-user-id' ||
+    session.access_token === 'demo-access-token' ||
+    session.access_token === 'guest-local-token' ||
+    provider === 'demo' ||
+    provider === 'guest';
+  if (isMock) {
+    if (trip.isSuperadmin) trip.setIsSuperadmin(false);
+    return;
+  }
+
+  try {
+    const { data: verified, error } = await supabase.rpc('is_superadmin');
+    if (error || !verified) {
+      trip.setIsSuperadmin(false);
+      return;
+    }
+    trip.setIsSuperadmin(true);
+    trip.setIsTravelerPreview(false);
+  } catch {
+    trip.setIsSuperadmin(false);
+  }
+}
+
 interface AuthStore {
   session: Session | null;
   initialized: boolean;
@@ -54,14 +90,11 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   initialize: () => {
     if (get().initialized) return;
 
-    // A persisted isSuperadmin=true needs its RLS-side re-verification
-    // (below) to resolve before RequireAuth can trust it -- flipping
-    // `initialized` synchronously here let a forged localStorage flag pass
-    // the route guard for the async gap between this line and the
-    // is_superadmin() RPC settling. Only fast-path `initialized` when there
-    // is nothing to re-verify.
-    const pendingSuperadminRecheck = useTripStore.getState().isSuperadmin && !isMissingSupabaseEnv;
-    if (!pendingSuperadminRecheck) set({ initialized: true });
+    // Hold `initialized` until getSession + is_superadmin() settle so a
+    // verified Superadmin Google session lands on Ops Deck (not trips home)
+    // and a forged persisted isSuperadmin flag cannot pass RequireAuth early.
+    const needsSessionGate = !isMissingSupabaseEnv;
+    if (!needsSessionGate) set({ initialized: true });
 
     const storedDemo = typeof localStorage !== 'undefined' ? localStorage.getItem('trip_tracker_demo_session') : null;
     if (storedDemo) {
@@ -82,7 +115,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
           if (useTripStore.getState().isSuperadmin) {
             useTripStore.getState().setIsSuperadmin(false);
           }
-          if (pendingSuperadminRecheck) set({ initialized: true });
+          if (needsSessionGate) set({ initialized: true });
           return;
         }
       } catch {
@@ -104,27 +137,11 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
         void flushSignupAttribution(user.id);
       }
 
-      // A persisted `isSuperadmin=true` (tripStore survives reloads via
-      // IndexedDB) is only trustworthy if today's real session still
-      // passes is_superadmin() -- closes the "flip it in devtools/
-      // localStorage" gap without ever auto-elevating a Google session
-      // that never went through the admin login path in the first place.
-      if (useTripStore.getState().isSuperadmin && !isMissingSupabaseEnv) {
-        if (!data?.session) {
-          useTripStore.getState().setIsSuperadmin(false);
-        } else {
-          try {
-            const { data: verified } = await supabase.rpc('is_superadmin');
-            if (!verified) useTripStore.getState().setIsSuperadmin(false);
-          } catch {
-            useTripStore.getState().setIsSuperadmin(false);
-          }
-        }
-      }
-      if (pendingSuperadminRecheck) set({ initialized: true });
+      await elevateIfSuperadmin(data?.session ?? null);
+      if (needsSessionGate) set({ initialized: true });
     }).catch(() => {
       // ignore network errors for offline/dummy supabase
-      if (pendingSuperadminRecheck) set({ initialized: true });
+      if (needsSessionGate) set({ initialized: true });
     });
 
     supabase.auth.onAuthStateChange((event, session) => {
@@ -141,6 +158,9 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
         registerForPushNotifications(session.user.id);
         useNotificationsStore.getState().initialize(session.user.id);
         void flushSignupAttribution(user.id);
+        void elevateIfSuperadmin(session);
+      } else if (event === 'SIGNED_OUT') {
+        useTripStore.getState().setIsSuperadmin(false);
       }
     });
 
@@ -165,6 +185,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
             set({ authError: error.message });
           } else if (data?.session) {
             set({ session: data.session, authError: null });
+            void elevateIfSuperadmin(data.session);
           }
         } else if (res.type === 'token') {
           const { data, error } = await supabase.auth.setSession({
@@ -175,6 +196,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
             set({ authError: error.message });
           } else if (data?.session) {
             set({ session: data.session, authError: null });
+            void elevateIfSuperadmin(data.session);
           }
         }
       };
@@ -261,6 +283,8 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
         created_at: new Date().toISOString(),
       },
     } as unknown as Session;
+    useTripStore.getState().setUserIdentity(mockSession.user.id, displayName);
+    useTripStore.getState().setIsSuperadmin(false);
     set({ session: mockSession, authError: null });
   },
 

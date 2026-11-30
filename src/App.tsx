@@ -87,7 +87,7 @@ import { FitHeading } from './components/FitHeading';
 import { triggerHaptic, configureHaptics } from './utils/haptics';
 import { getLatestNonSettlementExpense } from './utils/lastExpense';
 import { useEscapeKey } from './utils/useEscapeKey';
-import { IconCalendar, IconChevronLeft, IconChevronDown, IconChevronUp, IconShield, IconSearch, IconPlus, IconWallet, IconMapPin, IconCheck, IconMembers, IconClose, IconShare, IconSettings, IconBell, IconEdit, IconPieChart, IconReceipt, IconTag, IconLock, IconClipboardList, IconSparkles } from './components/Icons';
+import { IconCalendar, IconChevronLeft, IconChevronDown, IconChevronUp, IconShield, IconSearch, IconPlus, IconWallet, IconMapPin, IconCheck, IconMembers, IconClose, IconShare, IconSettings, IconBell, IconEdit, IconPieChart, IconReceipt, IconTag, IconLock, IconClipboardList, IconSparkles, IconAnalytics, IconLayers } from './components/Icons';
 import { TripStartCard } from './components/TripStartCard';
 import { DeferredTripMapHero } from './components/DeferredTripMapHero';
 import { ActionSheet } from './components/common/ActionSheet';
@@ -3412,6 +3412,33 @@ export default function App() {
                     title: 'Invite',
                     subtitle: activeTrip.joinCode ? `Code ${activeTrip.joinCode}` : 'Code, link, QR',
                     onClick: () => setShowShareTrip(true),
+                  },
+                  {
+                    id: 'hub-receipts',
+                    icon: <IconReceipt size={18} />,
+                    iconGlow: 'amber',
+                    title: 'Receipts',
+                    subtitle: 'Photos on expenses',
+                    onClick: () => setShowMediaGallery(true),
+                  },
+                  {
+                    id: 'hub-insights',
+                    icon: <IconAnalytics size={18} />,
+                    iconGlow: 'teal',
+                    title: 'Insights',
+                    subtitle: 'Spending breakdown',
+                    onClick: () => setActiveTab('expenses'),
+                  },
+                  {
+                    id: 'hub-tools',
+                    icon: <IconLayers size={18} />,
+                    iconGlow: 'indigo',
+                    title: 'Tools',
+                    subtitle: 'Vault, export, trip data',
+                    onClick: () => {
+                      setHasVisitedSettings(true);
+                      setActiveTab('settings');
+                    },
                   },
                   {
                     id: 'hub-edit',

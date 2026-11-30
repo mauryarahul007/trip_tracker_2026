@@ -65,7 +65,7 @@ class HorizonBudgetPace extends StatelessWidget {
                         style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.textPrimary),
                       ),
                     ),
-                    if (budget && pill.isNotEmpty)
+                    if (budget && pill.isNotEmpty) ...[
                       Container(
                         key: const Key('horizon-budget-pill'),
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -91,6 +91,9 @@ class HorizonBudgetPace extends StatelessWidget {
                           ],
                         ),
                       ),
+                      const SizedBox(width: 6),
+                      Icon(Icons.edit_outlined, size: 16, color: t.textMuted),
+                    ],
                     if (!budget) Icon(Icons.chevron_right_rounded, color: t.textMuted),
                   ],
                 ),

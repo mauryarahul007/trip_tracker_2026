@@ -1,6 +1,7 @@
 import type { ReactNode, ComponentType } from 'react';
 import type { Expense, Group, Trip } from '../types';
 import { IconTrash, IconEdit, IconArchive } from './Icons';
+import { useTripStore } from '../store/tripStore';
 
 type Props = {
   pendingDeleteExpense: Expense | null;
@@ -33,15 +34,39 @@ function PostmarkToast({
   durationMs,
   icon: Icon = IconTrash,
   undoLabel = 'Undo deletion',
-}: { message: ReactNode; onUndo: () => void; durationMs: number; icon?: ComponentType<{ size?: number; className?: string }>; undoLabel?: string }) {
+  horizon,
+}: {
+  message: ReactNode;
+  onUndo: () => void;
+  durationMs: number;
+  icon?: ComponentType<{ size?: number; className?: string }>;
+  undoLabel?: string;
+  horizon?: boolean;
+}) {
   return (
-    <div className="postmark-toast" role="status" aria-live="polite">
-      <span className="pm-stamp" aria-hidden="true">
-        <Icon size={14} className="icon-sm" />
-      </span>
-      <span className="pm-text">{message}</span>
-      <button onClick={onUndo} className="undo-toast-btn" aria-label={undoLabel}>Undo</button>
-      <span className="undo-toast-progress" style={{ animationDuration: `${durationMs}ms` }} aria-hidden="true" />
+    <div
+      className={horizon ? 'horizon-undo-toast' : 'postmark-toast'}
+      role="status"
+      aria-live="polite"
+    >
+      {!horizon ? (
+        <span className="pm-stamp" aria-hidden="true">
+          <Icon size={14} className="icon-sm" />
+        </span>
+      ) : (
+        <span className="horizon-undo-icon" aria-hidden="true">
+          <Icon size={14} className="icon-sm" />
+        </span>
+      )}
+      <span className={horizon ? 'horizon-undo-text' : 'pm-text'}>{message}</span>
+      <button onClick={onUndo} className={horizon ? 'horizon-undo-btn' : 'undo-toast-btn'} aria-label={undoLabel}>
+        Undo
+      </button>
+      <span
+        className={horizon ? 'horizon-undo-progress' : 'undo-toast-progress'}
+        style={{ animationDuration: `${durationMs}ms` }}
+        aria-hidden="true"
+      />
     </div>
   );
 }
@@ -63,12 +88,19 @@ export function UndoToasts({
   onUndoExtended,
   durationMs,
 }: Props) {
+  const isFeatureEnabled = useTripStore((s) => s.isFeatureEnabled);
+  const activeTripId = useTripStore((s) => s.activeTripId);
+  const horizon =
+    isFeatureEnabled('enableHorizonUi', { tripId: activeTripId || undefined }) &&
+    isFeatureEnabled('enableWebVisualPolish', { tripId: activeTripId || undefined });
+
   if (!pendingDeleteExpense && !pendingAddedExpense && !pendingDeleteTrip && !pendingArchiveTrip && !pendingDeleteGroup && !pendingEditExpense && !pendingExtended) return null;
 
   return (
     <div
       role="region"
       aria-label="Pending deletion notifications"
+      className={horizon ? 'horizon-undo-stack' : undefined}
       style={{
         position: 'fixed',
         bottom: 'calc(72px + var(--safe-bottom, 0px))',
@@ -90,6 +122,7 @@ export function UndoToasts({
           message={<><strong>'{truncateForToast(pendingDeleteExpense.title)}'</strong> deleted</>}
           onUndo={onUndoDeleteExpense}
           durationMs={durationMs}
+          horizon={horizon}
         />
       )}
       {pendingAddedExpense && onUndoAddedExpense && (
@@ -100,6 +133,7 @@ export function UndoToasts({
           durationMs={durationMs}
           icon={IconEdit}
           undoLabel="Undo add"
+          horizon={horizon}
         />
       )}
       {pendingDeleteTrip && (
@@ -108,6 +142,7 @@ export function UndoToasts({
           message={<>Trip <strong>'{truncateForToast(pendingDeleteTrip.name)}'</strong> deleted</>}
           onUndo={onUndoDeleteTrip}
           durationMs={durationMs}
+          horizon={horizon}
         />
       )}
       {pendingArchiveTrip && onUndoArchiveTrip && (
@@ -118,6 +153,7 @@ export function UndoToasts({
           durationMs={durationMs}
           icon={IconArchive}
           undoLabel="Undo archive"
+          horizon={horizon}
         />
       )}
       {pendingDeleteGroup && (
@@ -126,6 +162,7 @@ export function UndoToasts({
           message={<>Group <strong>'{truncateForToast(pendingDeleteGroup.name)}'</strong> deleted</>}
           onUndo={onUndoDeleteGroup}
           durationMs={durationMs}
+          horizon={horizon}
         />
       )}
       {pendingExtended && onUndoExtended && (
@@ -136,6 +173,7 @@ export function UndoToasts({
           durationMs={durationMs}
           icon={IconEdit}
           undoLabel={pendingExtended.undoLabel}
+          horizon={horizon}
         />
       )}
       {pendingEditExpense && onUndoEditExpense && (
@@ -146,6 +184,7 @@ export function UndoToasts({
           durationMs={durationMs}
           icon={IconEdit}
           undoLabel="Undo edit"
+          horizon={horizon}
         />
       )}
     </div>

@@ -28,13 +28,16 @@ vi.mock('@capacitor/app', () => ({
 }));
 
 vi.mock('../services/supabaseClient', () => ({
+  isMissingSupabaseEnv: true,
   supabase: {
     auth: {
       getSession: vi.fn().mockResolvedValue({ data: { session: null } }),
       onAuthStateChange: onAuthStateChangeMock,
       signInWithOAuth: signInWithOAuthMock,
       exchangeCodeForSession: exchangeCodeForSessionMock,
+      rpc: vi.fn().mockResolvedValue({ data: false, error: null }),
     },
+    rpc: vi.fn().mockResolvedValue({ data: false, error: null }),
   },
 }));
 

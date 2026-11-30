@@ -1117,7 +1117,7 @@ export const FEATURE_FLAGS_META: Record<FeatureFlagKey, FeatureFlagMeta> = {
     key: 'enableWebVisualPolish',
     label: 'Web Horizon visual parity',
     description:
-      'Web only (needs Horizon Blue Look). ON: Balances shows Flutter-matching Budget pace under the hero, Settle plan rows with All-settled empty, Pay/Mark paid detail cards; Hub shows mint Route card and tinted bento tiles; money sizes/radii match Flutter Horizon. OFF: prior Horizon chips + settle cards only; denser pacing stays in Spending breakdown. Does not add tabs, change settlement math, or alter Flutter.',
+      'Web only (needs Horizon Blue Look). ON: Balances shows Flutter-matching Budget pace under the hero, Settle plan rows with All-settled empty, Pay/Mark paid detail cards; Hub shows tinted bento tiles (no Route card); money sizes/radii match Flutter Horizon. OFF: prior Horizon chips + settle cards only; denser pacing stays in Spending breakdown. Does not add tabs, change settlement math, or alter Flutter.',
     category: 'core',
     pack: 'core',
     defaultEnabledForUsers: true,

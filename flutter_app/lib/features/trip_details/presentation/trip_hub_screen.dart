@@ -81,7 +81,6 @@ class TripHubScreen extends ConsumerWidget {
     final cover = ref.watch(tripCoverProvider(tripCoverKey(trip))).value;
     final members = ref.watch(tripMembersProvider(tripId)).value?.length ?? 0;
     final hasNotes = ref.watch(visibleTabsProvider(tripId)).contains(TripNavTab.notes);
-    final mapOpen = ref.watch(tripMapOpenProvider(tripId));
     final receipts = (ref.watch(tripExpensesProvider(tripId)).value ?? const <Expense>[])
         .where((e) => (e.receiptImage ?? e.receiptPath ?? '').isNotEmpty)
         .length;
@@ -176,19 +175,6 @@ class TripHubScreen extends ConsumerWidget {
         tone: BentoTone.sky,
         eyebrow: 'Manage',
         hapticType: _HubHaptic.medium,
-      ),
-      _HubTile(
-        'hub-map',
-        mapOpen ? Icons.map : Icons.map_outlined,
-        l10n.tripRouteMap,
-        mapOpen ? 'Showing' : 'Hidden',
-        () {
-          ref.read(tripMapOpenProvider(tripId).notifier).toggle();
-        },
-        tone: BentoTone.mint,
-        isWide: true,
-        eyebrow: 'Route',
-        hapticType: _HubHaptic.light,
       ),
       _HubTile(
         'hub-mute',
@@ -334,15 +320,6 @@ class TripHubScreen extends ConsumerWidget {
         key: const Key('trip-hub'),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
         children: [
-          HorizonRouteCard(
-            key: const Key('hub-map'),
-            label: mapOpen ? l10n.horizonHubRouteShowing : l10n.horizonHubRoute,
-            onTap: () {
-              AppHaptics.light();
-              ref.read(tripMapOpenProvider(tripId).notifier).toggle();
-            },
-          ),
-          const SizedBox(height: 12),
           LayoutBuilder(
             builder: (context, c) {
               final w = (c.maxWidth - 10) / 2;

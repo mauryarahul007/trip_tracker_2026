@@ -185,7 +185,7 @@ void main() {
   });
 
   group('Trip menu moved into the Trip tab', () {
-    testApp('Compass nav: no top-right menu; the hub has Edit trip, Route map, App settings', (tester) async {
+    testApp('Compass nav: no top-right menu; the hub has Edit trip, App settings', (tester) async {
       await pumpApp(tester, user: asha, flagsOn: compassOn);
       final s = await seedTrip(tester);
       await goTo(tester, '/trip/${s.tripId}/ledger');
@@ -196,7 +196,6 @@ void main() {
       await settle(tester, rounds: 4);
       for (final k in [
         'hub-edit',
-        'hub-map',
         'hub-mute',
         'hub-app-settings',
         'hub-invite',
@@ -206,6 +205,7 @@ void main() {
         await tester.ensureVisible(key(k));
         expect(key(k), findsOneWidget, reason: k);
       }
+      expect(key('hub-map'), findsNothing);
     });
 
     testApp('flag off: the old menu is still there', (tester) async {

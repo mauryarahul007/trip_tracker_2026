@@ -388,7 +388,23 @@ function TransferRow({
             {note ? <p className="horizon-settle-note">{note}</p> : null}
           </div>
           <span className="horizon-settle-amount amount-mono" style={{ color: horizonAmountColor }}>
-            {formatAmount(t.amount, currencySymbol)}
+            {visualPolish ? (
+              <span className="money-text">
+                {(() => {
+                  const formatted = formatAmount(t.amount, currencySymbol);
+                  const dot = formatted.lastIndexOf('.');
+                  if (dot < 0 || formatted.length - dot > 3) return formatted;
+                  return (
+                    <>
+                      <span className="money-text-whole">{formatted.slice(0, dot)}</span>
+                      <span className="money-text-frac">{formatted.slice(dot)}</span>
+                    </>
+                  );
+                })()}
+              </span>
+            ) : (
+              formatAmount(t.amount, currencySymbol)
+            )}
           </span>
         </div>
         {mine && canSettle ? (
@@ -1053,8 +1069,9 @@ export function BalancesSettlements({
   const toggleCustomOpen = (rowKey: string) => setCustomOpenKeys({ ...customOpenKeys, [rowKey]: !customOpenKeys[rowKey] });
 
   const [remindAllStatus, setRemindAllStatus] = useState<'idle' | 'sending' | 'done'>('idle');
-  /** Flutter: Settle up opens the detailed settle sheet; on web we expand card list. */
+  /** Flutter: Settle up opens the detailed settle sheet (portaled under polish). */
   const [settleDetailOpen, setSettleDetailOpen] = useState(false);
+  useHistoryBack(settleDetailOpen, () => setSettleDetailOpen(false));
   const remindableTransfers = transfers.filter((t) => members[t.fromMemberId]?.linkedUserId);
   const remindableCount = remindableTransfers.length;
   const handleRemindAll = async () => {
@@ -1559,53 +1576,84 @@ export function BalancesSettlements({
               rows={settlePlanRows}
               onSettleUp={
                 transfers.length > 0
-                  ? () => setSettleDetailOpen((open) => !open)
+                  ? () => setSettleDetailOpen(true)
                   : undefined
               }
             />
-            {settleDetailOpen && transfers.length > 0 ? (
-              <div className="horizon-settle-list" data-testid="horizon-settle-list" style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: 12 }}>
-                <p className="horizon-settle-list-intro">
-                  {transfers.length === 1
-                    ? '1 payment clears the whole trip.'
-                    : `${transfers.length} payments clear the whole trip.`}
-                </p>
-                {orderedTransfers.map((t) => {
-                  const rowKey = `${t.from}|${t.to}`;
-                  const isGroupInvolved = t.from.startsWith('group:') || t.to.startsWith('group:');
-                  return (
-                    <TransferRow
-                      key={rowKey}
-                      transfer={t}
-                      rowKey={rowKey}
-                      tripId={trip.id}
-                      tripName={trip.name}
-                      note={isGroupInvolved ? 'group settlement — combined balance' : undefined}
-                      currencySymbol={currencySymbol}
-                      myMemberId={myMemberId}
-                      canSettle={canSettleTransfer(t)}
-                      customValue={customAmounts[rowKey] || ''}
-                      customOpen={!!customOpenKeys[rowKey]}
-                      onToggleCustom={() => toggleCustomOpen(rowKey)}
-                      onCustomChange={(v) => setCustom(rowKey, v)}
-                      onSettle={onSettle}
-                      onOpenUpi={(tr) => setUpiTargetTransfer(tr)}
-                      isUpiEnabled={isUpiEnabled}
-                      isGlobalRailsEnabled={isGlobalRailsEnabled}
-                      baseCurrency={trip.baseCurrency}
-                      balances={balances}
-                      groups={groups}
-                      activeTripExpenses={activeTripExpenses}
-                      members={members}
-                      onMemberClick={onMemberClick}
-                      isShareCardEnabled={isShareCardEnabled}
-                      horizonUi
-                      visualPolish
-                    />
-                  );
-                })}
-              </div>
-            ) : null}
+            {settleDetailOpen && transfers.length > 0
+              ? createPortal(
+                  <div
+                    className="horizon-settle-sheet-backdrop"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Settle up"
+                    data-testid="horizon-settle-sheet"
+                    onClick={() => setSettleDetailOpen(false)}
+                  >
+                    <div
+                      className="horizon-settle-sheet polish-app-sheet"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <div className="polish-app-sheet-handle" aria-hidden="true">
+                        <span className="polish-app-sheet-handle-bar" />
+                      </div>
+                      <div className="polish-app-sheet-header">
+                        <h3 className="polish-app-sheet-title">Settle up</h3>
+                        <button
+                          type="button"
+                          className="horizon-budget-pace-icon-btn"
+                          aria-label="Close"
+                          onClick={() => setSettleDetailOpen(false)}
+                        >
+                          <IconClose size={18} />
+                        </button>
+                      </div>
+                      <div className="horizon-settle-list horizon-settle-sheet-body">
+                        <p className="horizon-settle-list-intro">
+                          {transfers.length === 1
+                            ? '1 payment clears the whole trip.'
+                            : `${transfers.length} payments clear the whole trip.`}
+                        </p>
+                        {orderedTransfers.map((t) => {
+                          const rowKey = `${t.from}|${t.to}`;
+                          const isGroupInvolved = t.from.startsWith('group:') || t.to.startsWith('group:');
+                          return (
+                            <TransferRow
+                              key={rowKey}
+                              transfer={t}
+                              rowKey={rowKey}
+                              tripId={trip.id}
+                              tripName={trip.name}
+                              note={isGroupInvolved ? 'group settlement — combined balance' : undefined}
+                              currencySymbol={currencySymbol}
+                              myMemberId={myMemberId}
+                              canSettle={canSettleTransfer(t)}
+                              customValue={customAmounts[rowKey] || ''}
+                              customOpen={!!customOpenKeys[rowKey]}
+                              onToggleCustom={() => toggleCustomOpen(rowKey)}
+                              onCustomChange={(v) => setCustom(rowKey, v)}
+                              onSettle={onSettle}
+                              onOpenUpi={(tr) => setUpiTargetTransfer(tr)}
+                              isUpiEnabled={isUpiEnabled}
+                              isGlobalRailsEnabled={isGlobalRailsEnabled}
+                              baseCurrency={trip.baseCurrency}
+                              balances={balances}
+                              groups={groups}
+                              activeTripExpenses={activeTripExpenses}
+                              members={members}
+                              onMemberClick={onMemberClick}
+                              isShareCardEnabled={isShareCardEnabled}
+                              horizonUi
+                              visualPolish
+                            />
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>,
+                  document.body,
+                )
+              : null}
           </>
         ) : transfers.length === 0 ? (
           <QuietStatus sentence="Everyone is settled. Nothing left to pay." />

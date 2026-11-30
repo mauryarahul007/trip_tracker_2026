@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import type { Expense, Trip } from '../types';
 import { calculateBudgetPacing } from '../utils/budgetPacing';
 import { getCurrencySymbol } from '../utils/currency';
-import { useTripStore } from '../store/tripStore';
 import { triggerHaptic } from '../utils/haptics';
-import { IconWallet, IconEdit, IconPlus, IconClose, IconCheck, IconAlertCircle } from './Icons';
+import { IconWallet, IconEdit, IconPlus, IconAlertCircle } from './Icons';
+import { TripBudgetModal } from './TripBudgetModal';
 
 interface BudgetPacingCardProps {
   trip: Trip;
@@ -19,61 +19,16 @@ export const BudgetPacingCard: React.FC<BudgetPacingCardProps> = ({
   className = '',
   compact = false,
 }) => {
-  const setTripBudget = useTripStore((state) => state.setTripBudget);
   const currencySymbol = getCurrencySymbol(trip.baseCurrency || 'INR');
   const money = (n: number) => `${currencySymbol} ${Math.round(n).toLocaleString()}`;
 
   const pacing = calculateBudgetPacing(trip, expenses, { currencySymbol });
 
   const [isEditing, setIsEditing] = useState(false);
-  const [inputValue, setInputValue] = useState(
-    pacing.hasBudget ? String(Math.round(pacing.totalBudget)) : ''
-  );
-  const [saveError, setSaveError] = useState<string | null>(null);
 
   const handleOpenEdit = () => {
     triggerHaptic('light');
-    setInputValue(pacing.hasBudget ? String(Math.round(pacing.totalBudget)) : '');
-    setSaveError(null);
     setIsEditing(true);
-  };
-
-  const handleCloseEdit = () => {
-    setIsEditing(false);
-    setSaveError(null);
-  };
-
-  const handleSaveBudget = async () => {
-    const trimmed = inputValue.trim();
-    if (!trimmed) {
-      await setTripBudget(trip.id, undefined);
-      triggerHaptic('success');
-      handleCloseEdit();
-      return;
-    }
-
-    const num = parseFloat(trimmed);
-    if (!Number.isFinite(num) || num < 0) {
-      setSaveError('Please enter a valid positive budget amount');
-      triggerHaptic('warning');
-      return;
-    }
-
-    await setTripBudget(trip.id, num);
-    triggerHaptic('success');
-    handleCloseEdit();
-  };
-
-  const handleClearBudget = async () => {
-    await setTripBudget(trip.id, undefined);
-    triggerHaptic('light');
-    handleCloseEdit();
-  };
-
-  const handleAddPreset = (amount: number) => {
-    triggerHaptic('light');
-    const curr = parseFloat(inputValue) || 0;
-    setInputValue(String(Math.round(curr + amount)));
   };
 
   const statusColor =
@@ -329,223 +284,7 @@ export const BudgetPacingCard: React.FC<BudgetPacingCardProps> = ({
         </div>
       )}
 
-      {/* Edit Budget Modal / Dialog */}
-      {isEditing && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 9999,
-            background: 'rgba(0, 0, 0, 0.45)',
-            backdropFilter: 'blur(4px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '16px',
-          }}
-          onClick={handleCloseEdit}
-        >
-          <div
-            style={{
-              width: '100%',
-              maxWidth: '380px',
-              background: 'var(--bg-secondary, #FFFFFF)',
-              borderRadius: 'var(--border-radius-lg, 20px)',
-              padding: '22px',
-              boxShadow: 'var(--shadow-lg, 0 12px 36px rgba(0,0,0,0.2))',
-              border: '1px solid var(--border-color, #E3E3DA)',
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <IconWallet size={19} className="icon" />
-                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                  Set Trip Budget
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={handleCloseEdit}
-                aria-label="Close"
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  color: 'var(--text-secondary)',
-                  cursor: 'pointer',
-                  padding: '4px',
-                }}
-              >
-                <IconClose size={18} />
-              </button>
-            </div>
-
-            <p style={{ margin: '0 0 12px', fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
-              Set your target spending budget for <strong>{trip.name}</strong> ({pacing.totalTripDays} days). Stored on this device only.
-            </p>
-
-            {/* Input with Currency Prefix */}
-            <div style={{ position: 'relative', marginBottom: '12px' }}>
-              <span
-                style={{
-                  position: 'absolute',
-                  left: '14px',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  fontSize: '16px',
-                  fontWeight: 700,
-                  color: 'var(--primary-accent, #0E6B5E)',
-                }}
-              >
-                {currencySymbol}
-              </span>
-              <input
-                type="number"
-                inputMode="decimal"
-                autoFocus
-                placeholder="0"
-                value={inputValue}
-                onChange={(e) => {
-                  setInputValue(e.target.value);
-                  setSaveError(null);
-                }}
-                style={{
-                  width: '100%',
-                  padding: '12px 14px 12px 36px',
-                  fontSize: '18px',
-                  fontWeight: 700,
-                  borderRadius: 'var(--border-radius-md, 12px)',
-                  border: saveError ? '1.5px solid var(--calm-danger, #B23A24)' : '1px solid var(--border-color, #E3E3DA)',
-                  background: 'var(--bg-primary, #F4F3EE)',
-                  color: 'var(--text-primary)',
-                  boxSizing: 'border-box',
-                }}
-              />
-            </div>
-
-            {saveError && (
-              <div style={{ fontSize: '11px', color: 'var(--calm-danger, #B23A24)', marginBottom: '10px' }}>
-                {saveError}
-              </div>
-            )}
-
-            {/* Quick Presets */}
-            <div style={{ display: 'flex', gap: '6px', marginBottom: '16px', flexWrap: 'wrap' }}>
-              <span style={{ fontSize: '11px', color: 'var(--text-secondary)', alignSelf: 'center', marginRight: '4px' }}>
-                Quick add:
-              </span>
-              <button
-                type="button"
-                onClick={() => handleAddPreset(5000)}
-                style={{
-                  fontSize: '11px',
-                  fontWeight: 600,
-                  padding: '4px 8px',
-                  borderRadius: 'var(--border-radius-pill, 9999px)',
-                  border: '1px solid var(--border-color)',
-                  background: 'var(--bg-primary)',
-                  color: 'var(--text-primary)',
-                  cursor: 'pointer',
-                }}
-              >
-                +{currencySymbol} 5,000
-              </button>
-              <button
-                type="button"
-                onClick={() => handleAddPreset(10000)}
-                style={{
-                  fontSize: '11px',
-                  fontWeight: 600,
-                  padding: '4px 8px',
-                  borderRadius: 'var(--border-radius-pill, 9999px)',
-                  border: '1px solid var(--border-color)',
-                  background: 'var(--bg-primary)',
-                  color: 'var(--text-primary)',
-                  cursor: 'pointer',
-                }}
-              >
-                +{currencySymbol} 10,000
-              </button>
-              <button
-                type="button"
-                onClick={() => handleAddPreset(25000)}
-                style={{
-                  fontSize: '11px',
-                  fontWeight: 600,
-                  padding: '4px 8px',
-                  borderRadius: 'var(--border-radius-pill, 9999px)',
-                  border: '1px solid var(--border-color)',
-                  background: 'var(--bg-primary)',
-                  color: 'var(--text-primary)',
-                  cursor: 'pointer',
-                }}
-              >
-                +{currencySymbol} 25,000
-              </button>
-            </div>
-
-            {/* Action buttons */}
-            <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-              {pacing.hasBudget && (
-                <button
-                  type="button"
-                  onClick={handleClearBudget}
-                  style={{
-                    padding: '8px 14px',
-                    fontSize: '12px',
-                    fontWeight: 600,
-                    borderRadius: 'var(--border-radius-md, 10px)',
-                    border: '1px solid var(--border-color)',
-                    background: 'transparent',
-                    color: 'var(--calm-danger, #B23A24)',
-                    cursor: 'pointer',
-                  }}
-                >
-                  Clear
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={handleCloseEdit}
-                style={{
-                  padding: '8px 14px',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  borderRadius: 'var(--border-radius-md, 10px)',
-                  border: '1px solid var(--border-color)',
-                  background: 'transparent',
-                  color: 'var(--text-secondary)',
-                  cursor: 'pointer',
-                }}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleSaveBudget}
-                style={{
-                  padding: '8px 18px',
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  borderRadius: 'var(--border-radius-md, 10px)',
-                  border: 'none',
-                  background: 'var(--primary-accent, #0E6B5E)',
-                  color: '#FFFFFF',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '5px',
-                }}
-              >
-                <IconCheck size={15} />
-                Save Budget
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <TripBudgetModal trip={trip} open={isEditing} onClose={() => setIsEditing(false)} />
     </div>
   );
 };

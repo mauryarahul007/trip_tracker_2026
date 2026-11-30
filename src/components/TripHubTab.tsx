@@ -11,6 +11,7 @@ import { formatAmount } from '../utils/currency';
 import { getHubPinnedIds, toggleHubPinnedId } from '../utils/hubPinPrefs';
 import { getHubNextUpLabel } from '../utils/hubNextUp';
 import { getMyLocationShare, getActiveTripLocationShares } from '../services/locationShareApi';
+import { MoneyText } from './MoneyText';
 
 export interface TripHubItem {
   id: string;
@@ -40,9 +41,14 @@ type HubTileTone = 'mint' | 'butter' | 'peach' | 'sky' | 'lilac';
 const HUB_TILE_TONES: Record<string, HubTileTone> = {
   'hub-plans': 'sky',
   'hub-people': 'lilac',
+  'hub-receipts': 'peach',
+  'hub-insights': 'mint',
   'hub-invite': 'butter',
+  'hub-tools': 'sky',
 };
 const HUB_BENTO_IDS = new Set(Object.keys(HUB_TILE_TONES));
+/** List-card rows under polish (Flutter hub list after bento peel-off). */
+const HUB_LIST_CARD_IDS = new Set(['hub-live', 'hub-settings', 'hub-edit', 'hub-mute', 'hub-switch-trip', 'hub-wrapped']);
 
 function initial(name: string): string {
   const parts = name.trim().split(/\s+/);
@@ -97,7 +103,6 @@ export function TripHubTab({
   const pinOn = isHorizonUi && isFeatureEnabled('enableHorizonHubPin', { tripId: activeTripId || undefined });
   const nextUpFlag = isFeatureEnabled('enableNextUpCapsule', { tripId: activeTripId || undefined });
   const [moreOpen, setMoreOpen] = useState(false);
-  const [routeShowing, setRouteShowing] = useState(false);
 
   const photoUrl = useTripPhoto(
     tripDestination || activeTrip?.destination,
@@ -226,7 +231,6 @@ export function TripHubTab({
 
   const peopleItem = enrichedItems.find((i) => i.id === 'hub-people');
   const inviteItem = enrichedItems.find((i) => i.id === 'hub-invite');
-  const plansItem = enrichedItems.find((i) => i.id === 'hub-plans');
 
   const handlePin = (itemId: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -242,21 +246,23 @@ export function TripHubTab({
 
     return (
       <div className="trip-hub-container horizon-hub fade-in" data-testid="horizon-hub">
-        <header className="horizon-hub-hero">
-          {photoUrl ? (
-            <div
-              className="horizon-hub-hero-media"
-              style={{ backgroundImage: `url("${photoUrl}")` }}
-              aria-hidden="true"
-            />
-          ) : (
-            <div className="horizon-hub-hero-media horizon-hub-hero-media--fallback" aria-hidden="true" />
-          )}
-          <div className="horizon-hub-hero-scrim" aria-hidden="true" />
-          <div className="horizon-hub-hero-copy">
-            {heroPrimary ? <h2 className="horizon-hub-title">{heroPrimary}</h2> : null}
-          </div>
-        </header>
+        {!visualPolish ? (
+          <header className="horizon-hub-hero">
+            {photoUrl ? (
+              <div
+                className="horizon-hub-hero-media"
+                style={{ backgroundImage: `url("${photoUrl}")` }}
+                aria-hidden="true"
+              />
+            ) : (
+              <div className="horizon-hub-hero-media horizon-hub-hero-media--fallback" aria-hidden="true" />
+            )}
+            <div className="horizon-hub-hero-scrim" aria-hidden="true" />
+            <div className="horizon-hub-hero-copy">
+              {heroPrimary ? <h2 className="horizon-hub-title">{heroPrimary}</h2> : null}
+            </div>
+          </header>
+        ) : null}
 
         <div className="horizon-hub-body">
           {!isOnline && (
@@ -265,7 +271,7 @@ export function TripHubTab({
             </div>
           )}
 
-          {/* Flutter chips when polish OFF; polish uses route card + bento tiles instead */}
+          {/* Flutter chips when polish OFF; polish uses tinted bento tiles instead */}
           {!visualPolish && (peopleItem || inviteItem) && (
             <div className="horizon-hub-chips" role="group" aria-label="Quick actions">
               {peopleItem && (
@@ -300,60 +306,28 @@ export function TripHubTab({
             </div>
           )}
 
-          {visualPolish ? (
-            <>
-              <button
-                type="button"
-                className={`horizon-hub-route${routeShowing ? ' is-showing' : ''}`}
-                data-testid="horizon-hub-route"
-                onClick={() => {
-                  triggerHaptic('light');
-                  setRouteShowing((v) => !v);
-                  if (plansItem) plansItem.onClick();
-                  else onOpenNextUp?.();
-                }}
-                aria-label={routeShowing ? 'Showing route' : 'Route'}
-              >
-                <svg className="horizon-hub-route-dash" viewBox="0 0 280 80" aria-hidden="true">
-                  <path
-                    d="M24 56 C 80 16, 120 16, 160 40 S 230 72, 256 28"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeDasharray="8 6"
-                  />
-                  <circle cx="24" cy="56" r="7" className="horizon-hub-route-dot start" />
-                  <circle cx="256" cy="28" r="7" className="horizon-hub-route-dot end" />
-                </svg>
-                <span className="horizon-hub-route-pill">
-                  {routeShowing ? 'Showing route' : 'Route'}
-                </span>
-              </button>
-              {bentoItems.length > 0 ? (
-                <div className="horizon-hub-bento" role="list">
-                  {bentoItems.map((item) => {
-                    const tone = HUB_TILE_TONES[item.id];
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        role="listitem"
-                        className={`horizon-hub-tile tone-${tone}`}
-                        onClick={() => {
-                          triggerHaptic('light');
-                          item.onClick();
-                        }}
-                      >
-                        <span className="horizon-hub-tile-icon" aria-hidden="true">{item.icon}</span>
-                        <span className="horizon-hub-tile-title">{item.title}</span>
-                        {item.subtitle ? <span className="horizon-hub-tile-sub">{item.subtitle}</span> : null}
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : null}
-            </>
+          {visualPolish && bentoItems.length > 0 ? (
+            <div className="horizon-hub-bento" role="list">
+              {bentoItems.map((item) => {
+                const tone = HUB_TILE_TONES[item.id];
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="listitem"
+                    className={`horizon-hub-tile tone-${tone}`}
+                    onClick={() => {
+                      triggerHaptic('light');
+                      item.onClick();
+                    }}
+                  >
+                    <span className="horizon-hub-tile-icon" aria-hidden="true">{item.icon}</span>
+                    <span className="horizon-hub-tile-title">{item.title}</span>
+                    {item.subtitle ? <span className="horizon-hub-tile-sub">{item.subtitle}</span> : null}
+                  </button>
+                );
+              })}
+            </div>
           ) : null}
 
           {(showBalanceWidget || showNextWidget) && (
@@ -369,7 +343,9 @@ export function TripHubTab({
                 >
                   <span className="horizon-hub-widget-label">{myNet > 0 ? 'You’re owed' : 'You owe'}</span>
                   <span className="horizon-hub-widget-value amount-mono">
-                    {formatAmount(Math.abs(myNet), currencySymbol)}
+                    {visualPolish
+                      ? <MoneyText amount={Math.abs(myNet)} currencySymbol={currencySymbol} />
+                      : formatAmount(Math.abs(myNet), currencySymbol)}
                   </span>
                 </button>
               )}
@@ -387,44 +363,15 @@ export function TripHubTab({
             </div>
           )}
 
-          {sections.map((section) => {
-            if (section.key === 'more' && !moreOpen) {
-              return (
-                <button
-                  key="hub-more-toggle"
-                  type="button"
-                  className="horizon-hub-more-toggle"
-                  aria-expanded={false}
-                  onClick={() => {
-                    triggerHaptic('light');
-                    setMoreOpen(true);
-                  }}
-                >
-                  More tools
-                </button>
+          {visualPolish ? (
+            (() => {
+              const listItems = enrichedItems.filter(
+                (i) => HUB_LIST_CARD_IDS.has(i.id) && !HUB_BENTO_IDS.has(i.id),
               );
-            }
-            return (
-              <section key={section.key} className="horizon-hub-section" aria-labelledby={`hub-sec-${section.key}`}>
-                <h3 id={`hub-sec-${section.key}`} className="horizon-hub-section-label">
-                  {section.key === 'more' ? (
-                    <button
-                      type="button"
-                      className="horizon-hub-more-heading"
-                      aria-expanded={moreOpen}
-                      onClick={() => {
-                        triggerHaptic('light');
-                        setMoreOpen(false);
-                      }}
-                    >
-                      More tools
-                    </button>
-                  ) : (
-                    section.label
-                  )}
-                </h3>
-                <ul className="horizon-hub-list">
-                  {section.items.map((item) => (
+              if (!listItems.length) return null;
+              return (
+                <ul className="horizon-hub-list-card" data-testid="horizon-hub-list-card">
+                  {listItems.map((item) => (
                     <li key={item.id}>
                       {item.id === 'hub-mute' ? (
                         <HubMuteRow
@@ -439,19 +386,83 @@ export function TripHubTab({
                       ) : (
                         <HubRow
                           item={item}
-                          members={item.id === 'hub-people' ? visibleMembers : undefined}
-                          joinCode={item.id === 'hub-invite' ? activeTrip?.joinCode : undefined}
-                          pinned={pinOn && pinnedIds.includes(item.id)}
-                          showPin={pinOn && section.key === 'tools'}
+                          pinned={false}
+                          showPin={false}
                           onPin={handlePin}
                         />
                       )}
                     </li>
                   ))}
                 </ul>
-              </section>
-            );
-          })}
+              );
+            })()
+          ) : (
+            sections.map((section) => {
+              if (section.key === 'more' && !moreOpen) {
+                return (
+                  <button
+                    key="hub-more-toggle"
+                    type="button"
+                    className="horizon-hub-more-toggle"
+                    aria-expanded={false}
+                    onClick={() => {
+                      triggerHaptic('light');
+                      setMoreOpen(true);
+                    }}
+                  >
+                    More tools
+                  </button>
+                );
+              }
+              return (
+                <section key={section.key} className="horizon-hub-section" aria-labelledby={`hub-sec-${section.key}`}>
+                  <h3 id={`hub-sec-${section.key}`} className="horizon-hub-section-label">
+                    {section.key === 'more' ? (
+                      <button
+                        type="button"
+                        className="horizon-hub-more-heading"
+                        aria-expanded={moreOpen}
+                        onClick={() => {
+                          triggerHaptic('light');
+                          setMoreOpen(false);
+                        }}
+                      >
+                        More tools
+                      </button>
+                    ) : (
+                      section.label
+                    )}
+                  </h3>
+                  <ul className="horizon-hub-list">
+                    {section.items.map((item) => (
+                      <li key={item.id}>
+                        {item.id === 'hub-mute' ? (
+                          <HubMuteRow
+                            item={item}
+                            muted={isTripMuted}
+                            onToggle={(next) => {
+                              if (!activeTripId) return;
+                              triggerHaptic('light');
+                              void setTripMuted(activeTripId, next);
+                            }}
+                          />
+                        ) : (
+                          <HubRow
+                            item={item}
+                            members={item.id === 'hub-people' ? visibleMembers : undefined}
+                            joinCode={item.id === 'hub-invite' ? activeTrip?.joinCode : undefined}
+                            pinned={pinOn && pinnedIds.includes(item.id)}
+                            showPin={pinOn && section.key === 'tools'}
+                            onPin={handlePin}
+                          />
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              );
+            })
+          )}
         </div>
       </div>
     );

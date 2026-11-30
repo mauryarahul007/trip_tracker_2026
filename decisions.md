@@ -6179,3 +6179,12 @@ This document logs all meaningful technical decisions, library choices, design p
   - Dense Daily Budget Pacing stays in Spending breakdown (Flutter insights card); Balances primary pace is the simple Horizon card.
   - Web “Settle up” expands detail cards inline rather than a separate sheet, same actions as Flutter.
 
+## 320. Hub Route drop, SA Ops elevate, Horizon polish (v3.114.5)
+* **Context:** Hub Route card competed with the sticky header and clipped the trip title; Google sessions for accounts in `superadmins` stayed in the traveler app; Horizon money/pace/report chrome needed another polish pass. A trial Medesk Ops shell was abandoned.
+* **Decision:**
+  - Remove Hub Route card / plain title on web (`TripHubTab`) and Flutter (`horizon_hub` / `trip_hub_screen`); keep back-chevron trip name.
+  - `elevateIfSuperadmin()` after `getSession` / `onAuthStateChange` / native OAuth: trust `rpc is_superadmin()` only (no email hardcode); elevate clears traveler preview so Ops Deck opens; Preview Traveler View unchanged.
+  - Horizon polish: `MoneyText` / money helpers, budget edit modal from pace, report modals above dock, Spend/Balances/Hub CSS; reuse `enableWebVisualPolish` / Horizon flags (no Medesk flag).
+* **Trade-offs Accepted:**
+  - Session gate holds `initialized` until RPC settles (slightly longer cold start when Supabase env is present).
+  - Medesk/Bionis Ops chrome not shipped; Liquid Velvet Ops Deck remains.

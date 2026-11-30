@@ -440,7 +440,14 @@ export function BugReportModal({
         </div>
       )}
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', paddingBottom: '24px' }}>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '8px',
+          paddingBottom: 'calc(48px + var(--safe-bottom, 0px))',
+        }}
+      >
         <button type="button" className="gradient-btn" onClick={() => void handleSubmitReport()} disabled={isSubmitting}>
           {isSubmitting ? 'Sending...' : 'Submit Report'}
         </button>

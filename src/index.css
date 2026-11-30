@@ -17018,6 +17018,28 @@ body:has([role="dialog"]) .nav-floating-fab-wrap {
   display: none !important;
 }
 
+/* Settings leaf overlays (Report a Problem, Suggest a Feature, About, …):
+   hide floating dock + scrim so Case summary and form actions stay clear. */
+body:has(.settings-overlay-panel:not(.dir-out)) .nav-tabs {
+  transform: translate(-50%, calc(100% + 40px + var(--safe-bottom, 0px))) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+body:has(.settings-overlay-panel:not(.dir-out)) .nav-dock-scrim {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.settings-overlay-panel .input-field,
+.settings-overlay-panel input,
+.settings-overlay-panel textarea,
+.settings-overlay-panel select {
+  scroll-margin-bottom: calc(96px + var(--safe-bottom, 0px));
+}
+.settings-overlay-panel .settings-container {
+  padding-bottom: calc(48px + var(--safe-bottom, 0px));
+}
+
 /* Edge-to-edge Activity tab layout */
 .trip-sheet .tab-pane.activity-tab-pane {
   padding-left: 0 !important;
@@ -18504,6 +18526,12 @@ button.horizon-position-hero {
   font-weight: 700;
   color: var(--text-primary);
 }
+.horizon-budget-pace-trailing {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
 .horizon-budget-pace-pill {
   display: inline-flex;
   align-items: center;
@@ -18520,6 +18548,7 @@ button.horizon-position-hero {
   color: var(--horizon-warning, #9A5300);
   background: color-mix(in srgb, var(--horizon-warning, #9A5300) 12%, transparent);
 }
+.horizon-budget-pace-edit,
 .horizon-budget-pace-chevron {
   flex-shrink: 0;
   color: var(--text-muted);
@@ -18552,53 +18581,171 @@ button.horizon-position-hero {
 .horizon-budget-pace.is-empty .horizon-budget-pace-caption {
   margin-top: 4px;
 }
-.horizon-budget-pace-modal {
+/* Shared Set Trip Budget dialog (Balances + Spending breakdown) */
+.trip-budget-modal {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  z-index: 1000;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
   padding: 16px;
   background: rgba(15, 20, 40, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   box-sizing: border-box;
 }
-.horizon-budget-pace-modal-card {
-  width: min(420px, 100%);
-  background: var(--bg-surface);
-  border-radius: 20px;
-  border: 1px solid var(--border-color);
-  padding: 16px;
-  box-shadow: var(--horizon-shadow-md, var(--shadow-md));
+body:has(.trip-budget-modal) .nav-tabs {
+  transform: translate(-50%, calc(100% + 40px + var(--safe-bottom, 0px))) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
-.horizon-budget-pace-modal-head {
+body:has(.trip-budget-modal) .nav-dock-scrim {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.trip-budget-modal-card {
+  width: min(380px, 100%);
+  background: var(--bg-secondary, var(--bg-surface));
+  border-radius: var(--border-radius-lg, 20px);
+  padding: 22px;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-lg, 0 12px 36px rgba(0, 0, 0, 0.2));
+  box-sizing: border-box;
+}
+.trip-budget-modal-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin-bottom: 14px;
+}
+.trip-budget-modal-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.trip-budget-modal-wallet {
+  color: var(--primary-accent);
+  flex-shrink: 0;
+}
+.trip-budget-modal-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.trip-budget-modal-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-radius: 8px;
+}
+.trip-budget-modal-copy {
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+.trip-budget-modal-input-wrap {
+  position: relative;
   margin-bottom: 12px;
 }
-.horizon-budget-pace-input {
+.trip-budget-modal-currency {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--primary-accent);
+  pointer-events: none;
+}
+.trip-budget-modal-input {
   width: 100%;
   box-sizing: border-box;
-  padding: 12px 14px;
+  padding: 12px 14px 12px 36px;
   font-size: 18px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  border-radius: 12px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-page);
+  border-radius: var(--border-radius-md, 12px);
+  border: 1.5px solid var(--border-color);
+  background: var(--bg-primary, var(--bg-page));
   color: var(--text-primary);
 }
-.horizon-budget-pace-error {
-  margin: 8px 0 0;
-  font-size: 12px;
-  color: var(--horizon-danger, var(--color-danger));
+.trip-budget-modal-input:focus {
+  outline: none;
+  border-color: var(--primary-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-accent) 18%, transparent);
 }
-.horizon-budget-pace-modal-actions {
+.trip-budget-modal-input-wrap.is-error .trip-budget-modal-input {
+  border-color: var(--calm-danger, var(--color-danger, #B23A24));
+}
+.trip-budget-modal-error {
+  margin: -4px 0 10px;
+  font-size: 11px;
+  color: var(--calm-danger, var(--color-danger, #B23A24));
+}
+.trip-budget-modal-presets {
   display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.trip-budget-modal-presets-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-right: 4px;
+}
+.trip-budget-modal-preset {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary, var(--bg-page));
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.trip-budget-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   justify-content: flex-end;
-  gap: 8px;
-  margin-top: 14px;
+}
+.trip-budget-modal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: var(--border-radius-md, 10px);
+  cursor: pointer;
+}
+.trip-budget-modal-btn.clear {
+  border: 1px solid color-mix(in srgb, var(--calm-danger, #B23A24) 45%, var(--border-color));
+  background: transparent;
+  color: var(--calm-danger, #B23A24);
+}
+.trip-budget-modal-btn.cancel {
+  border: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--text-secondary);
+}
+.trip-budget-modal-btn.save {
+  padding: 8px 18px;
+  font-weight: 700;
+  border: none;
+  background: var(--primary-accent);
+  color: #fff;
 }
 .horizon-budget-pace-icon-btn {
   display: inline-flex;
@@ -18610,26 +18757,6 @@ button.horizon-position-hero {
   color: var(--text-secondary);
   cursor: pointer;
   border-radius: 8px;
-}
-.horizon-budget-pace-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 8px 16px;
-  font-size: 12px;
-  font-weight: 700;
-  border-radius: 10px;
-  cursor: pointer;
-}
-.horizon-budget-pace-btn.ghost {
-  border: 1px solid var(--border-color);
-  background: transparent;
-  color: var(--horizon-danger, var(--color-danger));
-}
-.horizon-budget-pace-btn.primary {
-  border: none;
-  background: var(--primary-accent);
-  color: #fff;
 }
 @media (prefers-reduced-motion: reduce) {
   .horizon-budget-pace-fill {
@@ -18766,15 +18893,9 @@ button.horizon-position-hero {
 
 /* Phase 5 — Trip secondary */
 :root[data-horizon-ui="on"] .trip-hub-tab,
-:root[data-horizon-ui="on"] .hub-tile,
-:root[data-horizon-ui="on"] .hub-route-card {
+:root[data-horizon-ui="on"] .hub-tile {
   border-radius: var(--horizon-radius-md);
   border: 1px solid var(--horizon-border);
-}
-:root[data-horizon-ui="on"] .hub-route-card,
-:root[data-horizon-ui="on"] .horizon-hub-route {
-  background: var(--horizon-tile-mint-bg);
-  color: var(--horizon-tile-mint-accent);
 }
 :root[data-horizon-ui="on"] .chat-bubble-me {
   background: var(--horizon-primary);
@@ -20826,8 +20947,11 @@ button.spend-who-owes-row.is-clickable:focus-visible {
 :root[data-web-visual-polish="on"] .horizon-hub-body {
   max-width: 720px;
   margin-inline: auto;
+  margin-top: 0;
   width: 100%;
   box-sizing: border-box;
+  /* Clear the absolute trip header — polish Hub has no photo hero / destination title */
+  padding-top: 12px;
 }
 :root[data-web-visual-polish="on"] .horizon-hub-widget-value {
   font-size: 16px;
@@ -20980,45 +21104,7 @@ button.spend-who-owes-row.is-clickable:focus-visible {
   border-color: transparent;
 }
 
-/* Flutter Hub route card + bento tiles */
-.horizon-hub-route {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 132px;
-  margin: 0;
-  padding: 0;
-  border: none;
-  border-radius: 20px;
-  overflow: hidden;
-  cursor: pointer;
-  background: var(--horizon-tile-mint-bg, #D9F3EE);
-  color: var(--horizon-tile-mint-accent, #11685A);
-  text-align: left;
-  font: inherit;
-}
-.horizon-hub-route-dash {
-  position: absolute;
-  inset: 12px 8px 28px;
-  width: calc(100% - 16px);
-  height: calc(100% - 40px);
-}
-.horizon-hub-route-dot.start { fill: var(--horizon-sunset, #FF7A45); }
-.horizon-hub-route-dot.end { fill: var(--primary-accent); }
-.horizon-hub-route-pill {
-  position: absolute;
-  left: 14px;
-  bottom: 14px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border-radius: 10px;
-  background: var(--bg-surface);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
+/* Flutter Hub bento tiles */
 .horizon-hub-bento {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -21062,3 +21148,192 @@ button.spend-who-owes-row.is-clickable:focus-visible {
 .horizon-hub-tile.tone-peach { background: var(--horizon-tile-peach-bg); color: var(--horizon-tile-peach-accent); }
 .horizon-hub-tile.tone-sky { background: var(--horizon-tile-sky-bg); color: var(--horizon-tile-sky-accent); }
 .horizon-hub-tile.tone-lilac { background: var(--horizon-tile-lilac-bg); color: var(--horizon-tile-lilac-accent); }
+
+/* --- Web visual polish wave 2 (enableWebVisualPolish) --- */
+:root[data-web-visual-polish="on"] .money-text-frac {
+  opacity: 0.55;
+  font-weight: 500;
+}
+:root[data-web-visual-polish="on"] .horizon-spend-day-card {
+  margin: 0 0 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+:root[data-web-visual-polish="on"] .horizon-spend-day-label {
+  padding: 10px 14px 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+:root[data-web-visual-polish="on"] .horizon-spend-day-rows .horizon-spend-row + .horizon-spend-row {
+  box-shadow: inset 52px 1px 0 0 transparent, inset 0 1px 0 0 var(--border-color);
+}
+:root[data-web-visual-polish="on"] .horizon-spend-chrome .horizon-spend-runway {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+:root[data-web-visual-polish="on"] .horizon-spend-chrome .filter-chips-track {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 0;
+  scrollbar-width: none;
+}
+:root[data-web-visual-polish="on"] .horizon-spend-runway-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+:root[data-web-visual-polish="on"] .horizon-spend-empty {
+  margin: 32px auto;
+  max-width: 360px;
+}
+:root[data-web-visual-polish="on"] .horizon-spend-empty-filter {
+  margin: 24px auto;
+  max-width: 360px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+:root[data-web-visual-polish="on"] .horizon-spend-empty-filter .secondary-btn {
+  margin-top: 10px;
+}
+:root[data-web-visual-polish="on"] .horizon-hub-list-card {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+:root[data-web-visual-polish="on"] .horizon-hub-list-card > li + li {
+  border-top: 1px solid var(--border-color);
+}
+
+.polish-app-sheet-handle {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0 4px;
+}
+.polish-app-sheet-handle-bar {
+  width: 40px;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--border-color);
+}
+.polish-app-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 16px 12px;
+}
+.polish-app-sheet-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+:root[data-web-visual-polish="on"] .wa-action-sheet-drag-pill {
+  width: 40px;
+  height: 4px;
+}
+:root[data-web-visual-polish="on"] .wa-action-sheet-title,
+:root[data-web-visual-polish="on"] .polish-app-sheet-title {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.horizon-settle-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(15, 20, 40, 0.45);
+  padding: 0;
+  box-sizing: border-box;
+}
+.horizon-settle-sheet {
+  width: min(520px, 100%);
+  max-height: min(88vh, 720px);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  border-radius: 24px 24px 0 0;
+  border: 1px solid var(--border-color);
+  border-bottom: none;
+  box-shadow: var(--shadow-md);
+  padding-bottom: calc(16px + var(--safe-bottom, 0px));
+}
+.horizon-settle-sheet-body {
+  overflow-y: auto;
+  padding: 0 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+body:has(.horizon-settle-sheet-backdrop) .nav-tabs {
+  transform: translate(-50%, calc(100% + 40px + var(--safe-bottom, 0px))) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+body:has(.horizon-settle-sheet-backdrop) .nav-dock-scrim {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.horizon-undo-toast {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 240px;
+  max-width: min(420px, 92vw);
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--horizon-navy, #1a2744);
+  color: #f4f6fb;
+  box-shadow: 0 8px 24px rgba(15, 20, 40, 0.35);
+  overflow: hidden;
+}
+.horizon-undo-icon {
+  display: inline-flex;
+  color: #c5d0e6;
+}
+.horizon-undo-text {
+  flex: 1;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.horizon-undo-btn {
+  border: none;
+  background: transparent;
+  color: #9ec5ff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+.horizon-undo-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 100%;
+  background: rgba(158, 197, 255, 0.55);
+  transform-origin: left center;
+  animation-name: undo-toast-shrink;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}

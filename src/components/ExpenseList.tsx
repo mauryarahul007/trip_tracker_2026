@@ -12,6 +12,7 @@ import { triggerHaptic } from '../utils/haptics';
 import { tripDayNumber } from '../utils/dateRange';
 import { isRefund } from '../utils/refunds';
 import { horizonRowImpactLabel, rowImpact } from '../utils/rowImpact';
+import { horizonSpendDayLabel } from '../utils/horizonSpendDay';
 import { usePullToRefresh } from '../utils/usePullToRefresh';
 import { PullToRefreshIndicator } from './PullToRefreshIndicator';
 import { useTripStore } from '../store/tripStore';
@@ -23,6 +24,7 @@ import { SettlementHistorySection } from './SettlementHistorySection';
 import { SpendWhoOwesSection } from './SpendWhoOwesSection';
 import { VisualTravelTimeline } from './VisualTravelTimeline';
 import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
+import { MoneyText } from './MoneyText';
 
 // Swipe-to-delete is a supplement to the explicit trash button — skip
 // wrapping the row in it at all when the viewer isn't allowed to delete.
@@ -208,6 +210,8 @@ export function ExpenseList({
   const refreshActiveTripExpenses = useTripStore((s) => s.refreshActiveTripExpenses);
   const isFeatureEnabled = useTripStore((s) => s.isFeatureEnabled);
   const isHorizonUi = isFeatureEnabled('enableHorizonUi', { tripId: trip?.id });
+  const visualPolish =
+    isHorizonUi && isFeatureEnabled('enableWebVisualPolish', { tripId: trip?.id });
   const compactLedgerPref = useCompactLedgerView();
   const compactLedgerActive = isFeatureEnabled('enableCompactLedgerView', { tripId: trip?.id }) && compactLedgerPref;
   const isTimelineFeatureEnabled = isFeatureEnabled('enableVisualTravelTimeline', { tripId: trip?.id });
@@ -218,6 +222,10 @@ export function ExpenseList({
       return 'list';
     }
   });
+  /** Under polish, search is icon-toggle; start closed. */
+  const [polishSearchOpen, setPolishSearchOpen] = useState(false);
+  // Polish hides the Ledger/Timeline toggle — stay on list so Spend never looks empty.
+  const effectiveLedgerMode = visualPolish ? 'list' : ledgerViewMode;
 
   const handleSetLedgerViewMode = (mode: 'list' | 'timeline') => {
     triggerHaptic('light');
@@ -267,6 +275,19 @@ export function ExpenseList({
   // clear button) is never hidden from the person who set it.
   const [showChrome, setShowChrome] = useState(false);
   const chromeExpanded = showChrome || hasActiveFilters;
+
+  const topCategoryChips = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const e of activeTripExpenses) {
+      if (!e.category || e.isSettlement) continue;
+      counts.set(e.category, (counts.get(e.category) || 0) + 1);
+    }
+    return [...counts.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3)
+      .map(([id]) => categories.find((c) => c.id === id))
+      .filter((c): c is NonNullable<typeof c> => Boolean(c));
+  }, [activeTripExpenses, categories]);
 
   // 1. Debounce Search Input
   const [localSearch, setLocalSearch] = useState(search);
@@ -441,9 +462,11 @@ export function ExpenseList({
       <div
         key={exp.id}
         aria-hidden={isPending}
-        className={`expense-item-cascade${isPending ? ' is-collapsing' : ''}${isJustSaved ? ' is-just-saved' : ''}`}
+        className={`expense-item-cascade${isPending ? ' is-collapsing' : ''}${isJustSaved ? ' is-just-saved' : ''}${visualPolish ? ' horizon-spend-row' : ''}`}
         style={{
-          borderBottom: idx < siblingCount - 1 ? '1.5px dashed var(--border-color)' : 'none',
+          borderBottom: visualPolish
+            ? 'none'
+            : (idx < siblingCount - 1 ? '1.5px dashed var(--border-color)' : 'none'),
           opacity: isPending ? 0.35 : 1,
           pointerEvents: isPending ? 'none' : undefined,
           // grid-template-rows: enableMotionPolish folds a pending-delete row shut (index.css).
@@ -572,7 +595,9 @@ export function ExpenseList({
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', flexShrink: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                       <span className="money" style={{ fontSize: '15px', fontWeight: '600', color: exp.excludeFromTotals ? 'var(--text-muted)' : 'var(--text-primary)', textDecoration: exp.excludeFromTotals ? 'line-through' : undefined, opacity: exp.excludeFromTotals ? 0.75 : 1, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }} title={exp.excludeFromTotals ? 'Excluded from trip calculations' : undefined}>
-                        {formatAmount(displayAmount, displaySymbol)}
+                        {visualPolish
+                          ? <MoneyText amount={displayAmount} currencySymbol={displaySymbol} />
+                          : formatAmount(displayAmount, displaySymbol)}
                       </span>
                       {isForeign && (
                         <button
@@ -707,15 +732,30 @@ export function ExpenseList({
       ? group.date
       : groupDate.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
     const dayNum = trip?.startDate ? tripDayNumber(trip.startDate, group.date) : null;
-    const groupLabel = dayNum ? `Day ${dayNum} · ${dateLabel}` : dateLabel;
+    const groupLabel = visualPolish
+      ? horizonSpendDayLabel(group.date)
+      : dayNum
+        ? `Day ${dayNum} · ${dateLabel}`
+        : dateLabel;
     const activeDayExpenses = group.expenses.filter((e) => !e.excludeFromTotals);
     const groupTotal = activeDayExpenses.reduce((sum, e) => sum + e.amount, 0);
     const excludedDayExpenses = group.expenses.filter((e) => e.excludeFromTotals);
     const excludedDayTotal = excludedDayExpenses.reduce((sum, e) => sum + e.amount, 0);
-    const collapsed = isDayCollapsed(collapseKey, groupIdx);
+    const collapsed = visualPolish ? false : isDayCollapsed(collapseKey, groupIdx);
     // Burn indicator strictly measures real expense burn rate against daily averages (never debt settlements)
     const isHighBurn = (opts?.showBurn ?? false) && avgDailySpend > 0 && groupTotal > avgDailySpend * 1.5 && group.expenses.length > 1;
-    const isSticky = isFeatureEnabled('enableStickyDayHeaders', { tripId: trip?.id });
+    const isSticky = !visualPolish && isFeatureEnabled('enableStickyDayHeaders', { tripId: trip?.id });
+
+    if (visualPolish) {
+      return (
+        <div key={collapseKey} className="horizon-spend-day-card" data-testid="horizon-spend-day">
+          <div className="horizon-spend-day-label">{groupLabel}</div>
+          <div className="horizon-spend-day-rows">
+            {group.expenses.map((exp, idx) => renderExpenseRow(exp, idx, group.expenses.length))}
+          </div>
+        </div>
+      );
+    }
 
     return (
       <div
@@ -893,8 +933,8 @@ export function ExpenseList({
         </button>
       )}
 
-      {/* View Switcher: Classic Ledger List vs Visual Travel Timeline */}
-      {isTimelineFeatureEnabled && activeTripExpenseCount > 0 && (
+      {/* View Switcher: Classic Ledger List vs Visual Travel Timeline (hidden under Horizon polish) */}
+      {!visualPolish && isTimelineFeatureEnabled && activeTripExpenseCount > 0 && (
         <div
           style={{
             display: 'flex',
@@ -953,10 +993,86 @@ export function ExpenseList({
         </div>
       )}
 
-      {/* Search & Filters -- always visible; previously hidden behind an
-          undiscoverable pull-down-from-top gesture with no visual hint it
-          existed, which read as "filtering doesn't work". */}
-      {activeTripExpenseCount > 0 && (
+      {/* Search & Filters — Horizon polish: chip runway + icon search; else legacy chrome */}
+      {activeTripExpenseCount > 0 && visualPolish ? (
+        <div ref={filtersRef} className="expense-filters horizon-spend-chrome" data-testid="horizon-spend-chrome">
+          <div className="horizon-spend-runway">
+            <div className="filter-chips-track scroll-fade-mask" role="region" aria-label="Spend filters" data-no-tab-swipe="true">
+              <button
+                type="button"
+                className={`filter-chip ${isAllActive && !filterCategory ? 'active' : ''}`}
+                onClick={onClearFilters}
+              >
+                All · {activeTripExpenseCount}
+              </button>
+              {topCategoryChips.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  className={`filter-chip ${filterCategory === c.id ? 'active' : ''}`}
+                  onClick={() => {
+                    triggerHaptic('light');
+                    setFilterCategory(filterCategory === c.id ? '' : c.id);
+                  }}
+                >
+                  <CategoryIcon categoryId={c.id} fallbackEmoji={c.icon} size={13} />
+                  <span>{c.name}</span>
+                </button>
+              ))}
+            </div>
+            <div className="horizon-spend-runway-actions">
+              <button
+                type="button"
+                className={`expense-filters-btn${polishSearchOpen || localSearch ? ' is-active' : ''}`}
+                onClick={() => {
+                  triggerHaptic('light');
+                  setPolishSearchOpen((v) => !v);
+                }}
+                aria-label="Search expenses"
+                aria-expanded={polishSearchOpen || Boolean(localSearch)}
+              >
+                <IconSearch size={16} className="icon-sm" />
+              </button>
+              <button
+                type="button"
+                className="expense-filters-btn"
+                onClick={onOpenFilters}
+                aria-label="Advanced filters"
+                title="Filters"
+              >
+                <IconFilter size={16} className="icon-sm" />
+                {hasActiveFilters && <span className="expense-filters-btn-badge" aria-hidden="true" />}
+              </button>
+            </div>
+          </div>
+          {(polishSearchOpen || localSearch) && (
+            <div className="input-icon-wrap expense-search-wrap" style={{ marginTop: 8 }}>
+              <IconSearch size={16} className="icon-sm" />
+              <input
+                type="text"
+                className="input-field expense-search-input"
+                placeholder="Search expenses..."
+                value={localSearch}
+                autoFocus={polishSearchOpen}
+                onChange={(e) => setLocalSearch(e.target.value)}
+              />
+              {localSearch && (
+                <button
+                  type="button"
+                  className="search-clear-btn"
+                  onClick={() => {
+                    setLocalSearch('');
+                    setSearch('');
+                  }}
+                  aria-label="Clear search"
+                >
+                  <IconClose size={14} />
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      ) : activeTripExpenseCount > 0 ? (
         <div ref={filtersRef} className="expense-filters">
           <div className="expense-search-row">
             <div className="input-icon-wrap expense-search-wrap">
@@ -1061,7 +1177,6 @@ export function ExpenseList({
                 )}
               </div>
 
-              {/* Horizontal quick filter pills */}
               <div className="filter-chips-collapse expanded scroll-fade-mask" data-no-tab-swipe="true">
                 <div className="filter-chips-track" role="region" aria-label="Quick filters" data-no-tab-swipe="true">
                   <button
@@ -1161,7 +1276,7 @@ export function ExpenseList({
             </>
           )}
         </div>
-      )}
+      ) : null}
 
       {/* Imminent Boarding / Travel / Stay Dynamic Capsule */}
       {trip &&
@@ -1174,8 +1289,8 @@ export function ExpenseList({
           />
         )}
 
-      {/* Always-Accessible Quick-Filter Chip Bar */}
-      {isFeatureEnabled('enableExpenseQuickFilterChips', { tripId: trip?.id }) && (
+      {/* Always-Accessible Quick-Filter Chip Bar (non-polish; polish uses Horizon runway) */}
+      {!visualPolish && isFeatureEnabled('enableExpenseQuickFilterChips', { tripId: trip?.id }) && (
         <div
           className="filter-chips-track scroll-fade-mask"
           data-no-tab-swipe="true"
@@ -1268,7 +1383,7 @@ export function ExpenseList({
         </div>
       )}
 
-      {isTimelineFeatureEnabled && ledgerViewMode === 'timeline' ? (
+      {isTimelineFeatureEnabled && effectiveLedgerMode === 'timeline' ? (
         <>
           <VisualTravelTimeline
             trip={trip}
@@ -1317,25 +1432,54 @@ export function ExpenseList({
         </div>
       ) : filteredExpenses.length === 0 ? (
         hasActiveFilters ? (
-          <div className="glass-card ledger-empty" style={{ borderStyle: 'dashed' }}>
-            <div className="ledger-rule" />
-            <div className="ledger-rule" />
-            <div className="ledger-empty-prompt">
-              <span className="ledger-pencil" aria-hidden="true">
-                <IconEdit size={14} className="icon-sm" />
+          <div className={visualPolish ? 'horizon-spend-empty-filter' : 'glass-card ledger-empty'} style={visualPolish ? undefined : { borderStyle: 'dashed' }}>
+            {visualPolish ? (
+              <>
+                <p>Nothing matches those filters.</p>
+                <button type="button" className="secondary-btn" onClick={onClearFilters}>
+                  Clear filters
+                </button>
+              </>
+            ) : (
+              <>
+                <div className="ledger-rule" />
+                <div className="ledger-rule" />
+                <div className="ledger-empty-prompt">
+                  <span className="ledger-pencil" aria-hidden="true">
+                    <IconEdit size={14} className="icon-sm" />
+                  </span>
+                  <p>Nothing matches those filters — try clearing them.</p>
+                  <button
+                    type="button"
+                    className="secondary-btn"
+                    style={{ marginTop: '8px', padding: '6px 14px', fontSize: '12px' }}
+                    onClick={onClearFilters}
+                  >
+                    Clear all filters
+                  </button>
+                </div>
+                <div className="ledger-rule" />
+                <div className="ledger-rule" />
+              </>
+            )}
+          </div>
+        ) : visualPolish ? (
+          <div className="horizon-empty-home horizon-spend-empty" data-testid="horizon-spend-empty">
+            <div className="horizon-empty-tile" aria-hidden="true">
+              <span className="horizon-empty-tile-icon">
+                <IconEdit size={28} />
               </span>
-              <p>Nothing matches those filters — try clearing them.</p>
-              <button
-                type="button"
-                className="secondary-btn"
-                style={{ marginTop: '8px', padding: '6px 14px', fontSize: '12px' }}
-                onClick={onClearFilters}
-              >
-                Clear all filters
-              </button>
             </div>
-            <div className="ledger-rule" />
-            <div className="ledger-rule" />
+            <h2 className="horizon-empty-title">No expenses yet</h2>
+            <p className="horizon-empty-body">Add the first expense to start splitting costs.</p>
+            <button type="button" className="horizon-empty-primary" onClick={() => onAddExpense?.()}>
+              Add expense
+            </button>
+            {onOpenSmartQuickAdd ? (
+              <button type="button" className="horizon-empty-secondary" onClick={() => onOpenSmartQuickAdd(false)}>
+                Quick / Voice Add
+              </button>
+            ) : null}
           </div>
         ) : (
           <div className="empty-spend-accelerator" style={{
@@ -1393,7 +1537,7 @@ export function ExpenseList({
         )
       ) : (
         <>
-          {(dayGroups.length > 0 || settlementGroups.length > 0) && (
+          {!visualPolish && (dayGroups.length > 0 || settlementGroups.length > 0) && (
             <div className="spend-day-toolbar">
               <span className="u-hint">
                 {dayGroups.length > 0

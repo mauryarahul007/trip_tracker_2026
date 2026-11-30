@@ -35,11 +35,10 @@ void main() {
       expect(find.byType(BentoTile), findsWidgets);
       expect(find.byType(BentoEntrance), findsWidgets);
 
-      // Verify primary hub keys are all present
+      // Verify primary hub keys are all present (Route map tile removed from Hub)
       for (final k in [
         'hub-home',
         'hub-people',
-        'hub-map',
         'hub-mute',
         'hub-invite',
         'hub-live',
@@ -50,13 +49,10 @@ void main() {
         await tester.ensureVisible(key(k));
         expect(key(k), findsOneWidget, reason: 'Key $k should be rendered');
       }
-
-      // Verify tapping a tile triggers action and haptic feedback safely
-      AppHaptics.level = HapticsLevel.all;
-      await tester.tap(key('hub-map'));
-      await settle(tester, rounds: 4);
+      expect(key('hub-map'), findsNothing);
 
       // Tapping mute alerts triggers state update
+      AppHaptics.level = HapticsLevel.all;
       await tester.ensureVisible(key('hub-mute'));
       await tester.tap(key('hub-mute'), warnIfMissed: false);
       await settle(tester, rounds: 4);
@@ -73,11 +69,12 @@ void main() {
       // When flag is OFF, BentoEntrance should not be rendered
       expect(find.byType(BentoEntrance), findsNothing);
 
-      // Standard hub keys remain intact; the route map sits under More.
+      // Standard hub keys remain intact; Route map is no longer on Hub.
       expect(key('hub-people'), findsOneWidget);
       await tester.tap(key('hub-more'));
       await settle(tester, rounds: 4);
-      expect(key('hub-map'), findsOneWidget);
+      expect(key('hub-edit'), findsOneWidget);
+      expect(key('hub-map'), findsNothing);
     });
   });
 }
