@@ -9947,5 +9947,28 @@
     "resolvedBy": "cursor-agent",
     "resolvedAt": "2026-11-29T09:45:48.092Z",
     "resolutionNote": "Fixed TS blockers so OCI/Pages build again; inject VITE_SUPABASE_* into deploy-pages.yml. Commit eb2e1a94 (v3.114.2)."
+  },
+  {
+    "id": "BUG-360",
+    "title": "CI/OCI/Pages tsc fail after FEAT-228 Horizon Budget Pace",
+    "description": "Unused React import in HorizonBudgetPace.tsx and incomplete Expense cast in horizonBudgetPace.test.ts broke tsc -b on all deploy workflows.",
+    "severity": "high",
+    "category": "general",
+    "status": "open",
+    "foundBy": "agent",
+    "environment": {
+      "platform": "web",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Navigate to application",
+      "Perform action that triggers bug"
+    ],
+    "expectedBehavior": "",
+    "actualBehavior": "",
+    "diagnostics": {},
+    "createdAt": "2026-11-30T07:36:22.683Z",
+    "updatedAt": "2026-11-30T07:36:22.685Z"
   }
 ]

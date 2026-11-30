@@ -15,21 +15,23 @@ const trip = (over: Partial<Trip> = {}): Trip =>
     ...over,
   }) as Trip;
 
-const expense = (amount: number): Expense =>
-  ({
-    id: `e-${amount}`,
-    tripId: 't1',
-    title: 'Food',
-    amount,
-    currency: 'INR',
-    date: '2026-11-02',
-    paidBy: 'm1',
-    categoryId: 'c1',
-    splitType: 'equal',
-    splitAmong: ['m1'],
-    createdAt: 0,
-    updatedAt: 0,
-  }) as Expense;
+const expense = (amount: number): Expense => ({
+  id: `e-${amount}`,
+  tripId: 't1',
+  title: 'Food',
+  amount,
+  currency: 'INR',
+  date: '2026-11-02',
+  paidBy: 'm1',
+  category: 'food',
+  splitMode: 'equal',
+  splitMemberIds: ['m1'],
+  resolvedShares: {},
+  isSettlement: false,
+  createdByUserId: null,
+  createdAt: 0,
+  updatedAt: 0,
+});
 
 describe('buildHorizonBudgetPaceModel', () => {
   it('shows set-budget hint when no budget', () => {

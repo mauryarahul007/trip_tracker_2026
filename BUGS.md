@@ -9,8 +9,8 @@
 
 | Metric | Count | Status Notes |
 | :--- | :--- | :--- |
-| **Total Tracked** | **347** | All recorded bugs across sessions |
-| **🟢 Open** | **0** | No critical blockers, 0 High |
+| **Total Tracked** | **348** | All recorded bugs across sessions |
+| **🟢 Open** | **1** | No critical blockers, 1 High |
 | **🟡 In Progress** | **0** | Active investigation or fix |
 | **✅ Resolved** | **320** | Verified & closed |
 | **⚪ Won't Fix** | **27** | Expected behavior / deferred |
@@ -19,13 +19,27 @@
 
 ## 🚨 Active Bugs (Open & In Progress)
 
-*🎉 No active open bugs! Great job team.* 
+| ID | Severity | Category | Title | Found By | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **[BUG-360](#bug-360)** | 🟠 High | `general` | CI/OCI/Pages tsc fail after FEAT-228 Horizon Budget Pace | `agent` | 🟢 Open |
 
 ---
 
 ## 📖 Detailed Active Bug Specs
 
-*No active bug details to display.*
+### BUG-360: CI/OCI/Pages tsc fail after FEAT-228 Horizon Budget Pace
+
+- **Severity**: `HIGH` | **Category**: `general` | **Status**: `open`
+- **Found By**: `agent` on 30/11/2026 (web)
+
+**Description**:
+Unused React import in HorizonBudgetPace.tsx and incomplete Expense cast in horizonBudgetPace.test.ts broke tsc -b on all deploy workflows.
+
+**Steps to Reproduce**:
+1. Navigate to application
+2. Perform action that triggers bug
+
+---
 
 ## ✅ Resolved Bugs History
 

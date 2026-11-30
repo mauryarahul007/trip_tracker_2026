@@ -6164,6 +6164,11 @@ This document logs all meaningful technical decisions, library choices, design p
 * **Trade-offs Accepted:**
   - Pages and OCI still share the same repo secrets; if a secret is missing, Pages falls back to dummy again and auth stays broken there.
 
+## 319. Unblock CI after FEAT-228 Horizon pace types (v3.114.4)
+* **Context:** `tsc -b` failed on CI/OCI/Pages: unused `React` import in `HorizonBudgetPace.tsx` and incomplete `Expense` cast in `horizonBudgetPace.test.ts`.
+* **Decision:** Drop unused import; align test fixture with full `Expense` fields used elsewhere (`budgetPacing.test.ts`).
+* **Trade-offs Accepted:** Patch-only; no product behavior change.
+
 ## 318. Web Horizon visual parity + currency spacing (v3.114.3)
 * **Context:** Web money strings glued currency to numbers; Hub → Switch trip left travelers on Hub; Balances/Hub still lacked Flutter HorizonBudgetPace, Settle plan, and Hub bento tiles.
 * **Decision:**

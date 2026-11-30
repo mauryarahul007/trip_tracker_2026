@@ -9,6 +9,13 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.114.4',
+    date: '2026-11-30',
+    changes: [
+      'CI/deploy build unblocked: unused React import and Expense test fixture types in Horizon Budget Pace.',
+    ],
+  },
+  {
     version: '3.114.3',
     date: '2026-11-30',
     changes: [

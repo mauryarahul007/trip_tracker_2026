@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import type { Expense, Trip } from '../types';
 import { useTripStore } from '../store/tripStore';
 import { triggerHaptic } from '../utils/haptics';
