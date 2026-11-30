@@ -9,10 +9,10 @@
 
 | Metric | Count | Status Notes |
 | :--- | :--- | :--- |
-| **Total Tracked** | **364** | All recorded bugs across sessions |
+| **Total Tracked** | **365** | All recorded bugs across sessions |
 | **🟢 Open** | **54** | 🚨 **52 CRITICAL**, 2 High |
 | **🟡 In Progress** | **0** | Active investigation or fix |
-| **✅ Resolved** | **284** | Verified & closed |
+| **✅ Resolved** | **285** | Verified & closed |
 | **⚪ Won't Fix** | **26** | Expected behavior / deferred |
 
 ---
@@ -5877,6 +5877,7 @@ When reporting problem the case summary and everything should.coem above the bot
 | **BUG-360** | CI/OCI/Pages tsc fail after FEAT-228 Horizon Budget Pace | `general` | `high` | `agent` | `agent` | Fixed in 982b3dc7 (v3.114.4): remove unused React import; full Expense fixture in horizonBudgetPace.test.ts. |
 | **BUG-363** | Superadmin Google session stayed in traveler app instead of Ops Deck | `auth` | `high` | `agent` | `agent` | Fixed in 6ea7d811 (v3.114.5): elevateIfSuperadmin() after getSession/onAuthStateChange/native OAuth via rpc is_superadmin(); Preview Traveler View unchanged. |
 | **BUG-364** | CI failed after itinerary login (unused blurb + dart format) | `general` | `high` | `agent` | `agent` | Fixed in 8be76f5b (v3.114.8): removed unused landingInviteBlurb; dart format on Flutter login + trip_activity_test. |
+| **BUG-365** | CI still red after 3.114.8 (changelog + Flutter const) | `general` | `high` | `agent` | `agent` | Fixed in 953868af (v3.114.9): changelog entries + const Text.rich/TextStyle on Flutter login. |
 
 ---
 

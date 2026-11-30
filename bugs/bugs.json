@@ -11295,5 +11295,31 @@
     "resolvedBy": "agent",
     "resolvedAt": "2026-11-30T16:50:19.690Z",
     "resolutionNote": "Fixed in 8be76f5b (v3.114.8): removed unused landingInviteBlurb; dart format on Flutter login + trip_activity_test."
+  },
+  {
+    "id": "BUG-365",
+    "title": "CI still red after 3.114.8 (changelog + Flutter const)",
+    "description": "Web CI failed changelog.test.ts missing 3.114.7/8; Flutter CI failed prefer_const_constructors infos on login_screen.dart (zero-issues policy).",
+    "severity": "high",
+    "category": "general",
+    "status": "resolved",
+    "foundBy": "agent",
+    "environment": {
+      "platform": "both",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Push v3.114.8",
+      "CI and Flutter CI fail"
+    ],
+    "expectedBehavior": "CI green",
+    "actualBehavior": "changelog test + flutter analyze fail",
+    "diagnostics": {},
+    "createdAt": "2026-11-30T16:56:09.736Z",
+    "updatedAt": "2026-11-30T16:56:10.479Z",
+    "resolvedBy": "agent",
+    "resolvedAt": "2026-11-30T16:56:10.477Z",
+    "resolutionNote": "Fixed in 953868af (v3.114.9): changelog entries + const Text.rich/TextStyle on Flutter login."
   }
 ]
