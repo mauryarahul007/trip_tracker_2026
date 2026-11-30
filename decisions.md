@@ -6211,3 +6211,8 @@ This document logs all meaningful technical decisions, library choices, design p
 * **Context:** v3.114.7 left unused `landingInviteBlurb` in web `LoginScreen.tsx` (`tsc` TS6133) and unformatted Flutter `login_screen.dart` / `trip_activity_test.dart`, failing CI, Flutter CI, OCI, and Pages.
 * **Decision:** Drop unused invite-blurb state/fetch; run `dart format` on the two files.
 * **Trade-offs Accepted:** Ops `landing_invite_blurb` flag is no longer read on the default itinerary login (boarding path still uses headline/tagline).
+
+## 324. Finish CI unblock (changelog + Flutter const) (v3.114.9)
+* **Context:** After 3.114.8, OCI/Pages passed but web CI failed `changelog.test.ts` (no entries for 3.114.7/8) and Flutter CI failed zero-issue `prefer_const_constructors` on Ops/itinerary titles.
+* **Decision:** Add changelog entries through 3.114.9; const-qualify login `Text.rich` / forgot-password style.
+* **Trade-offs Accepted:** Patch-only; no product UI change.

@@ -9,6 +9,28 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.114.9',
+    date: '2026-11-30',
+    changes: [
+      'CI unblocked: changelog entries for recent patches and Flutter login const-analysis clean.',
+    ],
+  },
+  {
+    version: '3.114.8',
+    date: '2026-11-30',
+    changes: [
+      'Build fix: removed unused login invite-blurb state and formatted Flutter login sources.',
+    ],
+  },
+  {
+    version: '3.114.7',
+    date: '2026-11-30',
+    changes: [
+      'New default login: light itinerary-strip homepage for travelers and Superadmin Ops Deck (web + Flutter).',
+      'Superadmin opens a matching Ops Deck shell with six capability tiles and Unlock.',
+    ],
+  },
+  {
     version: '3.114.6',
     date: '2026-11-30',
     changes: [

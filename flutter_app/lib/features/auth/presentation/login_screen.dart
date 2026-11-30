@@ -458,18 +458,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               children: [
                 const _ItineraryRouteHero(),
                 const SizedBox(height: 14),
-                Text.rich(
-                  key: const Key('itinerary-title'),
+                const Text.rich(
+                  key: Key('itinerary-title'),
                   textAlign: TextAlign.center,
                   TextSpan(
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: AppTypography.fontTitle,
                       fontSize: 32,
                       fontWeight: FontWeight.w800,
                       height: 1.1,
                       letterSpacing: -0.8,
                     ),
-                    children: const [
+                    children: [
                       TextSpan(
                         text: 'Trip',
                         style: TextStyle(color: teal),
@@ -716,18 +716,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               children: [
                 const _ItineraryRouteHero(),
                 const SizedBox(height: 14),
-                Text.rich(
-                  key: const Key('ops-deck-title'),
+                const Text.rich(
+                  key: Key('ops-deck-title'),
                   textAlign: TextAlign.center,
                   TextSpan(
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: AppTypography.fontTitle,
                       fontSize: 32,
                       fontWeight: FontWeight.w800,
                       height: 1.1,
                       letterSpacing: -0.8,
                     ),
-                    children: const [
+                    children: [
                       TextSpan(
                         text: 'Ops',
                         style: TextStyle(color: teal),
@@ -852,7 +852,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             onPressed: () => context.push('/reset-password'),
                             child: Text(
                               l10n.authForgotPassword,
-                              style: TextStyle(color: teal, fontSize: 13, fontWeight: FontWeight.w600),
+                              style: const TextStyle(color: teal, fontSize: 13, fontWeight: FontWeight.w600),
                             ),
                           ),
                         ),
