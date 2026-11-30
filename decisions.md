@@ -6197,3 +6197,12 @@ This document logs all meaningful technical decisions, library choices, design p
 * **Trade-offs Accepted:**
   - Ops Deck tab fallbacks use pulse too; dense ops-skeleton cards elsewhere unchanged.
   - Google OAuth web leaves the busy overlay until redirect unload.
+
+## 322. Itinerary Strip login default (web + Flutter) (v3.114.7)
+* **Context:** Boarding-pass / dark scenic login left empty mid-band space and mismatched Superadmin chrome; product picked mockup D (itinerary strip) as the default homepage.
+* **Decision:**
+  - Traveler + Superadmin share one light full-height shell (route hero → dual-tone brand → centered 2×3 feature tiles → dock).
+  - Web: `boardingPassLogin` no longer swaps the login screen; Superadmin is Ops Deck with Secure/Roles/Audit/Flags/Packs/Triage + Unlock.
+  - Flutter: same traveler strip; Superadmin opens a matching Ops Deck shell (not an inline expand). No new feature flag — Core login surface.
+* **Trade-offs Accepted:**
+  - Boarding Pass remains in the flag registry for other surfaces but is ignored on web login; Flutter still has a boarding path if the provider is forced on.

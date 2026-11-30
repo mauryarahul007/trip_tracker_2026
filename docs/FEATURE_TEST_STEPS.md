@@ -21,6 +21,7 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
+| 2026-11-30 | 3.114.7 | LOGIN-ITINERARY-STRIP | [Default Itinerary Strip login (web + Flutter)](#login-itinerary-strip--default-itinerary-strip-login-web--flutter) |
 | 2026-11-30 | unreleased | SPEND-TIMELINE-PULSE | [Spend Timeline toggle + app-wide pulse loader](#spend-timeline-pulse--spend-timeline-toggle--app-wide-pulse-loader) |
 | 2026-11-30 | unreleased | SPEND-EXPAND-FILTER | [Spend Expand/Collapse + filter polish + pulse loader](#spend-expand-filter--spend-expandcollapse--filter-polish--pulse-loader) |
 | 2026-11-30 | unreleased | HUB-DROP-ROUTE | [Hub drops Route card (web + Flutter)](#hub-drop-route--hub-drops-route-card-web--flutter) |
@@ -5857,3 +5858,29 @@ Local webapp. Open a trip with expenses → **Spend**.
 
 ### Pass
 - Timeline reachable under polish; every traveler + auth transition uses shared PulseLoader.
+
+---
+
+## LOGIN-ITINERARY-STRIP — Default Itinerary Strip login (web + Flutter)
+
+**Shipped:** 3.114.7. Pre-login homepage is the light itinerary-strip landing (route hero, dual-tone title, Trip / Spend / Settle cards, Continue with Google, Superadmin). No new feature flag — this is the product default. `boardingPassLogin` no longer swaps the web login (even if armed in Ops).
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| Itinerary Strip login | _(none — always on)_ | default |
+| Boarding Pass | `boardingPassLogin` | ignored on web login |
+
+### Steps
+1. Sign out (web + Flutter). Hard-refresh. Traveler + Superadmin share one full-height shell: route hero → brand → expanding mid band → bottom dock (no empty lower third).
+2. Traveler: horizontal Trip / Spend / Settle tiles stretch in the mid band; Google / join / Superadmin sit in the bottom dock.
+3. Superadmin (web + Flutter): tap **Superadmin** → same shell — hero + dual-tone **Ops Deck** brand; mid has a 2×3 grid (Secure / Roles / Audit / Flags / Packs / Triage) + compact credentials card; teal **Unlock Ops Deck**; **← Traveler** returns to traveler login.
+4. With `boardingPassLogin` armed in Ops → reload web login → itinerary strip still shows (boarding no longer overrides). Flutter: staff link still opens the Ops Deck shell.
+
+### Negative checks
+- No Paradise Edition / Boarding Pass ticket on the default traveler login.
+- Superadmin does not flip to the old dark scenic glass card (web) or expandable inline form only (Flutter).
+- No large empty dead zone under the traveler actions on a phone viewport.
+
+### Pass
+- Traveler + Superadmin share the light itinerary chrome on **web and Flutter**; features sit in a 2×3 strip; login fills the screen.

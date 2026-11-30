@@ -309,7 +309,7 @@ export const FEATURE_FLAGS_META: Record<FeatureFlagKey, FeatureFlagMeta> = {
   boardingPassLogin: {
     key: 'boardingPassLogin',
     label: 'Boarding Pass Login',
-    description: 'ON: the traveler login/home screen becomes a ticket-styled boarding pass — perforated stub, rotating destination photo (from the Landing Page Cover Gallery below), gate-code quick-join, barcode-style staff link. OFF: today\'s glass-card login screen, unchanged. Does not touch the Superadmin credentials screen either way.',
+    description: 'Legacy. The traveler login is always the light itinerary-strip landing (route hero, Trip / Spend / Settle, Google CTA). Arming this flag no longer switches the web login; Flutter non-prod QA can still force boarding via flag override. Does not touch Superadmin credentials.',
     category: 'core',
     pack: 'core',
     defaultEnabledForUsers: false,

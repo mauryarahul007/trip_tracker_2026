@@ -10,10 +10,19 @@ import {
   DEFAULT_LANDING_INVITE_BLURB,
   DEFAULT_LANDING_TAGLINE,
 } from '../utils/landingCopy';
-import { IconShield, IconAlertCircle, IconCheck, IconLock } from './Icons';
+import { IconShield, IconAlertCircle, IconCheck, IconLock, IconMapPin, IconWallet, IconMembers, IconChevronRight, IconUser, IconShare, IconSync, IconSparkles, IconSettings, IconAnalytics } from './Icons';
 import { triggerHaptic } from '../utils/haptics';
 import { TurnstileWidget } from './TurnstileWidget';
 import { PulseLoader } from './PulseLoader';
+
+const GOOGLE_MARK = (
+  <svg viewBox="0 0 24 24" width="20" height="20" className="login-google-icon" aria-hidden="true">
+    <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+    <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+    <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/>
+    <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+  </svg>
+);
 
 export const DEFAULT_LANDING_BACKDROP = 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1000&auto=format&fit=crop';
 
@@ -32,7 +41,10 @@ export function LoginScreen() {
 
   const isSuperadmin = useTripStore((s) => s.isSuperadmin);
   const setUserIdentity = useTripStore((s) => s.setUserIdentity);
-  const boardingPassEnabled = useTripStore((s) => s.isFeatureEnabled('boardingPassLogin'));
+  // Itinerary Strip is the product default login. Boarding Pass stays in the
+  // tree for reference but is never selected here — even if Ops has
+  // boardingPassLogin armed (that was shadowing mockup D locally).
+  const boardingPassEnabled = false;
   const signInSuperadmin = useAuthStore((s) => s.signInSuperadmin);
   const requestSuperadminPasswordReset = useAuthStore((s) => s.requestSuperadminPasswordReset);
 
@@ -195,9 +207,15 @@ export function LoginScreen() {
     return <Navigate to={redirectPath} replace />;
   }
 
+  // Light itinerary chrome stays on for traveler + Superadmin so staff login
+  // does not flip back to the old dark scenic glass card.
+  const wrapMode =
+    persona === 'traveler' && boardingPassEnabled
+      ? ' boarding-pass-mode'
+      : ' itinerary-strip-mode';
+
   return (
-    <div className={`login-screen-wrap${boardingPassEnabled ? ' boarding-pass-mode' : ''}`}>
-      {/* Scenic Background & Ambient decorative layers */}
+    <div className={`login-screen-wrap${wrapMode}`}>
       {persona === 'traveler' && boardingPassEnabled ? (
         <>
           <div className="login-landing-scenic-stack" aria-hidden="true">
@@ -210,18 +228,10 @@ export function LoginScreen() {
             ))}
           </div>
           <div className="login-landing-scenic-scrim" aria-hidden="true" />
+          <div className="login-ambient-mesh" aria-hidden="true" />
+          <div className="login-flight-grid" aria-hidden="true" />
         </>
-      ) : (
-        <div
-          className="login-landing-scenic-bg"
-          style={{
-            backgroundImage: `linear-gradient(180deg, rgba(7, 11, 18, 0.28) 0%, rgba(7, 11, 18, 0.78) 52%, #070B12 100%), url("${landingBackdrop}")`,
-          }}
-          aria-hidden="true"
-        />
-      )}
-      <div className="login-ambient-mesh" aria-hidden="true" />
-      <div className="login-flight-grid" aria-hidden="true" />
+      ) : null}
 
       <div className="login-landing-container fade-in">
         {persona === 'traveler' ? (
@@ -393,48 +403,94 @@ export function LoginScreen() {
             </main>
           </>
           ) : (
-          <>
-            {/* Top Hero Section (Public Visitor Experience) */}
-            <header className="login-landing-hero">
-              <div className="login-landing-badge">
-                <span>🌴</span> PARADISE EDITION · 2026
-              </div>
-              <h1 className="login-landing-title">{landingHeadline}</h1>
-              <p className="login-landing-subtitle">
-                {landingTagline}
-              </p>
+          <div className="is-shell">
+            {/* Shared full-height shell: hero → brand → mid → dock (traveler + admin) */}
+            <div className="is-route-hero" aria-hidden="true">
+              <svg className="is-route-svg" viewBox="0 0 360 180" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                  <linearGradient id="isSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#E8F6F4" />
+                    <stop offset="100%" stopColor="#D2EBE7" />
+                  </linearGradient>
+                </defs>
+                <rect width="360" height="180" fill="url(#isSky)" rx="20" />
+                <path d="M0 138 Q60 108 120 122 T240 110 T360 128 L360 180 L0 180 Z" fill="#B7D9D2" opacity="0.9" />
+                <path d="M0 148 Q90 128 180 140 T360 132 L360 180 L0 180 Z" fill="#9FCDC4" />
+                <path d="M28 138 C70 116 110 148 148 128 C186 110 220 138 262 118 C300 102 330 130 352 120" fill="none" stroke="#C4A882" strokeWidth="7" strokeLinecap="round" strokeDasharray="2 10" />
+                <circle cx="56" cy="132" r="8" fill="#0E6B5E" />
+                <circle cx="180" cy="124" r="8" fill="#0E6B5E" />
+                <circle cx="300" cy="116" r="8" fill="#0E6B5E" />
+                <text x="56" y="96" textAnchor="middle" fill="#0E6B5E" fontSize="12" fontWeight="700">Delhi</text>
+                <text x="180" y="88" textAnchor="middle" fill="#0E6B5E" fontSize="12" fontWeight="700">Manali</text>
+                <text x="300" y="80" textAnchor="middle" fill="#0E6B5E" fontSize="12" fontWeight="700">Shimla</text>
+              </svg>
+            </div>
+
+            <header className="is-brand">
+              <h1 className="is-title">
+                <span className="is-title-trip">Trip</span>{' '}
+                <span className="is-title-tracker">Tracker</span>
+              </h1>
+              <p className="is-tagline">Track trips. Split spends. Settle smart.</p>
+              <div className="is-title-rule" aria-hidden="true" />
             </header>
 
-            {/* Feature Highlights Capsule Strip */}
-            <div className="login-feature-pills" role="list" aria-label="Key app features">
-              <div className="login-feature-pill" role="listitem">
-                <span className="login-pill-icon" aria-hidden="true">⚡</span>
-                <span>100% Offline-First</span>
-              </div>
-              <div className="login-feature-pill" role="listitem">
-                <span className="login-pill-icon" aria-hidden="true">⚖️</span>
-                <span>Smart Splits</span>
-              </div>
-              <div className="login-feature-pill" role="listitem">
-                <span className="login-pill-icon" aria-hidden="true">🌐</span>
-                <span>Instant Sync</span>
+            <div className="is-mid">
+              <div className="is-feature-grid" role="list" aria-label="What Trip Tracker does">
+                <div className="is-feature-tile" role="listitem">
+                  <span className="is-feature-icon is-feature-icon-teal" aria-hidden="true">
+                    <IconMapPin size={18} />
+                  </span>
+                  <strong>Trip</strong>
+                  <span>Plan stops &amp; track the journey</span>
+                </div>
+                <div className="is-feature-tile" role="listitem">
+                  <span className="is-feature-icon is-feature-icon-tan" aria-hidden="true">
+                    <IconWallet size={18} />
+                  </span>
+                  <strong>Spend</strong>
+                  <span>Log &amp; split in real time</span>
+                </div>
+                <div className="is-feature-tile" role="listitem">
+                  <span className="is-feature-icon is-feature-icon-teal" aria-hidden="true">
+                    <IconMembers size={18} />
+                  </span>
+                  <strong>Settle</strong>
+                  <span>Close balances cleanly</span>
+                </div>
+                <div className="is-feature-tile" role="listitem">
+                  <span className="is-feature-icon is-feature-icon-tan" aria-hidden="true">
+                    <IconShare size={18} />
+                  </span>
+                  <strong>Invite</strong>
+                  <span>Share a 6-digit join code</span>
+                </div>
+                <div className="is-feature-tile" role="listitem">
+                  <span className="is-feature-icon is-feature-icon-teal" aria-hidden="true">
+                    <IconSparkles size={18} />
+                  </span>
+                  <strong>Offline</strong>
+                  <span>Add spends with no signal</span>
+                </div>
+                <div className="is-feature-tile" role="listitem">
+                  <span className="is-feature-icon is-feature-icon-tan" aria-hidden="true">
+                    <IconSync size={18} />
+                  </span>
+                  <strong>Sync</strong>
+                  <span>Everyone updates instantly</span>
+                </div>
               </div>
             </div>
 
-            {/* Bottom Compact Action Hub */}
-            <main className="landing-glass-card">
+            <main className="is-dock">
               {authError && (
-                <div role="alert" className="login-alert-banner danger">
+                <div role="alert" className="login-alert-banner danger is-alert">
                   <div className="login-alert-header">
                     <IconAlertCircle size={15} />
                     <span>{authError}</span>
                   </div>
                   <div className="login-alert-actions">
-                    <button
-                      type="button"
-                      onClick={clearAuthError}
-                      className="login-alert-dismiss-btn"
-                    >
+                    <button type="button" onClick={clearAuthError} className="login-alert-dismiss-btn">
                       Dismiss
                     </button>
                   </div>
@@ -442,13 +498,12 @@ export function LoginScreen() {
               )}
 
               {signInsPaused && (
-                <div role="alert" className="login-alert-banner warning">
+                <div role="alert" className="login-alert-banner warning is-alert">
                   <IconAlertCircle size={15} />
                   <span>New sign-ins are temporarily paused. Please check back shortly.</span>
                 </div>
               )}
 
-              {/* Primary Action: Google Sign In */}
               <button
                 type="button"
                 disabled={signInsPaused}
@@ -456,34 +511,22 @@ export function LoginScreen() {
                   triggerHaptic('medium');
                   signInWithGoogle(redirectPath);
                 }}
-                className="login-btn-google"
+                className="is-btn-google"
                 title="Sign in with Google Account"
+                data-testid="is-continue-google"
               >
-                <svg viewBox="0 0 24 24" width="20" height="20" className="login-google-icon" aria-hidden="true">
-                  <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-                  <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-                  <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/>
-                  <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
-                </svg>
+                {GOOGLE_MARK}
                 <span>Continue with Google</span>
               </button>
 
-              {/* Legal Agreement Pre-Consent Notice */}
-              <p className="login-legal-consent-notice">
+              <p className="is-legal">
                 By continuing, you agree to our{' '}
-                <Link to="/terms" className="login-legal-link">Terms of Service</Link>
-                {' '}and{' '}
-                <Link to="/privacy" className="login-legal-link">Privacy Policy</Link>.
+                <Link to="/terms" className="is-legal-link">Terms</Link>
+                {' '}&amp;{' '}
+                <Link to="/privacy" className="is-legal-link">Privacy Policy</Link>.
               </p>
 
-              {/* Subtle Divider */}
-              <div className="login-divider" aria-hidden="true">
-                <span>{landingInviteBlurb}</span>
-              </div>
-
-              {/* Inline Join with 6-digit Code */}
-              <form onSubmit={handleQuickJoinSubmit} className="login-inline-join-wrap">
-                {/* Honeypot field - visually hidden to trap bots */}
+              <form onSubmit={handleQuickJoinSubmit} className="is-join-row">
                 <div style={{ display: 'none' }} aria-hidden="true">
                   <label htmlFor="landing_join_hp">Leave empty</label>
                   <input
@@ -500,158 +543,217 @@ export function LoginScreen() {
                   type="text"
                   placeholder="Enter 6-digit trip code"
                   value={quickJoinCode}
-                  onChange={(e) => setQuickJoinCode(e.target.value)}
-                  className="login-inline-join-input"
+                  onChange={(e) => setQuickJoinCode(e.target.value.toUpperCase())}
+                  className="is-join-input"
                   aria-label="Enter 6-digit trip code"
+                  maxLength={10}
+                  autoComplete="off"
+                  spellCheck="false"
                 />
-                <button
-                  type="submit"
-                  disabled={!quickJoinCode.trim()}
-                  className="login-inline-join-btn"
-                >
+                <button type="submit" disabled={!quickJoinCode.trim()} className="is-join-btn">
                   Join
                 </button>
               </form>
 
-              {/* Footer: Centered Trust Seal & Superadmin Switch */}
-              <footer className="landing-glass-footer">
-                <div className="login-security-seal">
-                  <IconLock size={12} className="login-lock-icon" />
-                  <span>256-BIT ENCRYPTION · SECURE SYNC</span>
-                </div>
+              <footer className="is-footer">
+                <p className="is-footer-slogan">Plan better. Spend wiser. Travel more.</p>
                 <button
                   type="button"
                   onClick={() => {
                     triggerHaptic('light');
                     setPersona('admin');
                   }}
-                  className="landing-glass-footer-link"
+                  className="is-superadmin-btn"
+                  data-testid="is-superadmin"
                 >
-                  Superadmin
+                  <IconUser size={14} />
+                  <span>Superadmin</span>
+                  <IconChevronRight size={14} />
                 </button>
               </footer>
             </main>
-          </>
+          </div>
           )
         ) : (
-          /* Superadmin Mode */
-          <main className="landing-glass-card">
-            <div className="landing-admin-header">
-              <div className="u-row-8">
-                <div className="login-admin-banner-icon">
-                  <IconShield size={16} />
-                </div>
-                <div>
-                  <div className="login-admin-banner-title">Master Ops Cockpit</div>
-                  <div className="login-admin-banner-sub">Authorized personnel credentials required</div>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  triggerHaptic('light');
-                  setPersona('traveler');
-                }}
-                className="landing-glass-footer-link"
-                style={{ color: '#38BDF8', fontWeight: 600 }}
-              >
-                ← Back to Traveler
-              </button>
+          /* Superadmin — same shell as traveler (hero + brand + mid + dock) */
+          <div className="is-shell">
+            <div className="is-route-hero" aria-hidden="true">
+              <svg className="is-route-svg" viewBox="0 0 360 180" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                  <linearGradient id="isSkyAdmin" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#E8F6F4" />
+                    <stop offset="100%" stopColor="#D2EBE7" />
+                  </linearGradient>
+                </defs>
+                <rect width="360" height="180" fill="url(#isSkyAdmin)" rx="20" />
+                <path d="M0 138 Q60 108 120 122 T240 110 T360 128 L360 180 L0 180 Z" fill="#B7D9D2" opacity="0.9" />
+                <path d="M0 148 Q90 128 180 140 T360 132 L360 180 L0 180 Z" fill="#9FCDC4" />
+                <path d="M28 138 C70 116 110 148 148 128 C186 110 220 138 262 118 C300 102 330 130 352 120" fill="none" stroke="#C4A882" strokeWidth="7" strokeLinecap="round" strokeDasharray="2 10" />
+                <circle cx="56" cy="132" r="8" fill="#0E6B5E" />
+                <circle cx="180" cy="124" r="8" fill="#0E6B5E" />
+                <circle cx="300" cy="116" r="8" fill="#0E6B5E" />
+                <text x="56" y="96" textAnchor="middle" fill="#0E6B5E" fontSize="12" fontWeight="700">Delhi</text>
+                <text x="180" y="88" textAnchor="middle" fill="#0E6B5E" fontSize="12" fontWeight="700">Manali</text>
+                <text x="300" y="80" textAnchor="middle" fill="#0E6B5E" fontSize="12" fontWeight="700">Shimla</text>
+              </svg>
             </div>
 
-            {adminError && (
-              <div role="alert" className="login-alert-banner danger">
-                <IconAlertCircle size={14} />
-                <span>{adminError}</span>
-              </div>
-            )}
+            <header className="is-brand">
+              <h1 className="is-title">
+                <span className="is-title-trip">Ops</span>{' '}
+                <span className="is-title-tracker">Deck</span>
+              </h1>
+              <p className="is-tagline">Staff credentials required</p>
+              <div className="is-title-rule" aria-hidden="true" />
+            </header>
 
-            {adminSuccess && (
-              <div role="alert" className="login-alert-banner success">
-                <IconCheck size={14} />
-                <span>{adminSuccess}</span>
-              </div>
-            )}
-
-            {adminMode === 'login' ? (
-              <form onSubmit={handleAdminLoginSubmit} className="login-form-fields">
-                <div className="form-group">
-                  <label className="form-label" htmlFor="admin-email">Admin Email</label>
-                  <input
-                    id="admin-email"
-                    type="email"
-                    required
-                    autoComplete="email"
-                    className="input-field login-input-field"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="admin@triptracker.local"
-                  />
+            <div className="is-mid is-mid-admin">
+              <div className="is-feature-grid is-feature-grid-admin" role="list" aria-label="What Ops Deck does">
+                <div className="is-feature-tile" role="listitem">
+                  <span className="is-feature-icon is-feature-icon-teal" aria-hidden="true">
+                    <IconShield size={18} />
+                  </span>
+                  <strong>Secure</strong>
+                  <span>Encrypted staff access</span>
                 </div>
+                <div className="is-feature-tile" role="listitem">
+                  <span className="is-feature-icon is-feature-icon-tan" aria-hidden="true">
+                    <IconUser size={18} />
+                  </span>
+                  <strong>Roles</strong>
+                  <span>Ops only for Superadmins</span>
+                </div>
+                <div className="is-feature-tile" role="listitem">
+                  <span className="is-feature-icon is-feature-icon-teal" aria-hidden="true">
+                    <IconLock size={18} />
+                  </span>
+                  <strong>Audit</strong>
+                  <span>Actions leave a trail</span>
+                </div>
+                <div className="is-feature-tile" role="listitem">
+                  <span className="is-feature-icon is-feature-icon-tan" aria-hidden="true">
+                    <IconSparkles size={18} />
+                  </span>
+                  <strong>Flags</strong>
+                  <span>Flip features live</span>
+                </div>
+                <div className="is-feature-tile" role="listitem">
+                  <span className="is-feature-icon is-feature-icon-teal" aria-hidden="true">
+                    <IconSettings size={18} />
+                  </span>
+                  <strong>Packs</strong>
+                  <span>Ship Core / Trip / Pro</span>
+                </div>
+                <div className="is-feature-tile" role="listitem">
+                  <span className="is-feature-icon is-feature-icon-tan" aria-hidden="true">
+                    <IconAnalytics size={18} />
+                  </span>
+                  <strong>Triage</strong>
+                  <span>Fleet health &amp; bugs</span>
+                </div>
+              </div>
 
-                <div className="form-group">
-                  <div className="login-field-header-row">
-                    <label className="form-label" htmlFor="admin-password" style={{ margin: 0 }}>Password</label>
-                    <button
-                      type="button"
-                      className="login-forgot-link-btn"
-                      onClick={() => {
-                        triggerHaptic('light');
-                        setAdminError('');
-                        setAdminSuccess('');
-                        setAdminMode('forgot');
-                      }}
-                    >
-                      Forgot password?
-                    </button>
+              <div className="is-panel is-panel-compact">
+                {adminError && (
+                  <div role="alert" className="login-alert-banner danger is-alert">
+                    <IconAlertCircle size={14} />
+                    <span>{adminError}</span>
                   </div>
-                  <input
-                    id="admin-password"
-                    type="password"
-                    required
-                    autoComplete="current-password"
-                    className="input-field login-input-field font-mono"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••••••"
-                  />
-                </div>
-
-                {requiresAdminCaptcha && (
-                  <TurnstileWidget onVerify={setAdminCaptchaToken} onError={() => setAdminCaptchaToken(undefined)} />
                 )}
 
+                {adminSuccess && (
+                  <div role="alert" className="login-alert-banner success is-alert">
+                    <IconCheck size={14} />
+                    <span>{adminSuccess}</span>
+                  </div>
+                )}
+
+                {adminMode === 'login' ? (
+                  <form id="is-admin-login-form" onSubmit={handleAdminLoginSubmit} className="is-admin-form">
+                    <div className="is-admin-fields">
+                      <div className="is-admin-field">
+                        <label className="is-admin-label" htmlFor="admin-email">Admin email</label>
+                        <input
+                          id="admin-email"
+                          type="email"
+                          required
+                          autoComplete="email"
+                          className="is-admin-input"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          placeholder="admin@triptracker.local"
+                        />
+                      </div>
+                      <div className="is-admin-field">
+                        <div className="is-admin-label-row">
+                          <label className="is-admin-label" htmlFor="admin-password">Password</label>
+                          <button
+                            type="button"
+                            className="is-admin-forgot"
+                            onClick={() => {
+                              triggerHaptic('light');
+                              setAdminError('');
+                              setAdminSuccess('');
+                              setAdminMode('forgot');
+                            }}
+                          >
+                            Forgot?
+                          </button>
+                        </div>
+                        <input
+                          id="admin-password"
+                          type="password"
+                          required
+                          autoComplete="current-password"
+                          className="is-admin-input font-mono"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          placeholder="••••••••••••"
+                        />
+                      </div>
+                    </div>
+
+                    {requiresAdminCaptcha && (
+                      <TurnstileWidget onVerify={setAdminCaptchaToken} onError={() => setAdminCaptchaToken(undefined)} />
+                    )}
+                  </form>
+                ) : (
+                  <form id="is-admin-forgot-form" onSubmit={handleAdminForgotSubmit} className="is-admin-form">
+                    <div className="is-admin-field">
+                      <label className="is-admin-label" htmlFor="admin-reset-email">Admin email</label>
+                      <input
+                        id="admin-reset-email"
+                        type="email"
+                        required
+                        autoComplete="email"
+                        className="is-admin-input"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="admin@triptracker.local"
+                      />
+                    </div>
+                  </form>
+                )}
+              </div>
+            </div>
+
+            <main className="is-dock">
+              {adminMode === 'login' ? (
                 <button
                   type="submit"
-                  className="login-btn-admin-submit"
+                  form="is-admin-login-form"
+                  className="is-btn-google is-admin-submit"
                   disabled={isSubmittingAdmin || (requiresAdminCaptcha && !adminCaptchaToken)}
                   onClick={() => triggerHaptic('medium')}
                 >
                   <IconShield size={16} />
-                  <span>{isSubmittingAdmin ? 'Authenticating...' : '⚡ Unlock Cockpit & Admin Tools'}</span>
+                  <span>{isSubmittingAdmin ? 'Authenticating…' : 'Unlock Ops Deck'}</span>
                 </button>
-              </form>
-            ) : (
-              <form onSubmit={handleAdminForgotSubmit} className="login-form-fields">
-                <div className="form-group">
-                  <label className="form-label" htmlFor="admin-reset-email">Admin Email</label>
-                  <input
-                    id="admin-reset-email"
-                    type="email"
-                    required
-                    autoComplete="email"
-                    className="input-field login-input-field"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="admin@triptracker.local"
-                  />
-                </div>
-
-                <div className="login-form-actions-row">
+              ) : (
+                <div className="is-admin-actions-row">
                   <button
                     type="button"
-                    className="secondary-btn"
-                    style={{ flex: 1, padding: '11px' }}
+                    className="is-admin-secondary"
                     onClick={() => {
                       triggerHaptic('light');
                       setAdminError('');
@@ -663,24 +765,34 @@ export function LoginScreen() {
                   </button>
                   <button
                     type="submit"
-                    className="login-btn-admin-submit"
-                    style={{ flex: 1.5, marginTop: 0 }}
+                    form="is-admin-forgot-form"
+                    className="is-btn-google is-admin-submit"
                     disabled={isSubmittingAdmin}
                     onClick={() => triggerHaptic('medium')}
                   >
-                    {isSubmittingAdmin ? 'Sending...' : 'Send Reset Link'}
+                    {isSubmittingAdmin ? 'Sending…' : 'Send reset link'}
                   </button>
                 </div>
-              </form>
-            )}
+              )}
 
-            <footer className="landing-glass-footer" style={{ justifyContent: 'center' }}>
-              <div className="login-security-seal" style={{ margin: 0 }}>
-                <IconLock size={12} className="login-lock-icon" />
-                <span>256-BIT ENCRYPTED · RLS PROTECTED</span>
-              </div>
-            </footer>
-          </main>
+              <footer className="is-footer">
+                <p className="is-footer-slogan">
+                  <IconLock size={12} className="is-footer-lock" />
+                  256-bit encrypted · RLS protected
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic('light');
+                    setPersona('traveler');
+                  }}
+                  className="is-superadmin-btn"
+                >
+                  ← Traveler
+                </button>
+              </footer>
+            </main>
+          </div>
         )}
       </div>
     </div>
