@@ -9,10 +9,10 @@
 
 | Metric | Count | Status Notes |
 | :--- | :--- | :--- |
-| **Total Tracked** | **363** | All recorded bugs across sessions |
+| **Total Tracked** | **364** | All recorded bugs across sessions |
 | **🟢 Open** | **54** | 🚨 **52 CRITICAL**, 2 High |
 | **🟡 In Progress** | **0** | Active investigation or fix |
-| **✅ Resolved** | **283** | Verified & closed |
+| **✅ Resolved** | **284** | Verified & closed |
 | **⚪ Won't Fix** | **26** | Expected behavior / deferred |
 
 ---
@@ -5876,6 +5876,7 @@ When reporting problem the case summary and everything should.coem above the bot
 | **BUG-359** | Web deploy failed so OCI/Pages stuck; GitHub Pages Google login used dummy Supabase | `auth` | `high` | `human` | `cursor-agent` | Fixed TS blockers so OCI/Pages build again; inject VITE_SUPABASE_* into deploy-pages.yml. Commit eb2e1a94 (v3.114.2). |
 | **BUG-360** | CI/OCI/Pages tsc fail after FEAT-228 Horizon Budget Pace | `general` | `high` | `agent` | `agent` | Fixed in 982b3dc7 (v3.114.4): remove unused React import; full Expense fixture in horizonBudgetPace.test.ts. |
 | **BUG-363** | Superadmin Google session stayed in traveler app instead of Ops Deck | `auth` | `high` | `agent` | `agent` | Fixed in 6ea7d811 (v3.114.5): elevateIfSuperadmin() after getSession/onAuthStateChange/native OAuth via rpc is_superadmin(); Preview Traveler View unchanged. |
+| **BUG-364** | CI failed after itinerary login (unused blurb + dart format) | `general` | `high` | `agent` | `agent` | Fixed in 8be76f5b (v3.114.8): removed unused landingInviteBlurb; dart format on Flutter login + trip_activity_test. |
 
 ---
 

@@ -11269,5 +11269,31 @@
     "resolvedAt": "2026-11-30T13:50:46.067+00:00",
     "resolvedBy": "agent",
     "resolutionNote": "Fixed in 6ea7d811 (v3.114.5): elevateIfSuperadmin() after getSession/onAuthStateChange/native OAuth via rpc is_superadmin(); Preview Traveler View unchanged."
+  },
+  {
+    "id": "BUG-364",
+    "title": "CI failed after itinerary login (unused blurb + dart format)",
+    "description": "v3.114.7 broke CI/OCI/Pages (TS6133 unused landingInviteBlurb in LoginScreen.tsx) and Flutter CI (dart format on login_screen.dart + trip_activity_test.dart).",
+    "severity": "high",
+    "category": "general",
+    "status": "resolved",
+    "foundBy": "agent",
+    "environment": {
+      "platform": "both",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Push v3.114.7",
+      "GitHub Actions CI/Flutter CI fail"
+    ],
+    "expectedBehavior": "CI green",
+    "actualBehavior": "tsc + dart format gates fail",
+    "diagnostics": {},
+    "createdAt": "2026-11-30T16:50:18.962Z",
+    "updatedAt": "2026-11-30T16:50:19.691Z",
+    "resolvedBy": "agent",
+    "resolvedAt": "2026-11-30T16:50:19.690Z",
+    "resolutionNote": "Fixed in 8be76f5b (v3.114.8): removed unused landingInviteBlurb; dart format on Flutter login + trip_activity_test."
   }
 ]
