@@ -17,6 +17,8 @@ import { isMissingSupabaseEnv } from './services/supabaseClient'
 import { initNativeShell } from './utils/nativeShell'
 import { initLiveUpdates } from './utils/liveUpdate'
 import { handleRootBackPress } from './utils/doubleBackExit'
+import { PulseLoader } from './components/PulseLoader'
+import { AuthBusyOverlay } from './components/AuthBusyOverlay'
 
 const LoginScreen = lazy(() =>
   import('./components/LoginScreen').then((m) => ({ default: m.LoginScreen }))
@@ -45,10 +47,8 @@ const DeleteAccountPage = lazy(() =>
 
 function RouteLoadingFallback() {
   return (
-    <div className="app-container" style={{ justifyContent: 'center', alignItems: 'center' }}>
-      <div className="ledger-loader" role="status" aria-label="Loading">
-        <span className="ledger-loader-mark">TT</span>
-      </div>
+    <div className="app-container" style={{ justifyContent: 'center', alignItems: 'center', minHeight: '100dvh' }}>
+      <PulseLoader label="Loading…" />
     </div>
   )
 }
@@ -110,6 +110,7 @@ createRoot(document.getElementById('root')!).render(
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <UiThemeAttributes />
       <JoinDeepLinkListener />
+      <AuthBusyOverlay />
       <Routes>
         <Route
           path="/login"

@@ -9,6 +9,14 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.114.6',
+    date: '2026-11-30',
+    changes: [
+      'Spend: Expand/Collapse all is back under Horizon polish, quieter filter toolbar, and List/Timeline toggle restored.',
+      'Centered Uiverse pulse loader on login, logout, trips boot, Spend, Chat, Settings, Share, and other traveler loading screens.',
+    ],
+  },
+  {
     version: '3.114.5',
     date: '2026-11-30',
     changes: [

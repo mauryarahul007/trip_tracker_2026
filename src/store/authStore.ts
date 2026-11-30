@@ -69,6 +69,8 @@ interface AuthStore {
   session: Session | null;
   initialized: boolean;
   authError: string | null;
+  /** Full-screen pulse label during login / logout transitions. */
+  authBusyLabel: string | null;
 
   initialize: () => void;
   signInWithGoogle: (redirectPath?: string) => Promise<void>;
@@ -80,12 +82,14 @@ interface AuthStore {
   signOut: () => Promise<void>;
   deleteOwnAccount: () => Promise<{ success: boolean; message: string }>;
   clearAuthError: () => void;
+  setAuthBusyLabel: (label: string | null) => void;
 }
 
 export const useAuthStore = create<AuthStore>((set, get) => ({
   session: null,
   initialized: false,
   authError: null,
+  authBusyLabel: null,
 
   initialize: () => {
     if (get().initialized) return;
@@ -238,7 +242,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   },
 
   signInWithGoogle: async (redirectPath = '/') => {
-    set({ authError: null });
+    set({ authError: null, authBusyLabel: 'Signing in…' });
     try {
       const isNative = Capacitor.isNativePlatform();
       const redirectTo = buildOAuthRedirectUrl(isNative, window.location.origin, redirectPath);
@@ -256,15 +260,23 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       });
 
       if (error) {
-        set({ authError: `${error.message}. (Tip: If Google OAuth keys are not configured in your Supabase project, you can use "Continue as Guest" or "⚡ Super User Login" to test locally.)` });
+        set({
+          authBusyLabel: null,
+          authError: `${error.message}. (Tip: If Google OAuth keys are not configured in your Supabase project, you can use "Continue as Guest" or "⚡ Super User Login" to test locally.)`,
+        });
         return;
       }
 
       if (isNative && data?.url) {
         await Browser.open({ url: data.url });
+        set({ authBusyLabel: null });
       }
+      // Web: browser navigates away to Google; leave busy until unload.
     } catch (e: any) {
-      set({ authError: e?.message || 'Failed to connect to Google authentication provider.' });
+      set({
+        authBusyLabel: null,
+        authError: e?.message || 'Failed to connect to Google authentication provider.',
+      });
     }
   },
 
@@ -289,6 +301,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   },
 
   signInSuperadmin: async (email: string, password: string, captchaToken?: string) => {
+    set({ authBusyLabel: 'Signing in…', authError: null });
     // Without a real Supabase project there's nothing to authenticate
     // against — accept any credentials for the local-only mock session so
     // the portal stays demoable offline (same trust level as Guest/Demo).
@@ -307,7 +320,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
           created_at: new Date().toISOString(),
         },
       } as unknown as Session;
-      set({ session: mockSession, authError: null });
+      set({ session: mockSession, authError: null, authBusyLabel: null });
       useTripStore.getState().setIsSuperadmin(true);
       return true;
     }
@@ -323,19 +336,20 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       options: captchaToken ? { captchaToken } : undefined,
     });
     if (error || !data.session) {
-      set({ authError: error?.message || 'Invalid email or password.' });
+      set({ authBusyLabel: null, authError: error?.message || 'Invalid email or password.' });
       return false;
     }
 
     const { data: verified, error: rpcError } = await supabase.rpc('is_superadmin');
     if (rpcError || !verified) {
       await supabase.auth.signOut();
-      set({ session: null, authError: 'This account is not authorized as a superadmin.' });
+      set({ session: null, authBusyLabel: null, authError: 'This account is not authorized as a superadmin.' });
       return false;
     }
 
-    set({ session: data.session, authError: null });
+    set({ session: data.session, authError: null, authBusyLabel: null });
     useTripStore.getState().setIsSuperadmin(true);
+    useTripStore.getState().setIsTravelerPreview(false);
     return true;
   },
 
@@ -434,6 +448,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   },
 
   signOut: async () => {
+    set({ authBusyLabel: 'Signing out…' });
     lockSession();
     if (typeof localStorage !== 'undefined') {
       localStorage.removeItem('trip_tracker_demo_session');
@@ -449,8 +464,9 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       // Ignore network errors on signout
     }
     useTripStore.getState().setIsSuperadmin(false);
-    set({ session: null });
+    set({ session: null, authBusyLabel: null });
   },
 
   clearAuthError: () => set({ authError: null }),
+  setAuthBusyLabel: (label) => set({ authBusyLabel: label }),
 }));

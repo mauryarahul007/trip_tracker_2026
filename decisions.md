@@ -6188,3 +6188,12 @@ This document logs all meaningful technical decisions, library choices, design p
 * **Trade-offs Accepted:**
   - Session gate holds `initialized` until RPC settles (slightly longer cold start when Supabase env is present).
   - Medesk/Bionis Ops chrome not shipped; Liquid Velvet Ops Deck remains.
+
+## 321. Spend Expand/Timeline + centered pulse loader (v3.114.6)
+* **Context:** Horizon polish hid Expand/Collapse and the List/Timeline toggle; filters looked thin; loading used top-pinned skeletons; login/logout had no shared busy chrome.
+* **Decision:**
+  - Restore Expand/Collapse and compact List/Timeline under polish (`enableVisualTravelTimeline`); quieter Spend filter runway CSS.
+  - Shared `PulseLoader` (Uiverse Nawsome, MIT) centered via `tt-pl-host`; `authBusyLabel` + `AuthBusyOverlay` for Signing in/out; replace traveler skeletons and TT ledger-loader fallbacks.
+* **Trade-offs Accepted:**
+  - Ops Deck tab fallbacks use pulse too; dense ops-skeleton cards elsewhere unchanged.
+  - Google OAuth web leaves the busy overlay until redirect unload.

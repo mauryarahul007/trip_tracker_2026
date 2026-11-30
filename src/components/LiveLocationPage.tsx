@@ -5,6 +5,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { getSharedLocation, type SharedLocation } from '../services/locationShareApi';
 import { formatRelativeTime } from '../utils/relativeTime';
 import { IconMapPin } from './Icons';
+import { PulseLoader } from './PulseLoader';
 
 setWorkerUrl(`${import.meta.env.BASE_URL}maplibre/maplibre-gl-worker.js`);
 
@@ -96,12 +97,7 @@ export function LiveLocationPage() {
             </div>
           </>
         )}
-        {status === 'loading' && (
-          <div role="status" aria-label="Loading location" style={{ display: 'grid', gap: '6px', marginTop: '4px' }}>
-            <div className="skeleton" style={{ width: '60%', height: '18px' }} />
-            <div className="skeleton" style={{ width: '35%', height: '12px' }} />
-          </div>
-        )}
+        {status === 'loading' && <PulseLoader compact label="Loading location…" />}
         {status === 'ended' && <div className="share-live-meta">This share has ended or expired.</div>}
       </header>
 

@@ -21162,7 +21162,16 @@ button.spend-who-owes-row.is-clickable:focus-visible {
   overflow: hidden;
 }
 :root[data-web-visual-polish="on"] .horizon-spend-day-label {
-  padding: 10px 14px 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 10px 14px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -21171,8 +21180,88 @@ button.spend-who-owes-row.is-clickable:focus-visible {
   color: var(--text-muted);
   text-transform: uppercase;
 }
+:root[data-web-visual-polish="on"] .horizon-spend-day-label:hover {
+  background: color-mix(in srgb, var(--bg-surface-hover, #f1f5f9) 70%, transparent);
+}
+:root[data-web-visual-polish="on"] .horizon-spend-day-chevron {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+  color: var(--text-muted);
+}
+:root[data-web-visual-polish="on"] .horizon-spend-day-label-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-web-visual-polish="on"] .horizon-spend-day-count {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 650;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-app, #f5f6fa);
+  color: var(--text-secondary);
+  letter-spacing: 0;
+  text-transform: none;
+}
+:root[data-web-visual-polish="on"] .horizon-spend-day-card.is-collapsed .horizon-spend-day-label {
+  padding-bottom: 10px;
+}
 :root[data-web-visual-polish="on"] .horizon-spend-day-rows .horizon-spend-row + .horizon-spend-row {
   box-shadow: inset 52px 1px 0 0 transparent, inset 0 1px 0 0 var(--border-color);
+}
+.spend-view-toggle {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 12px;
+  padding: 3px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-surface);
+}
+.spend-view-toggle-btn {
+  flex: 1;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.spend-view-toggle-btn.is-active {
+  background: var(--text-primary);
+  color: var(--bg-surface);
+}
+.spend-view-toggle--compact {
+  margin-bottom: 8px;
+  padding: 3px;
+  border-radius: 12px;
+}
+.spend-view-toggle--compact .spend-view-toggle-btn {
+  padding: 7px 10px;
+  border-radius: 9px;
+  font-size: 12.5px;
+}
+:root[data-web-visual-polish="on"] .spend-view-toggle--compact .spend-view-toggle-btn.is-active {
+  background: var(--horizon-primary, var(--primary-accent));
+  color: #fff;
+}
+
+:root[data-web-visual-polish="on"] .horizon-spend-chrome {
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bg-surface) 88%, var(--bg-app, #f5f6fa));
+  box-shadow: 0 1px 2px color-mix(in srgb, #0f172a 4%, transparent);
 }
 :root[data-web-visual-polish="on"] .horizon-spend-chrome .horizon-spend-runway {
   display: flex;
@@ -21185,13 +21274,71 @@ button.spend-who-owes-row.is-clickable:focus-visible {
   display: flex;
   gap: 6px;
   overflow-x: auto;
-  padding: 2px 0;
+  padding: 0;
   scrollbar-width: none;
+}
+:root[data-web-visual-polish="on"] .horizon-spend-chrome .filter-chips-track::-webkit-scrollbar {
+  display: none;
+}
+:root[data-web-visual-polish="on"] .horizon-spend-chrome .filter-chip {
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--bg-surface) 70%, transparent);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: none;
+}
+:root[data-web-visual-polish="on"] .horizon-spend-chrome .filter-chip:hover {
+  background: var(--bg-surface-hover);
+  color: var(--text-primary);
+  border-color: color-mix(in srgb, var(--border-color) 80%, transparent);
+}
+:root[data-web-visual-polish="on"] .horizon-spend-chrome .filter-chip.active {
+  background: var(--horizon-primary, var(--primary-accent));
+  color: #fff;
+  border-color: transparent;
+  box-shadow: none;
 }
 :root[data-web-visual-polish="on"] .horizon-spend-runway-actions {
   display: flex;
   gap: 6px;
   flex-shrink: 0;
+}
+:root[data-web-visual-polish="on"] .horizon-spend-chrome .expense-filters-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--bg-surface) 70%, transparent);
+  color: var(--text-secondary);
+}
+:root[data-web-visual-polish="on"] .horizon-spend-chrome .expense-filters-btn.is-active,
+:root[data-web-visual-polish="on"] .horizon-spend-chrome .expense-filters-btn:hover {
+  background: var(--bg-surface);
+  color: var(--horizon-primary, var(--primary-accent));
+  border-color: color-mix(in srgb, var(--horizon-primary, var(--primary-accent)) 28%, var(--border-color));
+}
+:root[data-web-visual-polish="on"] .horizon-spend-search {
+  margin-top: 0;
+  padding: 0 4px 2px;
+}
+:root[data-web-visual-polish="on"] .horizon-spend-search .expense-search-input {
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  box-shadow: none;
+}
+:root[data-web-visual-polish="on"] .horizon-spend-search .expense-search-input:focus {
+  border-color: color-mix(in srgb, var(--horizon-primary, var(--primary-accent)) 45%, var(--border-color));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--horizon-primary, var(--primary-accent)) 12%, transparent);
+  outline: none;
 }
 :root[data-web-visual-polish="on"] .horizon-spend-empty {
   margin: 32px auto;

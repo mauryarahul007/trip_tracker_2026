@@ -13,6 +13,7 @@ import {
 import { IconShield, IconAlertCircle, IconCheck, IconLock } from './Icons';
 import { triggerHaptic } from '../utils/haptics';
 import { TurnstileWidget } from './TurnstileWidget';
+import { PulseLoader } from './PulseLoader';
 
 export const DEFAULT_LANDING_BACKDROP = 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1000&auto=format&fit=crop';
 
@@ -27,6 +28,7 @@ export function LoginScreen() {
   const signInWithGoogle = useAuthStore((s) => s.signInWithGoogle);
   const authError = useAuthStore((s) => s.authError);
   const clearAuthError = useAuthStore((s) => s.clearAuthError);
+  const setAuthBusyLabel = useAuthStore((s) => s.setAuthBusyLabel);
 
   const isSuperadmin = useTripStore((s) => s.isSuperadmin);
   const setUserIdentity = useTripStore((s) => s.setUserIdentity);
@@ -143,6 +145,7 @@ export function LoginScreen() {
     setAdminError('');
     setAdminSuccess('');
     setIsSubmittingAdmin(true);
+    setAuthBusyLabel('Signing in…');
     try {
       const ok = await signInSuperadmin(email, password, adminCaptchaToken);
       if (!ok) {
@@ -157,6 +160,7 @@ export function LoginScreen() {
       }, 500);
     } finally {
       setIsSubmittingAdmin(false);
+      setAuthBusyLabel(null);
     }
   };
 
@@ -179,7 +183,15 @@ export function LoginScreen() {
     }
   };
 
-  if (initialized && (session || isSuperadmin)) {
+  if (!initialized) {
+    return (
+      <div className="app-container" style={{ justifyContent: 'center', alignItems: 'center', minHeight: '100dvh' }}>
+        <PulseLoader label="Loading…" />
+      </div>
+    );
+  }
+
+  if (session || isSuperadmin) {
     return <Navigate to={redirectPath} replace />;
   }
 

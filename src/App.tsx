@@ -45,8 +45,7 @@ import { AnalyticsTab } from './components/AnalyticsTab';
 import { ExpenseList } from './components/ExpenseList';
 import { OfflineTravelBanner } from './components/OfflineTravelBanner';
 import { SummaryAttentionStrip } from './components/SummaryAttentionStrip';
-import { LuggageTagSkeleton } from './components/common/LuggageTagSkeleton';
-import { HorizonShapedSkeleton } from './components/common/HorizonShapedSkeleton';
+import { PulseLoader } from './components/PulseLoader';
 import { getReduceMotionPref } from './utils/reduceMotionPref';
 // Superadmin-only screens (Ops Deck + Bug Ledger) never load for a normal
 // traveler -- code-split so their combined ~2.4k lines don't inflate the
@@ -166,10 +165,8 @@ import {
 
 function AdminLoadingFallback() {
   return (
-    <div className="app-container" style={{ justifyContent: 'center', alignItems: 'center' }}>
-      <div className="ledger-loader" role="status" aria-label="Loading">
-        <span className="ledger-loader-mark">TT</span>
-      </div>
+    <div className="app-container" style={{ justifyContent: 'center', alignItems: 'center', minHeight: '100dvh' }}>
+      <PulseLoader label="Loading Ops Deck…" />
     </div>
   );
 }
@@ -2538,18 +2535,11 @@ export default function App() {
   useEscapeKey(showShortcutsModal, () => setShowShortcutsModal(false));
   useEscapeKey(showBioEnrollPrompt, () => setShowBioEnrollPrompt(false));
 
-  // Loading view
+  // Loading view — centered in the viewport (not pinned to the top).
   if (!initialized) {
     return (
-      <div className="app-container" style={{ justifyContent: 'flex-start', alignItems: 'center', padding: '48px 20px' }}>
-        <div style={{ width: '100%', maxWidth: '420px', textAlign: 'center' }}>
-          <h2 style={{ fontFamily: 'var(--font-family-title)', marginBottom: '24px' }}>Trip Tracker 2026</h2>
-          <div role="status" aria-label="Loading" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            {[0, 1, 2].map((i) => (
-              <div key={i} className="skeleton" style={{ height: '84px', borderRadius: '20px', opacity: 1 - i * 0.15 }} />
-            ))}
-          </div>
-        </div>
+      <div className="app-container" style={{ minHeight: '100dvh', padding: 0 }}>
+        <PulseLoader title="Trip Tracker 2026" label="Loading your trips…" />
       </div>
     );
   }
@@ -3084,7 +3074,7 @@ export default function App() {
                 <TabErrorBoundary label="Chat">
                   <div className={`fade-in ${activeTab === 'chat' ? 'chat-fade-fill' : ''}`}>
                     {activeTrip && (hasVisitedChat || tabSwipe.previewTab === 'chat') && (
-                      <Suspense fallback={<LuggageTagSkeleton count={2} />}>
+                      <Suspense fallback={<PulseLoader compact label="Loading chat…" />}>
                         <TripChatPanel
                           tripId={activeTrip.id}
                           members={visibleMembers}
@@ -3157,7 +3147,7 @@ export default function App() {
                 ) : activeTrip && nonSettlementExpenses.length === 0 && expensesLoadingTripId === activeTrip.id ? (
                   // Balances computed from a not-yet-loaded expense list read as
                   // a real "₹0.00 outstanding" for a moment on every trip open.
-                  <LuggageTagSkeleton count={2} />
+                  <PulseLoader compact label="Loading balances…" />
                 ) : (<>
                 {activeTrip && visibleMembers.length > 0 && (
                   <BalancesSettlements
@@ -3211,11 +3201,7 @@ export default function App() {
               <TabErrorBoundary label="Members">
               <div className="fade-in">
               {(hasVisitedMembers || tabSwipe.previewTab === 'members') && (
-              <Suspense fallback={
-                isFeatureEnabled('enableSkeletonLoaders') && isFeatureEnabled('enableShapedSkeletons')
-                  ? <HorizonShapedSkeleton shape="people" count={4} />
-                  : <LuggageTagSkeleton count={2} />
-              }>
+              <Suspense fallback={<PulseLoader compact label="Loading people…" />}>
               <MembersGroupsTab
                 showMembersRequiredNotice={showMembersRequiredNotice}
                 dismissMembersRequiredNotice={() => setShowMembersRequiredNotice(false)}
@@ -3327,7 +3313,7 @@ export default function App() {
               <TabErrorBoundary label="Notes & Checklist">
               <div className={`fade-in ${chatViewActive ? 'chat-fade-fill' : ''}`}>
                 {activeTrip && showNotesTab && (hasVisitedNotes || tabSwipe.previewTab === 'notes') && (
-                  <Suspense fallback={<LuggageTagSkeleton count={2} />}>
+                  <Suspense fallback={<PulseLoader compact label="Loading notes…" />}>
                   <ChecklistNotesTab
                     trip={activeTrip}
                     members={visibleMembers}
@@ -3535,7 +3521,7 @@ export default function App() {
             >
               <TabErrorBoundary label="Settings">
               {hasVisitedSettings && (
-              <Suspense fallback={<LuggageTagSkeleton count={2} />}>
+              <Suspense fallback={<PulseLoader compact label="Loading settings…" />}>
               <SettingsTab
                 categories={categories}
                 activeTripExpenses={activeTripExpenses}
@@ -3881,9 +3867,7 @@ export default function App() {
                 aria-label="Loading settings"
                 style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}
               >
-                <div className="ledger-loader" role="status" aria-label="Loading settings">
-                  <span className="ledger-loader-mark">TT</span>
-                </div>
+                <PulseLoader compact label="Loading settings…" />
               </div>
             </div>
           }

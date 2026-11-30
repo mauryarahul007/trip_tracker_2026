@@ -16,6 +16,7 @@ import {
 import { fetchBugs } from '../../services/bugApi';
 import { fetchFeatures, type FeatureRecord } from '../../services/featureApi';
 import { IconRefresh, IconSearch } from '../Icons';
+import { PulseLoader } from '../PulseLoader';
 import { ConfirmDialog, type ConfirmRequest } from '../ConfirmDialog';
 import { formatRelativeTime } from '../../utils/relativeTime';
 import { initialsFrom } from '../../utils/initials';
@@ -37,18 +38,7 @@ const SuperAdminBugTracker = lazy(() => import('../SuperAdminBugTracker').then((
 import './ops-deck.css';
 
 function AdminTabLoadingFallback() {
-  return (
-    <div aria-hidden="true">
-      <div className="ops-skeleton-row">
-        <div className="ops-skeleton-block" style={{ height: 76 }} />
-        <div className="ops-skeleton-block" style={{ height: 76 }} />
-        <div className="ops-skeleton-block" style={{ height: 76 }} />
-        <div className="ops-skeleton-block" style={{ height: 76 }} />
-      </div>
-      <div className="ops-skeleton-block" style={{ height: 160, marginBottom: 12 }} />
-      <div className="ops-skeleton-block" style={{ height: 160 }} />
-    </div>
-  );
+  return <PulseLoader compact label="Loading…" />;
 }
 
 interface Props {

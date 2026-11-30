@@ -58,6 +58,7 @@ import {
 } from '../services/offlineChatStore';
 import { newId } from '../utils/uuid';
 import { formatMoneyNumber } from '../utils/currency';
+import { PulseLoader } from './PulseLoader';
 
 const CHAT_PUSH_PREVIEW_LENGTH = 80;
 const EDIT_WINDOW_MS = 15 * 60 * 1000;
@@ -1228,16 +1229,7 @@ export function TripChatPanel({
         }}
       >
         {isLoading ? (
-          <div role="status" aria-label="Loading chat" style={{ display: 'flex', flexDirection: 'column', gap: '10px', padding: '8px 4px' }}>
-            {/* Bubble-shaped shimmer (.skeleton) so the list doesn't jump when messages land. */}
-            {[62, 44, 70].map((width, i) => (
-              <div
-                key={i}
-                className="skeleton"
-                style={{ width: `${width}%`, height: '38px', borderRadius: '16px', alignSelf: i % 2 ? 'flex-end' : 'flex-start' }}
-              />
-            ))}
-          </div>
+          <PulseLoader compact label="Loading chat…" />
         ) : messages.length === 0 ? (
           <div className="trip-chat-empty">
             <p className="trip-chat-empty-title">No messages yet</p>

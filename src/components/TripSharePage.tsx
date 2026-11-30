@@ -4,6 +4,7 @@ import { getTripShare, recordTripShareView, type TripShareSummary } from '../ser
 import { formatDateRange } from '../utils/dateRange';
 import { fetchPublicGrowthFlags } from '../services/growthApi';
 import { IconLock } from './Icons';
+import { PulseLoader } from './PulseLoader';
 
 // Public, unauthenticated page -- anyone with the link (no login) lands
 // here. Reads only through the SECURITY DEFINER get_trip_share RPC
@@ -60,11 +61,8 @@ export function TripSharePage() {
         <div className="share-pass-eyebrow">Trip Tracker · Trip summary</div>
 
         {status === 'loading' && (
-          <div className="share-pass-loading" role="status" aria-label="Loading trip summary">
-            <div className="skeleton" style={{ width: '40%', height: '12px' }} />
-            <div className="skeleton" style={{ width: '75%', height: '26px' }} />
-            <div className="skeleton" style={{ width: '55%', height: '12px' }} />
-            <div className="skeleton" style={{ width: '100%', height: '64px', marginTop: '10px' }} />
+          <div className="share-pass-loading">
+            <PulseLoader compact label="Loading trip summary…" />
           </div>
         )}
 

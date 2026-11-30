@@ -25,6 +25,7 @@ import { SpendWhoOwesSection } from './SpendWhoOwesSection';
 import { VisualTravelTimeline } from './VisualTravelTimeline';
 import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
 import { MoneyText } from './MoneyText';
+import { PulseLoader } from './PulseLoader';
 
 // Swipe-to-delete is a supplement to the explicit trash button — skip
 // wrapping the row in it at all when the viewer isn't allowed to delete.
@@ -224,8 +225,7 @@ export function ExpenseList({
   });
   /** Under polish, search is icon-toggle; start closed. */
   const [polishSearchOpen, setPolishSearchOpen] = useState(false);
-  // Polish hides the Ledger/Timeline toggle — stay on list so Spend never looks empty.
-  const effectiveLedgerMode = visualPolish ? 'list' : ledgerViewMode;
+  const effectiveLedgerMode = ledgerViewMode;
 
   const handleSetLedgerViewMode = (mode: 'list' | 'timeline') => {
     triggerHaptic('light');
@@ -364,8 +364,9 @@ export function ExpenseList({
   }, [dayGroups]);
 
   const isDayCollapsedByDefault = (groupIndex: number) => groupIndex >= DEFAULT_EXPANDED_DAYS;
+  // Horizon polish defaults days open; Expand/Collapse / header tap set overrides.
   const isDayCollapsed = (date: string, groupIndex: number) =>
-    collapseOverrides[date] ?? isDayCollapsedByDefault(groupIndex);
+    collapseOverrides[date] ?? (visualPolish ? false : isDayCollapsedByDefault(groupIndex));
   const toggleDay = (date: string, groupIndex: number) => {
     triggerHaptic('light');
     const currentlyCollapsed = isDayCollapsed(date, groupIndex);
@@ -741,18 +742,34 @@ export function ExpenseList({
     const groupTotal = activeDayExpenses.reduce((sum, e) => sum + e.amount, 0);
     const excludedDayExpenses = group.expenses.filter((e) => e.excludeFromTotals);
     const excludedDayTotal = excludedDayExpenses.reduce((sum, e) => sum + e.amount, 0);
-    const collapsed = visualPolish ? false : isDayCollapsed(collapseKey, groupIdx);
+    const collapsed = isDayCollapsed(collapseKey, groupIdx);
     // Burn indicator strictly measures real expense burn rate against daily averages (never debt settlements)
     const isHighBurn = (opts?.showBurn ?? false) && avgDailySpend > 0 && groupTotal > avgDailySpend * 1.5 && group.expenses.length > 1;
     const isSticky = !visualPolish && isFeatureEnabled('enableStickyDayHeaders', { tripId: trip?.id });
 
     if (visualPolish) {
       return (
-        <div key={collapseKey} className="horizon-spend-day-card" data-testid="horizon-spend-day">
-          <div className="horizon-spend-day-label">{groupLabel}</div>
-          <div className="horizon-spend-day-rows">
-            {group.expenses.map((exp, idx) => renderExpenseRow(exp, idx, group.expenses.length))}
-          </div>
+        <div key={collapseKey} className={`horizon-spend-day-card${collapsed ? ' is-collapsed' : ''}`} data-testid="horizon-spend-day">
+          <button
+            type="button"
+            className="horizon-spend-day-label"
+            onClick={() => toggleDay(collapseKey, groupIdx)}
+            aria-expanded={!collapsed}
+            aria-label={collapsed ? `Expand ${groupLabel}` : `Collapse ${groupLabel}`}
+          >
+            <IconChevronRight
+              size={12}
+              className="icon-sm horizon-spend-day-chevron"
+              style={{ transform: collapsed ? 'rotate(0deg)' : 'rotate(90deg)' }}
+            />
+            <span className="horizon-spend-day-label-text">{groupLabel}</span>
+            <span className="horizon-spend-day-count">{group.expenses.length}</span>
+          </button>
+          {!collapsed && (
+            <div className="horizon-spend-day-rows">
+              {group.expenses.map((exp, idx) => renderExpenseRow(exp, idx, group.expenses.length))}
+            </div>
+          )}
         </div>
       );
     }
@@ -933,62 +950,29 @@ export function ExpenseList({
         </button>
       )}
 
-      {/* View Switcher: Classic Ledger List vs Visual Travel Timeline (hidden under Horizon polish) */}
-      {!visualPolish && isTimelineFeatureEnabled && activeTripExpenseCount > 0 && (
+      {/* List / Timeline — compact under polish, full labels otherwise */}
+      {isTimelineFeatureEnabled && activeTripExpenseCount > 0 && (
         <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            background: 'var(--bg-surface)',
-            border: '1px solid var(--border-color)',
-            borderRadius: '10px',
-            padding: '3px',
-            marginBottom: '12px',
-          }}
+          className={`spend-view-toggle${visualPolish ? ' spend-view-toggle--compact' : ''}`}
+          role="group"
+          aria-label="Spend view"
+          data-testid="spend-view-toggle"
         >
           <button
             type="button"
-            style={{
-              flex: 1,
-              padding: '6px 12px',
-              borderRadius: '8px',
-              border: 'none',
-              fontSize: '12px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              background: ledgerViewMode === 'list' ? 'var(--text-primary)' : 'transparent',
-              color: ledgerViewMode === 'list' ? 'var(--bg-surface)' : 'var(--text-secondary)',
-              transition: 'all 0.15s ease',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '6px',
-            }}
+            className={`spend-view-toggle-btn${ledgerViewMode === 'list' ? ' is-active' : ''}`}
             onClick={() => handleSetLedgerViewMode('list')}
+            aria-pressed={ledgerViewMode === 'list'}
           >
-            <span>📑 Ledger List</span>
+            {visualPolish ? 'List' : 'Ledger List'}
           </button>
           <button
             type="button"
-            style={{
-              flex: 1,
-              padding: '6px 12px',
-              borderRadius: '8px',
-              border: 'none',
-              fontSize: '12px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              background: ledgerViewMode === 'timeline' ? 'var(--text-primary)' : 'transparent',
-              color: ledgerViewMode === 'timeline' ? 'var(--bg-surface)' : 'var(--text-secondary)',
-              transition: 'all 0.15s ease',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '6px',
-            }}
+            className={`spend-view-toggle-btn${ledgerViewMode === 'timeline' ? ' is-active' : ''}`}
             onClick={() => handleSetLedgerViewMode('timeline')}
+            aria-pressed={ledgerViewMode === 'timeline'}
           >
-            <span>🗺️ Travel Timeline</span>
+            {visualPolish ? 'Timeline' : 'Travel Timeline'}
           </button>
         </div>
       )}
@@ -1046,7 +1030,7 @@ export function ExpenseList({
             </div>
           </div>
           {(polishSearchOpen || localSearch) && (
-            <div className="input-icon-wrap expense-search-wrap" style={{ marginTop: 8 }}>
+            <div className="input-icon-wrap expense-search-wrap horizon-spend-search">
               <IconSearch size={16} className="icon-sm" />
               <input
                 type="text"
@@ -1425,11 +1409,7 @@ export function ExpenseList({
         <>
           {/* Clean Transaction Feed with Date Dividers or Quick Starters */}
           {filteredExpenses.length === 0 && isLoadingExpenses ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="skeleton" style={{ height: '68px', borderRadius: '14px', opacity: 1 - i * 0.15 }} />
-          ))}
-        </div>
+        <PulseLoader label="Loading expenses…" />
       ) : filteredExpenses.length === 0 ? (
         hasActiveFilters ? (
           <div className={visualPolish ? 'horizon-spend-empty-filter' : 'glass-card ledger-empty'} style={visualPolish ? undefined : { borderStyle: 'dashed' }}>
@@ -1537,7 +1517,7 @@ export function ExpenseList({
         )
       ) : (
         <>
-          {!visualPolish && (dayGroups.length > 0 || settlementGroups.length > 0) && (
+          {(dayGroups.length > 0 || settlementGroups.length > 0) && (
             <div className="spend-day-toolbar">
               <span className="u-hint">
                 {dayGroups.length > 0

@@ -25,6 +25,7 @@ import {
   IconQrCode,
   IconVibrate,
 } from './Icons';
+import { PulseLoader } from './PulseLoader';
 import { SettingsCell } from './common/SettingsCell';
 import { SettingsSection } from './common/SettingsSection';
 import { SettingsToggleRow } from './common/SettingsSwitch';
@@ -87,7 +88,7 @@ const EMPTY_SETTLEMENT = {
 const OVERLAY_MS = 280;
 
 const SETTINGS_LEAF_FALLBACK = (
-  <div className="skeleton" style={{ height: '200px', borderRadius: '14px' }} />
+  <PulseLoader compact label="Loading settings…" />
 );
 
 const DEFAULT_PARENT_MAP: Record<string, SubScreen> = {

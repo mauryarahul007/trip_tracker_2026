@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { fetchMyBugReports, type MyBugReport } from '../../services/bugApi';
 import { formatRelativeTime } from '../../utils/relativeTime';
 import { SettingsSubscreenFrame } from './SettingsNavHeader';
+import { PulseLoader } from '../PulseLoader';
 
 type Props = {
   parentTitle: string;
@@ -66,7 +67,7 @@ export function SettingsMyReportsScreen({ parentTitle, onBack }: Props) {
       subtitle="Status of problems you've filed. Superadmins see the full ledger in Ops Deck."
     >
       {loading ? (
-        <div className="skeleton" style={{ height: '120px', borderRadius: '14px' }} />
+        <PulseLoader compact label="Loading reports…" />
       ) : error ? (
         <p style={{ color: 'var(--color-danger)', fontSize: '14px' }}>{error}</p>
       ) : reports.length === 0 ? (

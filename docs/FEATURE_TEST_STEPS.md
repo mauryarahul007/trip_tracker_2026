@@ -21,6 +21,8 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
+| 2026-11-30 | unreleased | SPEND-TIMELINE-PULSE | [Spend Timeline toggle + app-wide pulse loader](#spend-timeline-pulse--spend-timeline-toggle--app-wide-pulse-loader) |
+| 2026-11-30 | unreleased | SPEND-EXPAND-FILTER | [Spend Expand/Collapse + filter polish + pulse loader](#spend-expand-filter--spend-expandcollapse--filter-polish--pulse-loader) |
 | 2026-11-30 | unreleased | HUB-DROP-ROUTE | [Hub drops Route card (web + Flutter)](#hub-drop-route--hub-drops-route-card-web--flutter) |
 | 2026-11-30 | unreleased | WEB-VISUAL-POLISH-2 | [Web Horizon polish wave 2 (12 items)](#web-visual-polish-2--web-horizon-polish-wave-2-12-items) |
 | 2026-11-30 | unreleased | BUDGET-EDIT-CUE | [Budget edit cue on Horizon pace](#budget-edit-cue--budget-edit-cue-on-horizon-pace) |
@@ -5757,11 +5759,11 @@ Webapp, Horizon ON, polish ON. Trip with several expenses across 2+ days and cat
 
 ### Steps
 1. **Dim decimals:** Spend row / Balances settle amounts show muted `.00` (JPY stays undimmed).
-2. **Spend days:** Day headers read `TODAY · …` / `WED …`; days always open; no Expand/Collapse; no chevron.
+2. **Spend days:** Day headers read `TODAY · …` / `WED …`; days default open with chevron; Expand/Collapse restored (see SPEND-EXPAND-FILTER).
 3. **Day cards:** Each day is one 18px rounded card with inset dividers between rows.
 4. **Chip runway:** Spend header shows `All · N` + top 3 categories; search is an icon that expands the field; Filters opens the drawer.
 5. **Quieter chrome:** No always-on stats strip / More filters toggle under polish.
-6. **Timeline toggle:** Ledger List / Travel Timeline segmented control is hidden; Spend stays on list.
+6. **Timeline toggle:** Compact List / Timeline control stays available when `enableVisualTravelTimeline` is on (see SPEND-TIMELINE-PULSE).
 7. **Empty Spend:** True empty uses Horizon empty tile (sky tile + strong title); filter-no-match is a quiet clear-filters state.
 8. **Hub bento:** Six tiles — Plans, People, Receipts, Insights, Invite, Tools (as available); photo hero + destination/route heading hidden (trip name stays in the top bar only); no mint Route card (web + Flutter).
 9. **Hub list card:** Live / Settings / Edit / Mute / Switch (etc.) sit in one 18px list card.
@@ -5797,3 +5799,61 @@ None new — applies whenever Horizon Hub is shown (`enableHorizonUi`; web polis
 
 ### Pass
 - Nothing from Hub content sits behind the trip header; Hub is tiles + list only.
+
+---
+
+## SPEND-EXPAND-FILTER — Spend Expand/Collapse + filter polish + pulse loader
+
+**Shipped:** unreleased. Web Spend: restore Expand/Collapse under Horizon polish, quieter filter runway, Uiverse pulse loader while expenses fetch.
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| Horizon Spend polish chrome | `enableHorizonUi` + `enableWebVisualPolish` | ON / ON |
+| Pulse loader on empty loading | (always on Spend loading path) | — |
+
+### Prep
+Local webapp. Open a trip with expenses → **Spend**.
+
+### Steps
+1. With polish ON, confirm **Expand all** / **Collapse all** above the day cards (`data-testid=spend-expand-collapse-all`).
+2. Tap **Collapse all** → day rows hide; day headers stay; tap a day header to expand one day; **Expand all** opens every day (+ who-owes if that flag is on).
+3. Filter runway sits in one rounded toolbar: `All · N` + category chips + search/filter icons (no loud blue search ring).
+4. Tap search icon → field opens inside the toolbar; typing filters the list.
+5. Force a cold expense load (new trip / hard refresh before cache fills): centered pulse-ring loader (`data-testid=spend-pulse-loader`) with “Loading expenses…” then the list.
+
+### Negative checks
+- `enableWebVisualPolish` OFF → legacy Spend filter chrome; Expand/Collapse still present on list mode.
+- Loader does not appear on trips home or Ops Deck.
+- Prefer-reduced-motion: rings stay visible but do not animate.
+
+### Pass
+- Expand/Collapse works under polish; filters look like one professional toolbar; loading uses the pulse loader then content.
+
+---
+
+## SPEND-TIMELINE-PULSE — Spend Timeline toggle + app-wide pulse loader
+
+**Shipped:** unreleased. Restores List/Timeline on Horizon Spend; Uiverse pulse loader on traveler loading screens.
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| Timeline toggle on Spend | `enableVisualTravelTimeline` | ON (Travel) |
+| Horizon compact List/Timeline labels | `enableHorizonUi` + `enableWebVisualPolish` | ON / ON |
+
+### Steps
+1. Spend with polish ON → compact **List | Timeline** above filters (`data-testid=spend-view-toggle`).
+2. Switch to **Timeline** → Visual Travel Timeline renders; **List** returns day cards.
+3. Cold load / auth splash / trips boot / Chat first open / Settings leaf / Share & Live location pages / My reports / sheet Suspense / Ops tab Suspense → pulse rings (`data-testid=pulse-loader`).
+4. **Login:** Continue with Google or Superadmin unlock → full-screen overlay “Signing in…” (`data-testid=pulse-loader-overlay`).
+5. **Logout:** Settings → Sign Out confirm → overlay “Signing out…” until session clears and login appears.
+6. Route Suspense (lazy login/join/etc.) uses PulseLoader, not TT ledger mark.
+
+### Negative checks
+- `enableVisualTravelTimeline` OFF → no List/Timeline toggle.
+- Prefer-reduced-motion: rings visible, no animation.
+- Overlay dismisses after failed login (error message visible).
+
+### Pass
+- Timeline reachable under polish; every traveler + auth transition uses shared PulseLoader.
