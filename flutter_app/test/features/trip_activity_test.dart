@@ -194,14 +194,7 @@ void main() {
       await settle(tester, rounds: 14);
       await tester.tap(key('hub-more')); // everything but the four daily tiles sits under More
       await settle(tester, rounds: 4);
-      for (final k in [
-        'hub-edit',
-        'hub-mute',
-        'hub-app-settings',
-        'hub-invite',
-        'hub-live',
-        'hub-settings',
-      ]) {
+      for (final k in ['hub-edit', 'hub-mute', 'hub-app-settings', 'hub-invite', 'hub-live', 'hub-settings']) {
         await tester.ensureVisible(key(k));
         expect(key(k), findsOneWidget, reason: k);
       }

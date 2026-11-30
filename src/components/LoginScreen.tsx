@@ -7,7 +7,6 @@ import { captureSignupAttribution } from '../utils/signupAttribution';
 import {
   asCopyString,
   DEFAULT_LANDING_HEADLINE,
-  DEFAULT_LANDING_INVITE_BLURB,
   DEFAULT_LANDING_TAGLINE,
 } from '../utils/landingCopy';
 import { IconShield, IconAlertCircle, IconCheck, IconLock, IconMapPin, IconWallet, IconMembers, IconChevronRight, IconUser, IconShare, IconSync, IconSparkles, IconSettings, IconAnalytics } from './Icons';
@@ -59,7 +58,6 @@ export function LoginScreen() {
   });
   const [landingHeadline, setLandingHeadline] = useState(DEFAULT_LANDING_HEADLINE);
   const [landingTagline, setLandingTagline] = useState(DEFAULT_LANDING_TAGLINE);
-  const [landingInviteBlurb, setLandingInviteBlurb] = useState(DEFAULT_LANDING_INVITE_BLURB);
   const [quickJoinCode, setQuickJoinCode] = useState('');
   const [honeypotVal, setHoneypotVal] = useState('');
 
@@ -105,9 +103,6 @@ export function LoginScreen() {
       .catch(() => {});
     fetchAppFlag('landing_tagline')
       .then((v) => setLandingTagline(asCopyString(v, DEFAULT_LANDING_TAGLINE)))
-      .catch(() => {});
-    fetchAppFlag('landing_invite_blurb')
-      .then((v) => setLandingInviteBlurb(asCopyString(v, DEFAULT_LANDING_INVITE_BLURB)))
       .catch(() => {});
   }, []);
 

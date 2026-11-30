@@ -6206,3 +6206,8 @@ This document logs all meaningful technical decisions, library choices, design p
   - Flutter: same traveler strip; Superadmin opens a matching Ops Deck shell (not an inline expand). No new feature flag — Core login surface.
 * **Trade-offs Accepted:**
   - Boarding Pass remains in the flag registry for other surfaces but is ignored on web login; Flutter still has a boarding path if the provider is forced on.
+
+## 323. Unblock CI after itinerary login (v3.114.8)
+* **Context:** v3.114.7 left unused `landingInviteBlurb` in web `LoginScreen.tsx` (`tsc` TS6133) and unformatted Flutter `login_screen.dart` / `trip_activity_test.dart`, failing CI, Flutter CI, OCI, and Pages.
+* **Decision:** Drop unused invite-blurb state/fetch; run `dart format` on the two files.
+* **Trade-offs Accepted:** Ops `landing_invite_blurb` flag is no longer read on the default itinerary login (boarding path still uses headline/tagline).

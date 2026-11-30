@@ -426,7 +426,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.calmInk, height: 1.2),
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.calmInk,
+                  height: 1.2,
+                ),
               ),
               const SizedBox(height: 4),
               Text(
@@ -465,9 +470,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       letterSpacing: -0.8,
                     ),
                     children: const [
-                      TextSpan(text: 'Trip', style: TextStyle(color: teal)),
+                      TextSpan(
+                        text: 'Trip',
+                        style: TextStyle(color: teal),
+                      ),
                       TextSpan(text: ' '),
-                      TextSpan(text: 'Tracker', style: TextStyle(color: tan)),
+                      TextSpan(
+                        text: 'Tracker',
+                        style: TextStyle(color: tan),
+                      ),
                     ],
                   ),
                 ),
@@ -485,65 +496,65 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     decoration: BoxDecoration(color: teal, borderRadius: BorderRadius.circular(99)),
                   ),
                 ),
-              const SizedBox(height: 16),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  featureTile(
-                    icon: Icons.place_outlined,
-                    iconBg: const Color(0xFFE4F3F0),
-                    iconFg: teal,
-                    title: 'Trip',
-                    body: 'Plan stops & track the journey',
-                  ),
-                  const SizedBox(width: 8),
-                  featureTile(
-                    icon: Icons.account_balance_wallet_outlined,
-                    iconBg: const Color(0xFFF4EBDD),
-                    iconFg: const Color(0xFFA67C4A),
-                    title: 'Spend',
-                    body: 'Log & split in real time',
-                  ),
-                  const SizedBox(width: 8),
-                  featureTile(
-                    icon: Icons.groups_outlined,
-                    iconBg: const Color(0xFFE4F3F0),
-                    iconFg: teal,
-                    title: 'Settle',
-                    body: 'Close balances cleanly',
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  featureTile(
-                    icon: Icons.ios_share_outlined,
-                    iconBg: const Color(0xFFF4EBDD),
-                    iconFg: const Color(0xFFA67C4A),
-                    title: 'Invite',
-                    body: 'Share a 6-digit join code',
-                  ),
-                  const SizedBox(width: 8),
-                  featureTile(
-                    icon: Icons.auto_awesome_outlined,
-                    iconBg: const Color(0xFFE4F3F0),
-                    iconFg: teal,
-                    title: 'Offline',
-                    body: 'Add spends with no signal',
-                  ),
-                  const SizedBox(width: 8),
-                  featureTile(
-                    icon: Icons.sync_outlined,
-                    iconBg: const Color(0xFFF4EBDD),
-                    iconFg: const Color(0xFFA67C4A),
-                    title: 'Sync',
-                    body: 'Everyone updates instantly',
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
+                const SizedBox(height: 16),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    featureTile(
+                      icon: Icons.place_outlined,
+                      iconBg: const Color(0xFFE4F3F0),
+                      iconFg: teal,
+                      title: 'Trip',
+                      body: 'Plan stops & track the journey',
+                    ),
+                    const SizedBox(width: 8),
+                    featureTile(
+                      icon: Icons.account_balance_wallet_outlined,
+                      iconBg: const Color(0xFFF4EBDD),
+                      iconFg: const Color(0xFFA67C4A),
+                      title: 'Spend',
+                      body: 'Log & split in real time',
+                    ),
+                    const SizedBox(width: 8),
+                    featureTile(
+                      icon: Icons.groups_outlined,
+                      iconBg: const Color(0xFFE4F3F0),
+                      iconFg: teal,
+                      title: 'Settle',
+                      body: 'Close balances cleanly',
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    featureTile(
+                      icon: Icons.ios_share_outlined,
+                      iconBg: const Color(0xFFF4EBDD),
+                      iconFg: const Color(0xFFA67C4A),
+                      title: 'Invite',
+                      body: 'Share a 6-digit join code',
+                    ),
+                    const SizedBox(width: 8),
+                    featureTile(
+                      icon: Icons.auto_awesome_outlined,
+                      iconBg: const Color(0xFFE4F3F0),
+                      iconFg: teal,
+                      title: 'Offline',
+                      body: 'Add spends with no signal',
+                    ),
+                    const SizedBox(width: 8),
+                    featureTile(
+                      icon: Icons.sync_outlined,
+                      iconBg: const Color(0xFFF4EBDD),
+                      iconFg: const Color(0xFFA67C4A),
+                      title: 'Sync',
+                      body: 'Everyone updates instantly',
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
                 if (paused)
                   _Banner(key: const Key('paused-banner'), text: l10n.authSignInsPaused, color: AppColors.calmWarn),
                 if (_error != null) _Banner(key: const Key('error-banner'), text: _error!, color: AppColors.calmOwe),
@@ -583,11 +594,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   children: [
                     TextButton(
                       onPressed: () => context.push('/terms'),
-                      child: Text(l10n.authTerms, style: const TextStyle(color: teal, fontSize: 12, fontWeight: FontWeight.w600)),
+                      child: Text(
+                        l10n.authTerms,
+                        style: const TextStyle(color: teal, fontSize: 12, fontWeight: FontWeight.w600),
+                      ),
                     ),
                     TextButton(
                       onPressed: () => context.push('/privacy'),
-                      child: Text(l10n.authPrivacy, style: const TextStyle(color: teal, fontSize: 12, fontWeight: FontWeight.w600)),
+                      child: Text(
+                        l10n.authPrivacy,
+                        style: const TextStyle(color: teal, fontSize: 12, fontWeight: FontWeight.w600),
+                      ),
                     ),
                   ],
                 ),
@@ -612,9 +629,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     onPressed: _busy
                         ? null
                         : () => setState(() {
-                              _showAdmin = true;
-                              _error = null;
-                            }),
+                            _showAdmin = true;
+                            _error = null;
+                          }),
                     icon: const Icon(Icons.person_outline_rounded, size: 16, color: mute),
                     label: const Text(
                       'Superadmin',
@@ -667,7 +684,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.calmInk, height: 1.2),
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.calmInk,
+                  height: 1.2,
+                ),
               ),
               const SizedBox(height: 4),
               Text(
@@ -706,9 +728,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       letterSpacing: -0.8,
                     ),
                     children: const [
-                      TextSpan(text: 'Ops', style: TextStyle(color: teal)),
+                      TextSpan(
+                        text: 'Ops',
+                        style: TextStyle(color: teal),
+                      ),
                       TextSpan(text: ' '),
-                      TextSpan(text: 'Deck', style: TextStyle(color: tan)),
+                      TextSpan(
+                        text: 'Deck',
+                        style: TextStyle(color: tan),
+                      ),
                     ],
                   ),
                 ),
@@ -859,10 +887,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     onPressed: _busy
                         ? null
                         : () => setState(() {
-                              _showAdmin = false;
-                              _error = null;
-                              _detail = null;
-                            }),
+                            _showAdmin = false;
+                            _error = null;
+                            _detail = null;
+                          }),
                     child: const Text(
                       '← Traveler',
                       style: TextStyle(color: mute, fontSize: 13, fontWeight: FontWeight.w600),
