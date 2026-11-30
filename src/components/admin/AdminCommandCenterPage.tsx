@@ -667,7 +667,7 @@ export function AdminCommandCenterPage({
               <span>🚀</span> Fleet Financial Velocity
             </div>
             <div className="ops-velocity-val">
-              {currencySymbol}{Math.round(waveform.totalVolume).toLocaleString('en-IN')}
+              {currencySymbol} {Math.round(waveform.totalVolume).toLocaleString('en-IN')}
             </div>
             <div className="ops-velocity-sub">{waveform.subtitle}</div>
           </div>
@@ -760,7 +760,7 @@ export function AdminCommandCenterPage({
                 {hoveredNode.label} &bull; {hoveredNode.sublabel}
               </div>
               <div className="ops-wave-tooltip-val">
-                {currencySymbol}{Math.round(hoveredNode.value).toLocaleString('en-IN')}
+                {currencySymbol} {Math.round(hoveredNode.value).toLocaleString('en-IN')}
                 {hoveredNode.txCount > 0 && (
                   <span className="ops-wave-tooltip-count">({hoveredNode.txCount} tx)</span>
                 )}
@@ -807,7 +807,7 @@ export function AdminCommandCenterPage({
             <span>🧾</span> Avg Ticket / Size
           </div>
           <div className="ops-bento-stat-val">
-            {currencySymbol}{Math.round(spendMetrics.avgTicket).toLocaleString('en-IN')}
+            {currencySymbol} {Math.round(spendMetrics.avgTicket).toLocaleString('en-IN')}
           </div>
           <div className="ops-bento-stat-sub">Per clean transaction</div>
         </div>
@@ -817,7 +817,7 @@ export function AdminCommandCenterPage({
             <span>⚖️</span> Settlement Overhang
           </div>
           <div className="ops-bento-stat-val">
-            {currencySymbol}{Math.round(settlementHealth.outstandingVolume).toLocaleString('en-IN')}
+            {currencySymbol} {Math.round(settlementHealth.outstandingVolume).toLocaleString('en-IN')}
           </div>
           <div className="ops-bento-stat-sub">
             {settlementHealth.settledPct.toFixed(0)}% Trips Settled
@@ -909,7 +909,7 @@ export function AdminCommandCenterPage({
 
               <div className="ops-donut-center">
                 <div className="ops-donut-center-val">
-                  {currencySymbol}{Math.round(spendMetrics.totalNormalizedSpend / 1000).toLocaleString('en-IN')}k
+                  {currencySymbol} {Math.round(spendMetrics.totalNormalizedSpend / 1000).toLocaleString('en-IN')}k
                 </div>
                 <div className="ops-donut-center-lbl">Total</div>
               </div>
@@ -1053,7 +1053,7 @@ export function AdminCommandCenterPage({
                 <span className="ops-spend-kpi-badge">{primaryCurrency}</span>
               </div>
               <div className="ops-spend-kpi-val" style={{ fontSize: '24px', color: '#FFFFFF' }}>
-                {currencySymbol}{Math.round(spendMetrics.sevenDaySpend).toLocaleString('en-IN')}
+                {currencySymbol} {Math.round(spendMetrics.sevenDaySpend).toLocaleString('en-IN')}
               </div>
               <div className="ops-spend-kpi-note">
                 {spendMetrics.sevenDayTxCount} transactions logged this week
@@ -1068,7 +1068,7 @@ export function AdminCommandCenterPage({
                   <div
                     key={i}
                     className={`ops-bento-spark-col ${isHighlight ? 'highlighted' : ''}`}
-                    title={`${currencySymbol}${Math.round(item.spend).toLocaleString('en-IN')} · ${item.count} expense(s) (${item.label})`}
+                    title={`${currencySymbol} ${Math.round(item.spend).toLocaleString('en-IN')} · ${item.count} expense(s) (${item.label})`}
                     style={{ position: 'relative' }}
                   >
                     <div className="ops-bento-spark-bar" style={{ height: `${item.height}%` }} />

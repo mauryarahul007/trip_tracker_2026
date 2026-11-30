@@ -7,7 +7,7 @@ import { CategoryIcon } from './CategoryIcon';
 import { saveDraft, loadDraft } from '../utils/expenseDraft';
 import { initial } from '../utils/initials';
 import { avatarColorForName } from '../utils/avatarColor';
-import { getCurrencySymbol, formatMoneyNumber } from '../utils/currency';
+import { getCurrencySymbol, formatAmount, formatMoneyNumber } from '../utils/currency';
 import { compressImageToDataUrl, compressDataUrlToDataUrl } from '../utils/image';
 import { autoSuggestCategory } from '../utils/categoryHelper';
 import { parseQuickExpense, resolveDefaultExpensePayerId, pickBestQuickExpenseParse } from '../utils/expenseQuickParser';
@@ -1358,7 +1358,7 @@ export function ExpenseForm({
         : null;
     const saveLabel =
       equalShare != null && splitSelectedIds.length > 1
-        ? `Save · ${sym}${formatMoneyNumber(equalShare, selectedCurrency)} each`
+        ? `Save · ${formatAmount(equalShare, sym)} each`
         : 'Save';
     const catName = categories.find((c) => c.id === category)?.name || 'Category';
     const payerMember = visibleMembers.find((m) => m.id === payer);
@@ -1381,7 +1381,7 @@ export function ExpenseForm({
               ? `% · ${splitSelectedIds.length}`
               : 'Split';
     const subLine = currencyConversion
-      ? `≈ ${getCurrencySymbol(baseCurrency)}${formatMoneyNumber(currencyConversion.convertedAmount, baseCurrency)} · ${baseCurrency}`
+      ? `≈ ${formatAmount(currencyConversion.convertedAmount, getCurrencySymbol(baseCurrency))} · ${baseCurrency}`
       : null;
 
     const handleHorizonKey = (k: string) => {
@@ -1415,11 +1415,11 @@ export function ExpenseForm({
       const gapText =
         splitMode === 'percentage'
           ? `${gap.toFixed(gap % 1 === 0 ? 0 : 1)}%`
-          : `${sym}${formatMoneyNumber(gap, selectedCurrency)}`;
+          : `${formatAmount(gap, sym)}`;
       splitWarning = target >= splitConfigSum ? `${gapText} left to assign` : `${gapText} over assigned`;
     }
     const amountShown =
-      numericAmount > 0 ? `${sym}${formatMoneyNumber(numericAmount, selectedCurrency)}` : '';
+      numericAmount > 0 ? `${formatAmount(numericAmount, sym)}` : '';
     const splitTitle = amountShown ? `Split ${amountShown}` : 'Split between';
     const needsSplitInput = splitMode === 'custom' || splitMode === 'exact' || splitMode === 'percentage';
 
@@ -1457,7 +1457,7 @@ export function ExpenseForm({
                 id: m.id,
                 name: m.id === currentMemberId ? 'You' : m.name,
                 selected: !!selectedSplitMembers[m.id],
-                shareLabel: equalShare != null ? `${sym}${formatMoneyNumber(equalShare, selectedCurrency)}` : null,
+                shareLabel: equalShare != null ? `${formatAmount(equalShare, sym)}` : null,
                 configValue: splitConfig[m.id] || '',
               }))}
               onToggle={(id) => {
@@ -2055,7 +2055,7 @@ export function ExpenseForm({
             fontSize: '12px'
           }}>
             <span style={{ color: 'var(--text-primary)' }}>
-              ⚡ <strong>Receipt OCR:</strong> Found {ocrSuggestion.amount ? `${currencySymbol}${ocrSuggestion.amount}` : ''} {ocrSuggestion.merchant ? `at ${ocrSuggestion.merchant}` : ''}
+              ⚡ <strong>Receipt OCR:</strong> Found {ocrSuggestion.amount ? `${currencySymbol} ${ocrSuggestion.amount}` : ''} {ocrSuggestion.merchant ? `at ${ocrSuggestion.merchant}` : ''}
             </span>
             <button
               type="button"
@@ -2134,7 +2134,7 @@ export function ExpenseForm({
                 gap: '6px'
               }}>
                 <div>Title: <strong>{duplicateExpense.title}</strong></div>
-                <div>Amount: <strong>{currencySymbol}{formatMoneyNumber(duplicateExpense.amount, currencySymbol)}</strong></div>
+                <div>Amount: <strong>{formatAmount(duplicateExpense.amount, currencySymbol)}</strong></div>
                 <div>Date: <strong>{duplicateExpense.date}</strong></div>
                 <div>Paid By: <strong>{visibleMembers.find(m => m.id === duplicateExpense.paidBy)?.name || 'Unknown'}</strong></div>
                 <div style={{ gridColumn: 'span 2' }}>
@@ -2792,7 +2792,7 @@ export function ExpenseForm({
                       </button>
                       {item.assignedMemberIds.length > 1 && item.amount > 0 && (
                         <span style={{ fontSize: '11px', color: 'var(--primary-accent)', fontWeight: 600, marginLeft: 'auto' }}>
-                          {currencySymbol}{(item.amount / item.assignedMemberIds.length).toFixed(2)} ea
+                          {currencySymbol} {(item.amount / item.assignedMemberIds.length).toFixed(2)} ea
                         </span>
                       )}
                       <div style={{ width: '100%', display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '2px' }}>
@@ -2895,7 +2895,7 @@ export function ExpenseForm({
               <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px dashed var(--border-color)' }}>
                 <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px', display: 'flex', justifyContent: 'space-between' }}>
                   <span>Member Shares (incl. pro-rata tax & tip):</span>
-                  <span style={{ color: 'var(--primary-accent)' }}>{currencySymbol}{formatMoneyNumber(itemizedBreakdownResult.calculatedTotal, currencySymbol)}</span>
+                  <span style={{ color: 'var(--primary-accent)' }}>{formatAmount(itemizedBreakdownResult.calculatedTotal, currencySymbol)}</span>
                 </div>
 
                 {/* Segmented Proportion Bar */}
@@ -2913,7 +2913,7 @@ export function ExpenseForm({
                           width: `${Math.max(0, Math.min(100, pct))}%`,
                           backgroundColor: avatarColorForName(member?.name || id),
                         }}
-                        title={`${member?.name || id}: ${currencySymbol}${memberOwed.toFixed(2)} (${pct.toFixed(1)}%)`}
+                        title={`${member?.name || id}: ${currencySymbol} ${memberOwed.toFixed(2)} (${pct.toFixed(1)}%)`}
                       />
                     );
                   })}
@@ -2942,7 +2942,7 @@ export function ExpenseForm({
                           {member?.name || 'Member'}
                         </span>
                         <span style={{ fontSize: '11.5px', fontWeight: 700, color: memberOwed > 0 ? 'var(--primary-accent)' : 'var(--text-muted)' }}>
-                          {currencySymbol}{formatMoneyNumber(memberOwed, currencySymbol)}
+                          {formatAmount(memberOwed, currencySymbol)}
                         </span>
                       </div>
                     );
@@ -2966,7 +2966,7 @@ export function ExpenseForm({
                 {splitMode === 'percentage'
                   ? `${splitConfigSum.toFixed(1)}% / 100%`
                   : splitMode === 'exact'
-                    ? `${currencySymbol}${splitConfigSum.toFixed(2)} / ${currencySymbol}${(parseFloat(amount) || 0).toFixed(2)}`
+                    ? `${currencySymbol} ${splitConfigSum.toFixed(2)} / ${currencySymbol} ${(parseFloat(amount) || 0).toFixed(2)}`
                     : `Total shares: ${splitConfigSum.toFixed(2)}`}
               </span>
               {splitConfigMatches && (splitMode === 'exact' || splitMode === 'percentage') && (
@@ -3088,7 +3088,7 @@ export function ExpenseForm({
                 )}
                 {isChecked && (splitMode === 'custom' || splitMode === 'percentage') && splitConfig[m.id] && (
                   <span className="member-config-equiv">
-                    = {currencySymbol}{formatMoneyNumber(
+                    = {formatAmount(
                       splitMode === 'percentage'
                         ? ((parseFloat(splitConfig[m.id]) || 0) / 100) * (parseFloat(amount) || 0)
                         : splitConfigSum > 0
@@ -3100,7 +3100,7 @@ export function ExpenseForm({
                 )}
                 {isChecked && splitMode === 'equal' && splitSelectedIds.length > 0 && (
                   <span className="member-config-equiv">
-                    = {currencySymbol}{((parseFloat(amount) || 0) / splitSelectedIds.length).toFixed(2)}
+                    = {formatAmount((parseFloat(amount) || 0) / splitSelectedIds.length, currencySymbol)}
                   </span>
                 )}
               </div>

@@ -2,7 +2,7 @@ import { useRef, useState, useEffect } from 'react';
 import type { Category, Expense, Member, Trip } from '../types';
 import { getReceiptSignedUrl } from '../services/tripApi';
 import { IconEdit, IconTrash, IconCopy, IconAlertCircle, IconClose, IconRefresh, IconCheck } from './Icons';
-import { getCurrencySymbol, formatMoneyNumber } from '../utils/currency';
+import { getCurrencySymbol, formatAmount, formatMoneyNumber } from '../utils/currency';
 import { convertCurrency } from '../utils/currencyConverter';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { isRefund } from '../utils/refunds';
@@ -324,17 +324,17 @@ export function ExpenseReviewModal({ expense, members, categories, trip, canMana
                   <>
                     <span className="expense-review-hero-label">Your share</span>
                     <span className="expense-review-hero-amount money amount-mono">
-                      {currencySymbol}{formatMoneyNumber(myShare as number, currencySymbol)}
+                      {formatAmount(myShare as number, currencySymbol)}
                     </span>
                     <span className="expense-review-hero-sub">
-                      of {currencySymbol}{formatMoneyNumber(expense.amount, currencySymbol)} total
+                      of {formatAmount(expense.amount, currencySymbol)} total
                     </span>
                   </>
                 ) : (
                   <>
                     <span className="expense-review-hero-label">Total</span>
                     <span className="expense-review-hero-amount money amount-mono">
-                      {currencySymbol}{formatMoneyNumber(expense.amount, currencySymbol)}
+                      {formatAmount(expense.amount, currencySymbol)}
                     </span>
                   </>
                 )}
@@ -498,9 +498,9 @@ export function ExpenseReviewModal({ expense, members, categories, trip, canMana
                 ))}
                 {(Boolean(expense.itemizedConfig.tax) || Boolean(expense.itemizedConfig.tip) || Boolean(expense.itemizedConfig.discount)) && (
                   <div style={{ paddingTop: '6px', borderTop: '1px dashed var(--border-color)', display: 'flex', gap: '8px', flexWrap: 'wrap', fontSize: '11px', color: 'var(--text-muted)' }}>
-                    {Boolean(expense.itemizedConfig.tax) && <span>Tax: {currencySymbol}{formatMoneyNumber(expense.itemizedConfig.tax ?? 0, currencySymbol)}</span>}
-                    {Boolean(expense.itemizedConfig.tip) && <span>Tip: {currencySymbol}{formatMoneyNumber(expense.itemizedConfig.tip ?? 0, currencySymbol)}</span>}
-                    {Boolean(expense.itemizedConfig.discount) && <span>Discount: -{currencySymbol}{formatMoneyNumber(expense.itemizedConfig.discount ?? 0, currencySymbol)}</span>}
+                    {Boolean(expense.itemizedConfig.tax) && <span>Tax: {formatAmount(expense.itemizedConfig.tax ?? 0, currencySymbol)}</span>}
+                    {Boolean(expense.itemizedConfig.tip) && <span>Tip: {formatAmount(expense.itemizedConfig.tip ?? 0, currencySymbol)}</span>}
+                    {Boolean(expense.itemizedConfig.discount) && <span>Discount: -{formatAmount(expense.itemizedConfig.discount ?? 0, currencySymbol)}</span>}
                   </div>
                 )}
               </div>

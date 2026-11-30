@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { Expense, Trip } from '../types';
 import { calculateBudgetPacing } from '../utils/budgetPacing';
+import { getCurrencySymbol } from '../utils/currency';
 import { useTripStore } from '../store/tripStore';
 import { triggerHaptic } from '../utils/haptics';
 import { IconWallet, IconEdit, IconPlus, IconClose, IconCheck, IconAlertCircle } from './Icons';
@@ -19,7 +20,8 @@ export const BudgetPacingCard: React.FC<BudgetPacingCardProps> = ({
   compact = false,
 }) => {
   const setTripBudget = useTripStore((state) => state.setTripBudget);
-  const currencySymbol = trip.baseCurrency || '₹';
+  const currencySymbol = getCurrencySymbol(trip.baseCurrency || 'INR');
+  const money = (n: number) => `${currencySymbol} ${Math.round(n).toLocaleString()}`;
 
   const pacing = calculateBudgetPacing(trip, expenses, { currencySymbol });
 
@@ -220,15 +222,13 @@ export const BudgetPacingCard: React.FC<BudgetPacingCardProps> = ({
               <div>
                 <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>Today's spend: </span>
                 <strong style={{ fontSize: '15px', color: 'var(--text-primary)', fontWeight: 700 }}>
-                  {currencySymbol}
-                  {Math.round(pacing.todaySpent).toLocaleString()}
+                  {money(pacing.todaySpent)}
                 </strong>
               </div>
               <div>
                 <span style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>Daily target: </span>
                 <strong style={{ fontSize: '13px', color: 'var(--primary-accent)', fontWeight: 600 }}>
-                  {currencySymbol}
-                  {Math.round(pacing.adjustedDailyAllowance).toLocaleString()}
+                  {money(pacing.adjustedDailyAllowance)}
                 </strong>
               </div>
             </div>
@@ -273,7 +273,7 @@ export const BudgetPacingCard: React.FC<BudgetPacingCardProps> = ({
                 Total Spent
               </div>
               <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)', marginTop: '2px' }}>
-                {currencySymbol}{Math.round(pacing.totalSpent).toLocaleString()}
+                {money(pacing.totalSpent)}
               </div>
               <div style={{ fontSize: '10px', color: 'var(--text-secondary)' }}>
                 {pacing.budgetUsedPercent}% used
@@ -285,10 +285,10 @@ export const BudgetPacingCard: React.FC<BudgetPacingCardProps> = ({
                 Remaining
               </div>
               <div style={{ fontSize: '13px', fontWeight: 700, color: statusColor, marginTop: '2px' }}>
-                {currencySymbol}{Math.round(pacing.remainingBudget).toLocaleString()}
+                {money(pacing.remainingBudget)}
               </div>
               <div style={{ fontSize: '10px', color: 'var(--text-secondary)' }}>
-                of {currencySymbol}{Math.round(pacing.totalBudget).toLocaleString()}
+                of {money(pacing.totalBudget)}
               </div>
             </div>
 
@@ -297,7 +297,7 @@ export const BudgetPacingCard: React.FC<BudgetPacingCardProps> = ({
                 Burn Rate
               </div>
               <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)', marginTop: '2px' }}>
-                {pacing.isOngoing && pacing.todayBurnRatio > 0 ? `${pacing.todayBurnRatio.toFixed(1)}x` : `${currencySymbol}${Math.round(pacing.plannedDailyBudget)}/d`}
+                {pacing.isOngoing && pacing.todayBurnRatio > 0 ? `${pacing.todayBurnRatio.toFixed(1)}x` : `${money(pacing.plannedDailyBudget)}/d`}
               </div>
               <div style={{ fontSize: '10px', color: 'var(--text-secondary)' }}>
                 {pacing.isOngoing ? 'today pace' : 'planned'}
@@ -450,7 +450,7 @@ export const BudgetPacingCard: React.FC<BudgetPacingCardProps> = ({
                   cursor: 'pointer',
                 }}
               >
-                +{currencySymbol}5,000
+                +{currencySymbol} 5,000
               </button>
               <button
                 type="button"
@@ -466,7 +466,7 @@ export const BudgetPacingCard: React.FC<BudgetPacingCardProps> = ({
                   cursor: 'pointer',
                 }}
               >
-                +{currencySymbol}10,000
+                +{currencySymbol} 10,000
               </button>
               <button
                 type="button"
@@ -482,7 +482,7 @@ export const BudgetPacingCard: React.FC<BudgetPacingCardProps> = ({
                   cursor: 'pointer',
                 }}
               >
-                +{currencySymbol}25,000
+                +{currencySymbol} 25,000
               </button>
             </div>
 

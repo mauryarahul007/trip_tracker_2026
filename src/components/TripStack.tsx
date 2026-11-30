@@ -524,11 +524,11 @@ const CardContent = memo(function CardContent({
               <div className="concept1-spend-text">
                 {hasBudget ? (
                   <>
-                    <span className="concept1-spend-val">{currencySymbol}{formattedSpent}</span>
-                    <span className="concept1-spend-target"> / {currencySymbol}{formattedBudget}</span>
+                    <span className="concept1-spend-val">{currencySymbol} {formattedSpent}</span>
+                    <span className="concept1-spend-target"> / {currencySymbol} {formattedBudget}</span>
                   </>
                 ) : (
-                  <span className="concept1-spend-val">{currencySymbol}{formattedSpent} spent</span>
+                  <span className="concept1-spend-val">{currencySymbol} {formattedSpent} spent</span>
                 )}
               </div>
               <div className="concept1-spend-progress-track">

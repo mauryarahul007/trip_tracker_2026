@@ -3611,5 +3611,21 @@
     "shippedAt": "2026-11-29T09:24:12.249Z",
     "shippedBy": "agent",
     "shippedNote": "Commit 5007d8d2 (v3.114.1)."
+  },
+  {
+    "id": "FEAT-228",
+    "title": "Web Horizon visual parity, currency spacing, switch-to-Balances",
+    "description": "Web: spaced currency amounts; Hub switch trip lands on Balances; enableWebVisualPolish adds Flutter-matching Budget pace, Settle plan/All settled empty, Hub Route+bento tiles. WEB-CURRENCY-SPACE / WEB-SWITCH-BALANCES / WEB-VISUAL-POLISH.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "agent",
+    "environment": {
+      "platform": "web"
+    },
+    "createdAt": "2026-11-30T07:27:47.525Z",
+    "updatedAt": "2026-11-30T07:27:47.525Z",
+    "shippedAt": "2026-11-30T07:27:47.525Z",
+    "shippedBy": "agent",
+    "shippedNote": "Pending commit hash (v3.114.3)."
   }
 ]

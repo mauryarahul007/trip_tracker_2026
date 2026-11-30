@@ -9,6 +9,15 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.114.3',
+    date: '2026-11-30',
+    changes: [
+      'Money amounts show a space after ₹ or INR across the web app.',
+      'Switching trips from Hub opens Balances, matching the money-first loop.',
+      'Horizon visual parity: Budget pace under Balances, Settle plan + All settled empty, Hub Route card and tinted tiles (flag enableWebVisualPolish).',
+    ],
+  },
+  {
     version: '3.114.2',
     date: '2026-11-29',
     changes: [

@@ -6164,3 +6164,13 @@ This document logs all meaningful technical decisions, library choices, design p
 * **Trade-offs Accepted:**
   - Pages and OCI still share the same repo secrets; if a secret is missing, Pages falls back to dummy again and auth stays broken there.
 
+## 318. Web Horizon visual parity + currency spacing (v3.114.3)
+* **Context:** Web money strings glued currency to numbers; Hub → Switch trip left travelers on Hub; Balances/Hub still lacked Flutter HorizonBudgetPace, Settle plan, and Hub bento tiles.
+* **Decision:**
+  - `formatAmount` / settlement share formatting insert a space after symbol/code; BudgetPacing and call sites follow.
+  - Opening a trip from the list always lands on Balances (`expenses` tab).
+  - New Core flag `enableWebVisualPolish` (default ON): Flutter-matching Budget pace under hero, Settle plan + All-settled empty + Pay/Mark paid detail, Hub Route card + tinted tiles; money type ladder and Hub max-width. Documented as WEB-CURRENCY-SPACE / WEB-SWITCH-BALANCES / WEB-VISUAL-POLISH.
+* **Trade-offs Accepted:**
+  - Dense Daily Budget Pacing stays in Spending breakdown (Flutter insights card); Balances primary pace is the simple Horizon card.
+  - Web “Settle up” expands detail cards inline rather than a separate sheet, same actions as Flutter.
+

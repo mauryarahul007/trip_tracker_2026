@@ -18,7 +18,9 @@ export interface SettlementShareCardLayout {
 
 export function formatSettlementAmount(amount: number, currencySymbol: string, locale: string = 'en-US'): string {
   const n = Number.isFinite(amount) ? amount : 0;
-  return `${currencySymbol}${n.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const symbol = (currencySymbol || '').trim();
+  const numberPart = n.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return symbol ? `${symbol} ${numberPart}` : numberPart;
 }
 
 export function buildSettlementShareCaption(input: SettlementShareCardInput): string {

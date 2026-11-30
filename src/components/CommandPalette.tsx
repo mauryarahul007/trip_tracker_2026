@@ -256,7 +256,7 @@ export function CommandPalette({
         id: `exp-${e.id}`,
         type: 'expense',
         title: e.title,
-        subtitle: `${tripLabel ? `${tripLabel} · ` : ''}${getCurrencySymbol(e.currency)}${e.amount} · ${catName} · ${e.date}`,
+        subtitle: `${tripLabel ? `${tripLabel} · ` : ''}${getCurrencySymbol(e.currency)} ${e.amount} · ${catName} · ${e.date}`,
         icon: <IconCalendar size={16} />,
         action: () => {
           onSelectExpense(e);

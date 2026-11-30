@@ -259,10 +259,10 @@ function LuxuryGridTripCard({
           </div>
           <div
             className="concept2-card-spend-text"
-            title={isBudgetSet ? `Budget: ${currencySymbol}${Math.round(tripBudget).toLocaleString()}` : `Total logged expenses: ${currencySymbol}${Math.round(totalSpent).toLocaleString()}`}
+            title={isBudgetSet ? `Budget: ${currencySymbol} ${Math.round(tripBudget).toLocaleString()}` : `Total logged expenses: ${currencySymbol} ${Math.round(totalSpent).toLocaleString()}`}
           >
             <span className="concept2-spend-label">{isBudgetSet ? 'Budget: ' : 'Spent: '}</span>
-            <span className="concept2-spend-amount">{currencySymbol}{Math.round(isBudgetSet ? tripBudget : totalSpent).toLocaleString()}</span>
+            <span className="concept2-spend-amount">{currencySymbol} {Math.round(isBudgetSet ? tripBudget : totalSpent).toLocaleString()}</span>
           </div>
         </div>
       </div>

@@ -99,6 +99,7 @@ export type FeatureFlagKey =
   | 'enableCompassNav'
   | 'enableCalmPassportUi'
   | 'enableHorizonUi'
+  | 'enableWebVisualPolish'
   | 'enableHorizonHubWidgets'
   | 'enableHorizonHubPin'
   | 'enableJoinCodePreview'

@@ -8,7 +8,7 @@ import type { Expense, Trip, Group, Member, TripStop, AppNotification } from './
 import { exportTripToCSV } from './utils/csvExport';
 import { fetchPlaceCoverImage } from './services/placeImageService';
 
-import { getCurrencySymbol, formatMoneyNumber } from './utils/currency';
+import { getCurrencySymbol, formatAmount } from './utils/currency';
 import { syncStatusBarTone, resolveTheme } from './utils/nativeShell';
 import { isMissingSupabaseEnv } from './services/supabaseClient';
 import { sendPushNotification } from './services/pushApi';
@@ -347,6 +347,21 @@ export default function App() {
       document.documentElement.removeAttribute('data-motion');
     };
   }, [isMotionPolish]);
+  // Web Horizon visual parity CSS is scoped under :root[data-web-visual-polish="on"].
+  const isWebVisualPolish = isFeatureEnabled('enableWebVisualPolish', {
+    tripId: activeTripId || undefined,
+    userId: userId || undefined,
+  });
+  useEffect(() => {
+    if (!isWebVisualPolish) {
+      document.documentElement.removeAttribute('data-web-visual-polish');
+      return;
+    }
+    document.documentElement.setAttribute('data-web-visual-polish', 'on');
+    return () => {
+      document.documentElement.removeAttribute('data-web-visual-polish');
+    };
+  }, [isWebVisualPolish]);
   useEffect(() => {
     void syncOfflineMapTilesFlag(isOfflineMapTilesEnabled);
   }, [isOfflineMapTilesEnabled]);
@@ -653,6 +668,9 @@ export default function App() {
     return () => { if (card) card.style.viewTransitionName = ''; };
   };
   const openTripAnimated = (id: string) => {
+    // Always land on Balances when opening a trip from the list (Hub switch
+    // trip leaves activeTab on 'hub' otherwise).
+    setActiveTabRaw('expenses');
     if (!isMotionPolish) { withViewTransition(() => selectTrip(id)); return; }
     nameTripCard(id);
     withViewTransition(() => { flushSync(() => { void selectTrip(id); }); });
@@ -2326,8 +2344,8 @@ export default function App() {
           <SettlementSummaryRow
             fromLabel={fromLabel}
             toLabel={toLabel}
-            amountText={`${currencySymbol}${formatMoneyNumber(amount, currencySymbol)}`}
-            remainingText={isPartial ? `${currencySymbol}${formatMoneyNumber(remaining, currencySymbol)}` : undefined}
+            amountText={`${formatAmount(amount, currencySymbol)}`}
+            remainingText={isPartial ? `${formatAmount(remaining, currencySymbol)}` : undefined}
             caption={roleCaption || undefined}
           />
           {dateNoteEnabled ? (
@@ -3445,7 +3463,10 @@ export default function App() {
                     iconGlow: 'slate',
                     title: 'Switch trip',
                     subtitle: 'Back to your trips list',
-                    onClick: () => { withViewTransition(() => { void selectTrip(null); }); },
+                    onClick: () => {
+                      setActiveTab('expenses');
+                      withViewTransition(() => { void selectTrip(null); });
+                    },
                   },
                 ]}
               />

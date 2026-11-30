@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import type { Member, MemberPaymentHandles } from '../types';
-import { getCurrencySymbol, formatMoneyNumber } from '../utils/currency';
+import { getCurrencySymbol, formatAmount } from '../utils/currency';
 import { generateUpiUri, isValidUpiId, POPULAR_UPI_APPS } from '../utils/upiLinks';
 import {
   PAYMENT_RAILS,
@@ -239,7 +239,7 @@ export function UpiPaymentModal({
         }}>
           <span className="u-note">Amount to Transfer</span>
           <div style={{ fontSize: '26px', fontWeight: 800, color: 'var(--color-success)', marginTop: '2px' }}>
-            {currencySymbol}{formatMoneyNumber(amount, currencySymbol)}
+            {formatAmount(amount, currencySymbol)}
           </div>
           <span className="u-hint">
             From <strong>{payerName}</strong> to <strong>{payeeName}</strong>
@@ -474,10 +474,10 @@ export function UpiPaymentModal({
                     <strong style={{ color: 'var(--text-primary)' }}>{PAYMENT_RAILS[activeRail].name}</strong>
                   </div>
                   <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '11.5px' }}>
-                    {activeRail === 'revolut' && `Prefilled Revolut Me payment for ${currencySymbol}${formatMoneyNumber(amount, currencySymbol)} directly to @${cleanPaymentHandle('revolut', currentHandle)}.`}
-                    {activeRail === 'venmo' && `Direct mobile deep link opens Venmo ready to pay ${currencySymbol}${formatMoneyNumber(amount, currencySymbol)} to @${cleanPaymentHandle('venmo', currentHandle)}.`}
-                    {activeRail === 'cashapp' && `Direct payment link for Cash App $${cleanPaymentHandle('cashapp', currentHandle)} with ${currencySymbol}${formatMoneyNumber(amount, currencySymbol)}.`}
-                    {activeRail === 'paypal' && `Global PayPal.me settlement link for ${currencySymbol}${formatMoneyNumber(amount, currencySymbol)} to ${cleanPaymentHandle('paypal', currentHandle)}.`}
+                    {activeRail === 'revolut' && `Prefilled Revolut Me payment for ${formatAmount(amount, currencySymbol)} directly to @${cleanPaymentHandle('revolut', currentHandle)}.`}
+                    {activeRail === 'venmo' && `Direct mobile deep link opens Venmo ready to pay ${formatAmount(amount, currencySymbol)} to @${cleanPaymentHandle('venmo', currentHandle)}.`}
+                    {activeRail === 'cashapp' && `Direct payment link for Cash App $${cleanPaymentHandle('cashapp', currentHandle)} with ${formatAmount(amount, currencySymbol)}.`}
+                    {activeRail === 'paypal' && `Global PayPal.me settlement link for ${formatAmount(amount, currencySymbol)} to ${cleanPaymentHandle('paypal', currentHandle)}.`}
                     {activeRail === 'iban' && 'Copy verified bank wire transfer instructions below to execute payment in your banking app.'}
                   </p>
                 </div>

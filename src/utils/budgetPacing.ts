@@ -70,7 +70,9 @@ export function calculateBudgetPacing(
   expenses: Expense[] = [],
   options: BudgetPacingOptions = {}
 ): BudgetPacing {
-  const currencySymbol = options.currencySymbol ?? (trip?.baseCurrency || '₹');
+  const currencySymbol = (options.currencySymbol ?? (trip?.baseCurrency || '₹')).trim();
+  const money = (n: number) =>
+    currencySymbol ? `${currencySymbol} ${n.toLocaleString()}` : n.toLocaleString();
   const tripBudget = trip?.budget ?? (trip as unknown as { budget?: number })?.budget;
   const hasBudget = typeof tripBudget === 'number' && tripBudget > 0;
   const totalBudget = hasBudget ? tripBudget : 0;
@@ -161,23 +163,23 @@ export function calculateBudgetPacing(
   } else if (totalSpent > totalBudget) {
     status = 'over_budget';
     const over = Math.round(totalSpent - totalBudget);
-    statusMessage = `${currencySymbol}${over.toLocaleString()} over total budget`;
+    statusMessage = `${money(over)} over total budget`;
   } else if (todayBurnRatio > 1.25 && isOngoing) {
     status = 'warning';
     const multiplier = todayBurnRatio.toFixed(1);
     const diff = Math.round(todaySpent - adjustedDailyAllowance);
-    statusMessage = `${multiplier}x daily burn • ${currencySymbol}${diff.toLocaleString()} over today's target`;
+    statusMessage = `${multiplier}x daily burn • ${money(diff)} over today's target`;
   } else if (budgetUsedPercent >= 85) {
     status = 'warning';
     statusMessage = `${budgetUsedPercent}% of trip budget used (${remainingDays} days left)`;
   } else {
     status = 'on_track';
     if (isUpcoming) {
-      statusMessage = `Planned budget: ${currencySymbol}${Math.round(plannedDailyBudget).toLocaleString()}/day`;
+      statusMessage = `Planned budget: ${money(Math.round(plannedDailyBudget))}/day`;
     } else if (isCompleted) {
-      statusMessage = `Trip finished with ${currencySymbol}${Math.round(remainingBudget).toLocaleString()} unspent`;
+      statusMessage = `Trip finished with ${money(Math.round(remainingBudget))} unspent`;
     } else {
-      statusMessage = `On track: ${currencySymbol}${Math.round(adjustedDailyAllowance).toLocaleString()}/day remaining`;
+      statusMessage = `On track: ${money(Math.round(adjustedDailyAllowance))}/day remaining`;
     }
   }
 

@@ -79,7 +79,7 @@ export function ConflictResolverModal({
             </span>
             <div style={{ fontSize: '15px', fontWeight: 700, marginTop: '4px' }}>{localExpense.title}</div>
             <div style={{ fontSize: '18px', fontWeight: 800, color: 'var(--text-primary)', marginTop: '4px' }}>
-              {currencySymbol}{localExpense.amount}
+              {currencySymbol} {localExpense.amount}
             </div>
             <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
               Date: {localExpense.date}
@@ -98,7 +98,7 @@ export function ConflictResolverModal({
             </span>
             <div style={{ fontSize: '15px', fontWeight: 700, marginTop: '4px' }}>{serverExpense.title}</div>
             <div style={{ fontSize: '18px', fontWeight: 800, color: 'var(--text-primary)', marginTop: '4px' }}>
-              {currencySymbol}{serverExpense.amount}
+              {currencySymbol} {serverExpense.amount}
             </div>
             <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
               Date: {serverExpense.date}

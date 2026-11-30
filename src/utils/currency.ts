@@ -36,14 +36,15 @@ export function getCurrencySymbol(code: string): string {
 }
 
 // Callers pass a number here so toLocaleString can add thousands
-// separators (₹6,850.00, not ₹6850.00) -- a pre-stringified amount
+// separators (₹ 6,850.00, not ₹6850.00) -- a pre-stringified amount
 // (e.g. amount.toFixed(2)) falls through to the plain-concat branch
-// below with no locale formatting at all.
+// below with no locale formatting at all. Always insert a space between
+// the currency symbol/code and the number for readable display.
 export function formatAmount(amount: number | string, currencySymbol: string): string {
-  if (typeof amount === 'number') {
-    return `${currencySymbol}${formatMoneyNumber(amount, currencySymbol)}`;
-  }
-  return `${currencySymbol}${amount}`;
+  const symbol = (currencySymbol || '').trim();
+  const numberPart =
+    typeof amount === 'number' ? formatMoneyNumber(amount, currencySymbol) : String(amount);
+  return symbol ? `${symbol} ${numberPart}` : numberPart;
 }
 
 /**

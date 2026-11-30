@@ -7,7 +7,7 @@ import type { SquircleGlow } from './common/SettingsCell';
 import { useTripPhoto, COVER_WIDTH } from './TripStack';
 import { avatarColorForName } from '../utils/avatarColor';
 import { calculateSettlements } from '../utils/settlement';
-import { formatMoneyNumber } from '../utils/currency';
+import { formatAmount } from '../utils/currency';
 import { getHubPinnedIds, toggleHubPinnedId } from '../utils/hubPinPrefs';
 import { getHubNextUpLabel } from '../utils/hubNextUp';
 import { getMyLocationShare, getActiveTripLocationShares } from '../services/locationShareApi';
@@ -34,6 +34,15 @@ function sectionForItem(id: string): HubSectionId {
   }
   return 'tools';
 }
+
+/** Flutter HorizonHubTile tones (trip_hub_screen.dart). */
+type HubTileTone = 'mint' | 'butter' | 'peach' | 'sky' | 'lilac';
+const HUB_TILE_TONES: Record<string, HubTileTone> = {
+  'hub-plans': 'sky',
+  'hub-people': 'lilac',
+  'hub-invite': 'butter',
+};
+const HUB_BENTO_IDS = new Set(Object.keys(HUB_TILE_TONES));
 
 function initial(name: string): string {
   const parts = name.trim().split(/\s+/);
@@ -83,10 +92,12 @@ export function TripHubTab({
   );
 
   const isHorizonUi = isFeatureEnabled('enableHorizonUi', { tripId: activeTripId || undefined });
+  const visualPolish = isHorizonUi && isFeatureEnabled('enableWebVisualPolish', { tripId: activeTripId || undefined });
   const widgetsOn = isHorizonUi && isFeatureEnabled('enableHorizonHubWidgets', { tripId: activeTripId || undefined });
   const pinOn = isHorizonUi && isFeatureEnabled('enableHorizonHubPin', { tripId: activeTripId || undefined });
   const nextUpFlag = isFeatureEnabled('enableNextUpCapsule', { tripId: activeTripId || undefined });
   const [moreOpen, setMoreOpen] = useState(false);
+  const [routeShowing, setRouteShowing] = useState(false);
 
   const photoUrl = useTripPhoto(
     tripDestination || activeTrip?.destination,
@@ -189,8 +200,18 @@ export function TripHubTab({
     });
   }, [items, visibleMembers.length, activeTrip?.joinCode, checklistDone, checklistTotal, liveSharing, liveOthers, isTripMuted]);
 
+  const bentoItems = useMemo(
+    () => (visualPolish ? enrichedItems.filter((i) => HUB_BENTO_IDS.has(i.id)) : []),
+    [enrichedItems, visualPolish],
+  );
+
   const sections = useMemo(() => {
-    const tools = enrichedItems.filter((i) => sectionForItem(i.id) === 'tools');
+    const tools = enrichedItems.filter((i) => {
+      if (sectionForItem(i.id) !== 'tools') return false;
+      // Bento tiles replace these in the list when polish is on.
+      if (visualPolish && HUB_BENTO_IDS.has(i.id)) return false;
+      return true;
+    });
     const more = enrichedItems.filter((i) => sectionForItem(i.id) === 'more');
     const pinnedSet = new Set(pinnedIds);
     const pinned = tools.filter((i) => pinnedSet.has(i.id));
@@ -201,10 +222,11 @@ export function TripHubTab({
     if (orderedTools.length) out.push({ key: 'tools', label: SECTION_META.tools.label, items: orderedTools });
     if (more.length) out.push({ key: 'more', label: SECTION_META.more.label, items: more });
     return out;
-  }, [enrichedItems, pinnedIds]);
+  }, [enrichedItems, pinnedIds, visualPolish]);
 
   const peopleItem = enrichedItems.find((i) => i.id === 'hub-people');
   const inviteItem = enrichedItems.find((i) => i.id === 'hub-invite');
+  const plansItem = enrichedItems.find((i) => i.id === 'hub-plans');
 
   const handlePin = (itemId: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -243,7 +265,8 @@ export function TripHubTab({
             </div>
           )}
 
-          {(peopleItem || inviteItem) && (
+          {/* Flutter chips when polish OFF; polish uses route card + bento tiles instead */}
+          {!visualPolish && (peopleItem || inviteItem) && (
             <div className="horizon-hub-chips" role="group" aria-label="Quick actions">
               {peopleItem && (
                 <button type="button" className="horizon-hub-chip" onClick={() => { triggerHaptic('light'); peopleItem.onClick(); }}>
@@ -277,6 +300,62 @@ export function TripHubTab({
             </div>
           )}
 
+          {visualPolish ? (
+            <>
+              <button
+                type="button"
+                className={`horizon-hub-route${routeShowing ? ' is-showing' : ''}`}
+                data-testid="horizon-hub-route"
+                onClick={() => {
+                  triggerHaptic('light');
+                  setRouteShowing((v) => !v);
+                  if (plansItem) plansItem.onClick();
+                  else onOpenNextUp?.();
+                }}
+                aria-label={routeShowing ? 'Showing route' : 'Route'}
+              >
+                <svg className="horizon-hub-route-dash" viewBox="0 0 280 80" aria-hidden="true">
+                  <path
+                    d="M24 56 C 80 16, 120 16, 160 40 S 230 72, 256 28"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    strokeDasharray="8 6"
+                  />
+                  <circle cx="24" cy="56" r="7" className="horizon-hub-route-dot start" />
+                  <circle cx="256" cy="28" r="7" className="horizon-hub-route-dot end" />
+                </svg>
+                <span className="horizon-hub-route-pill">
+                  {routeShowing ? 'Showing route' : 'Route'}
+                </span>
+              </button>
+              {bentoItems.length > 0 ? (
+                <div className="horizon-hub-bento" role="list">
+                  {bentoItems.map((item) => {
+                    const tone = HUB_TILE_TONES[item.id];
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        role="listitem"
+                        className={`horizon-hub-tile tone-${tone}`}
+                        onClick={() => {
+                          triggerHaptic('light');
+                          item.onClick();
+                        }}
+                      >
+                        <span className="horizon-hub-tile-icon" aria-hidden="true">{item.icon}</span>
+                        <span className="horizon-hub-tile-title">{item.title}</span>
+                        {item.subtitle ? <span className="horizon-hub-tile-sub">{item.subtitle}</span> : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
+            </>
+          ) : null}
+
           {(showBalanceWidget || showNextWidget) && (
             <div
               className={`horizon-hub-widgets${showBalanceWidget && showNextWidget ? ' horizon-hub-widgets--compact' : ''}`}
@@ -290,7 +369,7 @@ export function TripHubTab({
                 >
                   <span className="horizon-hub-widget-label">{myNet > 0 ? 'You’re owed' : 'You owe'}</span>
                   <span className="horizon-hub-widget-value amount-mono">
-                    {currencySymbol}{formatMoneyNumber(Math.abs(myNet))}
+                    {formatAmount(Math.abs(myNet), currencySymbol)}
                   </span>
                 </button>
               )}

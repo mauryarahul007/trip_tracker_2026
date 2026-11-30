@@ -17,8 +17,12 @@ describe('formatMoneyNumber', () => {
   it('never renders NaN', () => {
     expect(formatMoneyNumber(Number.NaN, 'USD')).toBe(two(0));
   });
-  it('formatAmount prefixes the symbol and follows the same decimals', () => {
-    expect(formatAmount(1500, '¥')).toBe(`¥${zero(1500)}`);
-    expect(formatAmount(6850, '₹')).toBe(`₹${two(6850)}`);
+  it('formatAmount prefixes the symbol with a space and follows the same decimals', () => {
+    expect(formatAmount(1500, '¥')).toBe(`¥ ${zero(1500)}`);
+    expect(formatAmount(6850, '₹')).toBe(`₹ ${two(6850)}`);
+  });
+  it('formatAmount omits a leading space when the symbol is empty', () => {
+    expect(formatAmount(42, '')).toBe(two(42));
+    expect(formatAmount(42, '   ')).toBe(two(42));
   });
 });

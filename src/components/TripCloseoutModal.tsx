@@ -3,7 +3,7 @@ import type { Transfer } from '../utils/settlement';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { useEscapeKey } from '../utils/useEscapeKey';
 import { triggerHaptic } from '../utils/haptics';
-import { formatMoneyNumber } from '../utils/currency';
+import { formatAmount } from '../utils/currency';
 import { useTripStore } from '../store/tripStore';
 
 type Props = {
@@ -82,7 +82,7 @@ export function TripCloseoutModal({
                   <li className="horizon-closeout-row">
                     <div>
                       <strong>{openPayments} payment{openPayments === 1 ? '' : 's'} still open</strong>
-                      <p>{isFullySettled ? 'Everyone is settled.' : `${currencySymbol}${formatMoneyNumber(outstanding, currencySymbol)} still to clear.`}</p>
+                      <p>{isFullySettled ? 'Everyone is settled.' : `${formatAmount(outstanding, currencySymbol)} still to clear.`}</p>
                     </div>
                     {!isFullySettled && (
                       <button
@@ -119,14 +119,14 @@ export function TripCloseoutModal({
             <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '16px' }}>
               {isFullySettled
                 ? 'Everyone is settled. Lock the trip so nobody adds more expenses.'
-                : `${currencySymbol}${outstanding.toLocaleString(undefined, { maximumFractionDigits: 2 })} still outstanding across ${transfers.length} transfer${transfers.length === 1 ? '' : 's'}.`}
+                : `${formatAmount(outstanding, currencySymbol)} still outstanding across ${transfers.length} transfer${transfers.length === 1 ? '' : 's'}.`}
             </p>
 
             {!isFullySettled && (
               <ul style={{ margin: '0 0 16px', paddingLeft: '18px', fontSize: '13px', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 {transfers.slice(0, 6).map((t) => (
                   <li key={`${t.fromMemberId}-${t.toMemberId}`}>
-                    {t.fromLabel} → {t.toLabel} {currencySymbol}{formatMoneyNumber(t.amount, currencySymbol)}
+                    {t.fromLabel} → {t.toLabel} {formatAmount(t.amount, currencySymbol)}
                   </li>
                 ))}
               </ul>

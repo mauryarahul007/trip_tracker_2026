@@ -21,6 +21,9 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
+| 2026-11-30 | unreleased | WEB-VISUAL-POLISH | [Web Horizon visual parity](#web-visual-polish--web-horizon-visual-parity) |
+| 2026-11-30 | unreleased | WEB-SWITCH-BALANCES | [Switch trip lands on Balances](#web-switch-balances--switch-trip-lands-on-balances) |
+| 2026-11-30 | unreleased | WEB-CURRENCY-SPACE | [Currency spacing across web amounts](#web-currency-space--currency-spacing-across-web-amounts) |
 | 2026-11-29 | unreleased | WEB-HORIZON-POLISH | [Web Horizon UX polish wave](#web-horizon-polish--web-horizon-ux-polish-wave) |
 | 2026-11-29 | unreleased | WEB-SPEND-WHO | [Spend expand/collapse + who-owes-whom (web)](#web-spend-who--spend-expandcollapse--who-owes-whom-web) |
 | 2026-11-29 | unreleased | WEB-HORIZON-HUB | [Horizon Hub polish on web](#web-horizon-hub--horizon-hub-polish-on-web) |
@@ -5593,3 +5596,82 @@ Horizon ON. Trip with expenses (incl. one foreign-currency if possible), settlem
 
 ### Pass
 - Money loop feels you-first; Spend chrome is quieter; Chat/Hub/review match the polish checklist above without duplicate Settlements lists.
+
+---
+
+## WEB-VISUAL-POLISH — Web Horizon visual parity
+
+**Shipped:** unreleased. Flag: `enableWebVisualPolish` (Core, default ON; needs `enableHorizonUi` + `enableTripBudget` for Budget pace). Closes web vs Flutter Horizon gaps on Balances/Hub/Spend chrome.
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| Horizon look | `enableHorizonUi` | ON |
+| Visual parity (Budget pace under hero, money ladder, Hub width) | `enableWebVisualPolish` | ON |
+| Trip budget surfaces | `enableTripBudget` | ON |
+
+### Prep
+Webapp with Horizon ON. Trip with a budget and some spend. Prefer comparing to Flutter Balances on the same trip.
+
+### Steps
+1. Open **Balances**: under the night position hero, a **Budget pace** card appears (title + % used pill + bar + “left · about … a day” caption), matching Flutter `HorizonBudgetPace`.
+2. With no budget: card title is **Set a budget**, hint “See how fast the trip is spending.”, chevron; tap opens budget edit.
+3. Over budget: pill/bar use warning colour; caption “… over budget”.
+4. **Settle plan**: “Settle plan · N payments” + **Settle up**; compact rows (40px avatar, signed mono). Empty: “All settled up” / “Nobody owes anything.”
+5. Tap **Settle up** (or a row): detailed cards with “N payments clear…”, buttons **Remind** / **Pay** / **Mark paid**.
+6. **Hub**: mint Route card + bento tiles (People lilac, Plans sky, Invite butter).
+7. Hero ~38px mono; desktop Hub ≤720px. Spending breakdown still has denser Daily Budget Pacing.
+
+### Negative checks
+- `enableWebVisualPolish` OFF → no Budget pace under hero; no Settle plan / Hub bento; prior Horizon chips + settle cards.
+- `enableHorizonUi` OFF → Calm boarding pass; no Horizon pace / settle plan / bento.
+- `enableTripBudget` OFF → no Budget pace card even if polish ON.
+
+### Pass
+- Web Balances (pace + settle plan + empty) and Hub (route + tiles) match Flutter Horizon structure.
+
+---
+
+## WEB-SWITCH-BALANCES — Switch trip lands on Balances
+
+**Shipped:** unreleased. Opening a trip from the trips list always lands on Balances, including after Hub → Switch trip. No new flag.
+
+### Flags
+None — navigation UX on existing Horizon/Calm dock.
+
+### Steps
+1. Open a trip → Hub → **Switch trip** → trips list.
+2. Tap any trip (same or different).
+3. Confirm the dock/tab is **Balances**, not Hub.
+
+### Negative checks
+- Deep links that target another tab still open that tab after load.
+- Quick-add from the trips list still opens the add-expense sheet.
+
+### Pass
+- After Hub → Switch trip → select trip, Balances is the active tab.
+
+---
+
+## WEB-CURRENCY-SPACE — Currency spacing across web amounts
+
+**Shipped:** unreleased. Display-only fix: space between currency symbol/code and the number everywhere amounts render on web. No new flag.
+
+### Flags
+None — formatting change on existing money surfaces.
+
+### Prep
+Webapp signed in. Open a trip with budget set and non-zero spend (e.g. Himachal-style budget pacing + Spend totals).
+
+### Steps
+1. **Hub / Spending breakdown:** Budget pacing shows spaced amounts (e.g. `₹ 159,560`, `₹ 0`, `₹ 2,000/d`), not `₹159,560` / `INR159,560`.
+2. **Spend tab chrome:** Total spent / per-head use a space after `₹` (e.g. `₹ 159,560.00`).
+3. **Balances:** Hero position and settle card amounts show the same spacing.
+4. **Expense form / review / settle share text:** Any prefixed amount uses `SYMBOL number`, not glued text.
+
+### Negative checks
+- Empty symbol path still renders a bare number (no leading space).
+- Amount maths / stored values unchanged — only display strings.
+
+### Pass
+- No glued `₹123` or `INR123` on Hub pacing, Spend stats, Balances, or expense review for INR trips.

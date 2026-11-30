@@ -419,7 +419,7 @@ export function AdminTripsPage({ trips, expenses, members, onInspectTrip, onRefr
                 <div className="ops-kpi-row" style={{ gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', margin: 0 }}>
                   <div className="ops-radar-card">
                     <div className="ops-radar-label">Total Spend</div>
-                    <div className="ops-radar-value">{getCurrencySymbol(activeInspectedTrip.baseCurrency)}{inspectedTotalSpend.toFixed(0)}</div>
+                    <div className="ops-radar-value">{getCurrencySymbol(activeInspectedTrip.baseCurrency)} {inspectedTotalSpend.toFixed(0)}</div>
                   </div>
                   <div className="ops-radar-card">
                     <div className="ops-radar-label">Expenses</div>
@@ -443,11 +443,11 @@ export function AdminTripsPage({ trips, expenses, members, onInspectTrip, onRefr
                         <div>
                           <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{mb.name}</div>
                           <div style={{ fontSize: '10.5px', color: 'var(--text-tertiary)' }}>
-                            Paid: {getCurrencySymbol(activeInspectedTrip.baseCurrency)}{mb.paid.toFixed(0)} &middot; Share: {getCurrencySymbol(activeInspectedTrip.baseCurrency)}{mb.share.toFixed(0)}
+                            Paid: {getCurrencySymbol(activeInspectedTrip.baseCurrency)} {mb.paid.toFixed(0)} &middot; Share: {getCurrencySymbol(activeInspectedTrip.baseCurrency)} {mb.share.toFixed(0)}
                           </div>
                         </div>
                         <div className={mb.net > 0.01 ? 'balance-pos' : mb.net < -0.01 ? 'balance-neg' : 'balance-zero'}>
-                          {mb.net > 0.01 ? `+${getCurrencySymbol(activeInspectedTrip.baseCurrency)}${mb.net.toFixed(0)}` : mb.net < -0.01 ? `-${getCurrencySymbol(activeInspectedTrip.baseCurrency)}${Math.abs(mb.net).toFixed(0)}` : 'Settled'}
+                          {mb.net > 0.01 ? `+${getCurrencySymbol(activeInspectedTrip.baseCurrency)} ${mb.net.toFixed(0)}` : mb.net < -0.01 ? `-${getCurrencySymbol(activeInspectedTrip.baseCurrency)} ${Math.abs(mb.net).toFixed(0)}` : 'Settled'}
                         </div>
                       </div>
                     ))}
@@ -466,7 +466,7 @@ export function AdminTripsPage({ trips, expenses, members, onInspectTrip, onRefr
                           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11.5px' }}>
                             <span style={{ color: 'var(--text-secondary)' }}>{cat}</span>
                             <span style={{ fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'var(--mono)' }}>
-                              {getCurrencySymbol(activeInspectedTrip.baseCurrency)}{amt.toFixed(0)} ({pct}%)
+                              {getCurrencySymbol(activeInspectedTrip.baseCurrency)} {amt.toFixed(0)} ({pct}%)
                             </span>
                           </div>
                           <div style={{ height: '5px', background: 'var(--bg-inset)', borderRadius: '3px', overflow: 'hidden' }}>

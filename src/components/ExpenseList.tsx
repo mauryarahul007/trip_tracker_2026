@@ -1047,11 +1047,11 @@ export function ExpenseList({
               <div className="expense-stat-strip">
                 <div className="expense-stat">
                   <span className="expense-stat-label">Total spent</span>
-                  <span className="expense-stat-value">{formatAmount(animatedTotalSpent, currencySymbol)}</span>
+                  <span className="expense-stat-value money">{formatAmount(animatedTotalSpent, currencySymbol)}</span>
                 </div>
                 <div className="expense-stat">
                   <span className="expense-stat-label">Daily average</span>
-                  <span className="expense-stat-value">{formatAmount(animatedAverageCost, currencySymbol)}</span>
+                  <span className="expense-stat-value money">{formatAmount(animatedAverageCost, currencySymbol)}</span>
                 </div>
                 {topCategoryName && (
                   <div className="expense-stat">
