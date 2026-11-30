@@ -10,36 +10,22 @@
 | Metric | Count | Status Notes |
 | :--- | :--- | :--- |
 | **Total Tracked** | **348** | All recorded bugs across sessions |
-| **🟢 Open** | **1** | No critical blockers, 1 High |
+| **🟢 Open** | **0** | No critical blockers, 0 High |
 | **🟡 In Progress** | **0** | Active investigation or fix |
-| **✅ Resolved** | **320** | Verified & closed |
+| **✅ Resolved** | **321** | Verified & closed |
 | **⚪ Won't Fix** | **27** | Expected behavior / deferred |
 
 ---
 
 ## 🚨 Active Bugs (Open & In Progress)
 
-| ID | Severity | Category | Title | Found By | Status |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **[BUG-360](#bug-360)** | 🟠 High | `general` | CI/OCI/Pages tsc fail after FEAT-228 Horizon Budget Pace | `agent` | 🟢 Open |
+*🎉 No active open bugs! Great job team.* 
 
 ---
 
 ## 📖 Detailed Active Bug Specs
 
-### BUG-360: CI/OCI/Pages tsc fail after FEAT-228 Horizon Budget Pace
-
-- **Severity**: `HIGH` | **Category**: `general` | **Status**: `open`
-- **Found By**: `agent` on 30/11/2026 (web)
-
-**Description**:
-Unused React import in HorizonBudgetPace.tsx and incomplete Expense cast in horizonBudgetPace.test.ts broke tsc -b on all deploy workflows.
-
-**Steps to Reproduce**:
-1. Navigate to application
-2. Perform action that triggers bug
-
----
+*No active bug details to display.*
 
 ## ✅ Resolved Bugs History
 
@@ -365,6 +351,7 @@ Unused React import in HorizonBudgetPace.tsx and incomplete Expense cast in hori
 | **BUG-350** | Flutter trip sheet stopped halfway on a slow handle drag | `ui-ux` | `medium` | `agent` | `agent` | Scrim always stays in the tree (transparent until the sheet moves); regression test with a timed drag. Commit 1e32a4c (v3.99.1). |
 | **BUG-351** | Flutter overflows and small touch targets on Notes, Spend and Balances | `ui-ux` | `low` | `agent` | `agent` | Expanded text, FittedBox labels, 48px rows, minimumSize on Set Budget, scale-only dock, transparent Material on More. Commit 1e32a4c (v3.99.1). |
 | **BUG-359** | Web deploy failed so OCI/Pages stuck; GitHub Pages Google login used dummy Supabase | `auth` | `high` | `human` | `cursor-agent` | Fixed TS blockers so OCI/Pages build again; inject VITE_SUPABASE_* into deploy-pages.yml. Commit eb2e1a94 (v3.114.2). |
+| **BUG-360** | CI/OCI/Pages tsc fail after FEAT-228 Horizon Budget Pace | `general` | `high` | `agent` | `agent` | Fixed in 982b3dc7 (v3.114.4): remove unused React import; full Expense fixture in horizonBudgetPace.test.ts. |
 
 ---
 
