@@ -9,11 +9,11 @@
 
 | Metric | Count |
 | :--- | :--- |
-| **Total Tracked** | **230** |
+| **Total Tracked** | **231** |
 | **💡 Requested** | **4** |
 | **📋 Planned** | **0** |
 | **🟡 In Progress** | **0** |
-| **✅ Shipped** | **226** |
+| **✅ Shipped** | **227** |
 | **⚪ Won't Do** | **0** |
 
 ---
@@ -299,6 +299,7 @@ Automatic Android APK build from main (Flutter merged into main)
 | **FEAT-228** | Web Horizon visual parity, currency spacing, switch-to-Balances | `ui-ux` | `agent` | `claude-cli` | Shipped in v3.114.3 (a37439fa). |
 | **FEAT-229** | Hub Route drop + SA Ops elevate + Horizon polish | `ui-ux` | `agent` | `agent` | Shipped in 6ea7d811 (v3.114.5). |
 | **FEAT-230** | Spend Expand/Timeline + centered pulse loader | `ui-ux` | `agent` | `agent` | Shipped in 88916c77 (v3.114.6). |
+| **FEAT-231** | Itinerary Strip login (web + Flutter) | `ui-ux` | `agent` | `agent` | Shipped in 54d90965 (v3.114.7). |
 
 ---
 

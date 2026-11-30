@@ -21,7 +21,7 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
-| 2026-11-30 | 3.114.7 | LOGIN-ITINERARY-STRIP | [Default Itinerary Strip login (web + Flutter)](#login-itinerary-strip--default-itinerary-strip-login-web--flutter) |
+| 2026-11-30 | 3.114.7 | FEAT-231 / LOGIN-ITINERARY-STRIP | [Default Itinerary Strip login (web + Flutter)](#login-itinerary-strip--default-itinerary-strip-login-web--flutter) |
 | 2026-11-30 | unreleased | SPEND-TIMELINE-PULSE | [Spend Timeline toggle + app-wide pulse loader](#spend-timeline-pulse--spend-timeline-toggle--app-wide-pulse-loader) |
 | 2026-11-30 | unreleased | SPEND-EXPAND-FILTER | [Spend Expand/Collapse + filter polish + pulse loader](#spend-expand-filter--spend-expandcollapse--filter-polish--pulse-loader) |
 | 2026-11-30 | unreleased | HUB-DROP-ROUTE | [Hub drops Route card (web + Flutter)](#hub-drop-route--hub-drops-route-card-web--flutter) |
