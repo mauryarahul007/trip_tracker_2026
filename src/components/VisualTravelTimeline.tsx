@@ -211,10 +211,10 @@ export function VisualTravelTimeline({
   const DEFAULT_EXPANDED_DAYS = 3;
   const isDayCollapsed = (date: string, groupIndex: number) =>
     collapseOverrides[date] ?? groupIndex >= DEFAULT_EXPANDED_DAYS;
+  // Button label = day cards only. Settlements follow as a side effect so a
+  // collapsed settlements block does not force a no-op first Expand click.
   const allDaysExpanded =
-    dayGroups.length > 0 &&
-    dayGroups.every((g, idx) => !isDayCollapsed(g.date, idx)) &&
-    (settlementExpenses.length === 0 || !settlementsCollapsed);
+    dayGroups.length > 0 && dayGroups.every((g, idx) => !isDayCollapsed(g.date, idx));
   const toggleDay = (date: string, groupIndex: number) => {
     triggerHaptic('light');
     const currentlyCollapsed = isDayCollapsed(date, groupIndex);

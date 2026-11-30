@@ -80,10 +80,10 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
   Timer? _debounce;
   int _visible = _pageSize;
 
-  /// Days the user toggled away from the default (collapsed, like the web).
-  final _expandedDays = <String>{};
-  // Compass spend opens each day the first time it is seen; Collapse all / Expand all and taps work after that.
-  final _seenDays = <String>{};
+  /// Explicit expand/collapse per day key. Missing → default (compass spend / settlements open).
+  /// Never mutated during build — Expand/Collapse all and header taps write here so one tap always works.
+  final _dayExpanded = <String, bool>{};
+  String? _expandTripId;
   final _hidden = <String>{}; // rows removed from view the instant they are swiped
   final _picked = <String>{}; // rows ticked for the bulk actions (flag enableExpenseMultiSelect)
 
@@ -110,10 +110,23 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
     if (away != _away) setState(() => _away = away);
   }
 
+  void _resetExpandStateIfNeeded(String tripId) {
+    if (_expandTripId == tripId) return;
+    _expandTripId = tripId;
+    _dayExpanded.clear();
+  }
+
+  bool _isDayExpanded(String key, {required bool settlement, required bool compassOn}) {
+    final override = _dayExpanded[key];
+    if (override != null) return override;
+    if (settlement) return true;
+    return compassOn;
+  }
+
   /// Opens today's day and brings it into view (newest first, so it is near the top).
   void _jumpToToday(String today) {
     unawaited(AppHaptics.selection());
-    setState(() => _expandedDays.add(today));
+    setState(() => _dayExpanded[today] = true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final ctx = _todayKey.currentContext;
       if (ctx != null) {
@@ -406,22 +419,20 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
         ? groupByDay(shown.where((e) => !isActualExpense(e)).toList())
         : const <DayGroup>[];
     String dayKey(DayGroup g, {required bool settlement}) => settlement ? 'settlement:${g.date}' : g.date;
-    // Only once the flag has really loaded: while it loads it reads as its default (ON) and would open every day.
-    if (ref.watch(flagProvider((compassSpendFlag, id))).value == true) {
-      for (final g in dayGroups) {
-        if (_seenDays.add(g.date)) _expandedDays.add(dayKey(g, settlement: false));
-      }
-    }
-    // Settlements were always open before; seed each settlement day once so first paint stays expanded
-    // but Collapse All / per-header toggle can fold them.
-    for (final g in settlementGroups) {
-      final key = dayKey(g, settlement: true);
-      if (_seenDays.add(key)) _expandedDays.add(key);
-    }
+    _resetExpandStateIfNeeded(id);
+    // Only true after the flag stream settles ON — while loading, expense days stay collapsed
+    // (avoids flicker). Overrides in `_dayExpanded` always win after the user taps.
+    final compassDaysOpen = ref.watch(flagProvider((compassSpendFlag, id))).value == true;
     final expenseKeys = [for (final g in dayGroups) dayKey(g, settlement: false)];
     final settlementKeys = [for (final g in settlementGroups) dayKey(g, settlement: true)];
     final allKeys = [...expenseKeys, ...settlementKeys];
-    final allExpanded = allKeys.isNotEmpty && allKeys.every((k) => _expandedDays.contains(k));
+    bool dayOpen(String key, {required bool settlement}) =>
+        _isDayExpanded(key, settlement: settlement, compassOn: compassDaysOpen);
+    final allExpanded =
+        allKeys.isNotEmpty &&
+        expenseKeys.every((k) => dayOpen(k, settlement: false)) &&
+        settlementKeys.every((k) => dayOpen(k, settlement: true));
+    final expandedCount = allKeys.where((k) => dayOpen(k, settlement: k.startsWith('settlement:'))).length;
 
     final settlement = ref.watch(tripSettlementProvider(id));
     final chips = attentionChips(
@@ -603,7 +614,7 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
       SliverPersistentHeader headerFor(DayGroup g, {required bool expanded}) {
         final key = dayKey(g, settlement: isSettlement);
         return SliverPersistentHeader(
-          pinned: sticky && expanded && _expandedDays.length <= 1,
+          pinned: sticky && expanded && expandedCount <= 1,
           delegate: _DayHeader(
             textScale: MediaQuery.textScalerOf(context).scale(1),
             date: key,
@@ -622,8 +633,10 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
             semantics: isSettlement
                 ? '${_settlementDateLabel(g.date)}, ${g.expenses.length} settled, ${formatMoney(context, g.total, trip.baseCurrency)}'
                 : l10n.expDaySemantics(g.date, g.expenses.length, formatMoney(context, g.total, trip.baseCurrency)),
-            onTap: () =>
-                setState(() => _expandedDays.contains(key) ? _expandedDays.remove(key) : _expandedDays.add(key)),
+            onTap: () => setState(() {
+              final open = dayOpen(key, settlement: isSettlement);
+              _dayExpanded[key] = !open;
+            }),
             background: tokens.bgPage,
             textColor: tokens.textPrimary,
             mutedColor: tokens.textMuted,
@@ -658,8 +671,11 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
       );
       return [
         for (final g in groups) ...[
-          headerFor(g, expanded: !collapsible || _expandedDays.contains(dayKey(g, settlement: isSettlement))),
-          if (!collapsible || _expandedDays.contains(dayKey(g, settlement: isSettlement))) listFor(g),
+          headerFor(
+            g,
+            expanded: !collapsible || dayOpen(dayKey(g, settlement: isSettlement), settlement: isSettlement),
+          ),
+          if (!collapsible || dayOpen(dayKey(g, settlement: isSettlement), settlement: isSettlement)) listFor(g),
         ],
       ];
     }
@@ -910,14 +926,12 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
                           if (v == 'compact') _toggleCompact();
                           if (v == 'expand') {
                             setState(() {
-                              if (allExpanded) {
-                                _expandedDays
-                                  ..removeAll(expenseKeys)
-                                  ..removeAll(settlementKeys);
-                              } else {
-                                _expandedDays
-                                  ..addAll(expenseKeys)
-                                  ..addAll(settlementKeys);
+                              final next = !allExpanded;
+                              for (final k in expenseKeys) {
+                                _dayExpanded[k] = next;
+                              }
+                              for (final k in settlementKeys) {
+                                _dayExpanded[k] = next;
                               }
                             });
                           }

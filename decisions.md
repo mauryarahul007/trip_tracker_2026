@@ -6216,3 +6216,10 @@ This document logs all meaningful technical decisions, library choices, design p
 * **Context:** After 3.114.8, OCI/Pages passed but web CI failed `changelog.test.ts` (no entries for 3.114.7/8) and Flutter CI failed zero-issue `prefer_const_constructors` on Ops/itinerary titles.
 * **Decision:** Add changelog entries through 3.114.9; const-qualify login `Text.rich` / forgot-password style.
 * **Trade-offs Accepted:** Patch-only; no product UI change.
+
+## 325. Spend Expand/Collapse one-tap (web + Flutter) (v3.114.10)
+* **Context:** Spend Expand all / Collapse all often needed two taps; label lagged day-card state (web Who-owes / Timeline settlements gated “all expanded”; Flutter re-seeded days inside `build()`).
+* **Decision:**
+  - Web: button label = day cards only; Who-owes/settlements follow bulk toggle as side effect; reset overrides on trip change.
+  - Flutter: `_dayExpanded` overrides (no build-time seed); defaults from settled compass flag; bulk toggle writes every key once.
+* **Trade-offs Accepted:** Expand state is not persisted across sessions; Who-owes still opens/closes with bulk toggle but never forces a dead first click.

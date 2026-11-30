@@ -21,6 +21,7 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
+| 2026-11-30 | 3.114.10 | SPEND-EXPAND-ONE-TAP | [Spend Expand/Collapse all one-tap (web + Flutter)](#spend-expand-one-tap--spend-expandcollapse-all-one-tap-web--flutter) |
 | 2026-11-30 | 3.114.7 | FEAT-231 / LOGIN-ITINERARY-STRIP | [Default Itinerary Strip login (web + Flutter)](#login-itinerary-strip--default-itinerary-strip-login-web--flutter) |
 | 2026-11-30 | unreleased | SPEND-TIMELINE-PULSE | [Spend Timeline toggle + app-wide pulse loader](#spend-timeline-pulse--spend-timeline-toggle--app-wide-pulse-loader) |
 | 2026-11-30 | unreleased | SPEND-EXPAND-FILTER | [Spend Expand/Collapse + filter polish + pulse loader](#spend-expand-filter--spend-expandcollapse--filter-polish--pulse-loader) |
@@ -5858,6 +5859,34 @@ Local webapp. Open a trip with expenses → **Spend**.
 
 ### Pass
 - Timeline reachable under polish; every traveler + auth transition uses shared PulseLoader.
+
+---
+
+## SPEND-EXPAND-ONE-TAP — Spend Expand/Collapse all one-tap (web + Flutter)
+
+**Shipped:** 3.114.10. Fix redundant double-tap on Expand all / Collapse all when Spend opens (button label was out of sync with day cards because Who-owes / settlements / async seed gated “all expanded”).
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| Who-owes footer (web) | `enableSpendWhoOwesWhom` | Trip pack |
+| Compass spend defaults (Flutter) | `enableCompassSpend` | ON in registry; tests force OFF unless opted in |
+| Horizon polish day defaults (web) | `enableHorizonUi` + `enableWebVisualPolish` | Core/polish |
+
+### Steps
+1. Open a trip with expenses on **≥2 days** (web List + Timeline; Flutter Spend).
+2. Note whether days look open or closed; read the Expand/Collapse control once.
+3. Tap **Collapse all** once (or ⋯ → Collapse all days on Flutter) → every day card folds in **one** tap; button/menu flips to Expand.
+4. Tap **Expand all** once → every day opens in **one** tap.
+5. Web with Who-owes ON: Expand/Collapse label still matches **day cards** even if Who-owes is closed; bulk toggle may open/close Who-owes as a side effect without requiring a second day-card tap.
+6. Switch trip and back → expand state resets; one-tap still works.
+
+### Negative checks
+- First Expand/Collapse never feels like a no-op when days are already visually open/closed.
+- Flutter: after Collapse all, days stay collapsed across rebuilds (no re-seed opening them).
+
+### Pass
+- One tap Expand and one tap Collapse always change day visibility on web and Flutter.
 
 ---
 

@@ -308,11 +308,18 @@ export function ExpenseList({
   const DEFAULT_EXPANDED_DAYS = isSearchingOrFiltered ? 999 : 3;
 
   const [collapseOverrides, setCollapseOverrides] = useState<Record<string, boolean>>({});
-  /** Who-owes footer — synced with Expand/Collapse all in List + Timeline. */
+  /** Who-owes footer — follows Expand/Collapse all as a side effect, but does not drive the button label. */
   const [whoOwesOpen, setWhoOwesOpen] = useState(false);
   const showWhoOwes = Boolean(
     trip && isFeatureEnabled('enableSpendWhoOwesWhom', { tripId: trip.id }),
   );
+
+  // Trip change: fresh expand state (avoid carrying overrides across trips).
+  useEffect(() => {
+    setCollapseOverrides({});
+    setWhoOwesOpen(false);
+    setVisibleCount(50);
+  }, [trip?.id]);
 
   // Reset pagination and expand matching days when filter criteria or search change
   useEffect(() => {
@@ -320,7 +327,7 @@ export function ExpenseList({
     if (search.trim() || hasActiveFilters || filterExcludedOnly) {
       setCollapseOverrides({});
     }
-  }, [trip?.id, filterCategory, filterMember, filterDateFrom, filterDateTo, search, filterAmountMin, filterAmountMax, filterRelation, filterLocation, filterExcludedOnly, hasActiveFilters]);
+  }, [filterCategory, filterMember, filterDateFrom, filterDateTo, search, filterAmountMin, filterAmountMax, filterRelation, filterLocation, filterExcludedOnly, hasActiveFilters]);
 
   // Page only real expenses: settlements are few and must stay reachable without tapping "Load More".
   const isActualExpense = (e: Expense) => !e.isSettlement && !e.title.startsWith('Settlement:');
@@ -372,6 +379,8 @@ export function ExpenseList({
     const currentlyCollapsed = isDayCollapsed(date, groupIndex);
     setCollapseOverrides((prev) => ({ ...prev, [date]: !currentlyCollapsed }));
   };
+  // Label/toggle = day cards only. Who-owes is updated as a side effect so it
+  // never forces a redundant first click when days are already open.
   const allExpenseDaysExpanded =
     dayGroups.length > 0 && dayGroups.every((g, idx) => !isDayCollapsed(g.date, idx));
   const allSettlementDaysExpanded =
@@ -379,14 +388,12 @@ export function ExpenseList({
     settlementGroups.length === 0 ||
     settlementGroups.every((g, idx) => !isDayCollapsed(`settlement:${g.date}`, idx));
   const allDaysExpanded =
-    (dayGroups.length === 0 || allExpenseDaysExpanded) &&
-    allSettlementDaysExpanded &&
-    (!showWhoOwes || whoOwesOpen);
+    (dayGroups.length === 0 || allExpenseDaysExpanded) && allSettlementDaysExpanded;
   const toggleAllDays = () => {
     triggerHaptic('light');
     const nextCollapsed = allDaysExpanded;
-    setCollapseOverrides((prev) => {
-      const next = { ...prev };
+    setCollapseOverrides(() => {
+      const next: Record<string, boolean> = {};
       dayGroups.forEach((g) => {
         next[g.date] = nextCollapsed;
       });

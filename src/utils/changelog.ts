@@ -9,6 +9,13 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.114.10',
+    date: '2026-11-30',
+    changes: [
+      'Spend Expand all / Collapse all works in one tap on web and Flutter (label no longer fights day cards).',
+    ],
+  },
+  {
     version: '3.114.9',
     date: '2026-11-30',
     changes: [
