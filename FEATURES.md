@@ -9,11 +9,11 @@
 
 | Metric | Count |
 | :--- | :--- |
-| **Total Tracked** | **227** |
-| **💡 Requested** | **3** |
+| **Total Tracked** | **229** |
+| **💡 Requested** | **4** |
 | **📋 Planned** | **0** |
 | **🟡 In Progress** | **0** |
-| **✅ Shipped** | **224** |
+| **✅ Shipped** | **225** |
 | **⚪ Won't Do** | **0** |
 
 ---
@@ -24,6 +24,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **[FEAT-002](#feat-002)** | `ui-ux` | Test | `mauryarahul007@gmail.com` | 💡 Requested |
 | **[FEAT-024](#feat-024)** | `admin` | CI pipeline for lint, build, and test on push/PR | `claude-cli` | 💡 Requested |
+| **[FEAT-103](#feat-103)** | `analytics` | Show group wise spends | `in-app-flutter` | 💡 Requested |
 | **[FEAT-167](#feat-167)** | `ui-ux` | Automatic Android APK build from main (Flutter merged into main) | `claude-cli` | 💡 Requested |
 
 ---
@@ -46,6 +47,16 @@ Test
 - **Requested By**: `claude-cli` on 1/9/2026 (web)
 
 CI pipeline for lint, build, and test on push/PR
+
+---
+
+### FEAT-103: Show group wise spends
+
+- **Category**: `analytics` | **Status**: `requested`
+- **Requested By**: `in-app-flutter` on 14/10/2026 (ios)
+- **Route**: `settings/feature-request`
+
+Group will know how much they spent for a trip. currently its member wise only.
 
 ---
 
@@ -132,9 +143,9 @@ Automatic Android APK build from main (Flutter merged into main)
 | **FEAT-070** | Trip closeout, last-seen, collapsed map, cross-trip search, and settlement audit | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in commit 4537c8d (v3.22.0). Five Superadmin flags default OFF. |
 | **FEAT-071** | Spend Burn-Rate Forecast | `analytics` | `claude-cli` | `claude-cli` | src/utils/burnRate.ts + AnalyticsTab.tsx card, flag-gated Phase 4, off by default. |
 | **FEAT-072** | Date-Range Member Participation | `ui-ux` | `claude-cli` | `claude-cli` | Member.joinDate/leaveDate (migration 0090), edit-only UI in MembersGroupsTab, default-split filter in ExpenseForm via memberDateRange.ts. |
-| **FEAT-073** | Auto Currency Detection | `ui-ux` | `claude-cli` | `claude-cli` | countryCurrencyMap.ts + geolocation.ts detectCurrencyFromLocation(), dismissible chip in ExpenseForm. |
 | **FEAT-074** | Per-Category Split Exclusion Defaults | `ui-ux` | `claude-cli` | `claude-cli` | Trip.splitExclusionDefaults (migration 0091), per-category chips in SettingsCategoriesScreen, applied in ExpenseForm default split. |
 | **FEAT-075** | Quiet Hours | `notifications` | `claude-cli` | `claude-cli` | quiet_hours_prefs table (migration 0092), timezone-aware overnight-safe check in send-push edge function, toggle+time pickers in SettingsView. |
+| **FEAT-073** | Auto Currency Detection | `ui-ux` | `claude-cli` | `claude-cli` | countryCurrencyMap.ts + geolocation.ts detectCurrencyFromLocation(), dismissible chip in ExpenseForm. |
 | **FEAT-076** | In-chat expense event cards, live-location session heartbeat, Summary polish | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in commit b4eb125 (v3.26.0). Migration 0094 applied remotely. Flag enableInChatEventCards Phase 6 default OFF. Includes live-location session heartbeat + Summary attention strip / pin carousel. |
 | **FEAT-077** | Chat depth: media, voice, typing, read receipts, more event cards, @tripbot | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in commit fbe5c7a (v3.27.0). Migrations 0095-0097 applied remotely. ADR #189. |
 | **FEAT-078** | Two-sided settlement confirmation (enableSettlementConfirmation) | `sync` | `agent` | `agent` | Shipped flag-gated (default OFF), see docs/FEATURE_TEST_STEPS.md and decisions.md #193 |
@@ -162,10 +173,6 @@ Automatic Android APK build from main (Flutter merged into main)
 | **FEAT-100** | Flutter app: notifications, settings, push, feedback, version gate, accessibility and release hardening (Phases 10-12) | `native` | `claude-cli` | `claude-cli` | Shipped in commit 42ef52a (v3.46.0). Headless-verified only; device, Firebase and store checks open (see docs/flutter-migration/BACKLOG.md). |
 | **FEAT-101** | Flutter app: Horizon redesign, Web platform Wasm SQLite, and Google + Superadmin auth gate | `native` | `rahul` | `rahul` | Shipped |
 | **FEAT-102** | Flutter app: instant trips after sign-in, destination autocomplete, Horizon nav and Spend Insights on by default | `native` | `claude-cli` | `claude-cli` | Shipped in commit 09966ab (v3.48.2): first-sync fix, destination autocomplete, Horizon flags default ON (Core pack) |
-| **FEAT-103** | Pass list sorting by time, flight leg, or traveler name (Flutter Notes tab) | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in commit 7bfeccb (v3.49.0) behind enablePassSorting (Travel pack, default ON). Headless-verified only; device check pending. |
-| **FEAT-104** | Flutter web-app palette, pass cards and Superadmin screen | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in commit 19cb764 (v3.50.0). Headless-verified only; device check pending. |
-| **FEAT-105** | Flutter Superadmin screen with single sign-on hand-off to the web Ops Deck | `admin` | `claude-cli` | `claude-cli` | Shipped in commit 1d71018 (v3.50.1). Verified on a Motorola Edge 70 Fusion; the refresh token is shared with the web app, so the Flutter session may need a new sign-in later (decision 282). |
-| **FEAT-106** | Flutter Bento redesign: pastel tiles, new fonts and floating pill navigation | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in commit ec6e203 (v3.51.0). Verified on a Motorola Edge 70 Fusion; side-by-side comparison with the design board still pending. |
 | **FEAT-107** | Flutter: Summary tab redesign and Add expense on Summary | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in commit 75d35f8 (v3.52.0): boarding-pass Summary hero, progress card, donut spend report, Add expense on Summary. Verified in tests; on-device look pending user review. |
 | **FEAT-108** | Flutter: boarding-pass UI for Summary, Expenses and Passes | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in commit 20249e8 (v3.54.0): boarding-pass Summary, receipt-card Expenses with category runway, boarding-pass Passes with QR stub, App settings entry inside a trip. Verified in tests and on a Motorola Edge 70 Fusion. |
 | **FEAT-109** | Flutter: native Superadmin portal (overview, bug ledger, users, trips, flags, features, audit, controls, tools) | `admin` | `claude-cli` | `claude-cli` | Shipped in commit 510f2a4 (v3.55.0): the Superadmin login lands in the app; same Supabase tables and RPCs as the web Ops Deck. Installed on a Motorola Edge 70 Fusion; on-device walkthrough pending user review. |
@@ -226,6 +233,9 @@ Automatic Android APK build from main (Flutter merged into main)
 | **FEAT-164** | Flutter: clearer trip header line | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in commit b18b0eb (v3.68.3): behind enableTripHeaderActions. |
 | **FEAT-165** | Flutter: close-out card hidden once the trip is settled | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in commit b18b0eb (v3.68.3): behind enableCloseoutPrompt. |
 | **FEAT-166** | Flutter: Confirm received button on settlement history rows | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in commit b18b0eb (v3.68.3): behind enableSettlementConfirmation. |
+| **FEAT-104** | Save and add another on the new-expense form (Flutter) | `ui-ux` | `mauryarahul007@gmail.com` | `claude` | Flutter expense_form_screen.dart and expense_form_controller.dart (resetForNext); flag enableSaveAndAddAnother, Trip pack, default ON. |
+| **FEAT-105** | Who is up, who is down: balance bars in the Flutter ledger | `ui-ux` | `mauryarahul007@gmail.com` | `claude` | Flutter widgets/balance_bars.dart wired into ledger_tab.dart; flag enableBalanceBars, Trip pack, default ON. |
+| **FEAT-106** | Add expense quick action under the top trip card (Flutter) | `ui-ux` | `mauryarahul007@gmail.com` | `claude` | Flutter trip_card_stack.dart (onAddExpense) and trips_screen.dart; flag enableTripCardQuickAdd, Trip pack, default ON. |
 | **FEAT-168** | Compass trip bar, Trip hub and blank-trip start card (v3.72.0) | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in commit e7373a7 (v3.72.0), all six flags default ON |
 | **FEAT-169** | Compass Activity tab with filters, Trip-tab menu (v3.73.0) | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in commit ac91dcb (v3.73.0) |
 | **FEAT-170** | Compass follow-ups: Balances settle bar, Spend chips, Activity actions (v3.74.0) | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in commit 4953f9b (v3.74.0), reuses Compass flags default ON |
@@ -263,6 +273,7 @@ Automatic Android APK build from main (Flutter merged into main)
 | **FEAT-202** | Flutter UI/UX polish: Settings, Trips money glance, Hub/map calm | `ui-ux` | `agent` | `agent` | Shipped in 3e0a18c (v3.91.3): Flutter UX polish FLUTTER-UX-POLISH |
 | **FEAT-203** | Flutter UX upgrades: Spend chips, login, Activity, Balances | `ui-ux` | `agent` | `agent` | Shipped in 19e699b (v3.91.4): FLUTTER-UX-UPGRADES + SPEND-EXPAND-LOGIN |
 | **FEAT-204** | Flutter UI polish roadmap (Phases 1–4) | `ui-ux` | `agent` | `agent` | Shipped in 6295723 (v3.91.5): FLUTTER-UI-ROADMAP |
+| **FEAT-205** | Flutter enhancements S1-S5 (money, empty/sync, visual, logic, search) | `ui-ux` | `agent` | `agent` | Shipped in v3.91.7: FLUTTER-ENH-S1…S5 (commit pending) |
 | **FEAT-206** | Flutter enhancements S1-S5 (money, empty/sync, visual, logic, search) | `ui-ux` | `agent` | `agent` | Shipped in 70afc31 (v3.91.7): FLUTTER-ENH-S1…S5 |
 | **FEAT-207** | Daily Budget Pacing Dial & Itemized Receipt Bill Splitter (Web & Flutter) | `fintech` | `user` | `agent` | Shipped in v3.92.0: Option A Fintech & Pacing |
 | **FEAT-208** | Day-by-Day Visual Itinerary & Schedule Planner (Web & Flutter) | `travel` | `user` | `agent` | Shipped in v3.92.0: Option B Day-by-Day Itinerary |
@@ -286,6 +297,7 @@ Automatic Android APK build from main (Flutter merged into main)
 | **FEAT-226** | Horizon UI on web + Ops Deck search | `ui-ux` | `agent` | `agent` | Commit 3979757e (v3.114.0). |
 | **FEAT-227** | Horizon web Spend/Chat/Hub polish + single Settlements | `ui-ux` | `agent` | `agent` | Commit 5007d8d2 (v3.114.1). |
 | **FEAT-228** | Web Horizon visual parity, currency spacing, switch-to-Balances | `ui-ux` | `agent` | `claude-cli` | Shipped in v3.114.3 (a37439fa). |
+| **FEAT-229** | Hub Route drop + SA Ops elevate + Horizon polish | `ui-ux` | `agent` | `agent` | Shipped in 6ea7d811 (v3.114.5). |
 
 ---
 

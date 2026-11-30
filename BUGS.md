@@ -9,23 +9,5585 @@
 
 | Metric | Count | Status Notes |
 | :--- | :--- | :--- |
-| **Total Tracked** | **348** | All recorded bugs across sessions |
-| **🟢 Open** | **0** | No critical blockers, 0 High |
+| **Total Tracked** | **363** | All recorded bugs across sessions |
+| **🟢 Open** | **54** | 🚨 **52 CRITICAL**, 2 High |
 | **🟡 In Progress** | **0** | Active investigation or fix |
-| **✅ Resolved** | **321** | Verified & closed |
-| **⚪ Won't Fix** | **27** | Expected behavior / deferred |
+| **✅ Resolved** | **283** | Verified & closed |
+| **⚪ Won't Fix** | **26** | Expected behavior / deferred |
 
 ---
 
 ## 🚨 Active Bugs (Open & In Progress)
 
-*🎉 No active open bugs! Great job team.* 
+| ID | Severity | Category | Title | Found By | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **[BUG-237](#bug-237)** | 🔴 **CRITICAL** | `general` | PassportStamp is not defined | `auto-crash-handler` | 🟢 Open |
+| **[BUG-238](#bug-238)** | 🔴 **CRITICAL** | `general` | itineraryProgress is not defined | `auto-crash-handler` | 🟢 Open |
+| **[BUG-239](#bug-239)** | 🔴 **CRITICAL** | `general` | itineraryProgress is not defined | `auto-crash-handler` | 🟢 Open |
+| **[BUG-240](#bug-240)** | 🔴 **CRITICAL** | `general` | getCurrencySymbol is not defined | `auto-crash-handler` | 🟢 Open |
+| **[BUG-241](#bug-241)** | 🔴 **CRITICAL** | `general` | useCallback is not defined | `auto-crash-handler` | 🟢 Open |
+| **[BUG-242](#bug-242)** | 🔴 **CRITICAL** | `general` | userDisplayName is not defined | `auto-crash-handler` | 🟢 Open |
+| **[BUG-243](#bug-243)** | 🔴 **CRITICAL** | `general` | userAvatarUrl is not defined | `auto-crash-handler` | 🟢 Open |
+| **[BUG-244](#bug-244)** | 🔴 **CRITICAL** | `general` | usePhotoTextTone is not defined | `auto-crash-handler` | 🟢 Open |
+| **[BUG-245](#bug-245)** | 🔴 **CRITICAL** | `general` | avatarColorForName is not defined | `auto-crash-handler` | 🟢 Open |
+| **[BUG-246](#bug-246)** | 🔴 **CRITICAL** | `general` | IconPieChart is not defined | `auto-crash-handler` | 🟢 Open |
+| **[BUG-247](#bug-247)** | 🔴 **CRITICAL** | `general` | Uncaught  | `auto-crash-handler` | 🟢 Open |
+| **[BUG-261](#bug-261)** | 🔴 **CRITICAL** | `general` | Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy | `auto-crash-handler` | 🟢 Open |
+| **[BUG-262](#bug-262)** | 🔴 **CRITICAL** | `general` | Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy | `auto-crash-handler` | 🟢 Open |
+| **[BUG-263](#bug-263)** | 🔴 **CRITICAL** | `general` | Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy | `auto-crash-handler` | 🟢 Open |
+| **[BUG-264](#bug-264)** | 🔴 **CRITICAL** | `general` | Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy | `auto-crash-handler` | 🟢 Open |
+| **[BUG-265](#bug-265)** | 🔴 **CRITICAL** | `general` | Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy | `auto-crash-handler` | 🟢 Open |
+| **[BUG-266](#bug-266)** | 🔴 **CRITICAL** | `general` | Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy | `auto-crash-handler` | 🟢 Open |
+| **[BUG-267](#bug-267)** | 🔴 **CRITICAL** | `general` | Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy | `auto-crash-handler` | 🟢 Open |
+| **[BUG-268](#bug-268)** | 🔴 **CRITICAL** | `general` | Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy | `auto-crash-handler` | 🟢 Open |
+| **[BUG-269](#bug-269)** | 🔴 **CRITICAL** | `general` | Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy | `auto-crash-handler` | 🟢 Open |
+| **[BUG-270](#bug-270)** | 🔴 **CRITICAL** | `general` | A RenderFlex overflowed by 423 pixels on the bottom. | `auto-crash-handler` | 🟢 Open |
+| **[BUG-271](#bug-271)** | 🔴 **CRITICAL** | `general` | A RenderFlex overflowed by 423 pixels on the bottom. | `auto-crash-handler` | 🟢 Open |
+| **[BUG-274](#bug-274)** | 🔴 **CRITICAL** | `general` | A RenderFlex overflowed by 347 pixels on the bottom. | `auto-crash-handler` | 🟢 Open |
+| **[BUG-275](#bug-275)** | 🔴 **CRITICAL** | `general` | A RenderFlex overflowed by 531 pixels on the bottom. | `auto-crash-handler` | 🟢 Open |
+| **[BUG-277](#bug-277)** | 🔴 **CRITICAL** | `general` | Bad state: Using "ref" when a widget is about to or has been unmounted is unsafe.
+Ref relies on BuildContext, and BuildContext is unsafe to  | `auto-crash-handler` | 🟢 Open |
+| **[BUG-283](#bug-283)** | 🔴 **CRITICAL** | `general` | ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because L | `auto-crash-handler` | 🟢 Open |
+| **[BUG-284](#bug-284)** | 🔴 **CRITICAL** | `general` | Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy | `auto-crash-handler` | 🟢 Open |
+| **[BUG-285](#bug-285)** | 🔴 **CRITICAL** | `general` | Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy | `auto-crash-handler` | 🟢 Open |
+| **[BUG-286](#bug-286)** | 🔴 **CRITICAL** | `general` | Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy | `auto-crash-handler` | 🟢 Open |
+| **[BUG-287](#bug-287)** | 🔴 **CRITICAL** | `general` | Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy | `auto-crash-handler` | 🟢 Open |
+| **[BUG-288](#bug-288)** | 🔴 **CRITICAL** | `general` | Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy | `auto-crash-handler` | 🟢 Open |
+| **[BUG-289](#bug-289)** | 🔴 **CRITICAL** | `general` | Bad state: Using "ref" when a widget is about to or has been unmounted is unsafe.
+Ref relies on BuildContext, and BuildContext is unsafe to  | `auto-crash-handler` | 🟢 Open |
+| **[BUG-292](#bug-292)** | 🔴 **CRITICAL** | `general` | Bad state: Using "ref" when a widget is about to or has been unmounted is unsafe.
+Ref relies on BuildContext, and BuildContext is unsafe to  | `auto-crash-handler` | 🟢 Open |
+| **[BUG-293](#bug-293)** | 🔴 **CRITICAL** | `general` | Bad state: Using "ref" when a widget is about to or has been unmounted is unsafe.
+Ref relies on BuildContext, and BuildContext is unsafe to  | `auto-crash-handler` | 🟢 Open |
+| **[BUG-294](#bug-294)** | 🔴 **CRITICAL** | `general` | Bad state: Using "ref" when a widget is about to or has been unmounted is unsafe.
+Ref relies on BuildContext, and BuildContext is unsafe to  | `auto-crash-handler` | 🟢 Open |
+| **[BUG-295](#bug-295)** | 🔴 **CRITICAL** | `general` | Bad state: Using "ref" when a widget is about to or has been unmounted is unsafe.
+Ref relies on BuildContext, and BuildContext is unsafe to  | `auto-crash-handler` | 🟢 Open |
+| **[BUG-304](#bug-304)** | 🔴 **CRITICAL** | `general` | Bad state: Using "ref" when a widget is about to or has been unmounted is unsafe.
+Ref relies on BuildContext, and BuildContext is unsafe to  | `auto-crash-handler` | 🟢 Open |
+| **[BUG-305](#bug-305)** | 🔴 **CRITICAL** | `general` | Bad state: Using "ref" when a widget is about to or has been unmounted is unsafe.
+Ref relies on BuildContext, and BuildContext is unsafe to  | `auto-crash-handler` | 🟢 Open |
+| **[BUG-306](#bug-306)** | 🔴 **CRITICAL** | `general` | Multiple widgets used the same GlobalKey.
+The key [GlobalKey#f5f63] was used by multiple widgets. The parents of those widgets were:
+- Repai | `auto-crash-handler` | 🟢 Open |
+| **[BUG-344](#bug-344)** | 🔴 **CRITICAL** | `general` | SqliteException(5): while executing, database is locked, database is locked (code 5)
+  Causing statement: BEGIN IMMEDIATE, parameters:  | `auto-crash-handler` | 🟢 Open |
+| **[BUG-346](#bug-346)** | 🔴 **CRITICAL** | `general` | Looking up a deactivated widget's ancestor is unsafe.
+At this point the state of the widget's element tree is no longer stable.
+To safely re | `auto-crash-handler` | 🟢 Open |
+| **[BUG-347](#bug-347)** | 🔴 **CRITICAL** | `general` | A RenderFlex overflowed by 109 pixels on the bottom. | `auto-crash-handler` | 🟢 Open |
+| **[BUG-349](#bug-349)** | 🔴 **CRITICAL** | `general` | ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because L | `auto-crash-handler` | 🟢 Open |
+| **[BUG-350](#bug-350)** | 🔴 **CRITICAL** | `general` | ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because L | `auto-crash-handler` | 🟢 Open |
+| **[BUG-351](#bug-351)** | 🔴 **CRITICAL** | `general` | ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because L | `auto-crash-handler` | 🟢 Open |
+| **[BUG-352](#bug-352)** | 🔴 **CRITICAL** | `general` | ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because L | `auto-crash-handler` | 🟢 Open |
+| **[BUG-353](#bug-353)** | 🔴 **CRITICAL** | `general` | ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because L | `auto-crash-handler` | 🟢 Open |
+| **[BUG-354](#bug-354)** | 🔴 **CRITICAL** | `general` | ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because L | `auto-crash-handler` | 🟢 Open |
+| **[BUG-355](#bug-355)** | 🔴 **CRITICAL** | `general` | ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because L | `auto-crash-handler` | 🟢 Open |
+| **[BUG-356](#bug-356)** | 🔴 **CRITICAL** | `general` | A RenderFlex overflowed by 1.5 pixels on the bottom. | `auto-crash-handler` | 🟢 Open |
+| **[BUG-357](#bug-357)** | 🔴 **CRITICAL** | `general` | ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because L | `auto-crash-handler` | 🟢 Open |
+| **[BUG-358](#bug-358)** | 🔴 **CRITICAL** | `general` | ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because L | `auto-crash-handler` | 🟢 Open |
+| **[BUG-361](#bug-361)** | 🟠 High | `general` | Once banalce is set, we should have option to update the balance | `mauryarahul007@gmail.com` | 🟢 Open |
+| **[BUG-362](#bug-362)** | 🟠 High | `ui-ux` | When reporting problem the case summary and everything should.coem above the bottom navigation | `mauryarahul007@gmail.com` | 🟢 Open |
 
 ---
 
 ## 📖 Detailed Active Bug Specs
 
-*No active bug details to display.*
+### BUG-237: PassportStamp is not defined
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 24/9/2026 (web)
+- **Route**: `#nav-2` (Online: `true`)
+
+**Description**:
+Automatically captured react crash.
+
+ReferenceError: PassportStamp is not defined
+    at CardContent (http://localhost:5173/src/components/TripStack.tsx?t=1790263104722:274:40)
+    at Object.react_stack_bottom_frame (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:12864:12)
+    at renderWithHooks (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:4211:19)
+    at updateFunctionComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5567:16)
+    at updateSimpleMemoComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5430:11)
+    at beginWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:6209:21)
+    at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:850:66)
+    at performUnitOfWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8427:92)
+    at workLoopSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8323:37)
+    at renderRootSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8307:6)
+
+**Expected**: App runs without throwing.
+
+**Actual**: PassportStamp is not defined
+
+**Diagnostic Trace / Stack**:
+```text
+ReferenceError: PassportStamp is not defined
+    at CardContent (http://localhost:5173/src/components/TripStack.tsx?t=1790263104722:274:40)
+    at Object.react_stack_bottom_frame (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:12864:12)
+    at renderWithHooks (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:4211:19)
+    at updateFunctionComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5567:16)
+    at updateSimpleMemoComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5430:11)
+    at beginWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:6209:21)
+    at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:850:66)
+    at performUnitOfWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8427:92)
+    at workLoopSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8323:37)
+    at renderRootSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8307:6)
+```
+
+---
+
+### BUG-238: itineraryProgress is not defined
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 24/9/2026 (web)
+- **Route**: `#/` (Online: `true`)
+
+**Description**:
+Automatically captured react crash.
+
+ReferenceError: itineraryProgress is not defined
+    at CardContent (http://localhost:5173/src/components/TripStack.tsx?t=1790263997152:481:5)
+    at Object.react_stack_bottom_frame (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:12864:12)
+    at renderWithHooks (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:4211:19)
+    at updateFunctionComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5567:16)
+    at beginWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:6138:20)
+    at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:850:66)
+    at performUnitOfWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8427:92)
+    at workLoopSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8323:37)
+    at renderRootSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8307:6)
+    at performWorkOnRoot (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:7992:27)
+
+**Expected**: App runs without throwing.
+
+**Actual**: itineraryProgress is not defined
+
+**Diagnostic Trace / Stack**:
+```text
+ReferenceError: itineraryProgress is not defined
+    at CardContent (http://localhost:5173/src/components/TripStack.tsx?t=1790263997152:481:5)
+    at Object.react_stack_bottom_frame (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:12864:12)
+    at renderWithHooks (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:4211:19)
+    at updateFunctionComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5567:16)
+    at beginWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:6138:20)
+    at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:850:66)
+    at performUnitOfWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8427:92)
+    at workLoopSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8323:37)
+    at renderRootSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8307:6)
+    at performWorkOnRoot (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:7992:27)
+```
+
+---
+
+### BUG-239: itineraryProgress is not defined
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 24/9/2026 (web)
+- **Route**: `#/` (Online: `true`)
+
+**Description**:
+Automatically captured react crash.
+
+ReferenceError: itineraryProgress is not defined
+    at CardContent (http://localhost:5173/src/components/TripStack.tsx?t=1790263997152:481:5)
+    at Object.react_stack_bottom_frame (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:12864:12)
+    at renderWithHooks (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:4211:19)
+    at updateFunctionComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5567:16)
+    at updateSimpleMemoComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5430:11)
+    at updateMemoComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5405:294)
+    at beginWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:6208:21)
+    at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:850:66)
+    at performUnitOfWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8427:92)
+    at workLoopSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8323:37)
+
+**Expected**: App runs without throwing.
+
+**Actual**: itineraryProgress is not defined
+
+**Diagnostic Trace / Stack**:
+```text
+ReferenceError: itineraryProgress is not defined
+    at CardContent (http://localhost:5173/src/components/TripStack.tsx?t=1790263997152:481:5)
+    at Object.react_stack_bottom_frame (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:12864:12)
+    at renderWithHooks (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:4211:19)
+    at updateFunctionComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5567:16)
+    at updateSimpleMemoComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5430:11)
+    at updateMemoComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5405:294)
+    at beginWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:6208:21)
+    at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:850:66)
+    at performUnitOfWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8427:92)
+    at workLoopSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8323:37)
+```
+
+---
+
+### BUG-240: getCurrencySymbol is not defined
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 25/9/2026 (web)
+- **Route**: `#nav-2` (Online: `true`)
+
+**Description**:
+Automatically captured react crash.
+
+ReferenceError: getCurrencySymbol is not defined
+    at LuxuryGridTripCard (http://localhost:5173/src/components/TripsListScreen.tsx?t=1790280573652:84:25)
+    at Object.react_stack_bottom_frame (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:12864:12)
+    at renderWithHooks (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:4211:19)
+    at updateFunctionComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5567:16)
+    at beginWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:6138:20)
+    at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:850:66)
+    at performUnitOfWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8427:92)
+    at workLoopSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8323:37)
+    at renderRootSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8307:6)
+    at performWorkOnRoot (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:7992:27)
+
+**Expected**: App runs without throwing.
+
+**Actual**: getCurrencySymbol is not defined
+
+**Diagnostic Trace / Stack**:
+```text
+ReferenceError: getCurrencySymbol is not defined
+    at LuxuryGridTripCard (http://localhost:5173/src/components/TripsListScreen.tsx?t=1790280573652:84:25)
+    at Object.react_stack_bottom_frame (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:12864:12)
+    at renderWithHooks (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:4211:19)
+    at updateFunctionComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5567:16)
+    at beginWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:6138:20)
+    at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:850:66)
+    at performUnitOfWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8427:92)
+    at workLoopSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8323:37)
+    at renderRootSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8307:6)
+    at performWorkOnRoot (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:7992:27)
+```
+
+---
+
+### BUG-241: useCallback is not defined
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 25/9/2026 (web)
+- **Route**: `#nav-2` (Online: `true`)
+
+**Description**:
+Automatically captured react crash.
+
+ReferenceError: useCallback is not defined
+    at LuxuryGridTripCard (http://localhost:5173/src/components/TripsListScreen.tsx?t=1790280588223:128:21)
+    at Object.react_stack_bottom_frame (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:12864:12)
+    at renderWithHooks (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:4211:19)
+    at updateFunctionComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5567:16)
+    at beginWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:6138:20)
+    at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:850:66)
+    at performUnitOfWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8427:92)
+    at workLoopSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8323:37)
+    at renderRootSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8307:6)
+    at performWorkOnRoot (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:7992:27)
+
+**Expected**: App runs without throwing.
+
+**Actual**: useCallback is not defined
+
+**Diagnostic Trace / Stack**:
+```text
+ReferenceError: useCallback is not defined
+    at LuxuryGridTripCard (http://localhost:5173/src/components/TripsListScreen.tsx?t=1790280588223:128:21)
+    at Object.react_stack_bottom_frame (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:12864:12)
+    at renderWithHooks (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:4211:19)
+    at updateFunctionComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5567:16)
+    at beginWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:6138:20)
+    at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:850:66)
+    at performUnitOfWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8427:92)
+    at workLoopSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8323:37)
+    at renderRootSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8307:6)
+    at performWorkOnRoot (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:7992:27)
+```
+
+---
+
+### BUG-242: userDisplayName is not defined
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 25/9/2026 (web)
+- **Route**: `#nav-2` (Online: `true`)
+
+**Description**:
+Automatically captured react crash.
+
+ReferenceError: userDisplayName is not defined
+    at App (http://localhost:5173/src/App.tsx?t=1790281157775:2442:6)
+    at Object.react_stack_bottom_frame (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:12864:12)
+    at renderWithHooks (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:4211:19)
+    at updateFunctionComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5567:16)
+    at beginWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:6138:20)
+    at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:850:66)
+    at performUnitOfWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8427:92)
+    at workLoopSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8323:37)
+    at renderRootSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8307:6)
+    at performWorkOnRoot (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:7992:27)
+
+**Expected**: App runs without throwing.
+
+**Actual**: userDisplayName is not defined
+
+**Diagnostic Trace / Stack**:
+```text
+ReferenceError: userDisplayName is not defined
+    at App (http://localhost:5173/src/App.tsx?t=1790281157775:2442:6)
+    at Object.react_stack_bottom_frame (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:12864:12)
+    at renderWithHooks (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:4211:19)
+    at updateFunctionComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5567:16)
+    at beginWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:6138:20)
+    at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:850:66)
+    at performUnitOfWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8427:92)
+    at workLoopSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8323:37)
+    at renderRootSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8307:6)
+    at performWorkOnRoot (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:7992:27)
+```
+
+---
+
+### BUG-243: userAvatarUrl is not defined
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 25/9/2026 (web)
+- **Route**: `#nav-2` (Online: `true`)
+
+**Description**:
+Automatically captured react crash.
+
+ReferenceError: userAvatarUrl is not defined
+    at App (http://localhost:5173/src/App.tsx?t=1790281211073:2441:6)
+    at Object.react_stack_bottom_frame (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:12864:12)
+    at renderWithHooks (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:4211:19)
+    at updateFunctionComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5567:16)
+    at beginWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:6138:20)
+    at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:850:66)
+    at performUnitOfWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8427:92)
+    at workLoopSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8323:37)
+    at renderRootSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8307:6)
+    at performWorkOnRoot (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:7992:27)
+
+**Expected**: App runs without throwing.
+
+**Actual**: userAvatarUrl is not defined
+
+**Diagnostic Trace / Stack**:
+```text
+ReferenceError: userAvatarUrl is not defined
+    at App (http://localhost:5173/src/App.tsx?t=1790281211073:2441:6)
+    at Object.react_stack_bottom_frame (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:12864:12)
+    at renderWithHooks (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:4211:19)
+    at updateFunctionComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5567:16)
+    at beginWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:6138:20)
+    at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:850:66)
+    at performUnitOfWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8427:92)
+    at workLoopSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8323:37)
+    at renderRootSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8307:6)
+    at performWorkOnRoot (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:7992:27)
+```
+
+---
+
+### BUG-244: usePhotoTextTone is not defined
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 25/9/2026 (web)
+- **Route**: `#nav-2` (Online: `true`)
+
+**Description**:
+Automatically captured react crash.
+
+ReferenceError: usePhotoTextTone is not defined
+    at CardContent (http://localhost:5173/src/components/TripStack.tsx?t=1790282612766:250:15)
+    at Object.react_stack_bottom_frame (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:12864:12)
+    at renderWithHooks (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:4211:19)
+    at updateFunctionComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5567:16)
+    at updateSimpleMemoComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5430:11)
+    at updateMemoComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5405:294)
+    at beginWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:6208:21)
+    at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:850:66)
+    at performUnitOfWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8427:92)
+    at workLoopSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8323:37)
+
+**Expected**: App runs without throwing.
+
+**Actual**: usePhotoTextTone is not defined
+
+**Diagnostic Trace / Stack**:
+```text
+ReferenceError: usePhotoTextTone is not defined
+    at CardContent (http://localhost:5173/src/components/TripStack.tsx?t=1790282612766:250:15)
+    at Object.react_stack_bottom_frame (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:12864:12)
+    at renderWithHooks (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:4211:19)
+    at updateFunctionComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5567:16)
+    at updateSimpleMemoComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5430:11)
+    at updateMemoComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5405:294)
+    at beginWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:6208:21)
+    at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:850:66)
+    at performUnitOfWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8427:92)
+    at workLoopSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8323:37)
+```
+
+---
+
+### BUG-245: avatarColorForName is not defined
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 25/9/2026 (web)
+- **Route**: `#nav-2` (Online: `true`)
+
+**Description**:
+Automatically captured react crash.
+
+ReferenceError: avatarColorForName is not defined
+    at http://localhost:5173/src/components/TripStack.tsx?t=1790282814159:419:31
+    at Array.map (<anonymous>)
+    at CardContent (http://localhost:5173/src/components/TripStack.tsx?t=1790282814159:400:26)
+    at Object.react_stack_bottom_frame (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:12864:12)
+    at renderWithHooks (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:4211:19)
+    at updateFunctionComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5567:16)
+    at updateSimpleMemoComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5430:11)
+    at updateMemoComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5405:294)
+    at beginWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:6208:21)
+    at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:850:66)
+
+**Expected**: App runs without throwing.
+
+**Actual**: avatarColorForName is not defined
+
+**Diagnostic Trace / Stack**:
+```text
+ReferenceError: avatarColorForName is not defined
+    at http://localhost:5173/src/components/TripStack.tsx?t=1790282814159:419:31
+    at Array.map (<anonymous>)
+    at CardContent (http://localhost:5173/src/components/TripStack.tsx?t=1790282814159:400:26)
+    at Object.react_stack_bottom_frame (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:12864:12)
+    at renderWithHooks (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:4211:19)
+    at updateFunctionComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5567:16)
+    at updateSimpleMemoComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5430:11)
+    at updateMemoComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5405:294)
+    at beginWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:6208:21)
+    at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:850:66)
+```
+
+---
+
+### BUG-246: IconPieChart is not defined
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 27/9/2026 (web)
+- **Route**: `#nav-1` (Online: `true`)
+
+**Description**:
+Automatically captured react crash.
+
+ReferenceError: IconPieChart is not defined
+    at App (http://localhost:5173/src/App.tsx?t=1790527829326:3288:51)
+    at Object.react_stack_bottom_frame (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:12864:12)
+    at renderWithHooks (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:4211:19)
+    at updateFunctionComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5567:16)
+    at beginWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:6138:20)
+    at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:850:66)
+    at performUnitOfWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8427:92)
+    at workLoopSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8323:37)
+    at renderRootSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8307:6)
+    at performWorkOnRoot (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:7992:27)
+
+**Expected**: App runs without throwing.
+
+**Actual**: IconPieChart is not defined
+
+**Diagnostic Trace / Stack**:
+```text
+ReferenceError: IconPieChart is not defined
+    at App (http://localhost:5173/src/App.tsx?t=1790527829326:3288:51)
+    at Object.react_stack_bottom_frame (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:12864:12)
+    at renderWithHooks (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:4211:19)
+    at updateFunctionComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:5567:16)
+    at beginWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:6138:20)
+    at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:850:66)
+    at performUnitOfWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8427:92)
+    at workLoopSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8323:37)
+    at renderRootSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:8307:6)
+    at performWorkOnRoot (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:7992:27)
+```
+
+---
+
+### BUG-247: Uncaught 
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 27/9/2026 (web)
+- **Route**: `#nav-1` (Online: `true`)
+
+**Description**:
+Automatically captured window error.
+
+NotFoundError: Failed to execute 'removeChild' on 'Node': The node to be removed is not a child of this node.
+    at removeChildFromContainer (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:10586:123)
+    at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:850:66)
+    at commitDeletionEffectsOnFiber (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:7104:7)
+    at recursivelyTraverseDeletionEffects (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:7071:50)
+    at commitDeletionEffectsOnFiber (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:7132:6)
+    at recursivelyTraverseDeletionEffects (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:7071:50)
+    at commitDeletionEffectsOnFiber (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:7136:6)
+    at recursivelyTraverseMutationEffects (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:7221:5)
+    at commitMutationEffectsOnFiber (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:7240:6)
+    at recursivelyTraverseMutationEffects (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:7231:103)
+
+**Expected**: App runs without throwing.
+
+**Actual**: Uncaught 
+
+**Diagnostic Trace / Stack**:
+```text
+NotFoundError: Failed to execute 'removeChild' on 'Node': The node to be removed is not a child of this node.
+    at removeChildFromContainer (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:10586:123)
+    at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:850:66)
+    at commitDeletionEffectsOnFiber (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:7104:7)
+    at recursivelyTraverseDeletionEffects (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:7071:50)
+    at commitDeletionEffectsOnFiber (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:7132:6)
+    at recursivelyTraverseDeletionEffects (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:7071:50)
+    at commitDeletionEffectsOnFiber (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:7136:6)
+    at recursivelyTraverseMutationEffects (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:7221:5)
+    at commitMutationEffectsOnFiber (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:7240:6)
+    at recursivelyTraverseMutationEffects (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=84b5787b:7231:103)
+```
+
+---
+
+### BUG-261: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 5/10/2026 (web)
+- **Route**: `#/` (Online: `true`)
+
+**Description**:
+Automatically captured unhandled rejection.
+
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+    at eval (<anonymous>)
+    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+    at next (eval at evaluate (:234:30), <anonymous>:32:31)
+
+**Expected**: App runs without throwing.
+
+**Actual**: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+
+**Diagnostic Trace / Stack**:
+```text
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+    at eval (<anonymous>)
+    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+    at next (eval at evaluate (:234:30), <anonymous>:32:31)
+```
+
+---
+
+### BUG-262: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 5/10/2026 (web)
+- **Route**: `#/` (Online: `true`)
+
+**Description**:
+Automatically captured unhandled rejection.
+
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+    at eval (<anonymous>)
+    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+    at next (eval at evaluate (:234:30), <anonymous>:32:31)
+
+**Expected**: App runs without throwing.
+
+**Actual**: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+
+**Diagnostic Trace / Stack**:
+```text
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+    at eval (<anonymous>)
+    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+    at next (eval at evaluate (:234:30), <anonymous>:32:31)
+```
+
+---
+
+### BUG-263: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 5/10/2026 (web)
+- **Route**: `#/` (Online: `true`)
+
+**Description**:
+Automatically captured unhandled rejection.
+
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+    at eval (<anonymous>)
+    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+    at next (eval at evaluate (:234:30), <anonymous>:32:31)
+
+**Expected**: App runs without throwing.
+
+**Actual**: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+
+**Diagnostic Trace / Stack**:
+```text
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+    at eval (<anonymous>)
+    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+    at next (eval at evaluate (:234:30), <anonymous>:32:31)
+```
+
+---
+
+### BUG-264: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 5/10/2026 (web)
+- **Route**: `#/` (Online: `true`)
+
+**Description**:
+Automatically captured unhandled rejection.
+
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+    at eval (<anonymous>)
+    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+    at next (eval at evaluate (:234:30), <anonymous>:32:31)
+
+**Expected**: App runs without throwing.
+
+**Actual**: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+
+**Diagnostic Trace / Stack**:
+```text
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+    at eval (<anonymous>)
+    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+    at next (eval at evaluate (:234:30), <anonymous>:32:31)
+```
+
+---
+
+### BUG-265: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 5/10/2026 (web)
+- **Route**: `#/` (Online: `true`)
+
+**Description**:
+Automatically captured unhandled rejection.
+
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+    at eval (<anonymous>)
+    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+    at next (eval at evaluate (:234:30), <anonymous>:32:31)
+
+**Expected**: App runs without throwing.
+
+**Actual**: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+
+**Diagnostic Trace / Stack**:
+```text
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+    at eval (<anonymous>)
+    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+    at next (eval at evaluate (:234:30), <anonymous>:32:31)
+```
+
+---
+
+### BUG-266: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 5/10/2026 (web)
+- **Route**: `#/` (Online: `true`)
+
+**Description**:
+Automatically captured unhandled rejection.
+
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+    at eval (<anonymous>)
+    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+    at next (eval at evaluate (:234:30), <anonymous>:32:31)
+
+**Expected**: App runs without throwing.
+
+**Actual**: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+
+**Diagnostic Trace / Stack**:
+```text
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+    at eval (<anonymous>)
+    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+    at next (eval at evaluate (:234:30), <anonymous>:32:31)
+```
+
+---
+
+### BUG-267: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 5/10/2026 (web)
+- **Route**: `#/` (Online: `true`)
+
+**Description**:
+Automatically captured unhandled rejection.
+
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+    at eval (<anonymous>)
+    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+    at next (eval at evaluate (:234:30), <anonymous>:32:31)
+
+**Expected**: App runs without throwing.
+
+**Actual**: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+
+**Diagnostic Trace / Stack**:
+```text
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+    at eval (<anonymous>)
+    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+    at next (eval at evaluate (:234:30), <anonymous>:32:31)
+```
+
+---
+
+### BUG-268: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 5/10/2026 (web)
+- **Route**: `#/` (Online: `true`)
+
+**Description**:
+Automatically captured unhandled rejection.
+
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+    at eval (<anonymous>)
+    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+    at next (eval at evaluate (:234:30), <anonymous>:32:31)
+
+**Expected**: App runs without throwing.
+
+**Actual**: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+
+**Diagnostic Trace / Stack**:
+```text
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+    at eval (<anonymous>)
+    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+    at next (eval at evaluate (:234:30), <anonymous>:32:31)
+```
+
+---
+
+### BUG-269: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 5/10/2026 (web)
+- **Route**: `#/` (Online: `true`)
+
+**Description**:
+Automatically captured unhandled rejection.
+
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+    at eval (<anonymous>)
+    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+    at next (eval at evaluate (:234:30), <anonymous>:32:31)
+
+**Expected**: App runs without throwing.
+
+**Actual**: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+
+**Diagnostic Trace / Stack**:
+```text
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+    at eval (<anonymous>)
+    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+    at next (eval at evaluate (:234:30), <anonymous>:32:31)
+```
+
+---
+
+### BUG-270: A RenderFlex overflowed by 423 pixels on the bottom.
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 7/10/2026 (android)
+- **Route**: `auto` (Online: `true`)
+
+**Description**:
+Automatically captured flutter-error.
+
+No stack trace available.
+
+**Expected**: App runs without throwing.
+
+**Actual**: A RenderFlex overflowed by 423 pixels on the bottom.
+
+---
+
+### BUG-271: A RenderFlex overflowed by 423 pixels on the bottom.
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 7/10/2026 (android)
+- **Route**: `auto` (Online: `true`)
+
+**Description**:
+Automatically captured flutter-error.
+
+No stack trace available.
+
+**Expected**: App runs without throwing.
+
+**Actual**: A RenderFlex overflowed by 423 pixels on the bottom.
+
+---
+
+### BUG-274: A RenderFlex overflowed by 347 pixels on the bottom.
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 8/10/2026 (android)
+- **Route**: `auto` (Online: `true`)
+
+**Description**:
+Automatically captured flutter-error.
+
+No stack trace available.
+
+**Expected**: App runs without throwing.
+
+**Actual**: A RenderFlex overflowed by 347 pixels on the bottom.
+
+---
+
+### BUG-275: A RenderFlex overflowed by 531 pixels on the bottom.
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 8/10/2026 (android)
+- **Route**: `auto` (Online: `true`)
+
+**Description**:
+Automatically captured flutter-error.
+
+No stack trace available.
+
+**Expected**: App runs without throwing.
+
+**Actual**: A RenderFlex overflowed by 531 pixels on the bottom.
+
+---
+
+### BUG-277: Bad state: Using "ref" when a widget is about to or has been unmounted is unsafe.
+Ref relies on BuildContext, and BuildContext is unsafe to 
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 10/10/2026 (ios)
+- **Route**: `auto` (Online: `true`)
+
+**Description**:
+Automatically captured flutter-error.
+
+#0      ConsumerStatefulElement._assertNotDisposed (package:flutter_riverpod/src/core/consumer.dart:471)
+#1      ConsumerStatefulElement.read (package:flutter_riverpod/src/core/consumer.dart:562)
+#2      _SettleSheetState._upi (package:trip_tracker/features/expenses/presentation/ledger_tab.dart:767)
+#3      _SettleSheetState.dispose (package:trip_tracker/features/expenses/presentation/ledger_tab.dart)
+#4      StatefulElement.unmount (package:flutter/src/widgets/framework.dart:6043)
+#5      ConsumerStatefulElement.unmount (package:flutter_riverpod/src/core/consumer.dart:517)
+#6      _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2119)
+#7      _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#8      ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#9      _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#10     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#11     MultiChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7236)
+#12     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#13     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#14     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#15     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#16     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#17     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#18     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#19     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#20     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#21     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#22     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#23     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#24     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#25     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#26     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#27     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#28     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#29     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#30     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#31     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#32     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#33     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#34     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#35     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#36     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#37     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#38     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#39     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#40     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#41     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#42     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#43     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#44     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#45     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#46     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#47     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#48     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#49     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#50     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#51     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#52     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#53     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#54     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#55     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#56     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#57     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#58     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#59     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#60     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#61     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#62     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#63     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#64     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#65     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#66     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#67     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#68     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#69     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#70     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#71     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#72     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#73     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#74     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#75     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#76     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#77     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#78     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#79     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#80     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#81     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#82     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#83     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#84     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#85     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#86     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#87     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#88     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#89     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#90     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#91     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#92     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#93     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#94     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#95     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#96     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#97     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#98     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#99     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#100    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#101    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#102    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#103    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#104    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#105    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#106    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#107    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#108    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#109    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#110    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#111    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#112    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#113    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#114    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#115    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#116    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#117    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#118    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#119    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#120    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#121    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#122    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#123    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#124    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#125    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#126    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#127    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#128    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#129    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#130    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#131    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#132    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#133    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#134    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#135    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#136    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#137    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#138    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#139    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#140    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#141    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#142    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#143    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#144    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#145    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#146    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#147    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#148    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#149    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#150    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#151    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#152    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#153    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#154    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#155    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#156    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#157    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#158    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#159    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#160    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#161    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#162    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#163    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#164    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#165    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#166    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#167    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#168    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#169    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#170    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#171    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#172    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#173    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#174    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#175    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#176    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#177    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#178    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#179    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#180    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#181    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#182    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#183    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#184    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#185    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#186    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#187    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#188    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#189    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#190    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#191    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#192    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#193    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#194    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#195    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#196    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#197    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#198    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#199    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#200    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#201    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#202    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#203    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#204    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#205    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#206    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#207    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#208    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#209    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#210    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#211    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#212    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#213    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#214    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#215    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#216    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#217    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#218    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#219    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#220    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#221    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#222    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#223    ListIterable.forEach (dart:_internal/iterable.dart:49)
+#224    _InactiveElements._unmountAll (package:flutter/src/widgets/framework.dart:2128)
+#225    BuildOwner.lockState (package:flutter/src/widgets/framework.dart:3033)
+#226    BuildOwner.finalizeTree (package:flutter/src/widgets/framework.dart:3357)
+#227    WidgetsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1578)
+#228    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558)
+#229    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430)
+#230    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345)
+#231    SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198)
+#232    _rootRun (dart:async/zone_root.dart:35)
+#233    _CustomZone.run (dart:async/zone.dart:810)
+#234    _CustomZone.runGuarded (dart:async/zone.dart:702)
+#235    _invoke (dart:ui/hooks.dart:443)
+#236    PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:450)
+#237    _drawFrame (dart:ui/hooks.dart:413)
+
+
+**Expected**: App runs without throwing.
+
+**Actual**: Bad state: Using "ref" when a widget is about to or has been unmounted is unsafe.
+Ref relies on BuildContext, and BuildContext is unsafe to use when the widget is deactivated.
+To safely refer to the state of providers inside State.dispose(), save the provider state in a field of your State class.
+
+**Diagnostic Trace / Stack**:
+```text
+#0      ConsumerStatefulElement._assertNotDisposed (package:flutter_riverpod/src/core/consumer.dart:471)
+#1      ConsumerStatefulElement.read (package:flutter_riverpod/src/core/consumer.dart:562)
+#2      _SettleSheetState._upi (package:trip_tracker/features/expenses/presentation/ledger_tab.dart:767)
+#3      _SettleSheetState.dispose (package:trip_tracker/features/expenses/presentation/ledger_tab.dart)
+#4      StatefulElement.unmount (package:flutter/src/widgets/framework.dart:6043)
+#5      ConsumerStatefulElement.unmount (package:flutter_riverpod/src/core/consumer.dart:517)
+#6      _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2119)
+#7      _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#8      ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#9      _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#10     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#11     MultiChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7236)
+#12     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#13     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#14     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#15     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#16     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#17     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#18     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#19     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#20     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#21     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#22     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#23     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#24     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#25     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#26     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#27     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#28     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#29     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#30     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#31     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#32     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#33     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#34     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#35     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#36     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#37     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#38     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#39     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#40     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#41     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#42     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#43     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#44     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#45     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#46     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#47     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#48     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#49     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#50     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#51     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#52     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#53     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#54     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#55     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#56     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#57     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#58     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#59     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#60     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#61     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#62     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#63     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#64     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#65     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#66     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#67     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#68     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#69     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#70     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#71     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#72     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#73     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#74     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#75     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#76     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#77     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#78     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#79     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#80     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#81     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#82     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#83     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#84     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#85     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#86     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#87     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#88     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#89     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#90     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#91     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#92     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#93     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#94     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#95     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#96     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#97     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#98     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#99     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#100    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#101    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#102    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#103    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#104    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#105    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#106    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#107    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#108    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#109    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#110    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#111    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#112    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#113    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#114    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#115    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#116    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#117    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#118    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#119    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#120    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#121    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#122    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#123    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#124    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#125    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#126    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#127    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#128    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#129    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#130    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#131    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#132    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#133    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#134    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#135    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#136    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#137    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#138    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#139    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#140    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#141    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#142    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#143    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#144    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#145    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#146    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#147    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#148    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#149    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#150    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#151    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#152    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#153    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#154    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#155    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#156    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#157    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#158    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#159    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#160    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#161    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#162    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#163    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#164    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#165    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#166    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#167    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#168    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#169    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#170    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#171    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#172    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#173    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#174    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#175    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#176    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#177    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#178    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#179    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#180    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#181    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#182    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#183    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#184    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#185    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#186    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#187    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#188    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#189    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#190    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#191    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#192    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#193    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#194    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#195    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#196    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#197    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#198    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#199    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#200    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#201    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#202    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#203    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#204    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#205    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#206    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#207    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#208    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#209    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#210    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#211    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#212    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#213    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#214    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#215    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#216    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#217    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#218    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#219    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#220    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#221    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#222    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#223    ListIterable.forEach (dart:_internal/iterable.dart:49)
+#224    _InactiveElements._unmountAll (package:flutter/src/widgets/framework.dart:2128)
+#225    BuildOwner.lockState (package:flutter/src/widgets/framework.dart:3033)
+#226    BuildOwner.finalizeTree (package:flutter/src/widgets/framework.dart:3357)
+#227    WidgetsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1578)
+#228    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558)
+#229    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430)
+#230    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345)
+#231    SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198)
+#232    _rootRun (dart:async/zone_root.dart:35)
+#233    _CustomZone.run (dart:async/zone.dart:810)
+#234    _CustomZone.runGuarded (dart:async/zone.dart:702)
+#235    _invoke (dart:ui/hooks.dart:443)
+#236    PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:450)
+#237    _drawFrame (dart:ui/hooks.dart:413)
+
+```
+
+---
+
+### BUG-283: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because L
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 10/10/2026 (android)
+- **Route**: `auto` (Online: `true`)
+
+**Description**:
+Automatically captured flutter-error.
+
+No stack trace available.
+
+**Expected**: App runs without throwing.
+
+**Actual**: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+---
+
+### BUG-284: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 10/10/2026 (web)
+- **Route**: `#/` (Online: `true`)
+
+**Description**:
+Automatically captured unhandled rejection.
+
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+    at eval (<anonymous>)
+    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+    at next (eval at evaluate (:234:30), <anonymous>:32:31)
+
+**Expected**: App runs without throwing.
+
+**Actual**: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+
+**Diagnostic Trace / Stack**:
+```text
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+    at eval (<anonymous>)
+    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+    at next (eval at evaluate (:234:30), <anonymous>:32:31)
+```
+
+---
+
+### BUG-285: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 10/10/2026 (web)
+- **Route**: `#/` (Online: `true`)
+
+**Description**:
+Automatically captured unhandled rejection.
+
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+    at eval (<anonymous>)
+    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+    at next (eval at evaluate (:234:30), <anonymous>:32:31)
+
+**Expected**: App runs without throwing.
+
+**Actual**: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+
+**Diagnostic Trace / Stack**:
+```text
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+    at eval (<anonymous>)
+    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+    at next (eval at evaluate (:234:30), <anonymous>:32:31)
+```
+
+---
+
+### BUG-286: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 10/10/2026 (web)
+- **Route**: `#/` (Online: `true`)
+
+**Description**:
+Automatically captured unhandled rejection.
+
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+    at eval (<anonymous>)
+    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+    at next (eval at evaluate (:234:30), <anonymous>:32:31)
+
+**Expected**: App runs without throwing.
+
+**Actual**: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+
+**Diagnostic Trace / Stack**:
+```text
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+    at eval (<anonymous>)
+    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+    at next (eval at evaluate (:234:30), <anonymous>:32:31)
+```
+
+---
+
+### BUG-287: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 10/10/2026 (web)
+- **Route**: `#/` (Online: `true`)
+
+**Description**:
+Automatically captured unhandled rejection.
+
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+    at eval (<anonymous>)
+    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+    at next (eval at evaluate (:234:30), <anonymous>:32:31)
+
+**Expected**: App runs without throwing.
+
+**Actual**: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+
+**Diagnostic Trace / Stack**:
+```text
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+    at eval (<anonymous>)
+    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+    at next (eval at evaluate (:234:30), <anonymous>:32:31)
+```
+
+---
+
+### BUG-288: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 10/10/2026 (web)
+- **Route**: `#/` (Online: `true`)
+
+**Description**:
+Automatically captured unhandled rejection.
+
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+    at eval (<anonymous>)
+    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+    at next (eval at evaluate (:234:30), <anonymous>:32:31)
+
+**Expected**: App runs without throwing.
+
+**Actual**: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+
+**Diagnostic Trace / Stack**:
+```text
+EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self' https://challenges.cloudflare.com".
+
+    at eval (<anonymous>)
+    at predicate (eval at evaluate (:234:30), <anonymous>:11:37)
+    at next (eval at evaluate (:234:30), <anonymous>:32:31)
+```
+
+---
+
+### BUG-289: Bad state: Using "ref" when a widget is about to or has been unmounted is unsafe.
+Ref relies on BuildContext, and BuildContext is unsafe to 
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 10/10/2026 (android)
+- **Route**: `auto` (Online: `true`)
+
+**Description**:
+Automatically captured flutter-error.
+
+#0      ConsumerStatefulElement._assertNotDisposed (package:flutter_riverpod/src/core/consumer.dart:471:7)
+#1      ConsumerStatefulElement.read (package:flutter_riverpod/src/core/consumer.dart:562:5)
+#2      _SettleSheetState._upi (package:trip_tracker/features/expenses/presentation/ledger_tab.dart:817:15)
+#3      _SettleSheetState._upi (package:trip_tracker/features/expenses/presentation/ledger_tab.dart)
+#4      _SettleSheetState.dispose (package:trip_tracker/features/expenses/presentation/ledger_tab.dart:827:5)
+#5      StatefulElement.unmount (package:flutter/src/widgets/framework.dart:6043:11)
+#6      ConsumerStatefulElement.unmount (package:flutter_riverpod/src/core/consumer.dart:517:13)
+#7      _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2119:13)
+#8      _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#9      ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#10     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#11     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#12     MultiChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7236:16)
+#13     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#14     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#15     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#16     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#17     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#18     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#19     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#20     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#21     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#22     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#23     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#24     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#25     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#26     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#27     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#28     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#29     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#30     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#31     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#32     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#33     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#34     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#35     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#36     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#37     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#38     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#39     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#40     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#41     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#42     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#43     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#44     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#45     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#46     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#47     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#48     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#49     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#50     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#51     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#52     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#53     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#54     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#55     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#56     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#57     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#58     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#59     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#60     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#61     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#62     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#63     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#64     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#65     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#66     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#67     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#68     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#69     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#70     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#71     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#72     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#73     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#74     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#75     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#76     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#77     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#78     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#79     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#80     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#81     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#82     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#83     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#84     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#85     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#86     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#87     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#88     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#89     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#90     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#91     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#92     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#93     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#94     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#95     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#96     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#97     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#98     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#99     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#100    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#101    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#102    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#103    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#104    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#105    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#106    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#107    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#108    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#109    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#110    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#111    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#112    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#113    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#114    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#115    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#116    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#117    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#118    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#119    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#120    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#121    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#122    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#123    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#124    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#125    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#126    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#127    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#128    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#129    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#130    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#131    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#132    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#133    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#134    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#135    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#136    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#137    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#138    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#139    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#140    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#141    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#142    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#143    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#144    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#145    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#146    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#147    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#148    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#149    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#150    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#151    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#152    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#153    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#154    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#155    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#156    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#157    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#158    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#159    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#160    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#161    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#162    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#163    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#164    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#165    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#166    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#167    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#168    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#169    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#170    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#171    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#172    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#173    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#174    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#175    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#176    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#177    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#178    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#179    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#180    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#181    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#182    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#183    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#184    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#185    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#186    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#187    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#188    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#189    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#190    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#191    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#192    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#193    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#194    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#195    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#196    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#197    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#198    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#199    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#200    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#201    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#202    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#203    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#204    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#205    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#206    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#207    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#208    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#209    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#210    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#211    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#212    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#213    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#214    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#215    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#216    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#217    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#218    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#219    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#220    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#221    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#222    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#223    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#224    ListIterable.forEach (dart:_internal/iterable.dart:49:13)
+#225    _InactiveElements._unmountAll (package:flutter/src/widgets/framework.dart:2128:25)
+#226    BuildOwner.lockState (package:flutter/src/widgets/framework.dart:3033:15)
+#227    BuildOwner.finalizeTree (package:flutter/src/widgets/framework.dart:3357:7)
+#228    WidgetsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1578:19)
+#229    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#230    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#231    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#232    SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5)
+#233    _rootRun (dart:async/zone_root.dart:35:13)
+#234    _CustomZone.run (dart:async/zone.dart:810:35)
+#235    _CustomZone.runGuarded (dart:async/zone.dart:702:7)
+#236    _invoke (dart:ui/hooks.dart:443:10)
+#237    PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:450:5)
+#238    _drawFrame (dart:ui/hooks.dart:413:31)
+
+
+**Expected**: App runs without throwing.
+
+**Actual**: Bad state: Using "ref" when a widget is about to or has been unmounted is unsafe.
+Ref relies on BuildContext, and BuildContext is unsafe to use when the widget is deactivated.
+To safely refer to the state of providers inside State.dispose(), save the provider state in a field of your State class.
+
+**Diagnostic Trace / Stack**:
+```text
+#0      ConsumerStatefulElement._assertNotDisposed (package:flutter_riverpod/src/core/consumer.dart:471:7)
+#1      ConsumerStatefulElement.read (package:flutter_riverpod/src/core/consumer.dart:562:5)
+#2      _SettleSheetState._upi (package:trip_tracker/features/expenses/presentation/ledger_tab.dart:817:15)
+#3      _SettleSheetState._upi (package:trip_tracker/features/expenses/presentation/ledger_tab.dart)
+#4      _SettleSheetState.dispose (package:trip_tracker/features/expenses/presentation/ledger_tab.dart:827:5)
+#5      StatefulElement.unmount (package:flutter/src/widgets/framework.dart:6043:11)
+#6      ConsumerStatefulElement.unmount (package:flutter_riverpod/src/core/consumer.dart:517:13)
+#7      _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2119:13)
+#8      _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#9      ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#10     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#11     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#12     MultiChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7236:16)
+#13     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#14     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#15     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#16     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#17     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#18     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#19     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#20     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#21     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#22     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#23     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#24     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#25     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#26     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#27     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#28     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#29     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#30     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#31     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#32     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#33     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#34     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#35     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#36     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#37     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#38     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#39     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#40     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#41     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#42     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#43     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#44     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#45     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#46     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#47     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#48     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#49     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#50     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#51     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#52     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#53     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#54     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#55     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#56     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#57     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#58     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#59     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#60     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#61     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#62     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#63     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#64     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#65     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#66     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#67     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#68     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#69     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#70     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#71     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#72     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#73     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#74     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#75     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#76     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#77     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#78     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#79     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#80     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#81     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#82     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#83     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#84     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#85     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#86     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#87     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#88     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#89     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#90     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#91     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#92     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#93     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#94     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#95     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#96     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#97     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#98     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#99     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#100    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#101    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#102    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#103    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#104    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#105    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#106    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#107    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#108    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#109    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#110    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#111    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#112    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#113    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#114    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#115    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#116    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#117    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#118    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#119    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#120    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#121    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#122    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#123    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#124    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#125    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#126    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#127    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#128    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#129    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#130    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#131    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#132    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#133    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#134    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#135    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#136    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#137    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#138    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#139    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#140    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#141    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#142    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#143    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#144    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#145    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#146    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#147    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#148    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#149    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#150    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#151    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#152    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#153    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#154    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#155    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#156    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#157    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#158    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#159    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#160    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#161    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#162    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#163    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#164    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#165    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#166    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#167    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#168    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#169    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#170    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#171    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#172    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#173    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#174    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#175    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#176    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#177    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#178    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#179    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#180    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#181    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#182    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#183    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#184    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#185    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#186    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#187    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#188    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#189    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#190    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#191    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#192    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#193    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#194    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#195    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#196    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#197    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#198    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#199    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#200    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#201    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#202    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#203    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#204    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#205    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#206    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#207    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#208    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#209    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#210    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#211    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#212    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#213    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#214    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#215    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#216    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#217    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#218    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#219    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#220    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#221    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#222    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#223    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#224    ListIterable.forEach (dart:_internal/iterable.dart:49:13)
+#225    _InactiveElements._unmountAll (package:flutter/src/widgets/framework.dart:2128:25)
+#226    BuildOwner.lockState (package:flutter/src/widgets/framework.dart:3033:15)
+#227    BuildOwner.finalizeTree (package:flutter/src/widgets/framework.dart:3357:7)
+#228    WidgetsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1578:19)
+#229    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#230    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#231    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#232    SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5)
+#233    _rootRun (dart:async/zone_root.dart:35:13)
+#234    _CustomZone.run (dart:async/zone.dart:810:35)
+#235    _CustomZone.runGuarded (dart:async/zone.dart:702:7)
+#236    _invoke (dart:ui/hooks.dart:443:10)
+#237    PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:450:5)
+#238    _drawFrame (dart:ui/hooks.dart:413:31)
+
+```
+
+---
+
+### BUG-292: Bad state: Using "ref" when a widget is about to or has been unmounted is unsafe.
+Ref relies on BuildContext, and BuildContext is unsafe to 
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 18/10/2026 (android)
+- **Route**: `auto` (Online: `true`)
+
+**Description**:
+Automatically captured flutter-error.
+
+#0      ConsumerStatefulElement._assertNotDisposed (package:flutter_riverpod/src/core/consumer.dart:471:7)
+#1      ConsumerStatefulElement.read (package:flutter_riverpod/src/core/consumer.dart:562:5)
+#2      _SettleSheetState._upi (package:trip_tracker/features/expenses/presentation/ledger_tab.dart:1293:15)
+#3      _SettleSheetState._upi (package:trip_tracker/features/expenses/presentation/ledger_tab.dart)
+#4      _SettleSheetState.dispose (package:trip_tracker/features/expenses/presentation/ledger_tab.dart:1303:5)
+#5      StatefulElement.unmount (package:flutter/src/widgets/framework.dart:6043:11)
+#6      ConsumerStatefulElement.unmount (package:flutter_riverpod/src/core/consumer.dart:517:13)
+#7      _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2119:13)
+#8      _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#9      ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#10     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#11     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#12     MultiChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7236:16)
+#13     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#14     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#15     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#16     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#17     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#18     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#19     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#20     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#21     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#22     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#23     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#24     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#25     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#26     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#27     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#28     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#29     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#30     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#31     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#32     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#33     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#34     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#35     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#36     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#37     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#38     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#39     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#40     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#41     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#42     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#43     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#44     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#45     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#46     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#47     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#48     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#49     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#50     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#51     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#52     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#53     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#54     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#55     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#56     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#57     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#58     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#59     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#60     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#61     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#62     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#63     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#64     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#65     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#66     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#67     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#68     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#69     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#70     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#71     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#72     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#73     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#74     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#75     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#76     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#77     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#78     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#79     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#80     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#81     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#82     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#83     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#84     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#85     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#86     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#87     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#88     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#89     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#90     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#91     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#92     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#93     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#94     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#95     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#96     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#97     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#98     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#99     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#100    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#101    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#102    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#103    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#104    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#105    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#106    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#107    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#108    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#109    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#110    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#111    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#112    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#113    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#114    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#115    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#116    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#117    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#118    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#119    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#120    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#121    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#122    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#123    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#124    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#125    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#126    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#127    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#128    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#129    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#130    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#131    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#132    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#133    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#134    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#135    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#136    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#137    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#138    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#139    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#140    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#141    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#142    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#143    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#144    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#145    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#146    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#147    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#148    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#149    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#150    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#151    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#152    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#153    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#154    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#155    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#156    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#157    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#158    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#159    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#160    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#161    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#162    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#163    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#164    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#165    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#166    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#167    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#168    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#169    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#170    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#171    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#172    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#173    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#174    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#175    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#176    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#177    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#178    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#179    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#180    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#181    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#182    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#183    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#184    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#185    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#186    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#187    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#188    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#189    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#190    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#191    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#192    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#193    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#194    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#195    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#196    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#197    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#198    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#199    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#200    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#201    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#202    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#203    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#204    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#205    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#206    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#207    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#208    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#209    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#210    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#211    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#212    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#213    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#214    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#215    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#216    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#217    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#218    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#219    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#220    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#221    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#222    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#223    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#224    ListIterable.forEach (dart:_internal/iterable.dart:49:13)
+#225    _InactiveElements._unmountAll (package:flutter/src/widgets/framework.dart:2128:25)
+#226    BuildOwner.lockState (package:flutter/src/widgets/framework.dart:3033:15)
+#227    BuildOwner.finalizeTree (package:flutter/src/widgets/framework.dart:3357:7)
+#228    WidgetsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1578:19)
+#229    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#230    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#231    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#232    SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5)
+#233    _rootRun (dart:async/zone_root.dart:35:13)
+#234    _CustomZone.run (dart:async/zone.dart:810:35)
+#235    _CustomZone.runGuarded (dart:async/zone.dart:702:7)
+#236    _invoke (dart:ui/hooks.dart:443:10)
+#237    PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:450:5)
+#238    _drawFrame (dart:ui/hooks.dart:413:31)
+
+
+**Expected**: App runs without throwing.
+
+**Actual**: Bad state: Using "ref" when a widget is about to or has been unmounted is unsafe.
+Ref relies on BuildContext, and BuildContext is unsafe to use when the widget is deactivated.
+To safely refer to the state of providers inside State.dispose(), save the provider state in a field of your State class.
+
+**Diagnostic Trace / Stack**:
+```text
+#0      ConsumerStatefulElement._assertNotDisposed (package:flutter_riverpod/src/core/consumer.dart:471:7)
+#1      ConsumerStatefulElement.read (package:flutter_riverpod/src/core/consumer.dart:562:5)
+#2      _SettleSheetState._upi (package:trip_tracker/features/expenses/presentation/ledger_tab.dart:1293:15)
+#3      _SettleSheetState._upi (package:trip_tracker/features/expenses/presentation/ledger_tab.dart)
+#4      _SettleSheetState.dispose (package:trip_tracker/features/expenses/presentation/ledger_tab.dart:1303:5)
+#5      StatefulElement.unmount (package:flutter/src/widgets/framework.dart:6043:11)
+#6      ConsumerStatefulElement.unmount (package:flutter_riverpod/src/core/consumer.dart:517:13)
+#7      _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2119:13)
+#8      _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#9      ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#10     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#11     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#12     MultiChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7236:16)
+#13     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#14     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#15     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#16     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#17     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#18     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#19     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#20     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#21     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#22     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#23     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#24     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#25     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#26     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#27     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#28     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#29     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#30     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#31     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#32     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#33     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#34     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#35     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#36     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#37     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#38     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#39     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#40     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#41     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#42     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#43     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#44     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#45     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#46     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#47     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#48     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#49     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#50     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#51     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#52     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#53     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#54     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#55     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#56     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#57     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#58     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#59     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#60     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#61     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#62     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#63     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#64     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#65     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#66     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#67     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#68     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#69     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#70     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#71     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#72     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#73     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#74     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#75     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#76     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#77     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#78     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#79     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#80     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#81     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#82     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#83     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#84     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#85     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#86     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#87     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#88     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#89     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#90     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#91     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#92     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#93     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#94     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#95     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#96     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#97     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#98     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#99     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#100    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#101    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#102    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#103    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#104    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#105    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#106    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#107    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#108    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#109    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#110    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#111    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#112    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#113    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#114    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#115    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#116    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#117    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#118    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#119    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#120    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#121    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#122    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#123    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#124    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#125    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#126    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#127    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#128    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#129    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#130    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#131    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#132    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#133    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#134    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#135    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#136    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#137    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#138    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#139    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#140    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#141    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#142    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#143    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#144    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#145    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#146    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#147    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#148    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#149    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#150    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#151    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#152    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#153    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#154    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#155    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#156    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#157    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#158    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#159    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#160    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#161    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#162    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#163    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#164    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#165    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#166    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#167    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#168    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#169    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#170    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#171    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#172    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#173    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#174    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#175    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#176    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#177    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#178    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#179    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#180    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#181    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#182    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#183    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#184    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#185    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#186    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#187    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#188    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#189    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#190    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#191    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#192    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#193    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#194    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#195    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#196    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#197    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#198    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#199    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#200    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#201    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#202    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#203    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#204    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#205    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#206    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#207    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#208    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#209    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#210    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#211    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#212    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#213    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#214    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#215    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#216    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#217    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#218    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#219    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#220    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#221    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#222    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#223    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#224    ListIterable.forEach (dart:_internal/iterable.dart:49:13)
+#225    _InactiveElements._unmountAll (package:flutter/src/widgets/framework.dart:2128:25)
+#226    BuildOwner.lockState (package:flutter/src/widgets/framework.dart:3033:15)
+#227    BuildOwner.finalizeTree (package:flutter/src/widgets/framework.dart:3357:7)
+#228    WidgetsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1578:19)
+#229    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#230    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#231    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#232    SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5)
+#233    _rootRun (dart:async/zone_root.dart:35:13)
+#234    _CustomZone.run (dart:async/zone.dart:810:35)
+#235    _CustomZone.runGuarded (dart:async/zone.dart:702:7)
+#236    _invoke (dart:ui/hooks.dart:443:10)
+#237    PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:450:5)
+#238    _drawFrame (dart:ui/hooks.dart:413:31)
+
+```
+
+---
+
+### BUG-293: Bad state: Using "ref" when a widget is about to or has been unmounted is unsafe.
+Ref relies on BuildContext, and BuildContext is unsafe to 
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 19/10/2026 (android)
+- **Route**: `auto` (Online: `true`)
+
+**Description**:
+Automatically captured flutter-error.
+
+#0      ConsumerStatefulElement._assertNotDisposed (package:flutter_riverpod/src/core/consumer.dart:471)
+#1      ConsumerStatefulElement.read (package:flutter_riverpod/src/core/consumer.dart:562)
+#2      _SettleSheetState._upi (package:trip_tracker/features/expenses/presentation/ledger_tab.dart:1905)
+#3      _SettleSheetState.dispose (package:trip_tracker/features/expenses/presentation/ledger_tab.dart)
+#4      StatefulElement.unmount (package:flutter/src/widgets/framework.dart:6043)
+#5      ConsumerStatefulElement.unmount (package:flutter_riverpod/src/core/consumer.dart:517)
+#6      _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2119)
+#7      _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#8      ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#9      _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#10     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#11     MultiChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7236)
+#12     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#13     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#14     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#15     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#16     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#17     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#18     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#19     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#20     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#21     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#22     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#23     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#24     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#25     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#26     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#27     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#28     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#29     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#30     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#31     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#32     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#33     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#34     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#35     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#36     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#37     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#38     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#39     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#40     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#41     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#42     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#43     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#44     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#45     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#46     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#47     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#48     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#49     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#50     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#51     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#52     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#53     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#54     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#55     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#56     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#57     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#58     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#59     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#60     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#61     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#62     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#63     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#64     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#65     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#66     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#67     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#68     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#69     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#70     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#71     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#72     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#73     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#74     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#75     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#76     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#77     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#78     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#79     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#80     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#81     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#82     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#83     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#84     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#85     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#86     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#87     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#88     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#89     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#90     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#91     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#92     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#93     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#94     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#95     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#96     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#97     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#98     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#99     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#100    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#101    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#102    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#103    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#104    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#105    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#106    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#107    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#108    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#109    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#110    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#111    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#112    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#113    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#114    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#115    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#116    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#117    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#118    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#119    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#120    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#121    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#122    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#123    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#124    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#125    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#126    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#127    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#128    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#129    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#130    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#131    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#132    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#133    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#134    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#135    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#136    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#137    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#138    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#139    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#140    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#141    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#142    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#143    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#144    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#145    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#146    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#147    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#148    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#149    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#150    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#151    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#152    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#153    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#154    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#155    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#156    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#157    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#158    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#159    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#160    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#161    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#162    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#163    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#164    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#165    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#166    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#167    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#168    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#169    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#170    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#171    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#172    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#173    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#174    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#175    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#176    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#177    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#178    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#179    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#180    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#181    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#182    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#183    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#184    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#185    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#186    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#187    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#188    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#189    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#190    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#191    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#192    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#193    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#194    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#195    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#196    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#197    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#198    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#199    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#200    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#201    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#202    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#203    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#204    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#205    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#206    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#207    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#208    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#209    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#210    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#211    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#212    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#213    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#214    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#215    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#216    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#217    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#218    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#219    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#220    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#221    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#222    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#223    ListIterable.forEach (dart:_internal/iterable.dart:49)
+#224    _InactiveElements._unmountAll (package:flutter/src/widgets/framework.dart:2128)
+#225    BuildOwner.lockState (package:flutter/src/widgets/framework.dart:3033)
+#226    BuildOwner.finalizeTree (package:flutter/src/widgets/framework.dart:3357)
+#227    WidgetsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1578)
+#228    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558)
+#229    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430)
+#230    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345)
+#231    SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198)
+#232    _rootRun (dart:async/zone_root.dart:35)
+#233    _CustomZone.run (dart:async/zone.dart:810)
+#234    _CustomZone.runGuarded (dart:async/zone.dart:702)
+#235    _invoke (dart:ui/hooks.dart:443)
+#236    PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:450)
+#237    _drawFrame (dart:ui/hooks.dart:413)
+
+
+**Expected**: App runs without throwing.
+
+**Actual**: Bad state: Using "ref" when a widget is about to or has been unmounted is unsafe.
+Ref relies on BuildContext, and BuildContext is unsafe to use when the widget is deactivated.
+To safely refer to the state of providers inside State.dispose(), save the provider state in a field of your State class.
+
+**Diagnostic Trace / Stack**:
+```text
+#0      ConsumerStatefulElement._assertNotDisposed (package:flutter_riverpod/src/core/consumer.dart:471)
+#1      ConsumerStatefulElement.read (package:flutter_riverpod/src/core/consumer.dart:562)
+#2      _SettleSheetState._upi (package:trip_tracker/features/expenses/presentation/ledger_tab.dart:1905)
+#3      _SettleSheetState.dispose (package:trip_tracker/features/expenses/presentation/ledger_tab.dart)
+#4      StatefulElement.unmount (package:flutter/src/widgets/framework.dart:6043)
+#5      ConsumerStatefulElement.unmount (package:flutter_riverpod/src/core/consumer.dart:517)
+#6      _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2119)
+#7      _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#8      ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#9      _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#10     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#11     MultiChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7236)
+#12     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#13     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#14     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#15     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#16     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#17     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#18     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#19     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#20     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#21     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#22     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#23     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#24     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#25     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#26     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#27     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#28     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#29     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#30     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#31     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#32     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#33     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#34     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#35     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#36     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#37     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#38     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#39     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#40     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#41     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#42     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#43     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#44     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#45     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#46     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#47     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#48     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#49     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#50     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#51     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#52     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#53     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#54     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#55     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#56     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#57     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#58     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#59     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#60     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#61     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#62     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#63     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#64     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#65     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#66     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#67     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#68     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#69     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#70     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#71     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#72     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#73     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#74     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#75     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#76     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#77     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#78     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#79     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#80     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#81     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#82     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#83     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#84     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#85     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#86     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#87     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#88     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#89     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#90     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#91     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#92     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#93     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#94     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#95     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#96     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#97     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#98     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#99     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#100    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#101    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#102    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#103    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#104    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#105    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#106    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#107    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#108    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#109    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#110    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#111    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#112    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#113    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#114    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#115    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#116    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#117    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#118    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#119    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#120    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#121    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#122    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#123    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#124    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#125    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#126    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#127    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#128    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#129    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#130    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#131    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#132    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#133    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#134    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#135    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#136    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#137    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#138    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#139    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#140    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#141    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#142    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#143    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#144    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#145    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#146    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#147    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#148    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#149    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#150    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#151    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#152    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#153    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#154    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#155    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#156    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#157    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#158    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#159    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#160    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#161    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#162    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#163    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#164    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#165    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#166    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#167    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#168    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#169    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#170    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#171    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#172    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#173    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#174    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#175    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#176    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#177    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#178    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#179    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#180    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#181    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#182    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#183    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#184    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#185    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#186    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#187    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#188    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#189    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#190    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#191    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#192    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#193    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#194    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#195    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#196    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#197    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#198    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#199    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#200    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#201    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#202    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#203    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#204    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#205    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#206    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#207    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#208    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#209    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#210    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#211    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#212    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#213    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#214    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#215    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#216    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#217    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#218    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#219    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#220    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#221    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#222    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#223    ListIterable.forEach (dart:_internal/iterable.dart:49)
+#224    _InactiveElements._unmountAll (package:flutter/src/widgets/framework.dart:2128)
+#225    BuildOwner.lockState (package:flutter/src/widgets/framework.dart:3033)
+#226    BuildOwner.finalizeTree (package:flutter/src/widgets/framework.dart:3357)
+#227    WidgetsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1578)
+#228    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558)
+#229    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430)
+#230    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345)
+#231    SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198)
+#232    _rootRun (dart:async/zone_root.dart:35)
+#233    _CustomZone.run (dart:async/zone.dart:810)
+#234    _CustomZone.runGuarded (dart:async/zone.dart:702)
+#235    _invoke (dart:ui/hooks.dart:443)
+#236    PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:450)
+#237    _drawFrame (dart:ui/hooks.dart:413)
+
+```
+
+---
+
+### BUG-294: Bad state: Using "ref" when a widget is about to or has been unmounted is unsafe.
+Ref relies on BuildContext, and BuildContext is unsafe to 
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 19/10/2026 (android)
+- **Route**: `auto` (Online: `true`)
+
+**Description**:
+Automatically captured flutter-error.
+
+#0      ConsumerStatefulElement._assertNotDisposed (package:flutter_riverpod/src/core/consumer.dart:471)
+#1      ConsumerStatefulElement.read (package:flutter_riverpod/src/core/consumer.dart:562)
+#2      _SettleSheetState._upi (package:trip_tracker/features/expenses/presentation/ledger_tab.dart:1948)
+#3      _SettleSheetState.dispose (package:trip_tracker/features/expenses/presentation/ledger_tab.dart)
+#4      StatefulElement.unmount (package:flutter/src/widgets/framework.dart:6043)
+#5      ConsumerStatefulElement.unmount (package:flutter_riverpod/src/core/consumer.dart:517)
+#6      _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2119)
+#7      _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#8      ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#9      _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#10     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#11     MultiChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7236)
+#12     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#13     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#14     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#15     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#16     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#17     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#18     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#19     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#20     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#21     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#22     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#23     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#24     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#25     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#26     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#27     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#28     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#29     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#30     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#31     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#32     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#33     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#34     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#35     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#36     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#37     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#38     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#39     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#40     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#41     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#42     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#43     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#44     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#45     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#46     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#47     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#48     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#49     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#50     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#51     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#52     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#53     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#54     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#55     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#56     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#57     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#58     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#59     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#60     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#61     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#62     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#63     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#64     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#65     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#66     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#67     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#68     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#69     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#70     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#71     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#72     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#73     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#74     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#75     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#76     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#77     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#78     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#79     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#80     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#81     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#82     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#83     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#84     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#85     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#86     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#87     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#88     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#89     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#90     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#91     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#92     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#93     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#94     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#95     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#96     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#97     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#98     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#99     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#100    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#101    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#102    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#103    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#104    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#105    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#106    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#107    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#108    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#109    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#110    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#111    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#112    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#113    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#114    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#115    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#116    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#117    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#118    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#119    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#120    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#121    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#122    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#123    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#124    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#125    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#126    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#127    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#128    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#129    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#130    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#131    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#132    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#133    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#134    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#135    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#136    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#137    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#138    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#139    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#140    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#141    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#142    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#143    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#144    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#145    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#146    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#147    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#148    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#149    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#150    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#151    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#152    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#153    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#154    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#155    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#156    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#157    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#158    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#159    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#160    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#161    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#162    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#163    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#164    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#165    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#166    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#167    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#168    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#169    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#170    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#171    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#172    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#173    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#174    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#175    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#176    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#177    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#178    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#179    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#180    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#181    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#182    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#183    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#184    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#185    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#186    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#187    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#188    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#189    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#190    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#191    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#192    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#193    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#194    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#195    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#196    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#197    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#198    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#199    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#200    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#201    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#202    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#203    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#204    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#205    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#206    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#207    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#208    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#209    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#210    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#211    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#212    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#213    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#214    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#215    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#216    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#217    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#218    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#219    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#220    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#221    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#222    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#223    ListIterable.forEach (dart:_internal/iterable.dart:49)
+#224    _InactiveElements._unmountAll (package:flutter/src/widgets/framework.dart:2128)
+#225    BuildOwner.lockState (package:flutter/src/widgets/framework.dart:3033)
+#226    BuildOwner.finalizeTree (package:flutter/src/widgets/framework.dart:3357)
+#227    WidgetsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1578)
+#228    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558)
+#229    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430)
+#230    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345)
+#231    SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198)
+#232    _rootRun (dart:async/zone_root.dart:35)
+#233    _CustomZone.run (dart:async/zone.dart:810)
+#234    _CustomZone.runGuarded (dart:async/zone.dart:702)
+#235    _invoke (dart:ui/hooks.dart:443)
+#236    PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:450)
+#237    _drawFrame (dart:ui/hooks.dart:413)
+
+
+**Expected**: App runs without throwing.
+
+**Actual**: Bad state: Using "ref" when a widget is about to or has been unmounted is unsafe.
+Ref relies on BuildContext, and BuildContext is unsafe to use when the widget is deactivated.
+To safely refer to the state of providers inside State.dispose(), save the provider state in a field of your State class.
+
+**Diagnostic Trace / Stack**:
+```text
+#0      ConsumerStatefulElement._assertNotDisposed (package:flutter_riverpod/src/core/consumer.dart:471)
+#1      ConsumerStatefulElement.read (package:flutter_riverpod/src/core/consumer.dart:562)
+#2      _SettleSheetState._upi (package:trip_tracker/features/expenses/presentation/ledger_tab.dart:1948)
+#3      _SettleSheetState.dispose (package:trip_tracker/features/expenses/presentation/ledger_tab.dart)
+#4      StatefulElement.unmount (package:flutter/src/widgets/framework.dart:6043)
+#5      ConsumerStatefulElement.unmount (package:flutter_riverpod/src/core/consumer.dart:517)
+#6      _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2119)
+#7      _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#8      ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#9      _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#10     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#11     MultiChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7236)
+#12     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#13     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#14     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#15     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#16     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#17     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#18     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#19     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#20     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#21     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#22     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#23     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#24     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#25     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#26     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#27     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#28     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#29     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#30     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#31     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#32     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#33     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#34     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#35     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#36     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#37     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#38     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#39     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#40     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#41     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#42     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#43     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#44     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#45     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#46     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#47     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#48     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#49     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#50     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#51     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#52     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#53     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#54     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#55     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#56     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#57     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#58     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#59     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#60     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#61     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#62     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#63     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#64     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#65     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#66     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#67     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#68     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#69     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#70     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#71     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#72     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#73     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#74     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#75     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#76     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#77     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#78     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#79     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#80     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#81     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#82     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#83     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#84     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#85     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#86     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#87     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#88     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#89     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#90     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#91     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#92     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#93     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#94     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#95     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#96     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#97     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#98     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#99     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#100    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#101    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#102    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#103    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#104    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#105    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#106    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#107    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#108    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#109    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#110    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#111    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#112    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#113    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#114    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#115    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#116    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#117    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#118    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#119    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#120    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#121    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#122    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#123    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#124    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#125    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#126    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#127    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#128    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#129    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#130    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#131    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#132    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#133    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#134    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#135    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#136    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#137    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#138    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#139    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#140    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#141    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#142    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#143    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#144    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#145    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#146    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#147    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#148    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#149    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#150    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#151    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#152    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#153    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#154    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#155    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#156    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#157    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#158    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#159    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#160    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#161    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#162    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#163    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#164    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#165    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#166    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#167    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#168    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#169    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#170    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#171    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#172    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#173    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#174    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#175    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#176    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#177    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#178    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#179    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#180    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#181    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#182    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#183    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#184    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#185    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#186    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#187    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#188    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#189    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#190    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#191    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#192    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#193    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#194    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#195    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#196    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#197    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#198    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#199    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#200    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#201    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#202    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#203    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#204    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#205    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#206    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#207    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#208    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#209    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#210    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#211    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#212    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#213    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#214    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#215    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#216    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#217    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#218    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#219    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#220    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#221    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#222    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#223    ListIterable.forEach (dart:_internal/iterable.dart:49)
+#224    _InactiveElements._unmountAll (package:flutter/src/widgets/framework.dart:2128)
+#225    BuildOwner.lockState (package:flutter/src/widgets/framework.dart:3033)
+#226    BuildOwner.finalizeTree (package:flutter/src/widgets/framework.dart:3357)
+#227    WidgetsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1578)
+#228    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558)
+#229    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430)
+#230    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345)
+#231    SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198)
+#232    _rootRun (dart:async/zone_root.dart:35)
+#233    _CustomZone.run (dart:async/zone.dart:810)
+#234    _CustomZone.runGuarded (dart:async/zone.dart:702)
+#235    _invoke (dart:ui/hooks.dart:443)
+#236    PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:450)
+#237    _drawFrame (dart:ui/hooks.dart:413)
+
+```
+
+---
+
+### BUG-295: Bad state: Using "ref" when a widget is about to or has been unmounted is unsafe.
+Ref relies on BuildContext, and BuildContext is unsafe to 
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 19/10/2026 (android)
+- **Route**: `auto` (Online: `true`)
+
+**Description**:
+Automatically captured flutter-error.
+
+#0      ConsumerStatefulElement._assertNotDisposed (package:flutter_riverpod/src/core/consumer.dart:471)
+#1      ConsumerStatefulElement.read (package:flutter_riverpod/src/core/consumer.dart:562)
+#2      _SettleSheetState._upi (package:trip_tracker/features/expenses/presentation/ledger_tab.dart:2095)
+#3      _SettleSheetState.dispose (package:trip_tracker/features/expenses/presentation/ledger_tab.dart)
+#4      StatefulElement.unmount (package:flutter/src/widgets/framework.dart:6043)
+#5      ConsumerStatefulElement.unmount (package:flutter_riverpod/src/core/consumer.dart:517)
+#6      _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2119)
+#7      _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#8      ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#9      _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#10     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#11     MultiChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7236)
+#12     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#13     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#14     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#15     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#16     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#17     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#18     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#19     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#20     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#21     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#22     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#23     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#24     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#25     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#26     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#27     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#28     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#29     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#30     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#31     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#32     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#33     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#34     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#35     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#36     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#37     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#38     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#39     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#40     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#41     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#42     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#43     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#44     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#45     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#46     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#47     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#48     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#49     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#50     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#51     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#52     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#53     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#54     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#55     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#56     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#57     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#58     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#59     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#60     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#61     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#62     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#63     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#64     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#65     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#66     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#67     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#68     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#69     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#70     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#71     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#72     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#73     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#74     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#75     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#76     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#77     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#78     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#79     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#80     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#81     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#82     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#83     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#84     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#85     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#86     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#87     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#88     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#89     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#90     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#91     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#92     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#93     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#94     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#95     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#96     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#97     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#98     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#99     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#100    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#101    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#102    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#103    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#104    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#105    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#106    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#107    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#108    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#109    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#110    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#111    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#112    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#113    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#114    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#115    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#116    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#117    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#118    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#119    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#120    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#121    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#122    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#123    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#124    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#125    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#126    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#127    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#128    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#129    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#130    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#131    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#132    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#133    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#134    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#135    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#136    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#137    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#138    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#139    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#140    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#141    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#142    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#143    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#144    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#145    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#146    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#147    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#148    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#149    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#150    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#151    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#152    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#153    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#154    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#155    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#156    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#157    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#158    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#159    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#160    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#161    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#162    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#163    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#164    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#165    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#166    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#167    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#168    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#169    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#170    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#171    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#172    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#173    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#174    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#175    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#176    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#177    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#178    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#179    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#180    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#181    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#182    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#183    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#184    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#185    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#186    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#187    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#188    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#189    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#190    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#191    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#192    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#193    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#194    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#195    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#196    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#197    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#198    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#199    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#200    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#201    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#202    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#203    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#204    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#205    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#206    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#207    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#208    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#209    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#210    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#211    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#212    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#213    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#214    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#215    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#216    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#217    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#218    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#219    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#220    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#221    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#222    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#223    ListIterable.forEach (dart:_internal/iterable.dart:49)
+#224    _InactiveElements._unmountAll (package:flutter/src/widgets/framework.dart:2128)
+#225    BuildOwner.lockState (package:flutter/src/widgets/framework.dart:3033)
+#226    BuildOwner.finalizeTree (package:flutter/src/widgets/framework.dart:3357)
+#227    WidgetsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1578)
+#228    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558)
+#229    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430)
+#230    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345)
+#231    SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198)
+#232    _rootRun (dart:async/zone_root.dart:35)
+#233    _CustomZone.run (dart:async/zone.dart:810)
+#234    _CustomZone.runGuarded (dart:async/zone.dart:702)
+#235    _invoke (dart:ui/hooks.dart:443)
+#236    PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:450)
+#237    _drawFrame (dart:ui/hooks.dart:413)
+
+
+**Expected**: App runs without throwing.
+
+**Actual**: Bad state: Using "ref" when a widget is about to or has been unmounted is unsafe.
+Ref relies on BuildContext, and BuildContext is unsafe to use when the widget is deactivated.
+To safely refer to the state of providers inside State.dispose(), save the provider state in a field of your State class.
+
+**Diagnostic Trace / Stack**:
+```text
+#0      ConsumerStatefulElement._assertNotDisposed (package:flutter_riverpod/src/core/consumer.dart:471)
+#1      ConsumerStatefulElement.read (package:flutter_riverpod/src/core/consumer.dart:562)
+#2      _SettleSheetState._upi (package:trip_tracker/features/expenses/presentation/ledger_tab.dart:2095)
+#3      _SettleSheetState.dispose (package:trip_tracker/features/expenses/presentation/ledger_tab.dart)
+#4      StatefulElement.unmount (package:flutter/src/widgets/framework.dart:6043)
+#5      ConsumerStatefulElement.unmount (package:flutter_riverpod/src/core/consumer.dart:517)
+#6      _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2119)
+#7      _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#8      ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#9      _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#10     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#11     MultiChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7236)
+#12     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#13     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#14     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#15     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#16     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#17     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#18     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#19     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#20     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#21     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#22     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#23     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#24     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#25     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#26     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#27     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#28     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#29     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#30     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#31     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#32     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#33     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#34     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#35     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#36     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#37     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#38     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#39     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#40     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#41     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#42     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#43     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#44     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#45     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#46     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#47     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#48     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#49     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#50     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#51     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#52     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#53     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#54     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#55     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#56     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#57     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#58     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#59     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#60     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#61     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#62     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#63     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#64     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#65     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#66     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#67     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#68     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#69     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#70     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#71     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#72     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#73     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#74     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#75     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#76     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#77     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#78     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#79     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#80     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#81     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#82     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#83     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#84     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#85     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#86     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#87     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#88     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#89     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#90     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#91     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#92     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#93     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#94     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#95     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#96     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#97     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#98     _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#99     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#100    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#101    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#102    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#103    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#104    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#105    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#106    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#107    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#108    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#109    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#110    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#111    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#112    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#113    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#114    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#115    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#116    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#117    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#118    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#119    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#120    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#121    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#122    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#123    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#124    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#125    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#126    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#127    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#128    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#129    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#130    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#131    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#132    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#133    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#134    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#135    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#136    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#137    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#138    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#139    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#140    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#141    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#142    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#143    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#144    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#145    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#146    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#147    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#148    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#149    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#150    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#151    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#152    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#153    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#154    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#155    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#156    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#157    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#158    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#159    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#160    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#161    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#162    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#163    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#164    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#165    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#166    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#167    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#168    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#169    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#170    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#171    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#172    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#173    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#174    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#175    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#176    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#177    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#178    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#179    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#180    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#181    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#182    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#183    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#184    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#185    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#186    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#187    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#188    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#189    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#190    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#191    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#192    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#193    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#194    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#195    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#196    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#197    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#198    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#199    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#200    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#201    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#202    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#203    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#204    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#205    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#206    _RawViewElement.visitChildren (package:flutter/src/widgets/view.dart:581)
+#207    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#208    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#209    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#210    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#211    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#212    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#213    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#214    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#215    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#216    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#217    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#218    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#219    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#220    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117)
+#221    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884)
+#222    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115)
+#223    ListIterable.forEach (dart:_internal/iterable.dart:49)
+#224    _InactiveElements._unmountAll (package:flutter/src/widgets/framework.dart:2128)
+#225    BuildOwner.lockState (package:flutter/src/widgets/framework.dart:3033)
+#226    BuildOwner.finalizeTree (package:flutter/src/widgets/framework.dart:3357)
+#227    WidgetsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1578)
+#228    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558)
+#229    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430)
+#230    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345)
+#231    SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198)
+#232    _rootRun (dart:async/zone_root.dart:35)
+#233    _CustomZone.run (dart:async/zone.dart:810)
+#234    _CustomZone.runGuarded (dart:async/zone.dart:702)
+#235    _invoke (dart:ui/hooks.dart:443)
+#236    PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:450)
+#237    _drawFrame (dart:ui/hooks.dart:413)
+
+```
+
+---
+
+### BUG-304: Bad state: Using "ref" when a widget is about to or has been unmounted is unsafe.
+Ref relies on BuildContext, and BuildContext is unsafe to 
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 22/10/2026 (android)
+- **Route**: `auto` (Online: `true`)
+
+**Description**:
+Automatically captured flutter-error.
+
+#0      ConsumerStatefulElement._assertNotDisposed (package:flutter_riverpod/src/core/consumer.dart:471:7)
+#1      ConsumerStatefulElement.read (package:flutter_riverpod/src/core/consumer.dart:562:5)
+#2      _SettleSheetState._upi (package:trip_tracker/features/expenses/presentation/ledger_tab.dart:2172:15)
+#3      _SettleSheetState._upi (package:trip_tracker/features/expenses/presentation/ledger_tab.dart)
+#4      _SettleSheetState.dispose (package:trip_tracker/features/expenses/presentation/ledger_tab.dart:2182:5)
+#5      StatefulElement.unmount (package:flutter/src/widgets/framework.dart:6043:11)
+#6      ConsumerStatefulElement.unmount (package:flutter_riverpod/src/core/consumer.dart:517:13)
+#7      _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2119:13)
+#8      _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#9      ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#10     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#11     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#12     MultiChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7236:16)
+#13     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#14     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#15     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#16     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#17     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#18     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#19     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#20     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#21     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#22     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#23     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#24     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#25     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#26     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#27     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#28     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#29     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#30     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#31     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#32     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#33     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#34     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#35     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#36     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#37     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#38     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#39     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#40     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#41     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#42     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#43     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#44     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#45     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#46     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#47     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#48     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#49     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#50     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#51     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#52     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#53     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#54     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#55     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#56     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#57     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#58     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#59     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#60     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#61     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#62     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#63     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#64     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#65     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#66     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#67     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#68     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#69     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#70     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#71     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#72     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#73     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#74     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#75     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#76     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#77     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#78     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#79     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#80     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#81     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#82     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#83     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#84     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#85     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#86     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#87     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#88     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#89     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#90     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#91     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#92     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#93     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#94     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#95     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#96     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#97     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#98     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#99     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#100    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#101    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#102    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#103    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#104    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#105    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#106    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#107    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#108    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#109    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#110    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#111    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#112    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#113    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#114    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#115    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#116    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#117    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#118    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#119    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#120    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#121    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#122    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#123    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#124    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#125    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#126    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#127    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#128    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#129    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#130    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#131    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#132    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#133    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#134    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#135    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#136    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#137    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#138    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#139    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#140    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#141    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#142    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#143    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#144    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#145    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#146    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#147    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#148    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#149    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#150    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#151    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#152    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#153    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#154    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#155    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#156    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#157    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#158    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#159    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#160    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#161    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#162    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#163    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#164    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#165    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#166    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#167    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#168    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#169    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#170    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#171    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#172    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#173    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#174    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#175    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#176    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#177    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#178    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#179    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#180    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#181    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#182    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#183    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#184    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#185    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#186    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#187    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#188    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#189    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#190    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#191    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#192    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#193    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#194    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#195    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#196    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#197    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#198    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#199    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#200    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#201    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#202    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#203    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#204    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#205    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#206    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#207    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#208    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#209    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#210    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#211    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#212    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#213    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#214    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#215    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#216    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#217    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#218    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#219    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#220    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#221    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#222    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#223    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#224    ListIterable.forEach (dart:_internal/iterable.dart:49:13)
+#225    _InactiveElements._unmountAll (package:flutter/src/widgets/framework.dart:2128:25)
+#226    BuildOwner.lockState (package:flutter/src/widgets/framework.dart:3033:15)
+#227    BuildOwner.finalizeTree (package:flutter/src/widgets/framework.dart:3357:7)
+#228    WidgetsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1578:19)
+#229    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#230    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#231    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#232    SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5)
+#233    _rootRun (dart:async/zone_root.dart:35:13)
+#234    _CustomZone.run (dart:async/zone.dart:810:35)
+#235    _CustomZone.runGuarded (dart:async/zone.dart:702:7)
+#236    _invoke (dart:ui/hooks.dart:443:10)
+#237    PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:450:5)
+#238    _drawFrame (dart:ui/hooks.dart:413:31)
+
+
+**Expected**: App runs without throwing.
+
+**Actual**: Bad state: Using "ref" when a widget is about to or has been unmounted is unsafe.
+Ref relies on BuildContext, and BuildContext is unsafe to use when the widget is deactivated.
+To safely refer to the state of providers inside State.dispose(), save the provider state in a field of your State class.
+
+**Diagnostic Trace / Stack**:
+```text
+#0      ConsumerStatefulElement._assertNotDisposed (package:flutter_riverpod/src/core/consumer.dart:471:7)
+#1      ConsumerStatefulElement.read (package:flutter_riverpod/src/core/consumer.dart:562:5)
+#2      _SettleSheetState._upi (package:trip_tracker/features/expenses/presentation/ledger_tab.dart:2172:15)
+#3      _SettleSheetState._upi (package:trip_tracker/features/expenses/presentation/ledger_tab.dart)
+#4      _SettleSheetState.dispose (package:trip_tracker/features/expenses/presentation/ledger_tab.dart:2182:5)
+#5      StatefulElement.unmount (package:flutter/src/widgets/framework.dart:6043:11)
+#6      ConsumerStatefulElement.unmount (package:flutter_riverpod/src/core/consumer.dart:517:13)
+#7      _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2119:13)
+#8      _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#9      ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#10     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#11     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#12     MultiChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7236:16)
+#13     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#14     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#15     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#16     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#17     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#18     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#19     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#20     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#21     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#22     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#23     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#24     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#25     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#26     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#27     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#28     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#29     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#30     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#31     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#32     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#33     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#34     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#35     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#36     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#37     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#38     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#39     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#40     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#41     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#42     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#43     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#44     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#45     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#46     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#47     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#48     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#49     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#50     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#51     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#52     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#53     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#54     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#55     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#56     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#57     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#58     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#59     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#60     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#61     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#62     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#63     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#64     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#65     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#66     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#67     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#68     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#69     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#70     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#71     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#72     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#73     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#74     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#75     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#76     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#77     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#78     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#79     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#80     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#81     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#82     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#83     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#84     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#85     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#86     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#87     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#88     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#89     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#90     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#91     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#92     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#93     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#94     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#95     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#96     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#97     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#98     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#99     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#100    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#101    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#102    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#103    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#104    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#105    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#106    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#107    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#108    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#109    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#110    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#111    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#112    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#113    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#114    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#115    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#116    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#117    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#118    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#119    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#120    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#121    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#122    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#123    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#124    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#125    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#126    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#127    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#128    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#129    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#130    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#131    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#132    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#133    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#134    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#135    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#136    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#137    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#138    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#139    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#140    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#141    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#142    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#143    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#144    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#145    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#146    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#147    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#148    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#149    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#150    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#151    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#152    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#153    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#154    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#155    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#156    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#157    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#158    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#159    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#160    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#161    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#162    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#163    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#164    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#165    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#166    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#167    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#168    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#169    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#170    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#171    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#172    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#173    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#174    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#175    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#176    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#177    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#178    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#179    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#180    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#181    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#182    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#183    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#184    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#185    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#186    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#187    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#188    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#189    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#190    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#191    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#192    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#193    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#194    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#195    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#196    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#197    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#198    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#199    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#200    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#201    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#202    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#203    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#204    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#205    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#206    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#207    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#208    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#209    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#210    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#211    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#212    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#213    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#214    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#215    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#216    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#217    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#218    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#219    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#220    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#221    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#222    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#223    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#224    ListIterable.forEach (dart:_internal/iterable.dart:49:13)
+#225    _InactiveElements._unmountAll (package:flutter/src/widgets/framework.dart:2128:25)
+#226    BuildOwner.lockState (package:flutter/src/widgets/framework.dart:3033:15)
+#227    BuildOwner.finalizeTree (package:flutter/src/widgets/framework.dart:3357:7)
+#228    WidgetsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1578:19)
+#229    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#230    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#231    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#232    SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5)
+#233    _rootRun (dart:async/zone_root.dart:35:13)
+#234    _CustomZone.run (dart:async/zone.dart:810:35)
+#235    _CustomZone.runGuarded (dart:async/zone.dart:702:7)
+#236    _invoke (dart:ui/hooks.dart:443:10)
+#237    PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:450:5)
+#238    _drawFrame (dart:ui/hooks.dart:413:31)
+
+```
+
+---
+
+### BUG-305: Bad state: Using "ref" when a widget is about to or has been unmounted is unsafe.
+Ref relies on BuildContext, and BuildContext is unsafe to 
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 26/10/2026 (android)
+- **Route**: `auto` (Online: `true`)
+
+**Description**:
+Automatically captured flutter-error.
+
+#0      ConsumerStatefulElement._assertNotDisposed (package:flutter_riverpod/src/core/consumer.dart:471:7)
+#1      ConsumerStatefulElement.read (package:flutter_riverpod/src/core/consumer.dart:562:5)
+#2      _SettleSheetState._upi (package:trip_tracker/features/expenses/presentation/ledger_tab.dart:2208:15)
+#3      _SettleSheetState._upi (package:trip_tracker/features/expenses/presentation/ledger_tab.dart)
+#4      _SettleSheetState.dispose (package:trip_tracker/features/expenses/presentation/ledger_tab.dart:2218:5)
+#5      StatefulElement.unmount (package:flutter/src/widgets/framework.dart:6043:11)
+#6      ConsumerStatefulElement.unmount (package:flutter_riverpod/src/core/consumer.dart:517:13)
+#7      _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2119:13)
+#8      _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#9      ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#10     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#11     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#12     MultiChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7236:16)
+#13     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#14     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#15     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#16     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#17     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#18     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#19     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#20     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#21     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#22     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#23     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#24     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#25     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#26     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#27     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#28     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#29     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#30     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#31     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#32     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#33     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#34     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#35     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#36     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#37     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#38     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#39     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#40     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#41     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#42     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#43     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#44     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#45     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#46     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#47     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#48     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#49     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#50     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#51     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#52     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#53     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#54     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#55     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#56     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#57     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#58     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#59     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#60     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#61     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#62     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#63     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#64     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#65     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#66     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#67     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#68     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#69     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#70     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#71     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#72     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#73     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#74     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#75     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#76     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#77     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#78     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#79     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#80     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#81     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#82     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#83     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#84     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#85     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#86     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#87     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#88     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#89     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#90     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#91     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#92     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#93     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#94     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#95     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#96     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#97     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#98     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#99     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#100    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#101    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#102    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#103    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#104    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#105    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#106    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#107    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#108    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#109    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#110    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#111    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#112    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#113    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#114    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#115    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#116    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#117    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#118    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#119    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#120    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#121    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#122    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#123    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#124    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#125    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#126    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#127    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#128    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#129    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#130    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#131    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#132    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#133    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#134    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#135    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#136    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#137    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#138    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#139    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#140    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#141    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#142    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#143    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#144    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#145    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#146    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#147    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#148    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#149    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#150    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#151    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#152    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#153    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#154    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#155    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#156    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#157    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#158    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#159    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#160    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#161    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#162    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#163    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#164    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#165    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#166    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#167    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#168    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#169    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#170    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#171    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#172    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#173    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#174    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#175    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#176    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#177    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#178    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#179    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#180    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#181    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#182    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#183    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#184    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#185    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#186    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#187    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#188    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#189    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#190    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#191    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#192    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#193    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#194    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#195    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#196    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#197    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#198    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#199    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#200    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#201    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#202    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#203    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#204    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#205    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#206    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#207    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#208    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#209    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#210    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#211    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#212    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#213    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#214    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#215    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#216    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#217    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#218    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#219    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#220    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#221    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#222    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#223    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#224    ListIterable.forEach (dart:_internal/iterable.dart:49:13)
+#225    _InactiveElements._unmountAll (package:flutter/src/widgets/framework.dart:2128:25)
+#226    BuildOwner.lockState (package:flutter/src/widgets/framework.dart:3033:15)
+#227    BuildOwner.finalizeTree (package:flutter/src/widgets/framework.dart:3357:7)
+#228    WidgetsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1578:19)
+#229    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#230    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#231    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#232    SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5)
+#233    _rootRun (dart:async/zone_root.dart:35:13)
+#234    _CustomZone.run (dart:async/zone.dart:810:35)
+#235    _CustomZone.runGuarded (dart:async/zone.dart:702:7)
+#236    _invoke (dart:ui/hooks.dart:443:10)
+#237    PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:450:5)
+#238    _drawFrame (dart:ui/hooks.dart:413:31)
+
+
+**Expected**: App runs without throwing.
+
+**Actual**: Bad state: Using "ref" when a widget is about to or has been unmounted is unsafe.
+Ref relies on BuildContext, and BuildContext is unsafe to use when the widget is deactivated.
+To safely refer to the state of providers inside State.dispose(), save the provider state in a field of your State class.
+
+**Diagnostic Trace / Stack**:
+```text
+#0      ConsumerStatefulElement._assertNotDisposed (package:flutter_riverpod/src/core/consumer.dart:471:7)
+#1      ConsumerStatefulElement.read (package:flutter_riverpod/src/core/consumer.dart:562:5)
+#2      _SettleSheetState._upi (package:trip_tracker/features/expenses/presentation/ledger_tab.dart:2208:15)
+#3      _SettleSheetState._upi (package:trip_tracker/features/expenses/presentation/ledger_tab.dart)
+#4      _SettleSheetState.dispose (package:trip_tracker/features/expenses/presentation/ledger_tab.dart:2218:5)
+#5      StatefulElement.unmount (package:flutter/src/widgets/framework.dart:6043:11)
+#6      ConsumerStatefulElement.unmount (package:flutter_riverpod/src/core/consumer.dart:517:13)
+#7      _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2119:13)
+#8      _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#9      ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#10     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#11     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#12     MultiChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7236:16)
+#13     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#14     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#15     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#16     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#17     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#18     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#19     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#20     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#21     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#22     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#23     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#24     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#25     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#26     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#27     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#28     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#29     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#30     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#31     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#32     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#33     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#34     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#35     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#36     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#37     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#38     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#39     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#40     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#41     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#42     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#43     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#44     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#45     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#46     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#47     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#48     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#49     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#50     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#51     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#52     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#53     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#54     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#55     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#56     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#57     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#58     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#59     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#60     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#61     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#62     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#63     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#64     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#65     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#66     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#67     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#68     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#69     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#70     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#71     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#72     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#73     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#74     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#75     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#76     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#77     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#78     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#79     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#80     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#81     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#82     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#83     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#84     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#85     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#86     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#87     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#88     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#89     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#90     ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#91     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#92     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#93     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#94     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#95     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#96     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#97     _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#98     _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#99     SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#100    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#101    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#102    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#103    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#104    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#105    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#106    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#107    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#108    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#109    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#110    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#111    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#112    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#113    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#114    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#115    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#116    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#117    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#118    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#119    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#120    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#121    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#122    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#123    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#124    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#125    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#126    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#127    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#128    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#129    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#130    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#131    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#132    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#133    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#134    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#135    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#136    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#137    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#138    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#139    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#140    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#141    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#142    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#143    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#144    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#145    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#146    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#147    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#148    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#149    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#150    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#151    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#152    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#153    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#154    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#155    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#156    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#157    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#158    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#159    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#160    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#161    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#162    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#163    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#164    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#165    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#166    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#167    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#168    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#169    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#170    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#171    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#172    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#173    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#174    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#175    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#176    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#177    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#178    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#179    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#180    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#181    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#182    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#183    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#184    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#185    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#186    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#187    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#188    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#189    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#190    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#191    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#192    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#193    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#194    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#195    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#196    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#197    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#198    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#199    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#200    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#201    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#202    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#203    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#204    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#205    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#206    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#207    SingleChildRenderObjectElement.visitChildren (package:flutter/src/widgets/framework.dart:7114:14)
+#208    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#209    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#210    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#211    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#212    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#213    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#214    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#215    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#216    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#217    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#218    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#219    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#220    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#221    _InactiveElements._unmount.<anonymous closure> (package:flutter/src/widgets/framework.dart:2117:7)
+#222    ComponentElement.visitChildren (package:flutter/src/widgets/framework.dart:5884:14)
+#223    _InactiveElements._unmount (package:flutter/src/widgets/framework.dart:2115:13)
+#224    ListIterable.forEach (dart:_internal/iterable.dart:49:13)
+#225    _InactiveElements._unmountAll (package:flutter/src/widgets/framework.dart:2128:25)
+#226    BuildOwner.lockState (package:flutter/src/widgets/framework.dart:3033:15)
+#227    BuildOwner.finalizeTree (package:flutter/src/widgets/framework.dart:3357:7)
+#228    WidgetsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1578:19)
+#229    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#230    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#231    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#232    SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5)
+#233    _rootRun (dart:async/zone_root.dart:35:13)
+#234    _CustomZone.run (dart:async/zone.dart:810:35)
+#235    _CustomZone.runGuarded (dart:async/zone.dart:702:7)
+#236    _invoke (dart:ui/hooks.dart:443:10)
+#237    PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:450:5)
+#238    _drawFrame (dart:ui/hooks.dart:413:31)
+
+```
+
+---
+
+### BUG-306: Multiple widgets used the same GlobalKey.
+The key [GlobalKey#f5f63] was used by multiple widgets. The parents of those widgets were:
+- Repai
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 27/10/2026 (android)
+- **Route**: `auto` (Online: `true`)
+
+**Description**:
+Automatically captured flutter-error.
+
+#0      BuildOwner._debugVerifyGlobalKeyReservation.<anonymous closure>.<anonymous closure>.<anonymous closure> (package:flutter/src/widgets/framework.dart:3289:13)
+#1      _LinkedHashMapMixin.forEach (dart:_compact_hash:721:13)
+#2      BuildOwner._debugVerifyGlobalKeyReservation.<anonymous closure>.<anonymous closure> (package:flutter/src/widgets/framework.dart:3233:20)
+#3      _LinkedHashMapMixin.forEach (dart:_compact_hash:721:13)
+#4      BuildOwner._debugVerifyGlobalKeyReservation.<anonymous closure> (package:flutter/src/widgets/framework.dart:3227:36)
+#5      BuildOwner._debugVerifyGlobalKeyReservation (package:flutter/src/widgets/framework.dart:3297:6)
+#6      BuildOwner.finalizeTree.<anonymous closure> (package:flutter/src/widgets/framework.dart:3360:11)
+#7      BuildOwner.finalizeTree (package:flutter/src/widgets/framework.dart:3447:8)
+#8      WidgetsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1578:19)
+#9      RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#10     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#11     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#12     SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5)
+#13     _rootRun (dart:async/zone_root.dart:35:13)
+#14     _CustomZone.run (dart:async/zone.dart:810:35)
+#15     _CustomZone.runGuarded (dart:async/zone.dart:702:7)
+#16     _invoke (dart:ui/hooks.dart:443:10)
+#17     PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:450:5)
+#18     _drawFrame (dart:ui/hooks.dart:413:31)
+
+
+**Expected**: App runs without throwing.
+
+**Actual**: Multiple widgets used the same GlobalKey.
+The key [GlobalKey#f5f63] was used by multiple widgets. The parents of those widgets were:
+- RepaintBoundary(renderObject: RenderRepaintBoundary#622a5 relayoutBoundary=up3 NEEDS-PAINT)
+- RepaintBoundary(renderObject: RenderRepaintBoundary#d8d90 relayoutBoundary=up3 NEEDS-PAINT)
+A GlobalKey can only be specified on one widget at a time in the widget tree.
+
+**Diagnostic Trace / Stack**:
+```text
+#0      BuildOwner._debugVerifyGlobalKeyReservation.<anonymous closure>.<anonymous closure>.<anonymous closure> (package:flutter/src/widgets/framework.dart:3289:13)
+#1      _LinkedHashMapMixin.forEach (dart:_compact_hash:721:13)
+#2      BuildOwner._debugVerifyGlobalKeyReservation.<anonymous closure>.<anonymous closure> (package:flutter/src/widgets/framework.dart:3233:20)
+#3      _LinkedHashMapMixin.forEach (dart:_compact_hash:721:13)
+#4      BuildOwner._debugVerifyGlobalKeyReservation.<anonymous closure> (package:flutter/src/widgets/framework.dart:3227:36)
+#5      BuildOwner._debugVerifyGlobalKeyReservation (package:flutter/src/widgets/framework.dart:3297:6)
+#6      BuildOwner.finalizeTree.<anonymous closure> (package:flutter/src/widgets/framework.dart:3360:11)
+#7      BuildOwner.finalizeTree (package:flutter/src/widgets/framework.dart:3447:8)
+#8      WidgetsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1578:19)
+#9      RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
+#10     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#11     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#12     SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5)
+#13     _rootRun (dart:async/zone_root.dart:35:13)
+#14     _CustomZone.run (dart:async/zone.dart:810:35)
+#15     _CustomZone.runGuarded (dart:async/zone.dart:702:7)
+#16     _invoke (dart:ui/hooks.dart:443:10)
+#17     PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:450:5)
+#18     _drawFrame (dart:ui/hooks.dart:413:31)
+
+```
+
+---
+
+### BUG-344: SqliteException(5): while executing, database is locked, database is locked (code 5)
+  Causing statement: BEGIN IMMEDIATE, parameters: 
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 2/11/2026 (android)
+- **Route**: `auto` (Online: `true`)
+
+**Description**:
+Automatically captured zone-error.
+
+package:sqlite3/src/implementation/exception.dart 101:3                  throwException
+package:sqlite3/src/implementation/database.dart 295:9                   DatabaseImplementation.execute
+package:drift/src/sqlite3/database.dart 151:16                           Sqlite3Delegate.runWithArgsSync
+package:drift/native.dart 434:30                                         _NativeDelegate.runCustom.<fn>
+dart:async/future.dart 325:27                                            new Future.sync
+package:drift/native.dart 434:19                                         _NativeDelegate.runCustom
+package:drift/src/runtime/executor/helpers/engines.dart 120:19           _BaseExecutor.runCustom.<fn>
+package:drift/src/runtime/executor/helpers/engines.dart 64:20            _BaseExecutor._synchronized
+package:drift/src/runtime/executor/helpers/engines.dart 116:12           _BaseExecutor.runCustom
+package:drift/src/runtime/executor/helpers/engines.dart 239:23           _StatementBasedTransactionExecutor.ensureOpen.<fn>
+package:drift/src/runtime/executor/helpers/engines.dart 60:28            _BaseExecutor._synchronized.<fn>
+dart:async/future.dart 325:27                                            new Future.sync
+package:drift/src/utils/synchronized.dart 18:21                          Lock.synchronized.callBlockAndComplete
+package:drift/src/utils/synchronized.dart 45:14                          Lock.synchronized
+package:drift/src/runtime/executor/helpers/engines.dart 58:20            _BaseExecutor._synchronized
+package:drift/src/runtime/executor/helpers/engines.dart 236:14           _StatementBasedTransactionExecutor.ensureOpen
+package:drift/src/remote/server_impl.dart 234:14                         ServerImplementation._spawnTransaction
+package:drift/src/remote/server_impl.dart 281:15                         ServerImplementation._transactionControl
+package:drift/src/remote/server_impl.dart 145:13                         ServerImplementation._handleRequest.<fn>
+package:drift/src/remote/server_impl.dart 225:50                         ServerImplementation._useExecutor.<fn>
+package:drift/src/remote/communication.dart 172:20                       DriftCommunication.setRequestHandler.<fn>
+===== asynchronous gap ===========================
+package:drift/src/remote/communication.dart 118:66                       DriftCommunication.request
+package:drift/src/remote/client_impl.dart 246:44                         _RemoteTransactionExecutor._openAtServer
+package:drift/src/remote/client_impl.dart 241:62                         _RemoteTransactionExecutor.ensureOpen
+package:drift/src/runtime/api/connection_user.dart 517:35                DatabaseConnectionUser.transaction.<fn>.<fn>
+dart:async/zone_root.dart 35:13                                          _rootRun
+dart:async/zone.dart 810:35                                              _CustomZone.run
+dart:async/zone_api.dart 165:6                                           _runZoned
+dart:async/zone_api.dart 91:10                                           runZoned
+package:drift/src/runtime/api/connection_user.dart 661:12                DatabaseConnectionUser._runConnectionZoned
+package:drift/src/runtime/api/connection_user.dart 514:14                DatabaseConnectionUser.transaction.<fn>
+package:drift/src/runtime/api/connection_user.dart 172:16                DatabaseConnectionUser.doWhenOpened.<fn>
+dart:async/zone_root.dart 48:47                                          _rootRunUnary
+dart:async/zone.dart 816:35                                              _CustomZone.runUnary
+package:drift/src/runtime/api/connection_user.dart 510:12                DatabaseConnectionUser.transaction
+package:trip_tracker/data/repositories/drift_flags_repository.dart 30:5  DriftFlagsRepository.refresh
+
+
+**Expected**: App runs without throwing.
+
+**Actual**: SqliteException(5): while executing, database is locked, database is locked (code 5)
+  Causing statement: BEGIN IMMEDIATE, parameters: 
+
+**Diagnostic Trace / Stack**:
+```text
+package:sqlite3/src/implementation/exception.dart 101:3                  throwException
+package:sqlite3/src/implementation/database.dart 295:9                   DatabaseImplementation.execute
+package:drift/src/sqlite3/database.dart 151:16                           Sqlite3Delegate.runWithArgsSync
+package:drift/native.dart 434:30                                         _NativeDelegate.runCustom.<fn>
+dart:async/future.dart 325:27                                            new Future.sync
+package:drift/native.dart 434:19                                         _NativeDelegate.runCustom
+package:drift/src/runtime/executor/helpers/engines.dart 120:19           _BaseExecutor.runCustom.<fn>
+package:drift/src/runtime/executor/helpers/engines.dart 64:20            _BaseExecutor._synchronized
+package:drift/src/runtime/executor/helpers/engines.dart 116:12           _BaseExecutor.runCustom
+package:drift/src/runtime/executor/helpers/engines.dart 239:23           _StatementBasedTransactionExecutor.ensureOpen.<fn>
+package:drift/src/runtime/executor/helpers/engines.dart 60:28            _BaseExecutor._synchronized.<fn>
+dart:async/future.dart 325:27                                            new Future.sync
+package:drift/src/utils/synchronized.dart 18:21                          Lock.synchronized.callBlockAndComplete
+package:drift/src/utils/synchronized.dart 45:14                          Lock.synchronized
+package:drift/src/runtime/executor/helpers/engines.dart 58:20            _BaseExecutor._synchronized
+package:drift/src/runtime/executor/helpers/engines.dart 236:14           _StatementBasedTransactionExecutor.ensureOpen
+package:drift/src/remote/server_impl.dart 234:14                         ServerImplementation._spawnTransaction
+package:drift/src/remote/server_impl.dart 281:15                         ServerImplementation._transactionControl
+package:drift/src/remote/server_impl.dart 145:13                         ServerImplementation._handleRequest.<fn>
+package:drift/src/remote/server_impl.dart 225:50                         ServerImplementation._useExecutor.<fn>
+package:drift/src/remote/communication.dart 172:20                       DriftCommunication.setRequestHandler.<fn>
+===== asynchronous gap ===========================
+package:drift/src/remote/communication.dart 118:66                       DriftCommunication.request
+package:drift/src/remote/client_impl.dart 246:44                         _RemoteTransactionExecutor._openAtServer
+package:drift/src/remote/client_impl.dart 241:62                         _RemoteTransactionExecutor.ensureOpen
+package:drift/src/runtime/api/connection_user.dart 517:35                DatabaseConnectionUser.transaction.<fn>.<fn>
+dart:async/zone_root.dart 35:13                                          _rootRun
+dart:async/zone.dart 810:35                                              _CustomZone.run
+dart:async/zone_api.dart 165:6                                           _runZoned
+dart:async/zone_api.dart 91:10                                           runZoned
+package:drift/src/runtime/api/connection_user.dart 661:12                DatabaseConnectionUser._runConnectionZoned
+package:drift/src/runtime/api/connection_user.dart 514:14                DatabaseConnectionUser.transaction.<fn>
+package:drift/src/runtime/api/connection_user.dart 172:16                DatabaseConnectionUser.doWhenOpened.<fn>
+dart:async/zone_root.dart 48:47                                          _rootRunUnary
+dart:async/zone.dart 816:35                                              _CustomZone.runUnary
+package:drift/src/runtime/api/connection_user.dart 510:12                DatabaseConnectionUser.transaction
+package:trip_tracker/data/repositories/drift_flags_repository.dart 30:5  DriftFlagsRepository.refresh
+
+```
+
+---
+
+### BUG-346: Looking up a deactivated widget's ancestor is unsafe.
+At this point the state of the widget's element tree is no longer stable.
+To safely re
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 4/11/2026 (android)
+- **Route**: `auto` (Online: `true`)
+
+**Description**:
+Automatically captured flutter-error.
+
+#0      Element.[token].<anonymous closure> (package:flutter/src/widgets/framework.dart:5062:9)
+#1      Element.[token] (package:flutter/src/widgets/framework.dart:5076:6)
+#2      Element.getElementForInheritedWidgetOfExactType (package:flutter/src/widgets/framework.dart:5111:12)
+#3      GoRouter.maybeOf (package:go_router/src/router.dart:604:17)
+#4      GoRouter.of (package:go_router/src/router.dart:594:30)
+#5      GoRouterHelper.go (package:go_router/src/misc/extensions.dart:26:57)
+#6      showSettlementChooserOrSheet.<anonymous closure> (package:trip_tracker/features/expenses/presentation/widgets/settle_sheet.dart:553:38)
+#7      _SnackBarActionState._handlePressed (package:flutter/src/material/snack_bar.dart:153:21)
+#8      _InkResponseState.handleTap (package:flutter/src/material/ink_well.dart:1224:21)
+#9      GestureRecognizer.invokeCallback (package:flutter/src/gestures/recognizer.dart:362:24)
+#10     TapGestureRecognizer.handleTapUp (package:flutter/src/gestures/tap.dart:758:11)
+#11     BaseTapGestureRecognizer._checkUp (package:flutter/src/gestures/tap.dart:383:5)
+#12     BaseTapGestureRecognizer.acceptGesture (package:flutter/src/gestures/tap.dart:353:7)
+#13     GestureArenaManager.sweep (package:flutter/src/gestures/arena.dart:173:27)
+#14     GestureBinding.handleEvent (package:flutter/src/gestures/binding.dart:542:20)
+#15     GestureBinding.dispatchEvent (package:flutter/src/gestures/binding.dart:508:22)
+#16     RendererBinding.dispatchEvent (package:flutter/src/rendering/binding.dart:473:11)
+#17     GestureBinding._handlePointerEventImmediately (package:flutter/src/gestures/binding.dart:447:7)
+#18     GestureBinding.handlePointerEvent (package:flutter/src/gestures/binding.dart:404:5)
+#19     GestureBinding._flushPointerEventQueue (package:flutter/src/gestures/binding.dart:351:7)
+#20     GestureBinding._handlePointerDataPacket (package:flutter/src/gestures/binding.dart:310:9)
+#21     _rootRunUnary (dart:async/zone_root.dart:56:13)
+#22     _CustomZone.runUnary (dart:async/zone.dart:816:35)
+#23     _CustomZone.runUnaryGuarded (dart:async/zone.dart:710:7)
+#24     _invoke1 (dart:ui/hooks.dart:459:10)
+#25     PlatformDispatcher._dispatchPointerDataPacket (dart:ui/platform_dispatcher.dart:473:7)
+#26     _dispatchPointerDataPacket (dart:ui/hooks.dart:374:31)
+
+
+**Expected**: App runs without throwing.
+
+**Actual**: Looking up a deactivated widget's ancestor is unsafe.
+At this point the state of the widget's element tree is no longer stable.
+To safely refer to a widget's ancestor in its dispose() method, save a reference to the ancestor by calling dependOnInheritedWidgetOfExactType() in the widget's didChangeDependencies() method.
+
+**Diagnostic Trace / Stack**:
+```text
+#0      Element.[token].<anonymous closure> (package:flutter/src/widgets/framework.dart:5062:9)
+#1      Element.[token] (package:flutter/src/widgets/framework.dart:5076:6)
+#2      Element.getElementForInheritedWidgetOfExactType (package:flutter/src/widgets/framework.dart:5111:12)
+#3      GoRouter.maybeOf (package:go_router/src/router.dart:604:17)
+#4      GoRouter.of (package:go_router/src/router.dart:594:30)
+#5      GoRouterHelper.go (package:go_router/src/misc/extensions.dart:26:57)
+#6      showSettlementChooserOrSheet.<anonymous closure> (package:trip_tracker/features/expenses/presentation/widgets/settle_sheet.dart:553:38)
+#7      _SnackBarActionState._handlePressed (package:flutter/src/material/snack_bar.dart:153:21)
+#8      _InkResponseState.handleTap (package:flutter/src/material/ink_well.dart:1224:21)
+#9      GestureRecognizer.invokeCallback (package:flutter/src/gestures/recognizer.dart:362:24)
+#10     TapGestureRecognizer.handleTapUp (package:flutter/src/gestures/tap.dart:758:11)
+#11     BaseTapGestureRecognizer._checkUp (package:flutter/src/gestures/tap.dart:383:5)
+#12     BaseTapGestureRecognizer.acceptGesture (package:flutter/src/gestures/tap.dart:353:7)
+#13     GestureArenaManager.sweep (package:flutter/src/gestures/arena.dart:173:27)
+#14     GestureBinding.handleEvent (package:flutter/src/gestures/binding.dart:542:20)
+#15     GestureBinding.dispatchEvent (package:flutter/src/gestures/binding.dart:508:22)
+#16     RendererBinding.dispatchEvent (package:flutter/src/rendering/binding.dart:473:11)
+#17     GestureBinding._handlePointerEventImmediately (package:flutter/src/gestures/binding.dart:447:7)
+#18     GestureBinding.handlePointerEvent (package:flutter/src/gestures/binding.dart:404:5)
+#19     GestureBinding._flushPointerEventQueue (package:flutter/src/gestures/binding.dart:351:7)
+#20     GestureBinding._handlePointerDataPacket (package:flutter/src/gestures/binding.dart:310:9)
+#21     _rootRunUnary (dart:async/zone_root.dart:56:13)
+#22     _CustomZone.runUnary (dart:async/zone.dart:816:35)
+#23     _CustomZone.runUnaryGuarded (dart:async/zone.dart:710:7)
+#24     _invoke1 (dart:ui/hooks.dart:459:10)
+#25     PlatformDispatcher._dispatchPointerDataPacket (dart:ui/platform_dispatcher.dart:473:7)
+#26     _dispatchPointerDataPacket (dart:ui/hooks.dart:374:31)
+
+```
+
+---
+
+### BUG-347: A RenderFlex overflowed by 109 pixels on the bottom.
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 7/11/2026 (android)
+- **Route**: `auto` (Online: `true`)
+
+**Description**:
+Automatically captured flutter-error.
+
+No stack trace available.
+
+**Expected**: App runs without throwing.
+
+**Actual**: A RenderFlex overflowed by 109 pixels on the bottom.
+
+---
+
+### BUG-349: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because L
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 12/11/2026 (android)
+- **Route**: `auto` (Online: `true`)
+
+**Description**:
+Automatically captured flutter-error.
+
+No stack trace available.
+
+**Expected**: App runs without throwing.
+
+**Actual**: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+---
+
+### BUG-350: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because L
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 12/11/2026 (android)
+- **Route**: `auto` (Online: `true`)
+
+**Description**:
+Automatically captured flutter-error.
+
+No stack trace available.
+
+**Expected**: App runs without throwing.
+
+**Actual**: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+---
+
+### BUG-351: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because L
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 13/11/2026 (android)
+- **Route**: `auto` (Online: `true`)
+
+**Description**:
+Automatically captured flutter-error.
+
+No stack trace available.
+
+**Expected**: App runs without throwing.
+
+**Actual**: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+---
+
+### BUG-352: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because L
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 13/11/2026 (android)
+- **Route**: `auto` (Online: `true`)
+
+**Description**:
+Automatically captured flutter-error.
+
+No stack trace available.
+
+**Expected**: App runs without throwing.
+
+**Actual**: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+---
+
+### BUG-353: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because L
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 13/11/2026 (android)
+- **Route**: `auto` (Online: `true`)
+
+**Description**:
+Automatically captured flutter-error.
+
+No stack trace available.
+
+**Expected**: App runs without throwing.
+
+**Actual**: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+---
+
+### BUG-354: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because L
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 13/11/2026 (android)
+- **Route**: `auto` (Online: `true`)
+
+**Description**:
+Automatically captured flutter-error.
+
+No stack trace available.
+
+**Expected**: App runs without throwing.
+
+**Actual**: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+---
+
+### BUG-355: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because L
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 13/11/2026 (android)
+- **Route**: `auto` (Online: `true`)
+
+**Description**:
+Automatically captured flutter-error.
+
+No stack trace available.
+
+**Expected**: App runs without throwing.
+
+**Actual**: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+---
+
+### BUG-356: A RenderFlex overflowed by 1.5 pixels on the bottom.
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 13/11/2026 (android)
+- **Route**: `auto` (Online: `true`)
+
+**Description**:
+Automatically captured flutter-error.
+
+No stack trace available.
+
+**Expected**: App runs without throwing.
+
+**Actual**: A RenderFlex overflowed by 1.5 pixels on the bottom.
+
+---
+
+### BUG-357: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because L
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 14/11/2026 (android)
+- **Route**: `auto` (Online: `true`)
+
+**Description**:
+Automatically captured flutter-error.
+
+No stack trace available.
+
+**Expected**: App runs without throwing.
+
+**Actual**: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+---
+
+### BUG-358: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because L
+
+- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
+- **Found By**: `auto-crash-handler` on 18/11/2026 (android)
+- **Route**: `auto` (Online: `true`)
+
+**Description**:
+Automatically captured flutter-error.
+
+No stack trace available.
+
+**Expected**: App runs without throwing.
+
+**Actual**: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+---
+
+### BUG-361: Once banalce is set, we should have option to update the balance
+
+- **Severity**: `HIGH` | **Category**: `general` | **Status**: `open`
+- **Found By**: `mauryarahul007@gmail.com` on 30/11/2026 (web)
+- **Route**: `#nav-6` (Online: `true`)
+
+**Description**:
+Once banalce is set, we should have option to update the balance
+
+**Steps to Reproduce**:
+1. Once banalce is set, we should have option to update the balance
+
+---
+
+### BUG-362: When reporting problem the case summary and everything should.coem above the bottom navigation
+
+- **Severity**: `HIGH` | **Category**: `ui-ux` | **Status**: `open`
+- **Found By**: `mauryarahul007@gmail.com` on 30/11/2026 (web)
+- **Route**: `#nav-6` (Online: `true`)
+
+**Description**:
+When reporting problem the case summary and everything should.coem above the bottom navigation
+
+**Steps to Reproduce**:
+1. When reporting problem the case summary and everything should.coem above the bottom navigation
+
+---
 
 ## ✅ Resolved Bugs History
 
@@ -213,6 +5775,7 @@
 | **BUG-206** | Trip-card and home balance chips showed nonzero owed/owe against a trip already Settled in trip detail | `ui-ux` | `medium` | `mauryarahul007@gmail.com` | `claude-cli` | Removed the stale local-store-derived owed/owe chips from TripStack.tsx (per-trip card) and TripsListScreen.tsx (header banner). Cross-trip owed/owe total relocated to the profile/settings hero (SettingsView.tsx via GlobalSettingsModal.tsx), now sourced from a shared src/hooks/useCrossTripBalances.ts hook that fetches the authoritative full expense set per trip (same approach the header banner already used) instead of the local store snapshot. |
 | **BUG-207** | TripStack fell back to an arbitrary member and falsely stamped trips Settled when the current user could not be matched | `ui-ux` | `medium` | `claude-cli` | `claude-cli` | TripStack.tsx: removed the tripMemberList[0] fallback (now returns null on no confident match) and the !myMember -> settled default. Replaced the whole local balanceInfo/myMember calc with an isSettled prop threaded from TripsListScreen -> TripStack -> StackCardItem -> CardContent, sourced from useCrossTripBalances.ts (extended to also return a trip-wide settledTripIds map from the same authoritative per-trip fetch already used for the profile balance total) -- one settlement-state source of truth instead of two divergent calcs. Also retagged BUG-167/168/170 from an invalid "reliability" category to "general" so bug:sync stops failing Supabase's bugs_category_check constraint on every run. |
 | **BUG-208** | useNavigate is not defined | `general` | `critical` | `auto-crash-handler` | `claude-cli` | AdminPortalLayout.tsx: removed the section switcher sheet's own useHistoryBack entry (it no longer pushes/pops a browser history entry when opened/closed). The sheet still closes via backdrop tap, its Close button, and Escape, and the outer 'leaving Command Center' useHistoryBack entry still pushes cleanly without racing a second history mutation in the same tick. |
+| **BUG-209** | Cannot read properties of undefined (reading 'length') | `general` | `critical` | `auto-crash-handler` | `superadmin` | Resolved via bulk action |
 | **BUG-210** | Trip Chat input floated mid-screen with dead space below it | `ui-ux` | `high` | `claude-cli` | `claude-cli` | TripChatPanel.tsx root used height:'100%', but its parent .tab-pane has no explicit height (same naturally-scrolling block as Notes/Checklist), so the percentage collapsed to content height. Fixed: height: min(64dvh, 560px) (self-contained, no parent height needed), wrapped in .glass-card to match app card convention. |
 | **BUG-211** | Chat input caused iOS Safari/Chrome page zoom while typing | `ui-ux` | `medium` | `claude-cli` | `claude-cli` | Chat input had fontSize 13px. iOS Safari/Chrome (WebKit) auto-zooms the page on focusing any text input under 16px, then zooms back out on blur -- read as alignment changing while typing, iOS-only since Android Chrome has no focus-zoom. Bumped input font-size to 16px. |
 | **BUG-212** | Chat message silently lost on send failure (offline/network error) | `offline-sync` | `medium` | `claude-cli` | `claude-cli` | TripChatPanel handleSend swallowed sendTripMessage errors -- draft stayed but no feedback, message just never sent. Added sendError state + inline red banner distinguishing offline vs generic failure, draft preserved for retry. |
@@ -240,19 +5803,10 @@
 | **BUG-234** | Reloading or closing the web tab silently discarded a half-filled new expense | `ui-ux` | `medium` | `claude-cli` | `claude-cli` | Fixed in v3.31.0. Commit 19d96be. |
 | **BUG-235** | Native alert() popups for missing trip dates and biometric enroll errors | `ui-ux` | `low` | `claude-cli` | `claude-cli` | Fixed in v3.31.0. Commit 19d96be. |
 | **BUG-236** | Settlement Algorithm sheet and Offline queue drawer did not trap focus or return it on close | `ui-ux` | `low` | `claude-cli` | `claude-cli` | Fixed in v3.31.0. Commit 19d96be. |
-| **BUG-237** | Home trip stack swipe order felt random: left/right both advanced by date, no alphabetical ring or sort option | `ui-ux` | `low` | `claude-cli` | `claude-cli` | Fixed in v3.32.4. Stack is now an alphabetical ring (left = next/clockwise, right = previous/anticlockwise, wraps); dots follow the same order; optional Sort A-Z/Date toggle behind enableTripStackSort. Commit 40d0d01. |
-| **BUG-238** | Trip stack swipe flicker: swiped-away card flashed back before the next trip, and incoming card mounted blank white | `ui-ux` | `low` | `claude-cli` | `claude-cli` | Fixed in v3.32.5. Reorder committed with flushSync before exit styles reset (old card no longer flashes back); previous trip pre-mounted hidden (depth-3) so a right swipe rises with its photo loaded. Commit 6353570. |
-| **BUG-239** | Trip stack right-swipe showed the next trip behind the card, then swapped to the previous trip; blank card flash | `ui-ux` | `low` | `claude-cli` | `claude-cli` | Fixed in v3.32.6. Drag is direction-aware: dragging right raises the hidden previous-trip card above the peeks (opaque within first third), peeks stay still; hidden card kept at opacity .01 so its photo is decoded. Follow-up to BUG-238. Commit 2fca9d0. |
-| **BUG-240** | Ops Deck and Bug Ledger wait on full fleet payload before first paint | `performance` | `medium` | `claude-cli` | `claude-cli` | Fixed in v3.32.7. Tab-scoped Ops Deck loading, slim BUG_SUMMARY_COLUMNS + hydrate on expand, nested expenses(count), HEAD device counts, slim ADMIN_EXPENSE_COLUMNS, no duplicate fetchBugs. Commit 432b854. |
-| **BUG-241** | Home trip stack still hitches during swipe after gesture-logic upgrades | `ui-ux` | `low` | `claude-cli` | `claude-cli` | Fixed in v3.32.7. rAF-coalesced pointer writes, useLayoutEffect instead of flushSync+reflow, drop live blur, disable backdrop-filter while dragging, peek covers at 480px. Commit 432b854. |
-| **BUG-242** | Tracker and ADR 218 said migration 0108 was not applied after it was applied | `general` | `low` | `claude-cli` | `claude-cli` | Fixed in commit 12b39bb (docs only). ADR 218, FEAT-094 note and FEATURE_TEST_STEPS now say 0108 was applied on 2026-09-22 after the code push. |
-| **BUG-243** | CI failing since v3.37.0: changelog entry missing for the bumped version | `general` | `medium` | `claude-cli` | `claude-cli` | Fixed in commit 4e7fa28. Added the 3.37.0 changelog entry; npm run lint, build and test all pass locally (405/405). Lesson: rerun the full test suite after the version bump, not before. |
-| **BUG-244** | iPhone home stack squashes and hitches versus Android | `performance` | `high` | `human` | `cursor-agent` | Fixed in commit 6a08470 (v3.37.1). WebKit sizes the card from visualViewport height minus measured chrome, drops the home-photo filter, and holds the map paused until the sheet snap ends. Android glass and 3D tilt unchanged. ADR 219. |
-| **BUG-245** | Home shows redundant You are owed strip and Add button under greeting | `ui-ux` | `low` | `human` | `claude-cli` | Fixed in commit f062807 (v3.37.2). Removed the home You are owed / You owe strip and its Add button (duplicated the per-card add-expense) and deregistered the enableHomeNetBalance flag from the Superadmin registry. Settings cross-trip balances unchanged. ADR 220. |
-| **BUG-246** | Summary shows the same settlement explanation twice | `ui-ux` | `low` | `rahul` | `cursor-agent` | Fixed in commit 6c802ed (v3.40.1). Removed the Minimizes transfers link. How it works on the settlement card is the only explainer. ADR 232. |
-| **BUG-247** | Left and right swipe between trip tabs does nothing | `navigation` | `medium` | `rahul` | `cursor-agent` | Fixed in commit 6c802ed (v3.40.1). Swipe binds when the trip main mounts, and vertical tab panes no longer cancel the gesture. ADR 232. |
 | **BUG-248** | Trip stack cards show square corners and warp on a slow swipe | `ui-ux` | `medium` | `rahul` | `cursor-agent` | Fixed in commit d744520 (v3.40.2). Flat drag with the clip on an inner shell. List footer is frosted over each tile photo. Stack view blurs the front photo behind the page. ADR 233. |
 | **BUG-249** | Trip stack shows the wrong photo, and light list view is solid white | `ui-ux` | `medium` | `rahul` | `cursor-agent` | Fixed in commit d78ce3a (v3.40.3). Destination is the only cover query when one was typed. Light list uses a tinted page and dark header type. ADR 234. |
+| **BUG-260** | Boarding-pass secondary text below WCAG AA contrast in light theme | `ui-ux` | `low` | `claude-qa` | `claude-cli` | Fixed in commit 94071b0 (v3.41.0). Alphas raised to 0.63 and 0.61. |
+| **BUG-259** | Past and Archived trip filters show no count | `ui-ux` | `low` | `claude-qa` | `claude-cli` | Fixed in commit 94071b0 (v3.41.0). All four chips always show a count badge. |
 | **BUG-250** | Journeys Spent total doubled for trips that had been opened | `splits-math` | `high` | `claude-qa` | `claude-cli` | Fixed in commit 94071b0 (v3.41.0). useCrossTripBalances merges server and local expenses by id (sumTripSpending). Regression test added. Display only; no data was affected. |
 | **BUG-251** | Reloading after leaving a trip reopens the trip | `navigation` | `medium` | `claude-qa` | `claude-cli` | Fixed in commit 94071b0 (v3.41.0). The deep-link URL sync also runs after popstate. Deep links still open the right trip and tab. |
 | **BUG-252** | Summary flashes ₹0.00 outstanding while a trip loads | `ui-ux` | `medium` | `claude-qa` | `claude-cli` | Fixed in commit 94071b0 (v3.41.0). Summary shows the luggage-tag skeleton while that trip's expenses load. |
@@ -262,41 +5816,16 @@
 | **BUG-256** | Dev-server hot-reload crashes filed as Critical ledger cases | `general` | `medium` | `claude-qa` | `claude-cli` | Fixed in commit 94071b0 (v3.41.0). autoBugReporter.shouldAutoReport skips the Vite dev server; built web and native apps still report. Regression test added. The 11 live cases were intentionally left open. |
 | **BUG-257** | iPhones get no haptic feedback | `ui-ux` | `low` | `claude-qa` | `claude-cli` | Fixed in commit 94071b0 (v3.41.0). Native builds use @capacitor/haptics when enableCalmHaptics is on. |
 | **BUG-258** | Ops Deck Refresh and Export buttons stack icon over label | `ui-ux` | `low` | `claude-qa` | `claude-cli` | Fixed in commit 94071b0 (v3.41.0). Rebuilt the Ops Deck button system (one-row, 36px, focus ring, variants). Refresh keeps its label and spins its icon. |
-| **BUG-259** | Past and Archived trip filters show no count | `ui-ux` | `low` | `claude-qa` | `claude-cli` | Fixed in commit 94071b0 (v3.41.0). All four chips always show a count badge. |
-| **BUG-260** | Boarding-pass secondary text below WCAG AA contrast in light theme | `ui-ux` | `low` | `claude-qa` | `claude-cli` | Fixed in commit 94071b0 (v3.41.0). Alphas raised to 0.63 and 0.61. |
-| **BUG-261** | Tile status and spent bar disappears when the cover photo cycles | `ui-ux` | `medium` | `rahul` | `rahul` | v3.43.2: the tile status and spent bar stays above the cycling photo as a transparent strip. The photo layers no longer paint over it. |
-| **BUG-262** | Summary pass back cuts off its bottom row | `ui-ux` | `medium` | `rahul` | `rahul` | Fixed in commit edbaccf (v3.43.4). Both pass faces share one grid cell so the card takes the taller height. The back layout was tidied. |
-| **BUG-263** | Pass is too tall and the settled bar shows twice on Summary | `ui-ux` | `low` | `rahul` | `rahul` | Fixed in commit 467fb6a (v3.43.5). The pass is about 268px tall at phone width. Who owes who hides its duplicate bar when the pass back is on. |
-| **BUG-264** | Summary shows a balance larger than the one transfer, with no explanation | `ui-ux` | `medium` | `rahul` | `rahul` | Fixed in commit 6851686 (v3.43.6). Balance and group total are labeled separately, and grouped travelers see the inside/outside split. The bottom bar is more opaque. |
-| **BUG-265** | Tiny text, small tap targets and unlabeled dialogs across traveler screens | `ui-ux` | `low` | `rahul` | `rahul` | Fixed in commit 9eb5391 (v3.43.7). Text floor of 11px, 44px hit areas, dialog roles on six modals, a compact settle confirm card and a one-time flip cue. |
-| **BUG-266** | Trip members cannot see each other's packing, notes, or passes | `p2p-sync` | `high` | `rahul` | `rahul` | Fixed in commit 01f7333 (v3.43.8, migration 0109). Members can save packing, notes, and passes, and an open trip refetches them. |
-| **BUG-267** | Members tab looks like luggage tags | `ui-ux` | `low` | `rahul` | `rahul` | Fixed in commit c303812 (v3.43.9). One solid row per person, a single role control, and no airplane coach on Members. |
-| **BUG-268** | v3.43.9 failed to build | `general` | `high` | `rahul` | `rahul` | Fixed in commit 112d02e (v3.43.10). The coach click only adds an expense, because it no longer renders on Members. |
-| **BUG-269** | Flutter ledger could not show a receipt, pay, share, or close a trip | `ui-ux` | `medium` | `rahul` | `rahul` | Fixed in commit 6011605 (v3.44.2). The Flutter ledger shows the receipt, pays or shares a settlement, and locks the trip. Categories, CSV, and text quick-add are included. |
-| **BUG-270** | Flutter Members, Notes, and Chat tabs were empty placeholders | `ui-ux` | `medium` | `rahul` | `rahul` | Fixed in commit 012c03a (v3.44.3). The Flutter Members, Notes, and Chat tabs now work: roster, roles, groups, checklist, notes, packing suggestions, manual passes, and offline text chat with unread mark. |
-| **BUG-271** | Flutter Android build fails: flutter_local_notifications needs core library desugaring | `general` | `high` | `claude-cli` | `claude-cli` | Fixed in commit cfe5b04 (v3.46.1): enabled core library desugaring in flutter_app/android/app/build.gradle.kts |
 | **BUG-272** | Flutter quick_parser_math fixture failed: TS parseQuickExpense used real clock | `general` | `medium` | `claude-cli` | `claude-cli` | Fixed in commit df20847 (v3.48.0): parseQuickExpense takes injectable now; fixture generator pins MOCK_DATE |
 | **BUG-273** | Flutter CI fixtures-drift step fails: deps not installed, generated Dart unformatted | `general` | `medium` | `claude-cli` | `claude-cli` | Fixed in commit 5badf99 (v3.48.1): workflow runs npm ci and dart format before drift diff |
 | **BUG-276** | Vite dev server crashes on Windows with EBUSY watching flutter_app build cache | `general` | `medium` | `rahul` | `rahul` | Ignore flutter_app directory in vite.config.ts server.watch to avoid EBUSY on Windows |
-| **BUG-277** | Flutter Notes tab overflows by 531px on trips with many passes, hiding Checklist/Notes/Chat selector | `general` | `high` | `claude-cli` | `claude-cli` | Fixed in commit 7bfeccb (v3.49.0): capsule + passes capped to 35% screen height inside a scroll view. Regression widget test added; manual QA in docs/FEATURE_TEST_STEPS.md (FLUTTER-NOTES-OVERFLOW). Not yet verified on a device. |
-| **BUG-278** | Flutter masked password fields block capital letters (Superadmin login, reset password) | `ui-ux` | `medium` | `claude-cli` | `claude-cli` | Fixed in commit 19cb764 (v3.50.0): AppTextField password fields use TextInputType.visiblePassword and have a show/hide toggle; widget test added. Not yet verified on a device. |
-| **BUG-279** | Flutter Superadmin login lands on traveller UI and Ops Deck button cannot open web links on Android | `general` | `high` | `claude-cli` | `claude-cli` | Fixed in commit 1d71018 (v3.50.1): admin mode set before sign-in, https/http manifest queries added, portal URL points at the EC2 deployment. Regression test added. Confirmed on a Motorola Edge 70 Fusion over adb. |
-| **BUG-280** | Flutter: trip header map button did nothing; checklist ticks undone by stale sync; Notes and Chat not live | `navigation` | `high` | `claude-cli` | `claude-cli` | Fixed in commit 75d35f8 (v3.52.0): map button opens a route panel, outbox epoch guard stops stale pulls undoing local ticks, trip shell opens realtime. |
-| **BUG-281** | Flutter: screens stayed stale after local writes and sync pulls (Fewest/Per person switch looked dead) | `offline-sync` | `high` | `claude-cli` | `claude-cli` | Fixed in commit 20249e8 (v3.54.0): trip, group and flag streams used customSelect('SELECT 1').watch(), which drift emits once; replaced by watchTables() that reloads after every write. Regression test added. Confirmed on a Motorola Edge 70 Fusion over adb. |
-| **BUG-282** | Flutter: Superadmin user list would crash on object-type profiles.signup_source | `general` | `high` | `claude-cli` | `claude-cli` | Fixed in commit 510f2a4 (v3.55.0): signup_source is jsonb on current databases; the user list now reads utm_source instead of casting to String. Covered by the admin portal and metrics tests. |
-| **BUG-283** | Flutter: superadmin session restored automatically at cold start | `auth` | `high` | `claude-cli` | `claude-cli` | Fixed in commit adb88c7 (v3.56.0): superadmin sessions dropped at cold start; only manual sign-in. Test added. |
-| **BUG-284** | Flutter: stops edits refused, checklist unchecked items struck through, false SETTLED stamp | `general` | `high` | `claude-cli` | `claude-cli` | Fixed in commit adb88c7 (v3.56.0): stops edits go via trip patch, checklist strikethrough only when done, trip-level SETTLED. Tests added. |
-| **BUG-285** | Flutter: New note asked only for a title, then made you type the body inline | `ui-ux` | `medium` | `claude-cli` | `claude-cli` | Fixed in commit e58c883 (v3.57.0): Add note opens a Title + Note sheet; empty title falls back to the first line. Test updated. |
-| **BUG-286** | Flutter: group members not visible, and groups could only be renamed | `ui-ux` | `medium` | `claude-cli` | `claude-cli` | Fixed in commit e58c883 (v3.57.0): tapping a group lists members in a popup; Edit changes members; fewer than 2 dissolves the group with a message. Tests added. |
-| **BUG-287** | Flutter: checklist progress count overlapped the ring | `ui-ux` | `low` | `claude-cli` | `claude-cli` | Fixed in commit e58c883 (v3.57.0): percentage inside the ring, count and remaining beside it. |
-| **BUG-288** | Flutter: offline cold start could hang on the superadmin check | `general` | `medium` | `claude-cli` | `claude-cli` | Fixed in commit e58c883 (v3.57.0): the is_superadmin check times out after 3s and keeps the session. Unit test added. |
-| **BUG-289** | Flutter: back gesture from Settings opened inside a trip went to the Trips home instead of the trip | `navigation` | `medium` | `claude-cli` | `claude-cli` | Fixed in commit 561a2c1 (v3.59.0): Settings, Balances, Activity and the trip screen go back one page when something is underneath, Trips only as a last resort. Tests added. |
-| **BUG-290** | Flutter: tapping a notification replaced the whole stack, so back skipped the notification list | `navigation` | `low` | `claude-cli` | `claude-cli` | Fixed in commit e14a650 (v3.60.0): with no trip open the trip is pushed so back returns to the list; with a trip open it switches in place. Tests added. |
-| **BUG-291** | Flutter: Notes and Checklist showed two Add buttons | `navigation` | `low` | `claude-cli` | `claude-cli` | Fixed in commit f815aa6 (v3.66.1) |
-| **BUG-292** | Flutter: collapsed day totals on Expenses were hard to read | `ui-ux` | `low` | `claude-cli` | `claude-cli` | Fixed in commit f815aa6 (v3.66.1) |
-| **BUG-293** | Second partial settlement with a group fails with an expenses RLS error | `splits-math` | `high` | `claude-cli` | `claude-cli` | Fixed in commit 4f33b89 (v3.68.1). Group settlements are recorded under the signed-in member for their own group's side (settlementPartiesForRecorder on web, planSettlement in Flutter), so a partial payment no longer flips the next one to a groupmate the insert policy rejects. (also landed on main as commit ecf23b2, v3.43.13, before the flutter branch was merged) |
-| **BUG-294** | Flutter: Voice add expense did not work on Android | `ui-ux` | `medium` | `claude-cli` | `claude-cli` | Fixed in commit 036887f (v3.68.2): Google recognizer via intent lookup, locale pick, spoken amounts, friendly errors. |
-| **BUG-295** | Per person view showed NOT SETTLED after settling with Fewest payments | `ui-ux` | `high` | `claude-cli` | `claude-cli` | Fixed in commit b18b0eb (v3.68.3): Per person returns no transfers when all balances are square; pass amount from real balances. |
+| **BUG-278** | passes | `general` | `medium` | `in-app-flutter` | `ravinder.rahul.maurya@gmail.com` | Resolved |
+| **BUG-279** | checklist | `ui-ux` | `medium` | `in-app-flutter` | `ravinder.rahul.maurya@gmail.com` | Resolved |
+| **BUG-280** | back gesture | `navigation` | `medium` | `in-app-flutter` | `ravinder.rahul.maurya@gmail.com` | Resolved |
+| **BUG-281** | chat | `performance` | `medium` | `in-app-flutter` | `ravinder.rahul.maurya@gmail.com` | Resolved |
+| **BUG-282** | members issue | `ui-ux` | `medium` | `in-app-flutter` | `ravinder.rahul.maurya@gmail.com` | Resolved |
+| **BUG-290** | notes | `general` | `medium` | `in-app-flutter` | `ravinder.rahul.maurya@gmail.com` | fixed |
+| **BUG-291** | offline login | `offline-sync` | `high` | `in-app-flutter` | `ravinder.rahul.maurya@gmail.com` | fixed |
 | **BUG-296** | Group settled but Per person still showed payments to make | `ui-ux` | `high` | `claude-cli` | `claude-cli` | Fixed in commit b995240 (v3.68.4): Per person checks settlement nodes (a group is one party); all square means no transfers. |
 | **BUG-297** | Members list showed owed/owes for members of a settled group | `ui-ux` | `medium` | `claude-cli` | `claude-cli` | Fixed in commit a7f3659 (v3.68.5): memberBalancesForDisplay zeroes members of a square group on Members. |
 | **BUG-298** | Scrolling Expenses toward Settlements triggered pull-to-refresh | `ui-ux` | `medium` | `claude-cli` | `claude-cli` | Fixed in commits 892dbbc and cc0135c (v3.69.1): usePullToRefresh resets anchor each touchstart, only arms gestures starting at scrollTop 0, higher thresholds and damping. cc0135c adds the missing 3.69.1 changelog entry that failed CI. |
@@ -305,9 +5834,6 @@
 | **BUG-301** | Web passport-card destination/name text overflow on long trip names | `ui-ux` | `low` | `claude-cli` | `claude-cli` | index.css: added overflow:hidden; text-overflow:ellipsis; white-space:nowrap to .pp-dest and .pp-name. Commit 3f27382. |
 | **BUG-302** | Flutter chat tab empty state inconsistent with other tabs | `ui-ux` | `low` | `claude-cli` | `claude-cli` | chat_pane.dart: empty state now uses shared EmptyState widget (plain mode) instead of a bare Text. Commit 3f27382. |
 | **BUG-303** | Flutter AnimatedNumber and ConfettiBurst ignore reduced-motion setting | `ui-ux` | `medium` | `claude-cli` | `claude-cli` | animated_number.dart and confetti_burst.dart now route their animation duration through AppMotion.of(context, ...), collapsing to instant/no-op under reduced motion. Commit 3f27382. |
-| **BUG-304** | Flutter sync conflict sheet only compared amount and date | `ui-ux` | `low` | `claude-cli` | `claude-cli` | conflict_sheet.dart: replaced the amount/date cards with a field table (Amount, Date, Title, Category, Paid by, Split) that lists only differing fields and collapses the rest; Keep mine/Keep theirs use one button style; removed hardcoded English sentence. Commit 0804547. |
-| **BUG-305** | Flutter deck Add expense button hidden behind the runway dock | `ui-ux` | `medium` | `claude-cli` | `claude-cli` | trip_card_stack.dart: quick-add button moved inside the card area so the floating runway dock no longer covers it. Commit 3442fa1. |
-| **BUG-306** | Flutter new-expense form errors shown at the end of the scrolling form, out of view | `ui-ux` | `medium` | `claude-cli` | `claude-cli` | expense_form_screen.dart: error banner moved into a pinned strip above Save; expense_form_controller.dart showError() so Save and add another on an untouched form says First add an expense. Commit 3442fa1. |
 | **BUG-307** | Flutter Save and add another confirmation snackbar covers the button | `ui-ux` | `low` | `claude-cli` | `claude-cli` | expense_form_screen.dart: the Saved snackbar is now an inline notice in the pinned strip, so it cannot cover Save and add another. Commit 3442fa1. |
 | **BUG-308** | Switching trips from the title left other tabs on the old trip | `general` | `medium` | `claude-cli` | `claude-cli` | Fixed in commit ac91dcb (v3.73.0) |
 | **BUG-309** | Spend Collapse all / Expand all days did nothing under Compass spend | `general` | `medium` | `claude-cli` | `claude-cli` | Fixed in commit ac91dcb (v3.73.0) |
@@ -347,11 +5873,9 @@
 | **BUG-343** | Web: trip sheet needed two swipes (extra 80% rest point) | `ui-ux` | `medium` | `claude-cli` | `claude-cli` | Touch drags rest on full or collapsed only (sheetSnap.ts, 6vh commit or flick); 80% step kept for keyboard. Commit 6396261 (v3.85.2). |
 | **BUG-345** | Flutter: new users saw two intros back to back (carousel then tour) | `ui-ux` | `low` | `claude-cli` | `claude-cli` | Finishing or skipping the onboarding carousel now marks the first-run tour done (onboarding_state.dart tourDoneKey), so a new user sees one intro. Commit b0b1816 (v3.87.0). |
 | **BUG-348** | Agent skills setup missing: no issue tracker, triage label or domain-doc config for engineering skills | `general` | `low` | `claude-cli` | `claude-cli` | Added docs/agents/{issue-tracker,triage-labels,domain}.md + Agent skills block in CLAUDE.md; created 4 missing GitHub triage labels. Commit 335b921. |
-| **BUG-349** | Flutter boarding login hid Staff toggle behind barcode long-press | `ui-ux` | `medium` | `human` | `agent` | Restored permanent Staff › TextButton bottom-right next to the ticket barcode; updated boarding_login_test and FEATURE_TEST_STEPS. Commit c15f274 (v3.91.6). |
-| **BUG-350** | Flutter trip sheet stopped halfway on a slow handle drag | `ui-ux` | `medium` | `agent` | `agent` | Scrim always stays in the tree (transparent until the sheet moves); regression test with a timed drag. Commit 1e32a4c (v3.99.1). |
-| **BUG-351** | Flutter overflows and small touch targets on Notes, Spend and Balances | `ui-ux` | `low` | `agent` | `agent` | Expanded text, FittedBox labels, 48px rows, minimumSize on Set Budget, scale-only dock, transparent Material on More. Commit 1e32a4c (v3.99.1). |
 | **BUG-359** | Web deploy failed so OCI/Pages stuck; GitHub Pages Google login used dummy Supabase | `auth` | `high` | `human` | `cursor-agent` | Fixed TS blockers so OCI/Pages build again; inject VITE_SUPABASE_* into deploy-pages.yml. Commit eb2e1a94 (v3.114.2). |
 | **BUG-360** | CI/OCI/Pages tsc fail after FEAT-228 Horizon Budget Pace | `general` | `high` | `agent` | `agent` | Fixed in 982b3dc7 (v3.114.4): remove unused React import; full Expense fixture in horizonBudgetPace.test.ts. |
+| **BUG-363** | Superadmin Google session stayed in traveler app instead of Ops Deck | `auth` | `high` | `agent` | `agent` | Fixed in 6ea7d811 (v3.114.5): elevateIfSuperadmin() after getSession/onAuthStateChange/native OAuth via rpc is_superadmin(); Preview Traveler View unchanged. |
 
 ---
 

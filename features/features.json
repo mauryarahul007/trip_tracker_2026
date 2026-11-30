@@ -1110,9 +1110,9 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-09-15T14:27:16.162Z",
-    "updatedAt": "2026-09-15T14:27:16.162Z",
-    "shippedAt": "2026-09-15T14:27:16.162Z",
+    "createdAt": "2026-09-15T14:27:16.162+00:00",
+    "updatedAt": "2026-09-15T14:27:16.162+00:00",
+    "shippedAt": "2026-09-15T14:27:16.162+00:00",
     "shippedBy": "claude-cli",
     "shippedNote": "Shipped in commit 4537c8d (v3.22.0). Five Superadmin flags default OFF."
   },
@@ -1126,9 +1126,9 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-09-15T19:26:08.452Z",
-    "updatedAt": "2026-09-15T19:26:08.452Z",
-    "shippedAt": "2026-09-15T19:26:08.452Z",
+    "createdAt": "2026-09-15T19:26:08.452+00:00",
+    "updatedAt": "2026-09-15T19:26:08.452+00:00",
+    "shippedAt": "2026-09-15T19:26:08.452+00:00",
     "shippedBy": "claude-cli",
     "shippedNote": "src/utils/burnRate.ts + AnalyticsTab.tsx card, flag-gated Phase 4, off by default."
   },
@@ -1142,27 +1142,11 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-09-15T19:26:08.735Z",
-    "updatedAt": "2026-09-15T19:26:08.735Z",
-    "shippedAt": "2026-09-15T19:26:08.735Z",
+    "createdAt": "2026-09-15T19:26:08.735+00:00",
+    "updatedAt": "2026-09-15T19:26:08.735+00:00",
+    "shippedAt": "2026-09-15T19:26:08.735+00:00",
     "shippedBy": "claude-cli",
     "shippedNote": "Member.joinDate/leaveDate (migration 0090), edit-only UI in MembersGroupsTab, default-split filter in ExpenseForm via memberDateRange.ts."
-  },
-  {
-    "id": "FEAT-073",
-    "title": "Auto Currency Detection",
-    "description": "Suggests the local currency on the expense form from device GPS location, reusing existing Geotag consent. Flag: enableAutoCurrencyDetection.",
-    "category": "ui-ux",
-    "status": "shipped",
-    "requestedBy": "claude-cli",
-    "environment": {
-      "platform": "web"
-    },
-    "createdAt": "2026-09-15T19:26:09.000Z",
-    "updatedAt": "2026-09-15T19:26:09.000Z",
-    "shippedAt": "2026-09-15T19:26:09.000Z",
-    "shippedBy": "claude-cli",
-    "shippedNote": "countryCurrencyMap.ts + geolocation.ts detectCurrencyFromLocation(), dismissible chip in ExpenseForm."
   },
   {
     "id": "FEAT-074",
@@ -1174,9 +1158,9 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-09-15T19:26:09.285Z",
-    "updatedAt": "2026-09-15T19:26:09.285Z",
-    "shippedAt": "2026-09-15T19:26:09.285Z",
+    "createdAt": "2026-09-15T19:26:09.285+00:00",
+    "updatedAt": "2026-09-15T19:26:09.285+00:00",
+    "shippedAt": "2026-09-15T19:26:09.285+00:00",
     "shippedBy": "claude-cli",
     "shippedNote": "Trip.splitExclusionDefaults (migration 0091), per-category chips in SettingsCategoriesScreen, applied in ExpenseForm default split."
   },
@@ -1190,11 +1174,27 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-09-15T19:26:09.572Z",
-    "updatedAt": "2026-09-15T19:26:09.572Z",
-    "shippedAt": "2026-09-15T19:26:09.572Z",
+    "createdAt": "2026-09-15T19:26:09.572+00:00",
+    "updatedAt": "2026-09-15T19:26:09.572+00:00",
+    "shippedAt": "2026-09-15T19:26:09.572+00:00",
     "shippedBy": "claude-cli",
     "shippedNote": "quiet_hours_prefs table (migration 0092), timezone-aware overnight-safe check in send-push edge function, toggle+time pickers in SettingsView."
+  },
+  {
+    "id": "FEAT-073",
+    "title": "Auto Currency Detection",
+    "description": "Suggests the local currency on the expense form from device GPS location, reusing existing Geotag consent. Flag: enableAutoCurrencyDetection.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "claude-cli",
+    "environment": {
+      "platform": "web"
+    },
+    "createdAt": "2026-09-15T19:26:09+00:00",
+    "updatedAt": "2026-09-15T19:26:09+00:00",
+    "shippedAt": "2026-09-15T19:26:09+00:00",
+    "shippedBy": "claude-cli",
+    "shippedNote": "countryCurrencyMap.ts + geolocation.ts detectCurrencyFromLocation(), dismissible chip in ExpenseForm."
   },
   {
     "id": "FEAT-076",
@@ -1206,10 +1206,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-09-17T05:09:33.004Z",
-    "updatedAt": "2026-09-17T05:13:33.236Z",
+    "createdAt": "2026-09-17T05:09:33.004+00:00",
+    "updatedAt": "2026-09-17T05:13:33.236+00:00",
+    "shippedAt": "2026-09-17T05:13:33.236+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-09-17T05:13:33.236Z",
     "shippedNote": "Shipped in commit b4eb125 (v3.26.0). Migration 0094 applied remotely. Flag enableInChatEventCards Phase 6 default OFF. Includes live-location session heartbeat + Summary attention strip / pin carousel."
   },
   {
@@ -1222,10 +1222,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-09-17T05:51:31.716Z",
-    "updatedAt": "2026-09-17T05:51:55.830Z",
+    "createdAt": "2026-09-17T05:51:31.716+00:00",
+    "updatedAt": "2026-09-17T05:51:55.83+00:00",
+    "shippedAt": "2026-09-17T05:51:55.83+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-09-17T05:51:55.830Z",
     "shippedNote": "Shipped in commit fbe5c7a (v3.27.0). Migrations 0095-0097 applied remotely. ADR #189."
   },
   {
@@ -1238,10 +1238,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-09-17T18:00:23.506Z",
-    "updatedAt": "2026-09-17T18:00:32.302Z",
+    "createdAt": "2026-09-17T18:00:23.506+00:00",
+    "updatedAt": "2026-09-17T18:00:32.302+00:00",
+    "shippedAt": "2026-09-17T18:00:32.302+00:00",
     "shippedBy": "agent",
-    "shippedAt": "2026-09-17T18:00:32.302Z",
     "shippedNote": "Shipped flag-gated (default OFF), see docs/FEATURE_TEST_STEPS.md and decisions.md #193"
   },
   {
@@ -1254,10 +1254,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-09-17T18:00:23.612Z",
-    "updatedAt": "2026-09-17T18:00:32.375Z",
+    "createdAt": "2026-09-17T18:00:23.612+00:00",
+    "updatedAt": "2026-09-17T18:00:32.375+00:00",
+    "shippedAt": "2026-09-17T18:00:32.375+00:00",
     "shippedBy": "agent",
-    "shippedAt": "2026-09-17T18:00:32.375Z",
     "shippedNote": "Shipped flag-gated (default OFF), see docs/FEATURE_TEST_STEPS.md and decisions.md #193"
   },
   {
@@ -1270,10 +1270,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-09-17T18:00:23.708Z",
-    "updatedAt": "2026-09-17T18:00:32.453Z",
+    "createdAt": "2026-09-17T18:00:23.708+00:00",
+    "updatedAt": "2026-09-17T18:00:32.453+00:00",
+    "shippedAt": "2026-09-17T18:00:32.453+00:00",
     "shippedBy": "agent",
-    "shippedAt": "2026-09-17T18:00:32.453Z",
     "shippedNote": "Shipped flag-gated (default OFF), see docs/FEATURE_TEST_STEPS.md and decisions.md #193"
   },
   {
@@ -1286,10 +1286,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-09-17T18:00:23.810Z",
-    "updatedAt": "2026-09-17T18:00:32.520Z",
+    "createdAt": "2026-09-17T18:00:23.81+00:00",
+    "updatedAt": "2026-09-17T18:00:32.52+00:00",
+    "shippedAt": "2026-09-17T18:00:32.52+00:00",
     "shippedBy": "agent",
-    "shippedAt": "2026-09-17T18:00:32.520Z",
     "shippedNote": "Shipped flag-gated (default OFF), see docs/FEATURE_TEST_STEPS.md and decisions.md #193"
   },
   {
@@ -1302,10 +1302,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-09-17T18:00:23.877Z",
-    "updatedAt": "2026-09-17T18:00:32.585Z",
+    "createdAt": "2026-09-17T18:00:23.877+00:00",
+    "updatedAt": "2026-09-17T18:00:32.585+00:00",
+    "shippedAt": "2026-09-17T18:00:32.585+00:00",
     "shippedBy": "agent",
-    "shippedAt": "2026-09-17T18:00:32.585Z",
     "shippedNote": "Shipped flag-gated (default OFF), see docs/FEATURE_TEST_STEPS.md and decisions.md #193"
   },
   {
@@ -1318,10 +1318,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-09-19T21:55:40.506Z",
-    "updatedAt": "2026-09-19T21:56:53.425Z",
+    "createdAt": "2026-09-19T21:55:40.506+00:00",
+    "updatedAt": "2026-09-19T21:56:53.425+00:00",
+    "shippedAt": "2026-09-19T21:56:53.425+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-09-19T21:56:53.425Z",
     "shippedNote": "Shipped in v3.31.0 behind default-OFF flag. Commit 19d96be."
   },
   {
@@ -1334,10 +1334,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-09-19T21:55:40.584Z",
-    "updatedAt": "2026-09-19T21:56:53.490Z",
+    "createdAt": "2026-09-19T21:55:40.584+00:00",
+    "updatedAt": "2026-09-19T21:56:53.49+00:00",
+    "shippedAt": "2026-09-19T21:56:53.49+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-09-19T21:56:53.490Z",
     "shippedNote": "Shipped in v3.31.0 behind default-OFF flag. Commit 19d96be."
   },
   {
@@ -1350,10 +1350,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-09-19T21:55:40.650Z",
-    "updatedAt": "2026-09-19T21:56:53.556Z",
+    "createdAt": "2026-09-19T21:55:40.65+00:00",
+    "updatedAt": "2026-09-19T21:56:53.556+00:00",
+    "shippedAt": "2026-09-19T21:56:53.556+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-09-19T21:56:53.556Z",
     "shippedNote": "Shipped in v3.31.0 behind default-OFF flag. Commit 19d96be."
   },
   {
@@ -1366,10 +1366,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-09-19T21:55:40.721Z",
-    "updatedAt": "2026-09-19T21:56:53.627Z",
+    "createdAt": "2026-09-19T21:55:40.721+00:00",
+    "updatedAt": "2026-09-19T21:56:53.627+00:00",
+    "shippedAt": "2026-09-19T21:56:53.626+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-09-19T21:56:53.626Z",
     "shippedNote": "Shipped in v3.31.0 behind default-OFF flag. Commit 19d96be."
   },
   {
@@ -1382,10 +1382,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-09-19T21:55:40.788Z",
-    "updatedAt": "2026-09-19T21:56:53.697Z",
+    "createdAt": "2026-09-19T21:55:40.788+00:00",
+    "updatedAt": "2026-09-19T21:56:53.697+00:00",
+    "shippedAt": "2026-09-19T21:56:53.697+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-09-19T21:56:53.697Z",
     "shippedNote": "Shipped in v3.31.0 behind default-OFF flag. Commit 19d96be."
   },
   {
@@ -1396,12 +1396,12 @@
     "status": "shipped",
     "requestedBy": "rahul",
     "environment": {
-      "platform": "web",
-      "route": "Notes/Chat"
+      "route": "Notes/Chat",
+      "platform": "web"
     },
-    "createdAt": "2026-09-21T07:50:34.146Z",
-    "updatedAt": "2026-09-21T07:50:34.146Z",
-    "shippedAt": "2026-09-21T07:50:34.146Z",
+    "createdAt": "2026-09-21T07:50:34.146+00:00",
+    "updatedAt": "2026-09-21T07:50:34.146+00:00",
+    "shippedAt": "2026-09-21T07:50:34.146+00:00",
     "shippedBy": "rahul",
     "shippedNote": "Shipped in v3.33.0; migration 0106 applied to remote."
   },
@@ -1415,9 +1415,9 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-09-21T08:50:57.882Z",
-    "updatedAt": "2026-09-21T08:50:57.882Z",
-    "shippedAt": "2026-09-21T08:50:57.882Z",
+    "createdAt": "2026-09-21T08:50:57.882+00:00",
+    "updatedAt": "2026-09-21T08:50:57.882+00:00",
+    "shippedAt": "2026-09-21T08:50:57.882+00:00",
     "shippedBy": "rahul",
     "shippedNote": "Shipped in v3.34.0 behind Superadmin Ops Deck flags (default OFF). ADR 214. FEAT-LIGHTLOOP / FEAT-LIGHTLOOP2."
   },
@@ -1431,9 +1431,9 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-09-21T14:00:25.931Z",
-    "updatedAt": "2026-09-21T14:02:41.294Z",
-    "shippedAt": "2026-09-21T14:02:41.294Z",
+    "createdAt": "2026-09-21T14:00:25.931+00:00",
+    "updatedAt": "2026-09-21T14:02:41.294+00:00",
+    "shippedAt": "2026-09-21T14:02:41.294+00:00",
     "shippedBy": "rahul",
     "shippedNote": "Shipped in commit dca5349 (v3.35.0). ADR 215. FEAT-PACKS."
   },
@@ -1447,9 +1447,9 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-09-21T14:00:26.362Z",
-    "updatedAt": "2026-09-21T14:02:41.528Z",
-    "shippedAt": "2026-09-21T14:02:41.528Z",
+    "createdAt": "2026-09-21T14:00:26.362+00:00",
+    "updatedAt": "2026-09-21T14:02:41.528+00:00",
+    "shippedAt": "2026-09-21T14:02:41.528+00:00",
     "shippedBy": "rahul",
     "shippedNote": "Shipped in commit dca5349 (v3.35.0). ADR 216. FEAT-GROWTH. Migration 0107."
   },
@@ -1463,9 +1463,9 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-09-21T14:23:04.738Z",
-    "updatedAt": "2026-09-21T14:24:42.605Z",
-    "shippedAt": "2026-09-21T14:24:42.604Z",
+    "createdAt": "2026-09-21T14:23:04.738+00:00",
+    "updatedAt": "2026-09-21T14:24:42.605+00:00",
+    "shippedAt": "2026-09-21T14:24:42.604+00:00",
     "shippedBy": "rahul",
     "shippedNote": "Shipped in commit aee182f (v3.35.1)."
   },
@@ -1479,9 +1479,9 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-09-21T14:43:45.005Z",
-    "updatedAt": "2026-09-21T14:45:00.436Z",
-    "shippedAt": "2026-09-21T14:45:00.436Z",
+    "createdAt": "2026-09-21T14:43:45.005+00:00",
+    "updatedAt": "2026-09-21T14:45:00.436+00:00",
+    "shippedAt": "2026-09-21T14:45:00.436+00:00",
     "shippedBy": "rahul",
     "shippedNote": "Shipped in commit 2a704e0 (v3.36.0). ADR 217."
   },
@@ -1495,10 +1495,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-09-21T18:36:17.017Z",
-    "updatedAt": "2026-09-21T18:40:03.951Z",
+    "createdAt": "2026-09-21T18:36:17.017+00:00",
+    "updatedAt": "2026-09-21T18:40:03.951+00:00",
+    "shippedAt": "2026-09-21T18:40:03.951+00:00",
     "shippedBy": "rahul",
-    "shippedAt": "2026-09-21T18:40:03.951Z",
     "shippedNote": "Shipped in commit 09e8785 (v3.37.0). ADR 218. Migration 0108 applied to the live project on 2026-09-22 (after the code push). Edge function send-lifecycle-nudge not yet deployed."
   },
   {
@@ -1511,9 +1511,9 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-09-25T21:53:55.242Z",
-    "updatedAt": "2026-09-25T21:53:55.242Z",
-    "shippedAt": "2026-09-25T21:53:55.242Z",
+    "createdAt": "2026-09-25T21:53:55.242+00:00",
+    "updatedAt": "2026-09-25T21:53:55.242+00:00",
+    "shippedAt": "2026-09-25T21:53:55.242+00:00",
     "shippedBy": "rahul",
     "shippedNote": "Shipped in commit 6c802ed (v3.40.1). ADR 232. Root groups are profile, this trip, notifications, appearance, data, help, and account. No new flag."
   },
@@ -1527,9 +1527,9 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-09-28T00:10:00.000Z",
-    "updatedAt": "2026-09-28T00:10:00.000Z",
-    "shippedAt": "2026-09-28T00:10:00.000Z",
+    "createdAt": "2026-09-28T00:10:00+00:00",
+    "updatedAt": "2026-09-28T00:10:00+00:00",
+    "shippedAt": "2026-09-28T00:10:00+00:00",
     "shippedBy": "claude-cli",
     "shippedNote": "Shipped in commit 94071b0 (v3.41.0). ADRs 235-239. Flags (default ON): enableMotionPolish, enableCompactSummary, enableCompactExpenseForm, enableQuickTripCreate, enableDestinationAutocomplete, enableCalmHaptics (Core); enableMemberMoneyRow, enableNotificationGrouping (Trip). QA steps in FEATURE_TEST_STEPS.md: UX-MOTION, UX-POLISH2, UX-POLISH3, DEST-SUGGEST, QA-0927."
   },
@@ -1623,75 +1623,11 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-08T17:55:52.881Z",
-    "updatedAt": "2026-10-08T17:55:54.188Z",
+    "createdAt": "2026-10-08T17:55:52.881+00:00",
+    "updatedAt": "2026-10-08T17:55:54.188+00:00",
+    "shippedAt": "2026-10-08T17:55:54.187+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-08T17:55:54.187Z",
     "shippedNote": "Shipped in commit 09966ab (v3.48.2): first-sync fix, destination autocomplete, Horizon flags default ON (Core pack)"
-  },
-  {
-    "id": "FEAT-103",
-    "title": "Pass list sorting by time, flight leg, or traveler name (Flutter Notes tab)",
-    "description": "Time / Leg / Name sort control above the Passes list for trips with 3+ passes; Leg groups passes under flight/route headers. Not persisted.",
-    "category": "ui-ux",
-    "status": "shipped",
-    "requestedBy": "claude-cli",
-    "environment": {
-      "platform": "web"
-    },
-    "createdAt": "2026-10-08T19:05:31.581Z",
-    "updatedAt": "2026-10-08T19:05:31.581Z",
-    "shippedAt": "2026-10-08T19:05:31.581Z",
-    "shippedBy": "claude-cli",
-    "shippedNote": "Shipped in commit 7bfeccb (v3.49.0) behind enablePassSorting (Travel pack, default ON). Headless-verified only; device check pending."
-  },
-  {
-    "id": "FEAT-104",
-    "title": "Flutter web-app palette, pass cards and Superadmin screen",
-    "description": "Flutter theme tokens now use the web app teal/orange palette in light, dark and AMOLED; Notes passes are cards; superadmin form login lands on /admin which opens the web Ops Deck or switches to the traveller UI.",
-    "category": "ui-ux",
-    "status": "shipped",
-    "requestedBy": "claude-cli",
-    "environment": {
-      "platform": "web"
-    },
-    "createdAt": "2026-10-09T06:41:15.345Z",
-    "updatedAt": "2026-10-09T06:41:15.345Z",
-    "shippedAt": "2026-10-09T06:41:15.345Z",
-    "shippedBy": "claude-cli",
-    "shippedNote": "Shipped in commit 19cb764 (v3.50.0). Headless-verified only; device check pending."
-  },
-  {
-    "id": "FEAT-105",
-    "title": "Flutter Superadmin screen with single sign-on hand-off to the web Ops Deck",
-    "description": "Superadmin form login in the Flutter app opens a Superadmin screen whose Open Ops Deck button signs the superadmin straight into the web portal via a session hand-off in the URL fragment. No Flutter admin UI; traveller view is not offered.",
-    "category": "admin",
-    "status": "shipped",
-    "requestedBy": "claude-cli",
-    "environment": {
-      "platform": "web"
-    },
-    "createdAt": "2026-10-09T07:32:52.070Z",
-    "updatedAt": "2026-10-09T07:32:52.070Z",
-    "shippedAt": "2026-10-09T07:32:52.070Z",
-    "shippedBy": "claude-cli",
-    "shippedNote": "Shipped in commit 1d71018 (v3.50.1). Verified on a Motorola Edge 70 Fusion; the refresh token is shared with the web app, so the Flutter session may need a new sign-in later (decision 282)."
-  },
-  {
-    "id": "FEAT-106",
-    "title": "Flutter Bento redesign: pastel tiles, new fonts and floating pill navigation",
-    "description": "Design direction C (Bento) for the Flutter app: pastel tile screens, Bricolage Grotesque and Figtree fonts, floating pill nav, ink buttons, deep tinted dark and AMOLED themes, staggered tile entrance. No feature flag.",
-    "category": "ui-ux",
-    "status": "shipped",
-    "requestedBy": "claude-cli",
-    "environment": {
-      "platform": "web"
-    },
-    "createdAt": "2026-10-09T09:12:05.384Z",
-    "updatedAt": "2026-10-09T09:12:05.384Z",
-    "shippedAt": "2026-10-09T09:12:05.384Z",
-    "shippedBy": "claude-cli",
-    "shippedNote": "Shipped in commit ec6e203 (v3.51.0). Verified on a Motorola Edge 70 Fusion; side-by-side comparison with the design board still pending."
   },
   {
     "id": "FEAT-107",
@@ -1804,6 +1740,23 @@
     "shippedBy": "claude-cli",
     "shippedAt": "2026-10-09T20:01:20.025Z",
     "shippedNote": "Shipped in commit adb88c7 (v3.56.0): behind enableTripCardStack; swipes flip the deck, tap opens, runway slider for New Trip / Join."
+  },
+  {
+    "id": "FEAT-103",
+    "title": "Show group wise spends",
+    "description": "Group will know how much they spent for a trip. currently its member wise only.",
+    "category": "analytics",
+    "status": "requested",
+    "requestedBy": "in-app-flutter",
+    "environment": {
+      "route": "settings/feature-request",
+      "client": "flutter",
+      "isOnline": true,
+      "platform": "ios",
+      "appVersion": "1.0.0"
+    },
+    "createdAt": "2026-10-14T16:46:50.821134+00:00",
+    "updatedAt": "2026-10-14T16:46:50.821134+00:00"
   },
   {
     "id": "FEAT-114",
@@ -2667,6 +2620,54 @@
     "updatedAt": "2026-10-19T17:43:38.590Z"
   },
   {
+    "id": "FEAT-104",
+    "title": "Save and add another on the new-expense form (Flutter)",
+    "description": "Logging a run of expenses meant reopening the form after every Save. The new-expense form now has a second button, Save and add another: it saves, clears the form (starting from the remembered payer, category and split when those flags are on), refocuses the amount field and keeps the screen open. Hidden when editing.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "mauryarahul007@gmail.com",
+    "environment": {
+      "platform": "flutter"
+    },
+    "createdAt": "2026-10-20T13:23:12.337651+00:00",
+    "updatedAt": "2026-10-20T13:23:12.337651+00:00",
+    "shippedAt": "2026-10-20T13:23:12.337651+00:00",
+    "shippedBy": "claude",
+    "shippedNote": "Flutter expense_form_screen.dart and expense_form_controller.dart (resetForNext); flag enableSaveAndAddAnother, Trip pack, default ON."
+  },
+  {
+    "id": "FEAT-105",
+    "title": "Who is up, who is down: balance bars in the Flutter ledger",
+    "description": "The Who pays whom section only listed transfers, so there was no at-a-glance view of who is owed and who owes. It now opens with one bar per person from a centre line (green right for owed, red left for owes), scaled to the biggest balance, with a screen-reader sentence per row. Hidden once everyone is settled.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "mauryarahul007@gmail.com",
+    "environment": {
+      "platform": "flutter"
+    },
+    "createdAt": "2026-10-20T13:55:26.72196+00:00",
+    "updatedAt": "2026-10-20T13:55:26.72196+00:00",
+    "shippedAt": "2026-10-20T13:55:26.72196+00:00",
+    "shippedBy": "claude",
+    "shippedNote": "Flutter widgets/balance_bars.dart wired into ledger_tab.dart; flag enableBalanceBars, Trip pack, default ON."
+  },
+  {
+    "id": "FEAT-106",
+    "title": "Add expense quick action under the top trip card (Flutter)",
+    "description": "Adding an expense from the Trips deck meant opening the trip first. A new Add expense button under the top card opens the new-expense form for that trip. Hidden for archived and closed trips; swiping, opening and the long-press menu are unchanged.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "mauryarahul007@gmail.com",
+    "environment": {
+      "platform": "flutter"
+    },
+    "createdAt": "2026-10-20T13:55:26.72196+00:00",
+    "updatedAt": "2026-10-20T13:55:26.72196+00:00",
+    "shippedAt": "2026-10-20T13:55:26.72196+00:00",
+    "shippedBy": "claude",
+    "shippedNote": "Flutter trip_card_stack.dart (onAddExpense) and trips_screen.dart; flag enableTripCardQuickAdd, Trip pack, default ON."
+  },
+  {
     "id": "FEAT-168",
     "title": "Compass trip bar, Trip hub and blank-trip start card (v3.72.0)",
     "description": "Flutter: trip bottom bar Spend/Balances/+/Chat/Trip with a Trip hub (enableCompassNav); Get this trip rolling start card for trips with no expenses (enableTripGetStarted); Total spent header (enableCompassSpend); always-on balance bars (enableCompassMoney); storage card (enableCompassMe); web Settle up pane (enableCompassWeb). All default ON.",
@@ -3012,10 +3013,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-28T15:02:15.760Z",
-    "updatedAt": "2026-10-28T15:13:40.272Z",
+    "createdAt": "2026-10-28T15:02:15.76+00:00",
+    "updatedAt": "2026-10-28T15:13:40.272+00:00",
+    "shippedAt": "2026-10-28T15:13:40.272+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-28T15:13:40.272Z",
     "shippedNote": "Expenses/Refunds Type chips added to ExpenseFilterSheet, backed by EntryKind on ExpenseFilters. Commit 03d1bbf (v3.82.5)."
   },
   {
@@ -3028,10 +3029,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-28T15:56:35.506Z",
-    "updatedAt": "2026-10-28T15:56:44.985Z",
+    "createdAt": "2026-10-28T15:56:35.506+00:00",
+    "updatedAt": "2026-10-28T15:56:44.985+00:00",
+    "shippedAt": "2026-10-28T15:56:44.984+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-28T15:56:44.984Z",
     "shippedNote": "Ported Flutter's Calm Passport palette/radii/shadows into src/index.css as additive --calm-* tokens, wired behind the existing enableCalmPassportUi flag via data-calm-ui on <html> (App.tsx). Added Hub and Activity as real nav tabs (src/utils/tripTabs.ts calmDockTabs, NavTabs.tsx calmMode dock, new TripHubTab.tsx/TripActivityTab.tsx), mirroring flutter_app's trip_tabs.dart dock order. Commit pending (v3.82.7)."
   },
   {
@@ -3044,10 +3045,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-28T15:56:36.417Z",
-    "updatedAt": "2026-10-28T15:56:45.454Z",
+    "createdAt": "2026-10-28T15:56:36.417+00:00",
+    "updatedAt": "2026-10-28T15:56:45.454+00:00",
+    "shippedAt": "2026-10-28T15:56:45.453+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-28T15:56:45.453Z",
     "shippedNote": "New enableExpenseTypeFilter flag (Core/trip pack, default ON) gates an Expenses/Refunds chip row in ExpenseFilterDrawer.tsx, mirroring the Flutter EntryKind chips shipped earlier this session. Commit pending (v3.82.7)."
   },
   {
@@ -3060,10 +3061,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-28T15:56:37.202Z",
-    "updatedAt": "2026-10-28T15:56:45.871Z",
+    "createdAt": "2026-10-28T15:56:37.202+00:00",
+    "updatedAt": "2026-10-28T15:56:45.871+00:00",
+    "shippedAt": "2026-10-28T15:56:45.87+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-28T15:56:45.870Z",
     "shippedNote": "SettingsTripToolsHub.tsx gained Add-to-calendar (reuses existing downloadTripIcs + enableIcsExport flag) and Offline Snapshot (prop existed on SettingsView, was never threaded down) tiles. Commit pending (v3.82.7)."
   },
   {
@@ -3076,10 +3077,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-28T16:35:07.028Z",
-    "updatedAt": "2026-10-28T16:35:15.565Z",
+    "createdAt": "2026-10-28T16:35:07.028+00:00",
+    "updatedAt": "2026-10-28T16:35:15.565+00:00",
+    "shippedAt": "2026-10-28T16:35:15.565+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-28T16:35:15.565Z",
     "shippedNote": "No DB migration needed -- it rides in the existing itemized_config jsonb column, same trick as refundOfExpenseId (see flutter_app's row_mappers.dart expenseToUpsertArgs). Added excludeFromTotals to the Expense type, tripApi.ts read-mapping + a new targeted-PATCH setExpenseExcludeFromTotals, a tripStore action, and a Count-in-trip-totals SettingsToggleRow in ExpenseReviewModal.tsx behind the existing enableExpenseExclusion flag (was registered, zero consumers). Excluded expenses are skipped in the 3 balance/total chokepoints: settlement.ts's two activeTripExpenses filters and App.tsx's nonSettlementExpenses filter -- still visible in the raw expense list, same as Flutter. Commit pending (v3.82.10)."
   },
   {
@@ -3092,10 +3093,10 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-10-28T16:35:07.800Z",
-    "updatedAt": "2026-10-28T16:35:16.055Z",
+    "createdAt": "2026-10-28T16:35:07.8+00:00",
+    "updatedAt": "2026-10-28T16:35:16.055+00:00",
+    "shippedAt": "2026-10-28T16:35:16.055+00:00",
     "shippedBy": "claude-cli",
-    "shippedAt": "2026-10-28T16:35:16.055Z",
     "shippedNote": "TripHubTab.tsx rebuilt from a flat SettingsCell list into a responsive icon-tile grid (auto-fill, 150px min column), matching the Wrap-of-tiles layout in flutter_app's trip_hub_screen.dart -- colored squircle icon, bold title, 2-line muted subtitle, reusing the existing .settings-squircle/squircle-*-glow CSS and glass-card token. Commit pending (v3.82.10)."
   },
   {
@@ -3108,9 +3109,9 @@
     "environment": {
       "platform": "both"
     },
-    "createdAt": "2026-11-02T12:27:38.181Z",
-    "updatedAt": "2026-11-02T12:27:53.123Z",
-    "shippedAt": "2026-11-02T12:27:53.122Z",
+    "createdAt": "2026-11-02T12:27:38.181+00:00",
+    "updatedAt": "2026-11-02T12:27:53.123+00:00",
+    "shippedAt": "2026-11-02T12:27:53.122+00:00",
     "shippedBy": "claude-cli",
     "shippedNote": "Flag enableNavPolish (Core, default ON). Web + Flutter nav bar polish, Compass/Bento docks folded into one. Commit 7ebb980 (v3.85.0)."
   },
@@ -3124,9 +3125,9 @@
     "environment": {
       "platform": "both"
     },
-    "createdAt": "2026-11-02T13:56:02.233Z",
-    "updatedAt": "2026-11-02T13:56:15.069Z",
-    "shippedAt": "2026-11-02T13:56:15.069Z",
+    "createdAt": "2026-11-02T13:56:02.233+00:00",
+    "updatedAt": "2026-11-02T13:56:15.069+00:00",
+    "shippedAt": "2026-11-02T13:56:15.069+00:00",
     "shippedBy": "claude-cli",
     "shippedNote": "Flag enableNavPolish (Core, default ON). Spring sheet, keyboard-aware bar, Chat unread number, web view-transition types, snap haptic and low-end solid bar, shared motion tokens. Commit 0fe8656 (v3.86.0)."
   },
@@ -3140,9 +3141,9 @@
     "environment": {
       "platform": "flutter"
     },
-    "createdAt": "2026-11-02T13:56:03.023Z",
-    "updatedAt": "2026-11-02T13:56:15.525Z",
-    "shippedAt": "2026-11-02T13:56:15.525Z",
+    "createdAt": "2026-11-02T13:56:03.023+00:00",
+    "updatedAt": "2026-11-02T13:56:15.525+00:00",
+    "shippedAt": "2026-11-02T13:56:15.525+00:00",
     "shippedBy": "claude-cli",
     "shippedNote": "Flag enableNotchNav (Core, default ON). animated_notch_bottom_bar wrapped for badges, accessible tap targets and text scale; falls back to the polished dock. Commit 0fe8656 (v3.86.0)."
   },
@@ -3156,9 +3157,9 @@
     "environment": {
       "platform": "both"
     },
-    "createdAt": "2026-11-02T15:23:55.781Z",
-    "updatedAt": "2026-11-02T15:37:46.935Z",
-    "shippedAt": "2026-11-02T15:37:46.935Z",
+    "createdAt": "2026-11-02T15:23:55.781+00:00",
+    "updatedAt": "2026-11-02T15:37:46.935+00:00",
+    "shippedAt": "2026-11-02T15:37:46.935+00:00",
     "shippedBy": "claude-cli",
     "shippedNote": "Shipped in commit b0b1816 (v3.87.0); see decisions.md and docs/FEATURE_TEST_STEPS.md."
   },
@@ -3172,9 +3173,9 @@
     "environment": {
       "platform": "flutter"
     },
-    "createdAt": "2026-11-02T15:23:57.285Z",
-    "updatedAt": "2026-11-02T15:37:47.490Z",
-    "shippedAt": "2026-11-02T15:37:47.490Z",
+    "createdAt": "2026-11-02T15:23:57.285+00:00",
+    "updatedAt": "2026-11-02T15:37:47.49+00:00",
+    "shippedAt": "2026-11-02T15:37:47.49+00:00",
     "shippedBy": "claude-cli",
     "shippedNote": "Shipped in commit b0b1816 (v3.87.0); see decisions.md and docs/FEATURE_TEST_STEPS.md."
   },
@@ -3188,9 +3189,9 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-11-02T15:23:58.740Z",
-    "updatedAt": "2026-11-02T15:37:48.022Z",
-    "shippedAt": "2026-11-02T15:37:48.021Z",
+    "createdAt": "2026-11-02T15:23:58.74+00:00",
+    "updatedAt": "2026-11-02T15:37:48.022+00:00",
+    "shippedAt": "2026-11-02T15:37:48.021+00:00",
     "shippedBy": "claude-cli",
     "shippedNote": "Shipped in commit b0b1816 (v3.87.0); see decisions.md and docs/FEATURE_TEST_STEPS.md."
   },
@@ -3204,9 +3205,9 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-11-11T12:44:09.311Z",
-    "updatedAt": "2026-11-11T13:20:36.282Z",
-    "shippedAt": "2026-11-11T13:20:36.279Z",
+    "createdAt": "2026-11-11T12:44:09.311+00:00",
+    "updatedAt": "2026-11-11T13:20:36.282+00:00",
+    "shippedAt": "2026-11-11T13:20:36.279+00:00",
     "shippedBy": "agent",
     "shippedNote": "Shipped in 86a2af4 (v3.91.2): Core UX parity web+Flutter"
   },
@@ -3220,9 +3221,9 @@
     "environment": {
       "platform": "native"
     },
-    "createdAt": "2026-11-12T08:31:39.759Z",
-    "updatedAt": "2026-11-12T08:31:39.759Z",
-    "shippedAt": "2026-11-12T08:31:39.759Z",
+    "createdAt": "2026-11-12T08:31:39.759+00:00",
+    "updatedAt": "2026-11-12T08:31:39.759+00:00",
+    "shippedAt": "2026-11-12T08:31:39.759+00:00",
     "shippedBy": "agent",
     "shippedNote": "Shipped in 3e0a18c (v3.91.3): Flutter UX polish FLUTTER-UX-POLISH"
   },
@@ -3236,9 +3237,9 @@
     "environment": {
       "platform": "native"
     },
-    "createdAt": "2026-11-12T09:03:48.180Z",
-    "updatedAt": "2026-11-12T09:03:48.180Z",
-    "shippedAt": "2026-11-12T09:03:48.180Z",
+    "createdAt": "2026-11-12T09:03:48.18+00:00",
+    "updatedAt": "2026-11-12T09:03:48.18+00:00",
+    "shippedAt": "2026-11-12T09:03:48.18+00:00",
     "shippedBy": "agent",
     "shippedNote": "Shipped in 19e699b (v3.91.4): FLUTTER-UX-UPGRADES + SPEND-EXPAND-LOGIN"
   },
@@ -3259,6 +3260,22 @@
     "shippedNote": "Shipped in 6295723 (v3.91.5): FLUTTER-UI-ROADMAP"
   },
   {
+    "id": "FEAT-205",
+    "title": "Flutter enhancements S1-S5 (money, empty/sync, visual, logic, search)",
+    "description": "Flutter-only 20-item program: compact expense form + settle-from-Spend; coach empties + sync badge; tidy rows/category icons/AppBar diet/notif polish; home owe CTA/partial settle coach/clone last/recycle swipe; join guest tertiary/live stale age/search deep-link. Seven new Trip/Travel flags.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "agent",
+    "environment": {
+      "platform": "web"
+    },
+    "createdAt": "2026-11-12T20:04:55.305+00:00",
+    "updatedAt": "2026-11-12T22:00:50.24+00:00",
+    "shippedAt": "2026-11-12T22:00:50.24+00:00",
+    "shippedBy": "agent",
+    "shippedNote": "Shipped in v3.91.7: FLUTTER-ENH-S1…S5 (commit pending)"
+  },
+  {
     "id": "FEAT-206",
     "title": "Flutter enhancements S1-S5 (money, empty/sync, visual, logic, search)",
     "description": "Flutter-only 20-item program: compact expense form + settle-from-Spend; coach empties + sync badge; tidy rows/category icons/AppBar diet/notif polish; home owe CTA/partial settle coach/clone last/recycle swipe; join guest tertiary/live stale age/search deep-link. Seven new Trip/Travel flags.",
@@ -3268,9 +3285,9 @@
     "environment": {
       "platform": "native"
     },
-    "createdAt": "2026-11-12T22:01:48.144Z",
-    "updatedAt": "2026-11-12T22:03:04.748Z",
-    "shippedAt": "2026-11-12T22:03:04.747Z",
+    "createdAt": "2026-11-12T22:01:48.144+00:00",
+    "updatedAt": "2026-11-12T22:03:04.748+00:00",
+    "shippedAt": "2026-11-12T22:03:04.747+00:00",
     "shippedBy": "agent",
     "shippedNote": "Shipped in 70afc31 (v3.91.7): FLUTTER-ENH-S1…S5"
   },
@@ -3318,9 +3335,9 @@
     "environment": {
       "platform": "native"
     },
-    "createdAt": "2026-11-21T10:59:40.099Z",
-    "updatedAt": "2026-11-21T11:01:12.561Z",
-    "shippedAt": "2026-11-21T11:01:12.560Z",
+    "createdAt": "2026-11-21T10:59:40.099+00:00",
+    "updatedAt": "2026-11-21T11:01:12.561+00:00",
+    "shippedAt": "2026-11-21T11:01:12.56+00:00",
     "shippedBy": "agent",
     "shippedNote": "Shipped in 8026442 (v3.93.1): FLUTTER-UX-10"
   },
@@ -3574,9 +3591,9 @@
     "environment": {
       "platform": "native"
     },
-    "createdAt": "2026-11-29T00:00:00.000Z",
-    "updatedAt": "2026-11-29T07:25:15.846Z",
-    "shippedAt": "2026-11-29T07:25:15.844Z",
+    "createdAt": "2026-11-29T00:00:00+00:00",
+    "updatedAt": "2026-11-29T07:25:15.846+00:00",
+    "shippedAt": "2026-11-29T07:25:15.844+00:00",
     "shippedBy": "agent",
     "shippedNote": "Commit 3979757e (v3.114.0)."
   },
@@ -3590,9 +3607,9 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-11-29T07:23:04.668Z",
-    "updatedAt": "2026-11-29T07:25:22.816Z",
-    "shippedAt": "2026-11-29T07:25:22.812Z",
+    "createdAt": "2026-11-29T07:23:04.668+00:00",
+    "updatedAt": "2026-11-29T07:25:22.816+00:00",
+    "shippedAt": "2026-11-29T07:25:22.812+00:00",
     "shippedBy": "agent",
     "shippedNote": "Commit 3979757e (v3.114.0)."
   },
@@ -3606,9 +3623,9 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-11-29T09:24:08.209Z",
-    "updatedAt": "2026-11-29T09:24:12.250Z",
-    "shippedAt": "2026-11-29T09:24:12.249Z",
+    "createdAt": "2026-11-29T09:24:08.209+00:00",
+    "updatedAt": "2026-11-29T09:24:12.25+00:00",
+    "shippedAt": "2026-11-29T09:24:12.249+00:00",
     "shippedBy": "agent",
     "shippedNote": "Commit 5007d8d2 (v3.114.1)."
   },
@@ -3622,10 +3639,26 @@
     "environment": {
       "platform": "web"
     },
-    "createdAt": "2026-11-30T07:27:47.525Z",
-    "updatedAt": "2026-11-30T07:28:29.417Z",
-    "shippedAt": "2026-11-30T07:28:29.416Z",
+    "createdAt": "2026-11-30T07:27:47.525+00:00",
+    "updatedAt": "2026-11-30T07:28:29.417+00:00",
+    "shippedAt": "2026-11-30T07:28:29.416+00:00",
     "shippedBy": "claude-cli",
     "shippedNote": "Shipped in v3.114.3 (a37439fa)."
+  },
+  {
+    "id": "FEAT-229",
+    "title": "Hub Route drop + SA Ops elevate + Horizon polish",
+    "description": "Hub tiles-only (web+Flutter, no Route card); verified Superadmins land on Ops via is_superadmin(); Horizon money/pace/report polish (MoneyText, budget edit, report above dock). HUB-DROP-ROUTE / SA elevate. v3.114.5.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "agent",
+    "environment": {
+      "platform": "web"
+    },
+    "createdAt": "2026-11-30T13:50:19.666+00:00",
+    "updatedAt": "2026-11-30T13:50:20.317+00:00",
+    "shippedAt": "2026-11-30T13:50:20.316+00:00",
+    "shippedBy": "agent",
+    "shippedNote": "Shipped in 6ea7d811 (v3.114.5)."
   }
 ]
