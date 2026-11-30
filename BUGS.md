@@ -9,10 +9,10 @@
 
 | Metric | Count | Status Notes |
 | :--- | :--- | :--- |
-| **Total Tracked** | **365** | All recorded bugs across sessions |
+| **Total Tracked** | **366** | All recorded bugs across sessions |
 | **🟢 Open** | **54** | 🚨 **52 CRITICAL**, 2 High |
 | **🟡 In Progress** | **0** | Active investigation or fix |
-| **✅ Resolved** | **285** | Verified & closed |
+| **✅ Resolved** | **286** | Verified & closed |
 | **⚪ Won't Fix** | **26** | Expected behavior / deferred |
 
 ---
@@ -5878,6 +5878,7 @@ When reporting problem the case summary and everything should.coem above the bot
 | **BUG-363** | Superadmin Google session stayed in traveler app instead of Ops Deck | `auth` | `high` | `agent` | `agent` | Fixed in 6ea7d811 (v3.114.5): elevateIfSuperadmin() after getSession/onAuthStateChange/native OAuth via rpc is_superadmin(); Preview Traveler View unchanged. |
 | **BUG-364** | CI failed after itinerary login (unused blurb + dart format) | `general` | `high` | `agent` | `agent` | Fixed in 8be76f5b (v3.114.8): removed unused landingInviteBlurb; dart format on Flutter login + trip_activity_test. |
 | **BUG-365** | CI still red after 3.114.8 (changelog + Flutter const) | `general` | `high` | `agent` | `agent` | Fixed in 953868af (v3.114.9): changelog entries + const Text.rich/TextStyle on Flutter login. |
+| **BUG-366** | Spend Expand/Collapse all required two taps (web + Flutter) | `ui-ux` | `medium` | `agent` | `agent` | Fixed in 0468c4c0 (v3.114.10): day-only expand label on web; Flutter _dayExpanded overrides without build seed. |
 
 ---
 
