@@ -2,7 +2,7 @@
 
 Scope: React web app (`src/`) only. No Flutter changes. No balance, split, sync or auth logic changes.
 
-Status (2026-12-05): Phases 1 to 3 shipped in v3.115.0, except task 3.1 (needs a decision). Phase 4 shipped in v3.116.0.
+Status (2026-12-05): plan complete. Phases 1 to 3 shipped in v3.115.0 and Phase 4 in v3.116.0. Task 3.1 closed without change: the pulse loader stays.
 
 Changes from the draft:
 - D1 is delivered by a new web-only flag, `enableWebTealTheme`, which recolours the Horizon layouts. Turning `enableHorizonUi` off would also have changed many layouts and the Flutter app.
@@ -32,7 +32,7 @@ Open items found in testing:
 | Task | State |
 |------|-------|
 | 2.5 screens | done: radius, text and spacing literals that match a token now use it, in `index.css` and the six main screens. Off-scale values (for example 6px, 10px spacing, large display text) and components outside the six screens keep literals |
-| 3.1 skeletons | **not done, needs a decision**: v3.114.6 (`decisions.md` 321) replaced traveler skeletons with one pulse loader |
+| 3.1 skeletons | closed (2026-12-05), will not do: the pulse loader from v3.114.6 (`decisions.md` 321) stays |
 | 3.2 tabular figures | done |
 | 3.3 balance count-up | done, under `enableMotionPolish` |
 | 3.4 icons | done on trip shell, Trips list, Balances, Add expense, People, Settings; category and expense-title emoji kept |
@@ -71,7 +71,7 @@ Also fixed: trip date wrapping and clipping in the phone header (the status pill
 
 | Task | Files | Flag |
 |------|-------|------|
-| 3.1 Skeletons match final layout on Trips list, Balances, Spend | `components/common/*Skeleton.tsx` | none (polish) |
+| ~~3.1 Skeletons match final layout on Trips list, Balances, Spend~~ closed, pulse loader kept | none | none |
 | 3.2 Tabular figures on every amount | `components/MoneyText.tsx`, call sites | none |
 | 3.3 Balance totals animate with `useAnimatedNumber`; respect reduce motion | `components/BalancesSettlements.tsx`, `HorizonPositionHero.tsx` | reuse `enableMotionPolish` if its scope covers web, otherwise new flag |
 | 3.4 Replace interface emoji with the SVG icon set; keep category emoji | `components/Icons.tsx`, main screens | none |
