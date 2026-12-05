@@ -31,6 +31,8 @@ jobs:
           VITE_BASE_PATH: /trip_tracker_2026/
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+      # Pages has no SPA rewrite: serve the app for deep links such as /ops-login.
+      - run: cp dist/index.html dist/404.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -121,6 +121,14 @@ createRoot(document.getElementById('root')!).render(
           }
         />
         <Route
+          path="/ops-login"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <LoginScreen persona="admin" />
+            </Suspense>
+          }
+        />
+        <Route
           path="/reset-password"
           element={
             <Suspense fallback={<RouteLoadingFallback />}>

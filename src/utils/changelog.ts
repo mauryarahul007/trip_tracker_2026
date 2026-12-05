@@ -9,6 +9,18 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.115.0',
+    date: '2026-12-05',
+    changes: [
+      'Cleaner web look: one teal colour across sign-in and trips, consistent text sizes and spacing, and drawn icons in place of most interface emoji.',
+      'Dark and light mode fixes: the Trips header and the Add expense tip are now readable, and the trip date no longer wraps on phones.',
+      'Smoother feel: clearer hover, press and keyboard focus states, aligned amounts, and a balance total that counts up.',
+      'Fixed the People tab crashing when opened.',
+      'Superadmin sign-in moved to its own address; the traveler sign-in screen no longer shows it on the web.',
+      'Packing suggestions no longer add winter gear when the forecast says it is warm.',
+    ],
+  },
+  {
     version: '3.114.10',
     date: '2026-11-30',
     changes: [

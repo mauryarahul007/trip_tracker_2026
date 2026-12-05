@@ -201,7 +201,8 @@ export function generateSmartPackingSuggestions(context: PackingContext): Packin
 
   const isMountainOrCold =
     temp < 15 ||
-    seasonal.isCold ||
+    // A season guessed from the calendar must not override a real temperature.
+    (context.avgTemp === undefined && seasonal.isCold) ||
     destLower.includes('mountain') ||
     destLower.includes('trek') ||
     destLower.includes('manali') ||

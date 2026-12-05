@@ -21,6 +21,9 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
+| 2026-12-05 | 3.115.0 | WEB-UI-POLISH-P3 | [Web UI polish phase 3: spacing tokens, aligned amounts, balance count-up, icons](#web-ui-polish-p3--web-ui-polish-phase-3) |
+| 2026-12-05 | 3.115.0 | WEB-UI-POLISH-P2 | [Web UI polish phase 2: scales, motion, control states, theme and People fixes](#web-ui-polish-p2--web-ui-polish-phase-2) |
+| 2026-12-05 | 3.115.0 | WEB-UI-POLISH-P1 | [Web UI polish phase 1 + teal colour](#web-ui-polish-p1--web-ui-polish-phase-1--teal-colour) |
 | 2026-11-30 | 3.114.10 | SPEND-EXPAND-ONE-TAP | [Spend Expand/Collapse all one-tap (web + Flutter)](#spend-expand-one-tap--spend-expandcollapse-all-one-tap-web--flutter) |
 | 2026-11-30 | 3.114.7 | FEAT-231 / LOGIN-ITINERARY-STRIP | [Default Itinerary Strip login (web + Flutter)](#login-itinerary-strip--default-itinerary-strip-login-web--flutter) |
 | 2026-11-30 | unreleased | SPEND-TIMELINE-PULSE | [Spend Timeline toggle + app-wide pulse loader](#spend-timeline-pulse--spend-timeline-toggle--app-wide-pulse-loader) |
@@ -5913,3 +5916,78 @@ Local webapp. Open a trip with expenses → **Spend**.
 
 ### Pass
 - Traveler + Superadmin share the light itinerary chrome on **web and Flutter**; features sit in a 2×3 strip; login fills the screen.
+
+---
+
+## WEB-UI-POLISH-P1 — Web UI polish phase 1 + teal colour
+
+**Shipped:** v3.115.0. Web only.
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| Teal action colour over Horizon layouts | `enableWebTealTheme` (needs `enableHorizonUi`) | ON (Core) |
+| Superadmin route, join button, amount colours, notification icons, onboarding colours | _(none — fixes)_ | always |
+
+### Steps
+1. Signed out on web, open `/login`: no Superadmin button. The empty-code Join button is grey; type a code and it turns teal.
+2. Open `/ops-login`: Ops Deck sign-in shows. **← Traveler** returns to `/login`. On the deployed Pages site, hard-refresh `/ops-login` and confirm the app loads.
+3. In a native (Capacitor) build, the traveler login still shows the **Superadmin** button.
+4. Sign in as Superadmin from `/ops-login?redirect=%2F` and confirm you land in the app.
+5. Open a trip in light and dark mode: trip header, selected tab, centre Add, primary buttons and **Settle Up** are teal and readable.
+6. On Balances with at least two members and one expense: the "You owe" amount is red and readable; the outstanding total uses normal text colour.
+7. Open Notifications: icons share one teal tint; deletions are red.
+8. As a new user, the intro slides use the theme colour on the dot and button.
+
+### Negative checks
+- Turn `enableWebTealTheme` OFF: cobalt buttons, navy trip header and orange Settle Up return; layouts and dock do not change.
+- The Flutter app looks the same with the flag ON or OFF.
+
+### Pass
+- All steps pass in light and dark; no balance or settlement figure changes.
+
+---
+
+## WEB-UI-POLISH-P2 — Web UI polish phase 2
+
+**Shipped:** v3.115.0. Web only. No new flag (polish and fixes).
+
+### Steps
+1. Open a trip → **Hub → People**. The member list loads with no error card. **Add a person** works.
+2. With the phone or OS in dark mode and the app theme on System: the **Your trips** header is dark, matching the page.
+3. With the OS in light mode: create a trip; the **Add expense** tooltip above the + button is readable.
+4. Repeat steps 2 and 3 with the app theme forced to Light and to Dark.
+5. Tab through Trips, Balances, Spend, Add expense and Settings with a keyboard: every button shows a teal ring.
+6. Press and hold buttons: they darken slightly.
+7. Scroll a trip: header buttons resize smoothly.
+8. Check Login, Trips, Balances, Spend, Add expense and Settings at phone and desktop width: no clipped or newly wrapped text.
+9. Balances with one expense: the **Still to settle** card is dark green; with `enableWebTealTheme` OFF it is navy.
+10. Open the smart packing assistant for a warm beach trip with a live forecast in a winter month: no down jacket. A cold or mountain destination still gets one.
+
+### Pass
+- All steps pass in light and dark; no balance or settlement figure changes.
+
+---
+
+## WEB-UI-POLISH-P3 — Web UI polish phase 3
+
+**Shipped:** v3.115.0. Web only.
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| Balances headline counts to its new value | `enableMotionPolish` | ON (Core) |
+| Icons, aligned digits, header date | _(none — polish)_ | always |
+
+### Steps
+1. Open Balances. From a second device, add an expense: the headline amount counts to the new value and ends on the exact figure.
+2. Check Create trip templates, Add expense presets and receipt buttons, Balances Pay and Remind buttons, People warnings: drawn icons, aligned with their labels, no emoji. Category and quick-title emoji remain.
+3. On a 390px-wide screen the trip header date is on one line; on a wide screen the Upcoming / Completed pill also shows.
+4. Walk Login, Trips, Balances, Spend, Add expense, Settings, Chat and the Superadmin console at phone and desktop width: no clipped or newly wrapped text.
+
+### Negative checks
+- `enableMotionPolish` OFF, or Reduce Motion on: the amount changes instantly.
+
+### Pass
+- All steps pass in light and dark; no balance or settlement figure changes.
+

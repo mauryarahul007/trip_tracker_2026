@@ -100,6 +100,7 @@ export type FeatureFlagKey =
   | 'enableCalmPassportUi'
   | 'enableHorizonUi'
   | 'enableWebVisualPolish'
+  | 'enableWebTealTheme'
   | 'enableHorizonHubWidgets'
   | 'enableHorizonHubPin'
   | 'enableJoinCodePreview'

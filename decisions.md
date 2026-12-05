@@ -6223,3 +6223,34 @@ This document logs all meaningful technical decisions, library choices, design p
   - Web: button label = day cards only; Who-owes/settlements follow bulk toggle as side effect; reset overrides on trip change.
   - Flutter: `_dayExpanded` overrides (no build-time seed); defaults from settled compass flag; bulk toggle writes every key once.
 * **Trade-offs Accepted:** Expand state is not persisted across sessions; Who-owes still opens/closes with bulk toggle but never forces a dead first click.
+
+---
+
+## 326. Web teal colour over Horizon layouts; Superadmin sign-in at /ops-login (v3.115.0)
+
+* **Context:** Web mixed teal (login), cobalt (Horizon, default ON) and orange (Settle Up, primary buttons). `enableHorizonUi` also drives layouts and the Flutter app, so turning it off was not a web-only colour change. The public login screen also showed a Superadmin button.
+* **Decision:** New web-only flag `enableWebTealTheme` (Core, default ON) overrides Horizon colour tokens with Calm Passport teal. Superadmin sign-in moved to `/ops-login`; native shells keep the button because they have no URL bar. The Pages workflow copies `index.html` to `404.html` so deep links load.
+* **Trade-offs Accepted:** Horizon now has two web colourways to keep working. Pages still returns HTTP 404 status for deep links although the app renders. `/ops-login` is unlisted, not a security control; authentication is unchanged.
+
+---
+
+## 327. Web scales and shared control states (v3.115.0)
+
+* **Context:** The web app had ad hoc type sizes and radii, 60 `transition: all` rules and uneven hover, press and focus feedback.
+* **Decision:** Added type (`--text-*`) and spacing (`--space-*`) tokens; replaced every `transition: all` with named properties, two durations and `--ease-out`; added zero-specificity hover and press states plus a closing `:focus-visible` rule; moved inline radius and font-size values on six main screens to tokens. Fixed light/dark selectors that ignored the OS preference, and a People tab crash caused by a store selector returning a new array.
+* **Trade-offs Accepted:** Some text moved by 1px when snapped to the scale. Radius and size literals in `index.css` and other components remain. The spacing tokens are defined but not yet adopted.
+
+---
+
+## 328. Token sweep, balance count-up, SVG icons (v3.115.0)
+
+* **Context:** Phase 2 left literals in `index.css`; interface controls mixed emoji with SVG icons.
+* **Decision:** Replaced token-matching radius, text and spacing literals in `index.css` and six main screens (text and radius snapped by at most one step, spacing exact). Balance headline reuses `useAnimatedNumber` under `enableMotionPolish`. Interface emoji replaced with `Icons.tsx` icons; category emoji kept. Skeleton placeholders were not restored, because ADR 321 chose the pulse loader.
+* **Trade-offs Accepted:** The stylesheet sweep reaches every screen, including the Ops Deck, which was not reviewed screen by screen. Off-scale values remain.
+
+---
+
+## 329. Packing suggestions: a real temperature beats the calendar season (v3.115.0)
+* **Context:** With no start date, the season was guessed from today's month, so in December a 31°C Goa forecast still suggested a winter jacket (and failed a date-dependent test).
+* **Decision:** The guessed cold season applies only when no temperature is supplied. Named mountain destinations and temperatures under 15°C still add cold gear.
+* **Trade-offs Accepted:** Without a temperature or start date, the suggestion still follows today's month.

@@ -44,6 +44,7 @@ export const CONSUMER_PACKS: ConsumerPackDef[] = [
       'enableCalmPassportUi',
       'enableHorizonUi',
       'enableWebVisualPolish',
+      'enableWebTealTheme',
       'enableHorizonHubWidgets',
       'enableHorizonHubPin',
       'enableJoinCodePreview',
@@ -317,7 +318,7 @@ export const FEATURE_FLAGS_META: Record<FeatureFlagKey, FeatureFlagMeta> = {
   enableMotionPolish: {
     key: 'enableMotionPolish',
     label: 'Smooth Motion & Touch Feedback',
-    description: 'ON: every dialog, sheet and drawer fades/slides out when closed instead of vanishing; bottom sheets (split explainer, @tripbot confirm, UPI pay) can be dragged down to dismiss; buttons shrink slightly on press; opening a trip morphs the tapped card into the trip header; switching tabs slides content in the direction of travel; home trip cards, new ledger rows and changed balances animate in, and the Analytics Total Spent counts up to its new value. OFF: dialogs close instantly, those sheets only close via buttons/backdrop, no press shrink, plain crossfades. Does not change any data, layout, or the Ops Deck; users with Reduce Motion set see no animation either way.',
+    description: 'ON: every dialog, sheet and drawer fades/slides out when closed instead of vanishing; bottom sheets (split explainer, @tripbot confirm, UPI pay) can be dragged down to dismiss; buttons shrink slightly on press; opening a trip morphs the tapped card into the trip header; switching tabs slides content in the direction of travel; home trip cards, new ledger rows and changed balances animate in, and the Analytics Total Spent and the web Balances headline amount count up to their new value. OFF: dialogs close instantly, those sheets only close via buttons/backdrop, no press shrink, plain crossfades. Does not change any data, layout, or the Ops Deck; users with Reduce Motion set see no animation either way.',
     category: 'core',
     pack: 'core',
     defaultEnabledForUsers: true,
@@ -1118,6 +1119,15 @@ export const FEATURE_FLAGS_META: Record<FeatureFlagKey, FeatureFlagMeta> = {
     label: 'Web Horizon visual parity',
     description:
       'Web only (needs Horizon Blue Look). ON: Balances shows Flutter-matching Budget pace under the hero, Settle plan rows with All-settled empty, Pay/Mark paid detail cards; Hub shows tinted bento tiles (no Route card); money sizes/radii match Flutter Horizon. OFF: prior Horizon chips + settle cards only; denser pacing stays in Spending breakdown. Does not add tabs, change settlement math, or alter Flutter.',
+    category: 'core',
+    pack: 'core',
+    defaultEnabledForUsers: true,
+  },
+  enableWebTealTheme: {
+    key: 'enableWebTealTheme',
+    label: 'Web Teal Colour',
+    description:
+      'Web only (needs Horizon Blue Look). ON: travelers keep the Horizon layouts, but buttons, links, selected tabs, the centre Add button, trip headers and Settle Up use Calm Passport teal. OFF: Horizon cobalt blue, night-navy headers and the orange Settle Up button return. Does not change layouts, the dock, balances, settlement maths, or the Flutter app.',
     category: 'core',
     pack: 'core',
     defaultEnabledForUsers: true,
@@ -2300,6 +2310,7 @@ export const DEFAULT_FEATURE_FLAGS: Record<FeatureFlagKey, boolean> = {
   enableCalmPassportUi: true,
   enableHorizonUi: true,
   enableWebVisualPolish: true,
+  enableWebTealTheme: true,
   enableHorizonHubWidgets: true,
   enableHorizonHubPin: true,
   enableJoinCodePreview: true,

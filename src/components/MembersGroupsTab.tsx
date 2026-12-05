@@ -6,7 +6,7 @@ import type { MemberBalance } from '../utils/settlement';
 import { initial } from '../utils/initials';
 import { avatarColorForName } from '../utils/avatarColor';
 import { fetchPreviousTripMembers, searchRemoteMemberSuggestions, lookupProfileByEmail } from '../services/tripApi';
-import { IconCheck, IconEdit, IconTrash, IconTag, IconBell } from './Icons';
+import { IconCheck, IconEdit, IconTrash, IconTag, IconBell, IconAlertCircle, IconSparkles, IconMembers } from './Icons';
 import { SwipeableRow } from './SwipeableRow';
 import { QuietStatus } from './QuietStatus';
 import { useHistoryBack } from '../utils/useHistoryBack';
@@ -97,7 +97,13 @@ export function MembersGroupsTab({
   const isHorizonUi = useTripStore((s) => s.isFeatureEnabled('enableHorizonUi', { tripId: s.activeTripId || undefined }));
   const [horizonGroups, setHorizonGroups] = React.useState(false);
   const activeTrip = useTripStore((s) => s.trips.find((t) => t.id === s.activeTripId));
-  const tripExpenses = useTripStore((s) => s.expenses.filter((e) => e.tripId === s.activeTripId));
+  // Filter outside the selector: a new array per snapshot loops React until the tab crashes.
+  const allExpenses = useTripStore((s) => s.expenses);
+  const activeTripId = useTripStore((s) => s.activeTripId);
+  const tripExpenses = React.useMemo(
+    () => allExpenses.filter((e) => e.tripId === activeTripId),
+    [allExpenses, activeTripId],
+  );
   const tripName = activeTrip?.name;
   const myMemberId = React.useMemo(() => {
     if (!currentUserId) return null;
@@ -987,7 +993,7 @@ export function MembersGroupsTab({
                   gap: '6px',
                 }}
               >
-                ⚠️ A member named "{duplicateTripMember.name}" is already in this trip.
+                <IconAlertCircle size={14} className="text-icon" />A member named "{duplicateTripMember.name}" is already in this trip.
               </div>
             )}
 
@@ -1007,7 +1013,7 @@ export function MembersGroupsTab({
                   gap: '6px',
                 }}
               >
-                ✨ Existing traveler found in database. Auto-linking identity.
+                <IconSparkles size={14} className="text-icon" />Existing traveler found in database. Auto-linking identity.
               </div>
             )}
           </div>
@@ -1064,7 +1070,7 @@ export function MembersGroupsTab({
                   gap: '6px',
                 }}
               >
-                <span>✓ Google Account found: {resolvedProfile.display_name || newMemberEmail}</span>
+                <span><IconCheck size={14} className="text-icon" />Google Account found: {resolvedProfile.display_name || newMemberEmail}</span>
               </div>
             )}
           </div>
@@ -1226,7 +1232,7 @@ export function MembersGroupsTab({
             <ul className="horizon-people-card">
               {visibleTripGroups.map((grp) => (
                 <li key={grp.id} className="horizon-people-row" data-testid={`group-${grp.id}`}>
-                  <span className="horizon-people-avatar horizon-group-avatar" aria-hidden="true">👥</span>
+                  <span className="horizon-people-avatar horizon-group-avatar" aria-hidden="true"><IconMembers size={18} /></span>
                   <div className="horizon-people-copy">
                     <span className="horizon-people-name">{grp.name}</span>
                     <span className="horizon-people-sub">{grp.memberIds.length} members</span>

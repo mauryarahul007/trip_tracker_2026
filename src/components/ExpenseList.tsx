@@ -540,7 +540,7 @@ export function ExpenseList({
               >
                 <CategoryIcon categoryId={cat?.id || ''} fallbackEmoji={cat?.icon || '🏷️'} size={compactLedgerActive ? 13 : 16} />
               </div>
-              <h4 style={{ flex: 1, minWidth: 0, fontSize: '15px', lineHeight: 1.3, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '5px', viewTransitionName: activeTransitionSourceId === exp.id ? 'expense-shared-title' : undefined }}>
+              <h4 style={{ flex: 1, minWidth: 0, fontSize: 'var(--text-md)', lineHeight: 1.3, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '5px', viewTransitionName: activeTransitionSourceId === exp.id ? 'expense-shared-title' : undefined }}>
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{exp.title}</span>
                 {(exp.receiptImage || exp.receiptPath) && (
                   <span style={{ display: 'inline-flex', flexShrink: 0, color: 'var(--text-muted)' }} title="Photo receipt attached" aria-label="Receipt attached"><IconCamera size={13} /></span>
@@ -551,7 +551,7 @@ export function ExpenseList({
 {exp.excludeFromTotals && (
                   <span
                     style={{
-                      fontSize: '10.5px',
+                      fontSize: 'var(--text-xs)',
                       fontWeight: 600,
                       padding: '1px 6px',
                       borderRadius: '4px',
@@ -601,8 +601,8 @@ export function ExpenseList({
 
                 return (
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', flexShrink: 0 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <span className="money" style={{ fontSize: '15px', fontWeight: '600', color: exp.excludeFromTotals ? 'var(--text-muted)' : 'var(--text-primary)', textDecoration: exp.excludeFromTotals ? 'line-through' : undefined, opacity: exp.excludeFromTotals ? 0.75 : 1, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }} title={exp.excludeFromTotals ? 'Excluded from trip calculations' : undefined}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)' }}>
+                      <span className="money" style={{ fontSize: 'var(--text-md)', fontWeight: '600', color: exp.excludeFromTotals ? 'var(--text-muted)' : 'var(--text-primary)', textDecoration: exp.excludeFromTotals ? 'line-through' : undefined, opacity: exp.excludeFromTotals ? 0.75 : 1, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }} title={exp.excludeFromTotals ? 'Excluded from trip calculations' : undefined}>
                         {visualPolish
                           ? <MoneyText amount={displayAmount} currencySymbol={displaySymbol} />
                           : formatAmount(displayAmount, displaySymbol)}
@@ -618,8 +618,8 @@ export function ExpenseList({
                             background: isShowingForeign ? 'var(--primary-accent)' : 'rgba(255,255,255,0.08)',
                             color: isShowingForeign ? '#fff' : 'var(--text-muted)',
                             border: '1px solid var(--border-color)',
-                            borderRadius: '8px',
-                            fontSize: '11px',
+                            borderRadius: 'var(--border-radius-sm)',
+                            fontSize: 'var(--text-xs)',
                             fontWeight: 700,
                             padding: '1px 5px',
                             cursor: 'pointer',
@@ -634,12 +634,12 @@ export function ExpenseList({
                       <span
                         className={`horizon-row-impact horizon-row-impact-${horizonImpact.tone}`}
                         data-testid="row-impact"
-                        style={{ fontSize: '12px', fontWeight: 600, whiteSpace: 'nowrap' }}
+                        style={{ fontSize: 'var(--text-sm)', fontWeight: 600, whiteSpace: 'nowrap' }}
                       >
                         {horizonImpact.text}
                       </span>
                     ) : !isHorizonUi && showMyShare ? (
-                      <span style={{ fontSize: '11px', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                      <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
                         your share {formatAmount(myShare as number, currencySymbol)}
                       </span>
                     ) : null}
@@ -675,14 +675,14 @@ export function ExpenseList({
                           </div>
                         ))}
                       </div>
-                      <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-secondary)', marginLeft: '5px' }}>
+                      <span style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-secondary)', marginLeft: '5px' }}>
                         {multiPayersList.length} payers
                       </span>
                     </div>
                   ) : (
                     <ExpenseAvatar member={payerMember} size={22} muted={isPayerDeleted} />
                   )}
-                  <span style={{ color: 'var(--text-muted)', fontSize: '12px', flexShrink: 0 }}>→</span>
+                  <span style={{ color: 'var(--text-muted)', fontSize: 'var(--text-sm)', flexShrink: 0 }}>→</span>
                   <div style={{ display: 'flex', flexShrink: 0 }}>
                 {visibleSplitMembers.map(({ id, member }, splitIdx) => (
                   <div key={id} style={{ marginLeft: splitIdx === 0 ? 0 : '-8px' }}>
@@ -695,7 +695,7 @@ export function ExpenseList({
                       marginLeft: '-8px', width: '20px', height: '20px', borderRadius: '50%',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       background: 'var(--bg-surface-hover)', color: 'var(--text-secondary)',
-                      fontSize: '11px', fontWeight: 700, fontFamily: 'var(--font-family-mono)',
+                      fontSize: 'var(--text-xs)', fontWeight: 700, fontFamily: 'var(--font-family-mono)',
                       border: '1.5px solid var(--bg-surface)', flexShrink: 0,
                     }}
                   >
@@ -712,7 +712,7 @@ export function ExpenseList({
             {needsReview && (
               <div style={{
                 display: 'flex', alignItems: 'center', gap: '6px',
-                fontSize: '12px', fontWeight: 500, color: 'var(--color-warning-text)',
+                fontSize: 'var(--text-sm)', fontWeight: 500, color: 'var(--color-warning-text)',
               }}>
                 <IconAlertCircle size={14} className="icon-sm" />
                 <span>{reviewMessage}</span>
@@ -789,7 +789,7 @@ export function ExpenseList({
           padding: 0,
           overflow: isSticky ? 'visible' : 'hidden',
           marginBottom: '10px',
-          borderRadius: '12px',
+          borderRadius: 'var(--border-radius-sm)',
         }}
       >
         <div
@@ -814,25 +814,25 @@ export function ExpenseList({
             transition: 'background 0.2s ease, border-radius 0.2s ease',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', minWidth: 0 }}>
             <IconChevronRight
               size={15}
               className="icon-sm"
               style={{ transition: 'transform 0.2s ease', transform: collapsed ? 'rotate(0deg)' : 'rotate(90deg)', flexShrink: 0 }}
             />
             <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-                <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', minWidth: 0 }}>
+                <span style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {groupLabel}
                 </span>
                 <span
                   style={{
-                    fontSize: '11px',
+                    fontSize: 'var(--text-xs)',
                     fontWeight: 600,
                     color: 'var(--text-muted)',
                     background: 'var(--bg-surface)',
                     padding: '1px 6px',
-                    borderRadius: '10px',
+                    borderRadius: 'var(--border-radius-sm)',
                     border: '1px solid var(--border-color)',
                     flexShrink: 0,
                   }}
@@ -846,7 +846,7 @@ export function ExpenseList({
                 <span
                   className="spend-day-collapsed-preview"
                   style={{
-                    fontSize: '11.5px',
+                    fontSize: 'var(--text-xs)',
                     color: 'var(--text-muted)',
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
@@ -867,7 +867,7 @@ export function ExpenseList({
             {isHighBurn && (
               <span
                 style={{
-                  fontSize: '11px',
+                  fontSize: 'var(--text-xs)',
                   fontWeight: 700,
                   padding: '1px 5px',
                   borderRadius: '4px',
@@ -882,7 +882,7 @@ export function ExpenseList({
             {excludedDayExpenses.length > 0 && activeDayExpenses.length === 0 ? (
               <span
                 style={{
-                  fontSize: '12px',
+                  fontSize: 'var(--text-sm)',
                   fontWeight: 600,
                   color: 'var(--text-muted)',
                   fontVariantNumeric: 'tabular-nums',
@@ -892,19 +892,19 @@ export function ExpenseList({
                 }}
                 title="Excluded from trip totals and balances"
               >
-                <span style={{ fontSize: '10px', padding: '1px 5px', borderRadius: '4px', background: 'rgba(100, 116, 139, 0.15)', border: '1px solid var(--border-color)' }}>
+                <span style={{ fontSize: 'var(--text-xs)', padding: '1px 5px', borderRadius: '4px', background: 'rgba(100, 116, 139, 0.15)', border: '1px solid var(--border-color)' }}>
                   Excluded
                 </span>
                 <span>{formatAmount(excludedDayTotal, currencySymbol)}</span>
               </span>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '1px' }}>
-                <span className="money" style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums' }}>
+                <span className="money" style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums' }}>
                   {formatAmount(groupTotal, currencySymbol)}{opts?.amountSuffix ? ` ${opts.amountSuffix}` : ''}
                 </span>
                 {excludedDayExpenses.length > 0 && (
                   <span
-                    style={{ fontSize: '10.5px', color: 'var(--text-muted)', fontWeight: 500 }}
+                    style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', fontWeight: 500 }}
                     title={`${excludedDayExpenses.length} expense${excludedDayExpenses.length === 1 ? '' : 's'} excluded from trip totals`}
                   >
                     +{formatAmount(excludedDayTotal, currencySymbol)} excl.
@@ -927,15 +927,15 @@ export function ExpenseList({
         <div
           style={{
             padding: '10px 14px',
-            borderRadius: '10px',
+            borderRadius: 'var(--border-radius-sm)',
             background: 'rgba(239, 68, 68, 0.1)',
             border: '1px solid rgba(239, 68, 68, 0.3)',
-            color: '#EF4444',
-            fontSize: '13px',
+            color: 'var(--color-danger)',
+            fontSize: 'var(--text-sm)',
             fontWeight: 500,
             display: 'flex',
             alignItems: 'center',
-            gap: '8px',
+            gap: 'var(--space-2)',
             marginBottom: '14px',
           }}
         >
@@ -1107,7 +1107,7 @@ export function ExpenseList({
                   background: 'rgba(239, 68, 68, 0.08)',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '4px',
+                  gap: 'var(--space-1)',
                   fontWeight: 600,
                 }}
               >
@@ -1244,22 +1244,22 @@ export function ExpenseList({
               </div>
 
               {showDateFilter && (
-                <div className="date-filter-panel glass-card" style={{ marginTop: '8px', padding: '10px' }}>
-                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                <div className="date-filter-panel glass-card" style={{ marginTop: 'var(--space-2)', padding: '10px' }}>
+                  <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }}>
                     <input
                       type="date"
                       className="input-field"
                       value={filterDateFrom}
                       onChange={(e) => setFilterDateFrom(e.target.value)}
-                      style={{ fontSize: '12px', padding: '6px' }}
+                      style={{ fontSize: 'var(--text-sm)', padding: '6px' }}
                     />
-                    <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>to</span>
+                    <span style={{ fontSize: 'var(--text-sm)', color: 'var(--text-muted)' }}>to</span>
                     <input
                       type="date"
                       className="input-field"
                       value={filterDateTo}
                       onChange={(e) => setFilterDateTo(e.target.value)}
-                      style={{ fontSize: '12px', padding: '6px' }}
+                      style={{ fontSize: 'var(--text-sm)', padding: '6px' }}
                     />
                   </div>
                 </div>
@@ -1289,7 +1289,7 @@ export function ExpenseList({
             display: 'flex',
             gap: '6px',
             overflowX: 'auto',
-            padding: '4px 2px 10px 2px',
+            padding: 'var(--space-1) 2px 10px 2px',
             scrollbarWidth: 'none',
             WebkitOverflowScrolling: 'touch',
           }}
@@ -1439,7 +1439,7 @@ export function ExpenseList({
                   <button
                     type="button"
                     className="secondary-btn"
-                    style={{ marginTop: '8px', padding: '6px 14px', fontSize: '12px' }}
+                    style={{ marginTop: 'var(--space-2)', padding: '6px 14px', fontSize: 'var(--text-sm)' }}
                     onClick={onClearFilters}
                   >
                     Clear all filters
@@ -1470,12 +1470,12 @@ export function ExpenseList({
           </div>
         ) : (
           <div className="empty-spend-accelerator" style={{
-            margin: '24px auto',
+            margin: 'var(--space-5) auto',
             maxWidth: '440px',
-            padding: '24px 20px',
+            padding: 'var(--space-5) 20px',
             background: 'var(--bg-surface)',
             border: '1px solid var(--border-color)',
-            borderRadius: '20px',
+            borderRadius: 'var(--border-radius-lg)',
             textAlign: 'center',
             boxShadow: 'var(--shadow-sm)'
           }}>
@@ -1489,21 +1489,21 @@ export function ExpenseList({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '22px'
+              fontSize: 'var(--text-xl)'
             }}>
               <IconEdit size={22} className="icon-sm" />
             </div>
-            <h4 style={{ margin: '0 0 6px', fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)' }}>
+            <h4 style={{ margin: '0 0 6px', fontSize: 'var(--text-lg)', fontWeight: 700, color: 'var(--text-primary)' }}>
               No expenses yet
             </h4>
-            <p style={{ margin: '0 0 18px', fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
+            <p style={{ margin: '0 0 18px', fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
               Add the first expense to start splitting costs across the group.
             </p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'center' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)', justifyContent: 'center' }}>
               <button
                 type="button"
                 className="primary-btn"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '8px 16px', fontSize: '13px' }}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: 'var(--space-2) var(--space-4)', fontSize: 'var(--text-sm)' }}
                 onClick={() => onAddExpense?.()}
               >
                 <span>Add expense</span>
@@ -1512,7 +1512,7 @@ export function ExpenseList({
                 <button
                   type="button"
                   className="secondary-btn"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '8px 14px', fontSize: '13px' }}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: 'var(--space-2) 14px', fontSize: 'var(--text-sm)' }}
                   onClick={() => onOpenSmartQuickAdd(false)}
                 >
                   <IconMic size={14} className="icon-sm" />
@@ -1592,11 +1592,11 @@ export function ExpenseList({
       )}
 
           {filteredActualExpenses.length > visibleCount && (
-            <div style={{ display: 'flex', justifyContent: 'center', marginTop: '16px' }}>
+            <div style={{ display: 'flex', justifyContent: 'center', marginTop: 'var(--space-4)' }}>
               <button
                 type="button"
                 className="secondary-btn"
-                style={{ width: '100%', padding: '12px' }}
+                style={{ width: '100%', padding: 'var(--space-3)' }}
                 onClick={() => setVisibleCount((prev) => prev + 50)}
               >
                 Load More (showing {visibleCount} of {filteredActualExpenses.length})

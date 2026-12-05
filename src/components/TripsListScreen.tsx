@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Trip, Member, TripStop } from '../types';
-import { IconArchive, IconMapPin, IconSearch, IconPlus, IconEdit, IconTrash, IconCopy, IconRefresh, IconLayers, IconList, IconQrCode, IconX, IconShield, IconSparkles } from './Icons';
+import { IconArchive, IconMapPin, IconSearch, IconPlus, IconEdit, IconTrash, IconCopy, IconRefresh, IconLayers, IconList, IconQrCode, IconX, IconShield, IconSparkles, IconPlane, IconZap, IconSun, IconCar, IconHome } from './Icons';
 import { ActionSheet } from './common/ActionSheet';
 import { DateRangePicker } from './DateRangePicker';
 import { initial } from '../utils/initials';
@@ -748,12 +748,12 @@ export function TripsListScreen({
                 background: 'none',
                 border: 'none',
                 color: 'var(--primary-accent)',
-                fontSize: '12px',
+                fontSize: 'var(--text-sm)',
                 fontWeight: 700,
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '4px',
+                gap: 'var(--space-1)',
               }}
             >
               <span>+ Add Stop</span>
@@ -776,7 +776,7 @@ export function TripsListScreen({
                 if (quickCreate) applyDestinationSuggestions(value, picked?.countryCode);
               }}
             />
-            <div style={{ marginTop: '4px' }}>
+            <div style={{ marginTop: 'var(--space-1)' }}>
               <span className="u-hint">
                 Auto-fetches tourism photography & route maps
               </span>
@@ -788,7 +788,7 @@ export function TripsListScreen({
               const isStart = sIdx === 0;
               const isLast = sIdx === newTripStops.length - 1;
               return (
-                <div key={stop.id || sIdx} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div key={stop.id || sIdx} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
                   <span
                     style={{
                       width: '24px',
@@ -797,7 +797,7 @@ export function TripsListScreen({
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      fontSize: '11px',
+                      fontSize: 'var(--text-xs)',
                       fontWeight: 800,
                       color: '#FFFFFF',
                       background: isStart ? '#0284C7' : isLast ? '#FF7A00' : '#0D5C9E',
@@ -815,7 +815,7 @@ export function TripsListScreen({
                       const val = e.target.value;
                       setNewTripStops(newTripStops.map((s: TripStop, idx: number) => (idx === sIdx ? { ...s, name: val } : s)));
                     }}
-                    style={{ flex: 1, padding: '10px 12px' }}
+                    style={{ flex: 1, padding: '10px var(--space-3)' }}
                   />
                   {newTripStops.length > 1 && (
                     <button
@@ -829,12 +829,12 @@ export function TripsListScreen({
                         color: 'var(--text-muted)',
                         cursor: 'pointer',
                         padding: '6px',
-                        fontSize: '14px',
+                        fontSize: 'var(--text-md)',
                         lineHeight: 1,
                       }}
                       title="Remove stop"
                     >
-                      ✕
+                      <IconX size={14} />
                     </button>
                   )}
                 </div>
@@ -854,7 +854,7 @@ export function TripsListScreen({
                   background: 'none',
                   border: 'none',
                   color: 'var(--primary-accent)',
-                  fontSize: '11.5px',
+                  fontSize: 'var(--text-xs)',
                   fontWeight: 600,
                   cursor: 'pointer',
                 }}
@@ -1070,13 +1070,13 @@ export function TripsListScreen({
 
         {/* Add/Edit trip form */}
         {showAddTrip && (
-          <form onSubmit={handleCreateTripSafe} className="glass-card" style={{ marginBottom: '24px', padding: '16px' }}>
+          <form onSubmit={handleCreateTripSafe} className="glass-card" style={{ marginBottom: 'var(--space-5)', padding: 'var(--space-4)' }}>
             <div className="trip-form-header">
               <div>
                 <div className="trip-form-eyebrow">TRIP TRACKER · 2026</div>
                 <div className="trip-form-title">{editingTripId ? 'Edit Trip' : 'Create New Trip'}</div>
               </div>
-              <span className="trip-form-stamp">{editingTripId ? '✎ EDIT' : '✈ NEW'}</span>
+              <span className="trip-form-stamp">{editingTripId ? <><IconEdit size={11} className="text-icon" />EDIT</> : <><IconPlane size={11} className="text-icon" />NEW</>}</span>
             </div>
             {/* Honeypot field - visually hidden to trap bots */}
             <div style={{ display: 'none' }} aria-hidden="true">
@@ -1094,37 +1094,37 @@ export function TripsListScreen({
             {/* Quick Templates for Fast Creation */}
             {!editingTripId && (
               <div style={{ marginBottom: '18px' }}>
-                <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '8px', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
-                  ⚡ Quick Start Templates
+                <div style={{ fontSize: 'var(--text-xs)', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: 'var(--space-2)', letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+                  <IconZap size={12} className="text-icon" />Quick Start Templates
                 </div>
-                <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '4px', scrollbarWidth: 'none' }}>
+                <div style={{ display: 'flex', gap: 'var(--space-2)', overflowX: 'auto', paddingBottom: 'var(--space-1)', scrollbarWidth: 'none' }}>
                   <button
                     type="button"
                     className={`quick-template-chip ${selectedTemplate === 'weekend' ? 'active' : ''}`}
                     onClick={() => handleApplyTemplate('weekend')}
                   >
-                    🏖️ Weekend Getaway
+                    <IconSun size={14} className="text-icon" />Weekend Getaway
                   </button>
                   <button
                     type="button"
                     className={`quick-template-chip ${selectedTemplate === 'roadtrip' ? 'active' : ''}`}
                     onClick={() => handleApplyTemplate('roadtrip')}
                   >
-                    🚗 Road Trip
+                    <IconCar size={14} className="text-icon" />Road Trip
                   </button>
                   <button
                     type="button"
                     className={`quick-template-chip ${selectedTemplate === 'flatmates' ? 'active' : ''}`}
                     onClick={() => handleApplyTemplate('flatmates')}
                   >
-                    🏠 Shared Flat
+                    <IconHome size={14} className="text-icon" />Shared Flat
                   </button>
                   <button
                     type="button"
                     className={`quick-template-chip ${selectedTemplate === 'vacation' ? 'active' : ''}`}
                     onClick={() => handleApplyTemplate('vacation')}
                   >
-                    ✈️ International
+                    <IconPlane size={14} className="text-icon" />International
                   </button>
                 </div>
               </div>
@@ -1153,7 +1153,7 @@ export function TripsListScreen({
                 onSelectEnd={(d) => { setDateError(''); setNewTripEnd(d); }}
               />
               {dateError && (
-                <div role="alert" style={{ marginTop: '6px', fontSize: '12px', color: 'var(--color-danger, #DC2626)' }}>
+                <div role="alert" style={{ marginTop: '6px', fontSize: 'var(--text-sm)', color: 'var(--color-danger, #DC2626)' }}>
                   {dateError}
                 </div>
               )}
@@ -1179,7 +1179,7 @@ export function TripsListScreen({
               </div>
             )}
 
-            <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
+            <div style={{ display: 'flex', gap: 'var(--space-3)', marginTop: 'var(--space-2)' }}>
               <button type="submit" className="gradient-btn" style={{ flex: 1 }} disabled={isSavingTrip}>
                 {isSavingTrip ? 'Saving…' : editingTripId ? 'Update Trip' : 'Save Trip'}
               </button>
@@ -1215,7 +1215,7 @@ export function TripsListScreen({
                     setShowAddTrip(true);
                   }}
                 >
-                  🏖️ Weekend Getaway
+                  <IconSun size={14} className="text-icon" />Weekend Getaway
                 </button>
                 <button
                   type="button"
@@ -1225,7 +1225,7 @@ export function TripsListScreen({
                     setShowAddTrip(true);
                   }}
                 >
-                  🚗 Mountain Road Trip
+                  <IconCar size={14} className="text-icon" />Mountain Road Trip
                 </button>
                 <button
                   type="button"
@@ -1235,7 +1235,7 @@ export function TripsListScreen({
                     setShowAddTrip(true);
                   }}
                 >
-                  ✈️ International Vacation
+                  <IconPlane size={14} className="text-icon" />International Vacation
                 </button>
               </div>
             </div>
@@ -1273,15 +1273,15 @@ export function TripsListScreen({
           </div>
           )
         ) : displayedTrips.length === 0 ? (
-          <div className="glass-card ledger-empty" style={{ borderStyle: 'dashed', padding: '32px 16px', textAlign: 'center', marginTop: '16px' }}>
-            <p style={{ color: 'var(--text-secondary)', marginBottom: '12px' }}>
+          <div className="glass-card ledger-empty" style={{ borderStyle: 'dashed', padding: '32px var(--space-4)', textAlign: 'center', marginTop: 'var(--space-4)' }}>
+            <p style={{ color: 'var(--text-secondary)', marginBottom: 'var(--space-3)' }}>
               No journeys match the "<strong>{statusFilter}</strong>" filter.
             </p>
             <button
               type="button"
               className="secondary-btn"
               onClick={() => setStatusFilter('all')}
-              style={{ fontSize: '13px', padding: '6px 14px' }}
+              style={{ fontSize: 'var(--text-sm)', padding: '6px 14px' }}
             >
               Show All Journeys
             </button>

@@ -86,7 +86,7 @@ import { FitHeading } from './components/FitHeading';
 import { triggerHaptic, configureHaptics } from './utils/haptics';
 import { getLatestNonSettlementExpense } from './utils/lastExpense';
 import { useEscapeKey } from './utils/useEscapeKey';
-import { IconCalendar, IconChevronLeft, IconChevronDown, IconChevronUp, IconShield, IconSearch, IconPlus, IconWallet, IconMapPin, IconCheck, IconMembers, IconClose, IconShare, IconSettings, IconBell, IconEdit, IconPieChart, IconReceipt, IconTag, IconLock, IconClipboardList, IconSparkles, IconAnalytics, IconLayers } from './components/Icons';
+import { IconCalendar, IconChevronLeft, IconChevronDown, IconChevronUp, IconShield, IconSearch, IconPlus, IconWallet, IconMapPin, IconCheck, IconMembers, IconClose, IconShare, IconSettings, IconBell, IconEdit, IconPieChart, IconReceipt, IconTag, IconLock, IconClipboardList, IconSparkles, IconAnalytics, IconLayers, IconAlertCircle, IconZap, IconX } from './components/Icons';
 import { TripStartCard } from './components/TripStartCard';
 import { DeferredTripMapHero } from './components/DeferredTripMapHero';
 import { ActionSheet } from './components/common/ActionSheet';
@@ -2560,7 +2560,7 @@ export default function App() {
             margin: '0 auto 20px',
             fontSize: '24px'
           }}>
-            ⚠️
+            <IconAlertCircle size={28} />
           </div>
           <h2 style={{ fontFamily: 'var(--font-family-title)', fontSize: '20px', marginBottom: '12px' }}>
             Missing API Credentials
@@ -2708,7 +2708,7 @@ export default function App() {
             style={{ padding: '4px 12px', fontSize: '12px', background: '#10B981' }}
             onClick={() => setIsTravelerPreview(false)}
           >
-            ⚡ Return to Superadmin Portal
+            <IconZap size={14} className="text-icon" />Return to Superadmin Portal
           </button>
         </div>
       )}
@@ -2796,7 +2796,7 @@ export default function App() {
                 className="trip-map-hero-reveal-btn"
                 onClick={() => { triggerHaptic('light'); setMapRevealedThisSession(true); }}
               >
-                🗺️ Map hidden to save data · Tap to load
+                <IconMapPin size={14} className="text-icon" />Map hidden to save data · Tap to load
               </button>
             </div>
           ) : (
@@ -2883,7 +2883,7 @@ export default function App() {
                     title="Open Superadmin Bug Tracker"
                     aria-label="Superadmin Bug Tracker"
                   >
-                    🛡️
+                    <IconShield size={18} />
                   </button>
                 )}
                 <button
@@ -4480,7 +4480,7 @@ export default function App() {
               }}
               aria-label="Dismiss"
             >
-              ✕
+              <IconX size={16} />
             </button>
           </div>
         </div>

@@ -133,6 +133,14 @@ One trip navigation: the Calm dock (Balances, Spend, Activity, Plans, Hub) with 
 
 # Web app (React)
 
+> **Current web default:** Horizon layouts with the Calm Passport teal action colour (`enableWebTealTheme`).
+> Settle Up is teal; amounts you owe use the danger colour with the words "You owe". The orange rules below
+> describe the look with that flag and Horizon off.
+
+> **Web scales (`src/index.css`):** type `--text-xs|sm|md|lg|xl|2xl` (11, 13, 15, 17, 22, 28px); spacing
+> `--space-1..5` (4, 8, 12, 16, 24px); radii `--border-radius-sm|md|lg|pill`; motion `--dur-1..4` with
+> `--ease-out`. Never use `transition: all`.
+
 ## Overview
 
 **Creative North Star: "The Boarding Pass"**

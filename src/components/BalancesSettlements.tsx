@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import type { Expense, Group, Member, Trip } from '../types';
 import type { MemberBalance, Transfer } from '../utils/settlement';
 import { settlementPartiesForRecorder } from '../utils/settlement';
-import { IconEdit, IconShare, IconClose, IconSparkles, IconMembers } from './Icons';
+import { IconEdit, IconShare, IconClose, IconSparkles, IconMembers, IconCheck, IconBell, IconZap } from './Icons';
 import { formatAmount, getCurrencySymbol, formatMoneyNumber } from '../utils/currency';
 import { sendPushNotification } from '../services/pushApi';
 import { useTripStore } from '../store/tripStore';
@@ -29,6 +29,7 @@ import { ConfettiBurst } from './ConfettiBurst';
 import { playTicketTear, playStampThud } from '../utils/soundEffects';
 import { useDataSaverEnabled } from '../hooks/useDataSaverEnabled';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { getReduceMotionPref } from '../utils/reduceMotionPref';
 import { useHistoryBack } from '../utils/useHistoryBack';
 import { shareTextOrWhatsApp } from '../utils/shareText';
 
@@ -272,9 +273,9 @@ function TransferRow({
 
   const remindLabel =
     reminderStatus === 'sending' ? 'Sending…' :
-    reminderStatus === 'sent' ? '✓ Reminded' :
+    reminderStatus === 'sent' ? <><IconCheck size={14} className="text-icon" />Reminded</> :
     reminderStatus === 'rateLimited' ? 'Already reminded' :
-    '🔔 Remind';
+    <><IconBell size={14} className="text-icon" />Remind</>;
 
   // Kept as the last-resort fallback inside handleShareCard's catch block
   // below (e.g. canvas/share-sheet failure) -- no longer wired to its own
@@ -441,9 +442,9 @@ function TransferRow({
         position: 'relative',
         background: 'var(--bg-surface)',
         border: '1px solid var(--border-color)',
-        borderRadius: '28px',
+        borderRadius: 'var(--border-radius-lg)',
         padding: '18px 20px',
-        marginBottom: '12px',
+        marginBottom: 'var(--space-3)',
         boxShadow: 'var(--shadow-sm)',
         display: 'flex',
         flexDirection: 'column',
@@ -525,7 +526,7 @@ function TransferRow({
             className="traveler-settlement-name"
             onClick={onMemberClick ? () => onMemberClick(otherMemberId) : undefined}
             style={{
-              fontSize: '16px',
+              fontSize: 'var(--text-lg)',
               fontWeight: 600,
               color: 'var(--text-primary)',
               margin: 0,
@@ -540,7 +541,7 @@ function TransferRow({
           <p
             className="traveler-settlement-desc"
             style={{
-              fontSize: '13.5px',
+              fontSize: 'var(--text-sm)',
               color: 'var(--text-secondary)',
               margin: 0,
               lineHeight: 1.4,
@@ -552,10 +553,10 @@ function TransferRow({
                 <strong
                   className="traveler-settlement-amount owe"
                   style={{
-                    color: 'var(--accent-orange, #FF7A00)',
+                    color: 'var(--color-danger)',
                     fontFamily: 'var(--font-family-mono)',
                     fontWeight: 700,
-                    fontSize: '15px',
+                    fontSize: 'var(--text-md)',
                   }}
                 >
                   {currencySymbol}
@@ -571,7 +572,7 @@ function TransferRow({
                     color: 'var(--primary-accent, #0F6F63)',
                     fontFamily: 'var(--font-family-mono)',
                     fontWeight: 700,
-                    fontSize: '15px',
+                    fontSize: 'var(--text-md)',
                   }}
                 >
                   {currencySymbol}
@@ -587,7 +588,7 @@ function TransferRow({
                     color: 'var(--primary-accent, #0F6F63)',
                     fontFamily: 'var(--font-family-mono)',
                     fontWeight: 700,
-                    fontSize: '15px',
+                    fontSize: 'var(--text-md)',
                   }}
                 >
                   {currencySymbol}
@@ -597,7 +598,7 @@ function TransferRow({
             )}
           </p>
           {note && (
-            <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
+            <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', margin: '2px 0 0' }}>
               {note}
             </p>
           )}
@@ -633,16 +634,16 @@ function TransferRow({
             style={{
               width: '100%',
               padding: '13px 20px',
-              background: 'linear-gradient(135deg, #FF7A00 0%, #EA580C 100%)',
-              color: '#ffffff',
+              background: 'var(--settle-cta-bg, linear-gradient(135deg, #FF7A00 0%, #EA580C 100%))',
+              color: 'var(--settle-cta-fg, #ffffff)',
               border: 'none',
-              borderRadius: '9999px',
-              fontSize: '14px',
+              borderRadius: 'var(--border-radius-pill)',
+              fontSize: 'var(--text-md)',
               fontWeight: 700,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: '8px',
+              gap: 'var(--space-2)',
               boxShadow: '0 4px 14px rgba(255, 122, 0, 0.28)',
               cursor: 'pointer',
               transition: 'transform 0.15s ease, filter 0.15s ease',
@@ -666,7 +667,7 @@ function TransferRow({
             </svg>
           </button>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%', paddingTop: '4px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', width: '100%', paddingTop: 'var(--space-1)' }}>
             <div className="u-row-8">
               <input
                 type="text"
@@ -680,12 +681,12 @@ function TransferRow({
                   const v = e.target.value;
                   if (/^\d*\.?\d*$/.test(v)) onCustomChange(v);
                 }}
-                style={{ flex: 1, padding: '8px 12px', fontSize: '14px', height: '38px', margin: 0 }}
+                style={{ flex: 1, padding: 'var(--space-2) var(--space-3)', fontSize: 'var(--text-md)', height: '38px', margin: 0 }}
               />
               <button
                 type="button"
                 className="gradient-btn"
-                style={{ padding: '0 16px', height: '38px', borderRadius: '9999px', fontSize: '12px', fontWeight: 700 }}
+                style={{ padding: '0 var(--space-4)', height: '38px', borderRadius: 'var(--border-radius-pill)', fontSize: 'var(--text-sm)', fontWeight: 700 }}
                 onClick={() => {
                   triggerHaptic('success');
                   fireCelebration();
@@ -700,7 +701,7 @@ function TransferRow({
               <button
                 type="button"
                 className="secondary-btn"
-                style={{ padding: '0 12px', height: '38px', borderRadius: '9999px', fontSize: '12px' }}
+                style={{ padding: '0 var(--space-3)', height: '38px', borderRadius: 'var(--border-radius-pill)', fontSize: 'var(--text-sm)' }}
                 onClick={onToggleCustom}
                 aria-label="Cancel custom amount"
               >
@@ -709,14 +710,14 @@ function TransferRow({
             </div>
 
             {/* Quick Percentage Split Chips */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'flex-end', flexWrap: 'wrap', paddingTop: '4px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'flex-end', flexWrap: 'wrap', paddingTop: 'var(--space-1)' }}>
               <span className="u-hint">Quick Split:</span>
               {[25, 50, 75, 100].map((pct) => (
                 <button
                   key={pct}
                   type="button"
                   className="split-preset-chip"
-                  style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '9999px' }}
+                  style={{ fontSize: 'var(--text-xs)', padding: '2px var(--space-2)', borderRadius: 'var(--border-radius-pill)' }}
                   onClick={() => {
                     triggerHaptic('light');
                     const amt = Math.round((t.amount * (pct / 100)) * 100) / 100;
@@ -730,7 +731,7 @@ function TransferRow({
           </div>
         )
       ) : (
-        <div style={{ textAlign: 'center', padding: '8px 0', fontSize: '12px', color: 'var(--text-muted)', fontStyle: 'italic' }}>
+        <div style={{ textAlign: 'center', padding: 'var(--space-2) 0', fontSize: 'var(--text-sm)', color: 'var(--text-muted)', fontStyle: 'italic' }}>
           Settlement recorded by {t.fromLabel} or admins
         </div>
       )}
@@ -744,32 +745,33 @@ function TransferRow({
           justifyContent: 'space-between',
           paddingTop: '10px',
           borderTop: '1px solid var(--border-color)',
-          gap: '8px',
+          gap: 'var(--space-2)',
           flexWrap: 'wrap',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
           {!compactSummaryOn && (isUpiEnabled || isGlobalRailsEnabled) && canSettle && (
             <button
               type="button"
               className="traveler-settlement-action-chip upi"
               style={{
                 padding: '5px 10px',
-                borderRadius: '9999px',
-                fontSize: '11.5px',
+                borderRadius: 'var(--border-radius-pill)',
+                fontSize: 'var(--text-xs)',
                 fontWeight: 700,
                 background: 'rgba(63, 203, 189, 0.1)',
                 color: 'var(--primary-accent)',
                 border: '1px solid rgba(63, 203, 189, 0.3)',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '4px',
+                gap: 'var(--space-1)',
                 cursor: 'pointer',
               }}
               onClick={() => onOpenUpi?.(t)}
               title={isGlobalRailsEnabled ? "1-Tap Settlement Rails (Revolut, Venmo, Cash App, PayPal, UPI, IBAN)" : "1-Tap UPI Settlement (GPay, PhonePe, Paytm, or Dynamic QR)"}
             >
-              {isGlobalRailsEnabled && baseCurrency?.toUpperCase() !== 'INR' ? '⚡ Pay Rails' : '⚡ UPI Pay'}
+              <IconZap size={14} className="text-icon" />
+              {isGlobalRailsEnabled && baseCurrency?.toUpperCase() !== 'INR' ? 'Pay Rails' : 'UPI Pay'}
             </button>
           )}
 
@@ -779,15 +781,15 @@ function TransferRow({
               className="traveler-settlement-action-chip"
               style={{
                 padding: '5px 10px',
-                borderRadius: '9999px',
-                fontSize: '11.5px',
+                borderRadius: 'var(--border-radius-pill)',
+                fontSize: 'var(--text-xs)',
                 fontWeight: 600,
                 background: 'transparent',
                 border: '1px solid var(--border-color)',
                 color: 'var(--text-secondary)',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '4px',
+                gap: 'var(--space-1)',
                 cursor: 'pointer',
               }}
               onClick={onToggleCustom}
@@ -804,15 +806,15 @@ function TransferRow({
               aria-expanded={moreOpen}
               style={{
                 padding: '5px 10px',
-                borderRadius: '9999px',
-                fontSize: '11.5px',
+                borderRadius: 'var(--border-radius-pill)',
+                fontSize: 'var(--text-xs)',
                 fontWeight: 600,
                 background: moreOpen ? 'rgba(47, 111, 237, 0.08)' : 'transparent',
                 border: '1px solid var(--border-color)',
                 color: 'var(--text-secondary)',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '4px',
+                gap: 'var(--space-1)',
                 cursor: 'pointer',
               }}
               onClick={() => setMoreOpen((v) => !v)}
@@ -829,15 +831,15 @@ function TransferRow({
               className="traveler-settlement-action-chip"
               style={{
                 padding: '5px 10px',
-                borderRadius: '9999px',
-                fontSize: '11.5px',
+                borderRadius: 'var(--border-radius-pill)',
+                fontSize: 'var(--text-xs)',
                 fontWeight: 600,
                 background: 'transparent',
                 border: '1px solid var(--border-color)',
                 color: 'var(--text-secondary)',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '4px',
+                gap: 'var(--space-1)',
                 cursor: 'pointer',
                 opacity: reminderStatus === 'sending' || reminderStatus === 'sent' || reminderStatus === 'rateLimited' ? 0.5 : 1,
               }}
@@ -854,15 +856,15 @@ function TransferRow({
               className="traveler-settlement-action-chip"
               style={{
                 padding: '5px 10px',
-                borderRadius: '9999px',
-                fontSize: '11.5px',
+                borderRadius: 'var(--border-radius-pill)',
+                fontSize: 'var(--text-xs)',
                 fontWeight: 600,
                 background: 'transparent',
                 border: '1px solid var(--border-color)',
                 color: 'var(--text-secondary)',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '4px',
+                gap: 'var(--space-1)',
                 cursor: 'pointer',
               }}
               onClick={() => { void handleShareCard(); }}
@@ -879,21 +881,22 @@ function TransferRow({
               className="traveler-settlement-action-chip upi"
               style={{
                 padding: '5px 10px',
-                borderRadius: '9999px',
-                fontSize: '11.5px',
+                borderRadius: 'var(--border-radius-pill)',
+                fontSize: 'var(--text-xs)',
                 fontWeight: 700,
                 background: 'rgba(63, 203, 189, 0.1)',
                 color: 'var(--primary-accent)',
                 border: '1px solid rgba(63, 203, 189, 0.3)',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '4px',
+                gap: 'var(--space-1)',
                 cursor: 'pointer',
               }}
               onClick={() => onOpenUpi?.(t)}
               title={isGlobalRailsEnabled ? "1-Tap Settlement Rails (Revolut, Venmo, Cash App, PayPal, UPI, IBAN)" : "1-Tap UPI Settlement (GPay, PhonePe, Paytm, or Dynamic QR)"}
             >
-              {isGlobalRailsEnabled && baseCurrency?.toUpperCase() !== 'INR' ? '⚡ Pay Rails' : '⚡ UPI Pay'}
+              <IconZap size={14} className="text-icon" />
+              {isGlobalRailsEnabled && baseCurrency?.toUpperCase() !== 'INR' ? 'Pay Rails' : 'UPI Pay'}
             </button>
           )}
         </div>
@@ -904,29 +907,29 @@ function TransferRow({
         <div
           className="traveler-settlement-audit-panel"
           style={{
-            marginTop: '8px',
-            padding: '12px 14px',
+            marginTop: 'var(--space-2)',
+            padding: 'var(--space-3) 14px',
             background: 'rgba(15, 23, 42, 0.03)',
-            borderRadius: '16px',
+            borderRadius: 'var(--border-radius-md)',
             border: '1px solid var(--border-color)',
-            fontSize: '12px',
+            fontSize: 'var(--text-sm)',
             display: 'flex',
             flexDirection: 'column',
-            gap: '8px',
+            gap: 'var(--space-2)',
           }}
         >
-          <h5 style={{ fontWeight: 600, color: 'var(--text-primary)', borderBottom: '1px solid var(--border-color)', paddingBottom: '4px', margin: 0 }}>
+          <h5 style={{ fontWeight: 600, color: 'var(--text-primary)', borderBottom: '1px solid var(--border-color)', paddingBottom: 'var(--space-1)', margin: 0 }}>
             Settlement Calculation Details
           </h5>
 
           <div>
             <strong style={{ color: 'var(--color-danger, #F87171)' }}>{fromAudit.nodeName} debt source:</strong>
-            <div style={{ paddingLeft: '8px', marginTop: '4px', display: 'flex', flexDirection: 'column', gap: '3px' }}>
+            <div style={{ paddingLeft: 'var(--space-2)', marginTop: 'var(--space-1)', display: 'flex', flexDirection: 'column', gap: '3px' }}>
               {fromAudit.members.map((m) => (
-                <div key={m.memberId} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11.5px' }}>
+                <div key={m.memberId} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 'var(--text-xs)' }}>
                   <span>
                     <span style={{ fontWeight: 500, color: 'var(--text-primary)' }}>{m.name}</span>
-                    <span style={{ color: 'var(--text-muted)', marginLeft: '4px' }}>
+                    <span style={{ color: 'var(--text-muted)', marginLeft: 'var(--space-1)' }}>
                       (Paid: {formatAmount(m.totalPaid, currencySymbol)}, Share: {formatAmount(m.totalOwed, currencySymbol)})
                     </span>
                   </span>
@@ -946,12 +949,12 @@ function TransferRow({
 
           <div>
             <strong style={{ color: 'var(--color-success, #34D399)' }}>{toAudit.nodeName} credit source:</strong>
-            <div style={{ paddingLeft: '8px', marginTop: '4px', display: 'flex', flexDirection: 'column', gap: '3px' }}>
+            <div style={{ paddingLeft: 'var(--space-2)', marginTop: 'var(--space-1)', display: 'flex', flexDirection: 'column', gap: '3px' }}>
               {toAudit.members.map((m) => (
-                <div key={m.memberId} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11.5px' }}>
+                <div key={m.memberId} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 'var(--text-xs)' }}>
                   <span>
                     <span style={{ fontWeight: 500, color: 'var(--text-primary)' }}>{m.name}</span>
-                    <span style={{ color: 'var(--text-muted)', marginLeft: '4px' }}>
+                    <span style={{ color: 'var(--text-muted)', marginLeft: 'var(--space-1)' }}>
                       (Paid: {formatAmount(m.totalPaid, currencySymbol)}, Share: {formatAmount(m.totalOwed, currencySymbol)})
                     </span>
                   </span>
@@ -982,9 +985,9 @@ function TransferRow({
             return (
               <div>
                 <strong style={{ color: 'var(--text-primary)' }}>Bills in this balance</strong>
-                <ul style={{ margin: '6px 0 0', paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <ul style={{ margin: '6px 0 0', paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
                   {bills.map((c) => (
-                    <li key={c.expenseId} style={{ color: 'var(--text-secondary)', fontSize: '11.5px' }}>
+                    <li key={c.expenseId} style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-xs)' }}>
                       {c.title} · {c.date} · {c.net >= 0 ? '+' : '−'}{formatAmount(Math.abs(c.net), currencySymbol)}
                     </li>
                   ))}
@@ -1047,6 +1050,8 @@ export function BalancesSettlements({
 
   const isUpiEnabled = useTripStore((s) => s.isFeatureEnabled('enableUpiPayments', { tripId: trip.id }));
   const isHorizonUi = useTripStore((s) => s.isFeatureEnabled('enableHorizonUi', { tripId: trip.id }));
+  const isMotionPolishOn = useTripStore((s) => s.isFeatureEnabled('enableMotionPolish', { tripId: trip.id }));
+  const heroCountUp = isMotionPolishOn && !getReduceMotionPref();
   const isWebVisualPolish = useTripStore((s) => s.isFeatureEnabled('enableWebVisualPolish', { tripId: trip.id }));
   const isTripBudgetEnabled = useTripStore((s) => s.isFeatureEnabled('enableTripBudget', { tripId: trip.id }));
   const isGlobalRailsEnabled = useTripStore((s) => s.isFeatureEnabled('enableGlobalPaymentRails', { tripId: trip.id }));
@@ -1170,7 +1175,9 @@ export function BalancesSettlements({
         : (heroBalance > 0 ? 'You are owed' : 'You owe');
   const horizonEyebrow = iAmIn && !iAmSquare && !myGroup ? 'Your position' : heroLabel;
   const horizonTone = !iAmIn || iAmSquare ? 0 : (heroBalance > 0 ? 1 : -1);
-  const horizonAmount = `${!iAmIn || iAmSquare ? '' : (heroBalance > 0 ? '+' : '−')}${formatAmount(Math.abs(heroBalance), currencySymbol)}`;
+  const horizonSign = !iAmIn || iAmSquare ? '' : (heroBalance > 0 ? '+' : '−');
+  const formatHeroAmount = (value: number) => `${horizonSign}${formatAmount(Math.abs(value), currencySymbol)}`;
+  const horizonAmount = formatHeroAmount(heroBalance);
   const horizonCaption = !iAmIn || iAmSquare ? '' : (heroBalance > 0 ? 'owed to you' : 'you owe');
   const horizonStats: Array<{ label: string; value: string }> = [
     ...(iAmIn
@@ -1239,11 +1246,12 @@ export function BalancesSettlements({
       />
 
       {/* Horizon position hero, or Calm boarding-pass flip card */}
-      <div ref={heroRef} style={{ marginTop: '16px' }}>
+      <div ref={heroRef} style={{ marginTop: 'var(--space-4)' }}>
         {isHorizonUi ? (
           <HorizonPositionHero
             eyebrow={horizonEyebrow}
             amount={horizonAmount}
+            countUp={heroCountUp ? { value: Math.abs(heroBalance), format: formatHeroAmount } : undefined}
             caption={horizonCaption}
             tone={horizonTone}
             stats={horizonStats}
@@ -1281,17 +1289,17 @@ export function BalancesSettlements({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            marginBottom: '12px',
-            padding: '0 4px',
+            marginBottom: 'var(--space-3)',
+            padding: '0 var(--space-1)',
           }}
         >
           <div className="u-row-8" style={{ flexDirection: isHorizonUi ? 'column' : 'row', alignItems: isHorizonUi ? 'flex-start' : 'center', gap: isHorizonUi ? 4 : 8 }}>
-            <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
+            <h2 style={{ fontSize: 'var(--text-lg)', fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
               {isHorizonUi ? 'Settle up' : 'Who owes who'}
             </h2>
             {isHorizonUi ? (
               !isFullySettled ? (
-                <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-secondary)' }}>
+                <p style={{ margin: 0, fontSize: 'var(--text-md)', color: 'var(--text-secondary)' }}>
                   {transfers.length === 1
                     ? '1 payment clears the whole trip.'
                     : `${transfers.length} payments clear the whole trip.`}
@@ -1300,10 +1308,10 @@ export function BalancesSettlements({
             ) : (
             <span
               style={{
-                fontSize: '11px',
+                fontSize: 'var(--text-xs)',
                 fontWeight: 600,
                 padding: '3px 9px',
-                borderRadius: '9999px',
+                borderRadius: 'var(--border-radius-pill)',
                 background: isFullySettled ? 'rgba(16, 185, 129, 0.12)' : 'rgba(63, 203, 189, 0.12)',
                 color: isFullySettled ? 'var(--color-success)' : 'var(--primary-accent)',
               }}
@@ -1318,26 +1326,26 @@ export function BalancesSettlements({
               <button
                 type="button"
                 className="secondary-btn"
-                style={{ padding: '4px 10px', fontSize: '11px', borderRadius: '9999px' }}
+                style={{ padding: 'var(--space-1) 10px', fontSize: 'var(--text-xs)', borderRadius: 'var(--border-radius-pill)' }}
                 disabled={remindAllStatus === 'sending'}
                 onClick={handleRemindAll}
               >
-                {remindAllStatus === 'sending' ? 'Sending…' : remindAllStatus === 'done' ? '✓ Reminded' : `🔔 Remind all (${remindableCount})`}
+                {remindAllStatus === 'sending' ? 'Sending…' : remindAllStatus === 'done' ? <><IconCheck size={14} className="text-icon" />Reminded</> : <><IconBell size={14} className="text-icon" />Remind all ({remindableCount})</>}
               </button>
             )}
             <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-end', lineHeight: 1.15 }}>
               <span
                 style={{
-                  fontSize: '13px',
+                  fontSize: 'var(--text-sm)',
                   fontWeight: 700,
                   fontFamily: 'var(--font-family-mono)',
-                  color: isFullySettled ? 'var(--color-success)' : 'var(--accent-orange, #FF7A00)',
+                  color: isFullySettled ? 'var(--color-success-text)' : 'var(--text-primary)',
                 }}
               >
                 {isFullySettled ? formatAmount(0, currencySymbol) : formatAmount(totalOutstanding, currencySymbol)}
               </span>
               {passBackOn && !isFullySettled ? (
-                <span style={{ fontSize: '11px', fontFamily: 'var(--font-family-mono)', color: 'var(--text-muted)' }}>group to settle</span>
+                <span style={{ fontSize: 'var(--text-xs)', fontFamily: 'var(--font-family-mono)', color: 'var(--text-muted)' }}>group to settle</span>
               ) : null}
             </span>
           </div>
@@ -1345,8 +1353,8 @@ export function BalancesSettlements({
         ) : null}
 
         {isApprovalThresholdEnabled && isAdmin && (
-          <div style={{ padding: '10px 4px', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <label htmlFor="approval-threshold-input" style={{ fontSize: '12px', color: 'var(--text-secondary)', flexShrink: 0 }}>
+          <div style={{ padding: '10px var(--space-1)', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+            <label htmlFor="approval-threshold-input" style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', flexShrink: 0 }}>
               Require 2nd approval above
             </label>
             <input
@@ -1356,7 +1364,7 @@ export function BalancesSettlements({
               inputMode="decimal"
               placeholder="Off"
               className="input-field"
-              style={{ width: '90px', fontSize: '13px', padding: '5px 8px' }}
+              style={{ width: '90px', fontSize: 'var(--text-sm)', padding: '5px var(--space-2)' }}
               value={thresholdInput}
               onChange={(e) => setThresholdInput(e.target.value)}
               onBlur={() => {
@@ -1374,7 +1382,7 @@ export function BalancesSettlements({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              padding: '0 4px',
+              padding: '0 var(--space-1)',
               marginBottom: '14px',
             }}
           >
@@ -1382,7 +1390,7 @@ export function BalancesSettlements({
               style={{
                 display: 'inline-flex',
                 background: 'var(--bg-page)',
-                borderRadius: '9999px',
+                borderRadius: 'var(--border-radius-pill)',
                 padding: '2px',
                 gap: '2px',
               }}
@@ -1391,12 +1399,12 @@ export function BalancesSettlements({
                 type="button"
                 style={{
                   border: 'none',
-                  padding: '4px 11px',
-                  borderRadius: '9999px',
+                  padding: 'var(--space-1) 11px',
+                  borderRadius: 'var(--border-radius-pill)',
                   background: isSimplified ? 'var(--bg-surface)' : 'transparent',
                   color: isSimplified ? 'var(--primary-accent)' : 'var(--text-muted)',
                   fontWeight: isSimplified ? 700 : 500,
-                  fontSize: '11px',
+                  fontSize: 'var(--text-xs)',
                   boxShadow: isSimplified ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
                   cursor: 'pointer',
                   transition: 'all 0.15s ease',
@@ -1406,18 +1414,18 @@ export function BalancesSettlements({
                   setTripSimplifyDebts(trip.id, true);
                 }}
               >
-                ⚡ Simplified
+                <IconZap size={14} className="text-icon" />Simplified
               </button>
               <button
                 type="button"
                 style={{
                   border: 'none',
-                  padding: '4px 11px',
-                  borderRadius: '9999px',
+                  padding: 'var(--space-1) 11px',
+                  borderRadius: 'var(--border-radius-pill)',
                   background: !isSimplified ? 'var(--bg-surface)' : 'transparent',
                   color: !isSimplified ? 'var(--primary-accent)' : 'var(--text-muted)',
                   fontWeight: !isSimplified ? 700 : 500,
-                  fontSize: '11px',
+                  fontSize: 'var(--text-xs)',
                   boxShadow: !isSimplified ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
                   cursor: 'pointer',
                   transition: 'all 0.15s ease',
@@ -1427,7 +1435,7 @@ export function BalancesSettlements({
                   setTripSimplifyDebts(trip.id, false);
                 }}
               >
-                👥 Direct Debts
+                <IconMembers size={14} className="text-icon" />Direct Debts
               </button>
             </div>
           </div>
@@ -1458,7 +1466,7 @@ export function BalancesSettlements({
               onClick={(e) => e.stopPropagation()}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-                <h3 id="settlement-algorithm-title" style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)' }}>
+                <h3 id="settlement-algorithm-title" style={{ margin: 0, fontSize: 'var(--text-lg)', fontWeight: 700, color: 'var(--text-primary)' }}>
                   Settlement Algorithm
                 </h3>
                 <button
@@ -1471,21 +1479,21 @@ export function BalancesSettlements({
                 </button>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', fontSize: '13px', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
-                <div style={{ padding: '10px 12px', borderRadius: '10px', background: isSimplified ? 'rgba(15, 111, 99, 0.08)' : 'var(--bg-page)', border: isSimplified ? '1px solid rgba(15, 111, 99, 0.28)' : '1px solid var(--border-color)' }}>
-                  <div style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', fontSize: 'var(--text-sm)', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+                <div style={{ padding: '10px var(--space-3)', borderRadius: 'var(--border-radius-sm)', background: isSimplified ? 'rgba(15, 111, 99, 0.08)' : 'var(--bg-page)', border: isSimplified ? '1px solid rgba(15, 111, 99, 0.28)' : '1px solid var(--border-color)' }}>
+                  <div style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: 'var(--space-1)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <IconSparkles size={14} /><span>Simplified Debts</span>
-                    {isSimplified && <span style={{ fontSize: '11px', padding: '1px 6px', borderRadius: '4px', background: 'var(--primary-accent)', color: '#fff' }}>Active</span>}
+                    {isSimplified && <span style={{ fontSize: 'var(--text-xs)', padding: '1px 6px', borderRadius: '4px', background: 'var(--primary-accent)', color: '#fff' }}>Active</span>}
                   </div>
                   <div>
                     Uses a greedy flow algorithm to minimize the total number of payments across the trip. A member might pay someone they didn't directly split with, but the net group money balances out with fewer total bank transfers.
                   </div>
                 </div>
 
-                <div style={{ padding: '10px 12px', borderRadius: '10px', background: !isSimplified ? 'rgba(15, 111, 99, 0.08)' : 'var(--bg-page)', border: !isSimplified ? '1px solid rgba(15, 111, 99, 0.28)' : '1px solid var(--border-color)' }}>
-                  <div style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <div style={{ padding: '10px var(--space-3)', borderRadius: 'var(--border-radius-sm)', background: !isSimplified ? 'rgba(15, 111, 99, 0.08)' : 'var(--bg-page)', border: !isSimplified ? '1px solid rgba(15, 111, 99, 0.28)' : '1px solid var(--border-color)' }}>
+                  <div style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: 'var(--space-1)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <IconMembers size={14} /><span>Direct Bilateral Debts</span>
-                    {!isSimplified && <span style={{ fontSize: '11px', padding: '1px 6px', borderRadius: '4px', background: 'var(--primary-accent)', color: '#fff' }}>Active</span>}
+                    {!isSimplified && <span style={{ fontSize: 'var(--text-xs)', padding: '1px 6px', borderRadius: '4px', background: 'var(--primary-accent)', color: '#fff' }}>Active</span>}
                   </div>
                   <div>
                     You only reimburse the exact person who fronted the money for your share. No debt routing through third parties. Great if you prefer direct 1-on-1 settlements with the payer.
@@ -1493,11 +1501,11 @@ export function BalancesSettlements({
                 </div>
               </div>
 
-              <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'flex-end' }}>
+              <div style={{ marginTop: 'var(--space-4)', display: 'flex', justifyContent: 'flex-end' }}>
                 <button
                   type="button"
                   className="primary-btn"
-                  style={{ padding: '8px 18px', fontSize: '13px', borderRadius: '8px' }}
+                  style={{ padding: 'var(--space-2) 18px', fontSize: 'var(--text-sm)', borderRadius: 'var(--border-radius-sm)' }}
                   onClick={() => setShowSimplifyInfo(false)}
                 >
                   Got it
@@ -1509,17 +1517,17 @@ export function BalancesSettlements({
         )}
 
         {!isFullySettled && balances.length > 0 && !passBackOn && (
-          <div style={{ padding: '0 4px', marginBottom: '16px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-muted)', marginBottom: '4px' }}>
+          <div style={{ padding: '0 var(--space-1)', marginBottom: 'var(--space-4)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--text-xs)', color: 'var(--text-muted)', marginBottom: 'var(--space-1)' }}>
               <span>{settledMemberCount} of {balances.length} settled up</span>
               <span>{settledPct}%</span>
             </div>
-            <div style={{ height: '6px', borderRadius: '9999px', background: 'var(--bg-page)', overflow: 'hidden' }}>
+            <div style={{ height: '6px', borderRadius: 'var(--border-radius-pill)', background: 'var(--bg-page)', overflow: 'hidden' }}>
               <div
                 style={{
                   height: '100%',
                   width: '100%',
-                  borderRadius: '9999px',
+                  borderRadius: 'var(--border-radius-pill)',
                   background: 'linear-gradient(90deg, var(--primary-accent), var(--color-success))',
                   transformOrigin: 'left',
                   transform: `scaleX(${settledPct / 100})`,
@@ -1535,23 +1543,23 @@ export function BalancesSettlements({
           <div
             style={{
               padding: '10px 14px',
-              borderRadius: '12px',
+              borderRadius: 'var(--border-radius-sm)',
               background: 'var(--bg-glass-card, rgba(255, 255, 255, 0.04))',
               border: '1px solid var(--border-color, rgba(255, 255, 255, 0.08))',
-              marginBottom: '16px',
+              marginBottom: 'var(--space-4)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              gap: '12px',
+              gap: 'var(--space-3)',
             }}
           >
             <div className="u-row-8">
               <span style={{ display: 'inline-flex', color: 'var(--primary-accent)' }}><IconSparkles size={16} /></span>
               <div>
-                <div style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--text-primary)' }}>
+                <div style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-primary)' }}>
                   {isSimplified ? 'Simplified Settlements' : 'Direct Settlements'}
                 </div>
-                <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
+                <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>
                   {isSimplified
                     ? `Minimizes group debt to just ${transfers.length} direct ${transfers.length === 1 ? 'payment' : 'payments'}`
                     : 'Each person settles directly with who paid'}
@@ -1561,7 +1569,7 @@ export function BalancesSettlements({
             <button
               type="button"
               className="secondary-btn"
-              style={{ fontSize: '11px', padding: '4px 10px', borderRadius: '8px', whiteSpace: 'nowrap' }}
+              style={{ fontSize: 'var(--text-xs)', padding: 'var(--space-1) 10px', borderRadius: 'var(--border-radius-sm)', whiteSpace: 'nowrap' }}
               onClick={() => setShowSimplifyInfo(true)}
             >
               How it works
@@ -1703,11 +1711,11 @@ export function BalancesSettlements({
             );
 
             return (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
                 {myTransfers.length > 0 && (
                   <>
                     {otherTransfers.length > 0 && (
-                      <div style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--text-secondary)', padding: '0 4px', marginBottom: '4px' }}>
+                      <div style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-secondary)', padding: '0 var(--space-1)', marginBottom: 'var(--space-1)' }}>
                         Your Settlements
                       </div>
                     )}
@@ -1749,7 +1757,7 @@ export function BalancesSettlements({
                 {otherTransfers.length > 0 && (
                   <>
                     {myTransfers.length > 0 && (
-                      <div style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--text-secondary)', padding: '0 4px', marginTop: '12px', marginBottom: '4px' }}>
+                      <div style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-secondary)', padding: '0 var(--space-1)', marginTop: 'var(--space-3)', marginBottom: 'var(--space-1)' }}>
                         Other Group Settlements
                       </div>
                     )}

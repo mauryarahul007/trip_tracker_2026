@@ -1,30 +1,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, lazy, Suspense } from 'react';
 import type { Category, Expense, Trip } from '../types';
 import type { ConfirmRequest } from './ConfirmDialog';
-import {
-  IconArchive,
-  IconDownload,
-  IconMoon,
-  IconSun,
-  IconOled,
-  IconSmartphone,
-  IconSparkles,
-  IconLogOut,
-  IconAlertCircle,
-  IconChevronRight,
-  IconMapPin,
-  IconShield,
-  IconShare,
-  IconRefresh,
-  IconSearch,
-  IconPieChart,
-  IconSettings,
-  IconBell,
-  IconDatabase,
-  IconClipboardList,
-  IconQrCode,
-  IconVibrate,
-} from './Icons';
+import { IconArchive, IconDownload, IconMoon, IconSun, IconOled, IconSmartphone, IconSparkles, IconLogOut, IconAlertCircle, IconChevronRight, IconMapPin, IconShield, IconShare, IconRefresh, IconSearch, IconPieChart, IconSettings, IconBell, IconDatabase, IconClipboardList, IconQrCode, IconVibrate, IconX } from './Icons';
 import { PulseLoader } from './PulseLoader';
 import { SettingsCell } from './common/SettingsCell';
 import { SettingsSection } from './common/SettingsSection';
@@ -1039,7 +1016,7 @@ export function SettingsView({
             aria-label="Clear search"
             title="Clear search"
           >
-            ✕
+            <IconX size={14} />
           </button>
         )}
                   </div>
@@ -1080,7 +1057,7 @@ export function SettingsView({
                 >
                   <span>{userEmail || 'Local Guest Account'}</span>
                   {copyFeedback && (
-                    <span style={{ fontSize: '11px', color: 'var(--color-success)', fontWeight: 700 }}>
+                    <span style={{ fontSize: 'var(--text-xs)', color: 'var(--color-success)', fontWeight: 700 }}>
                       · {copyFeedback}
                     </span>
                   )}
@@ -1211,21 +1188,21 @@ export function SettingsView({
             alignItems: 'center',
             justifyContent: 'space-between',
             padding: '14px 18px',
-            borderRadius: '16px',
-            background: 'linear-gradient(135deg, #2F6FED, #17B6A6)',
+            borderRadius: 'var(--border-radius-md)',
+            background: 'var(--primary-accent)',
             color: '#FFFFFF',
             cursor: 'pointer',
             boxShadow: '0 6px 20px -4px rgba(47, 111, 237, 0.35)',
             marginBottom: '14px',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
             <div
               style={{
                 width: '38px',
                 height: '38px',
-                borderRadius: '10px',
-                background: 'linear-gradient(135deg, #10B981, #059669)',
+                borderRadius: 'var(--border-radius-sm)',
+                background: 'var(--color-success)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -1236,12 +1213,12 @@ export function SettingsView({
                   </div>
             <div>
               <div className="u-row-6">
-                <strong style={{ fontSize: '15px' }}>Superadmin</strong>
+                <strong style={{ fontSize: 'var(--text-md)' }}>Superadmin</strong>
                   </div>
-              <span style={{ fontSize: '12px', color: '#92A2AE' }}>Feature Flags, Global Analytics &amp; Admin Tools</span>
+              <span style={{ fontSize: 'var(--text-sm)', color: '#92A2AE' }}>Feature Flags, Global Analytics &amp; Admin Tools</span>
                 </div>
                 </div>
-          <IconChevronRight size={18} style={{ color: '#17B6A6' }} />
+          <IconChevronRight size={18} style={{ color: 'var(--primary-accent)' }} />
         </div>
       )}
 
@@ -1250,11 +1227,11 @@ export function SettingsView({
         <div className="settings-empty-search">
           <IconSearch size={22} />
           <strong style={{ color: 'var(--text-primary)' }}>No settings found for "{searchQuery}"</strong>
-          <span style={{ fontSize: '12px' }}>Try searching for "dark", "backup", "csv", or "notifications"</span>
+          <span style={{ fontSize: 'var(--text-sm)' }}>Try searching for "dark", "backup", "csv", or "notifications"</span>
             <button
               type="button"
             className="settings-subscreen-back-link"
-            style={{ marginTop: '8px' }}
+            style={{ marginTop: 'var(--space-2)' }}
             onClick={() => setSearchQuery('')}
           >
             Clear Search
@@ -1359,7 +1336,7 @@ export function SettingsView({
       {(showAppearance || showCompactLedger || showHaptics) && (
         <SettingsSection title="Appearance">
             {showAppearance && (isHorizonUi ? (
-              <div className="settings-row-item horizon-appearance-block" style={{ cursor: 'default', flexDirection: 'column', alignItems: 'stretch', gap: 12 }}>
+              <div className="settings-row-item horizon-appearance-block" style={{ cursor: 'default', flexDirection: 'column', alignItems: 'stretch', gap: 'var(--space-3)' }}>
                 <div className="settings-row-left" style={{ width: '100%' }}>
                   <div className="settings-squircle">
                     {themePref === 'oled' ? <IconOled size={18} /> : themePref === 'dark' ? <IconMoon size={18} /> : themePref === 'light' ? <IconSun size={18} /> : <IconSmartphone size={18} />}
@@ -1410,7 +1387,7 @@ export function SettingsView({
                   )}
                 </div>
                 {isFeatureEnabled('enableReduceMotion') && (
-                  <div style={{ width: '100%', marginTop: 4 }}>
+                  <div style={{ width: '100%', marginTop: 'var(--space-1)' }}>
                     <SettingsToggleRow
                       icon={<IconSmartphone size={18} />}
                       title="Reduce motion"
@@ -1824,20 +1801,20 @@ export function SettingsView({
 
       {/* Superadmin Access Link at bottom */}
       {!isSuperadmin && (
-        <div style={{ textAlign: 'center', marginTop: '20px', marginBottom: '8px' }}>
+        <div style={{ textAlign: 'center', marginTop: '20px', marginBottom: 'var(--space-2)' }}>
           <button
             type="button"
             style={{
               background: 'transparent',
               border: 'none',
               color: 'var(--text-muted)',
-              fontSize: '12px',
+              fontSize: 'var(--text-sm)',
               cursor: 'pointer',
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              padding: '6px 12px',
-              borderRadius: '8px',
+              padding: '6px var(--space-3)',
+              borderRadius: 'var(--border-radius-sm)',
             }}
             onClick={() => {
               triggerHaptic('light');

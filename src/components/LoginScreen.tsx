@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { Capacitor } from '@capacitor/core';
 import { useAuthStore } from '../store/authStore';
 import { useTripStore } from '../store/tripStore';
 import { fetchAppFlag } from '../services/tripApi';
@@ -25,7 +26,7 @@ const GOOGLE_MARK = (
 
 export const DEFAULT_LANDING_BACKDROP = 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1000&auto=format&fit=crop';
 
-export function LoginScreen() {
+export function LoginScreen({ persona = 'traveler' }: { persona?: 'traveler' | 'admin' }) {
   const [searchParams] = useSearchParams();
   const redirectPath = searchParams.get('redirect') || '/';
   const navigate = useNavigate();
@@ -47,7 +48,6 @@ export function LoginScreen() {
   const signInSuperadmin = useAuthStore((s) => s.signInSuperadmin);
   const requestSuperadminPasswordReset = useAuthStore((s) => s.requestSuperadminPasswordReset);
 
-  const [persona, setPersona] = useState<'traveler' | 'admin'>('traveler');
   const [signInsPaused, setSignInsPaused] = useState(false);
   const [landingBackdrop, setLandingBackdrop] = useState<string>(() => {
     try {
@@ -126,6 +126,11 @@ export function LoginScreen() {
     }, 5000);
     return () => clearInterval(id);
   }, [boardingPassEnabled, backdropRotation.length]);
+
+  const switchPersona = (next: 'traveler' | 'admin') => {
+    const query = searchParams.toString();
+    navigate(`${next === 'admin' ? '/ops-login' : '/login'}${query ? `?${query}` : ''}`);
+  };
 
   const syncRealIdentity = () => {
     const sessionState = useAuthStore.getState().session;
@@ -388,7 +393,7 @@ export function LoginScreen() {
                   type="button"
                   onClick={() => {
                     triggerHaptic('light');
-                    setPersona('admin');
+                    switchPersona('admin');
                   }}
                   className="landing-glass-footer-link"
                 >
@@ -552,19 +557,22 @@ export function LoginScreen() {
 
               <footer className="is-footer">
                 <p className="is-footer-slogan">Plan better. Spend wiser. Travel more.</p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    triggerHaptic('light');
-                    setPersona('admin');
-                  }}
-                  className="is-superadmin-btn"
-                  data-testid="is-superadmin"
-                >
-                  <IconUser size={14} />
-                  <span>Superadmin</span>
-                  <IconChevronRight size={14} />
-                </button>
+                {/* Browsers sign staff in at /ops-login. Native shells have no URL bar. */}
+                {Capacitor.isNativePlatform() && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic('light');
+                      switchPersona('admin');
+                    }}
+                    className="is-superadmin-btn"
+                    data-testid="is-superadmin"
+                  >
+                    <IconUser size={14} />
+                    <span>Superadmin</span>
+                    <IconChevronRight size={14} />
+                  </button>
+                )}
               </footer>
             </main>
           </div>
@@ -779,7 +787,7 @@ export function LoginScreen() {
                   type="button"
                   onClick={() => {
                     triggerHaptic('light');
-                    setPersona('traveler');
+                    switchPersona('traveler');
                   }}
                   className="is-superadmin-btn"
                 >

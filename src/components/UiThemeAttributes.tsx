@@ -13,6 +13,8 @@ export function UiThemeAttributes() {
   const isCalmPassportUi = isFeatureEnabled('enableCalmPassportUi', { userId: userId || undefined });
   const isHorizonUi = isFeatureEnabled('enableHorizonUi', { userId: userId || undefined });
 
+  const isWebTealTheme = isFeatureEnabled('enableWebTealTheme', { userId: userId || undefined });
+
   useEffect(() => {
     const root = document.documentElement;
     if (isCalmPassportUi) root.setAttribute('data-calm-ui', 'on');
@@ -26,6 +28,13 @@ export function UiThemeAttributes() {
     else root.removeAttribute('data-horizon-ui');
     return () => root.removeAttribute('data-horizon-ui');
   }, [isHorizonUi]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (isWebTealTheme) root.setAttribute('data-web-teal', 'on');
+    else root.removeAttribute('data-web-teal');
+    return () => root.removeAttribute('data-web-teal');
+  }, [isWebTealTheme]);
 
   useEffect(() => {
     applyReduceMotionAttr();

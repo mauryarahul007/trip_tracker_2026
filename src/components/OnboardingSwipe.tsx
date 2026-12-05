@@ -240,7 +240,7 @@ export function OnboardingSwipe({ userId, onDismiss }: Props) {
                   width: 8,
                   height: 8,
                   borderRadius: 999,
-                  background: i === index ? 'var(--primary-accent, #2f6fef)' : 'var(--border-color, rgba(255,255,255,0.18))',
+                  background: i === index ? 'var(--primary-accent)' : 'var(--border-color, rgba(255,255,255,0.18))',
                   transition: 'background 0.25s ease, transform 0.25s ease',
                   transform: i === index ? 'scale(1.15)' : 'scale(1)',
                 }}
@@ -258,9 +258,9 @@ export function OnboardingSwipe({ userId, onDismiss }: Props) {
               fontWeight: 600,
               borderRadius: 12,
               border: 'none',
-              color: '#fff',
-              background: 'linear-gradient(135deg, #2f6fef, #1e40af)',
-              boxShadow: '0 8px 18px -4px rgba(47,111,239,0.45)',
+              color: 'var(--color-on-primary)',
+              background: 'var(--primary-accent)',
+              boxShadow: 'var(--shadow-md)',
               cursor: 'pointer',
             }}
           >

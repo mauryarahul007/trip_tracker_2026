@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import type { Category, Group, Member, Trip, Expense, ExpenseLocation, SplitMode, ReceiptItem, ItemizedReceiptConfig } from '../types';
-import { IconCheck, IconAlertCircle, IconClose, IconMapPin, IconMic, IconChevronDown, IconEdit, IconSparkles } from './Icons';
+import { IconCheck, IconAlertCircle, IconClose, IconMapPin, IconMic, IconChevronDown, IconEdit, IconSparkles, IconCamera, IconImage, IconZap, IconScale, IconUser, IconBan, IconReceipt, IconX } from './Icons';
 import { CategoryIcon } from './CategoryIcon';
 import { saveDraft, loadDraft } from '../utils/expenseDraft';
 import { initial } from '../utils/initials';
@@ -1121,13 +1121,13 @@ export function ExpenseForm({
         <div className="form-group">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
             <span className="form-label" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ color: '#17B6A6', display: 'flex', alignItems: 'center' }}><IconMapPin size={15} /></span> Location
+              <span style={{ color: 'var(--primary-accent)', display: 'flex', alignItems: 'center' }}><IconMapPin size={15} /></span> Location
             </span>
             {enableGeotagging && !location && !locationLoading && (
               <button
                 type="button"
                 className="secondary-btn"
-                style={{ padding: '2px 8px', fontSize: '11.5px', color: '#17B6A6', borderColor: 'rgba(23,182,166,0.3)' }}
+                style={{ padding: '2px var(--space-2)', fontSize: 'var(--text-xs)', color: 'var(--primary-accent)', borderColor: 'color-mix(in srgb, var(--primary-accent) 30%, transparent)' }}
                 onClick={async () => {
                   setLocationLoading(true);
                   const loc = await captureCurrentExpenseLocation();
@@ -1141,8 +1141,8 @@ export function ExpenseForm({
           </div>
 
           {locationLoading ? (
-            <div style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 0' }}>
-              <span style={{ display: 'inline-block', width: '12px', height: '12px', borderRadius: '50%', border: '2px solid #17B6A6', borderTopColor: 'transparent', animation: 'spin 0.8s linear infinite' }} />
+            <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 0' }}>
+              <span style={{ display: 'inline-block', width: '12px', height: '12px', borderRadius: '50%', border: '2px solid var(--primary-accent)', borderTopColor: 'transparent', animation: 'spin 0.8s linear infinite' }} />
               Fetching GPS coordinates...
             </div>
           ) : location ? (
@@ -1150,16 +1150,16 @@ export function ExpenseForm({
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '8px',
-                padding: '6px 12px',
+                gap: 'var(--space-2)',
+                padding: '6px var(--space-3)',
                 borderRadius: 'var(--border-radius-pill)',
                 background: 'rgba(23,182,166,0.08)',
                 border: '1px solid rgba(23,182,166,0.28)',
-                fontSize: '12.5px',
+                fontSize: 'var(--text-sm)',
                 color: 'var(--text-primary)',
               }}
             >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><IconMapPin size={13} /> {location.placeName || `${location.lat.toFixed(3)}, ${location.lng.toFixed(3)}`}</span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-1)' }}><IconMapPin size={13} /> {location.placeName || `${location.lat.toFixed(3)}, ${location.lng.toFixed(3)}`}</span>
               <button
                 type="button"
                 className="dismiss-glyph-btn"
@@ -1168,7 +1168,7 @@ export function ExpenseForm({
                   border: 'none',
                   color: 'var(--text-muted)',
                   cursor: 'pointer',
-                  fontSize: '14px',
+                  fontSize: 'var(--text-md)',
                   lineHeight: 1,
                 }}
                 onClick={() => setLocation(null)}
@@ -1179,7 +1179,7 @@ export function ExpenseForm({
               </button>
             </div>
           ) : (
-            <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+            <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-muted)' }}>
               No GPS location attached.
             </div>
           )}
@@ -1191,10 +1191,10 @@ export function ExpenseForm({
     <>
       {/* Receipt & Travel Polaroid Attachment */}
       {(enableReceiptUpload || !!receiptImage) && (
-        <div style={{ marginTop: '16px', paddingTop: '14px', borderTop: '1px dashed var(--border-color)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-            <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)' }}>
-              📸 Receipt / Travel Photo
+        <div style={{ marginTop: 'var(--space-4)', paddingTop: '14px', borderTop: '1px dashed var(--border-color)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-2)' }}>
+            <span style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-secondary)' }}>
+              <IconCamera size={14} className="text-icon" />Receipt / Travel Photo
             </span>
             {receiptImage && (
               <button
@@ -1203,7 +1203,7 @@ export function ExpenseForm({
                   triggerHaptic('light');
                   setReceiptImage('');
                 }}
-                style={{ background: 'none', border: 'none', color: 'var(--color-danger)', fontSize: '11px', fontWeight: 600, cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', color: 'var(--color-danger)', fontSize: 'var(--text-xs)', fontWeight: 600, cursor: 'pointer' }}
               >
                 Remove Photo
               </button>
@@ -1216,7 +1216,7 @@ export function ExpenseForm({
                 position: 'relative',
                 width: '100px',
                 height: '100px',
-                borderRadius: '12px',
+                borderRadius: 'var(--border-radius-sm)',
                 overflow: 'hidden',
                 border: '2px solid var(--primary-accent)',
                 boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
@@ -1230,7 +1230,7 @@ export function ExpenseForm({
             <button
               type="button"
               className="secondary-btn"
-              style={{ padding: '8px 14px', fontSize: '13px' }}
+              style={{ padding: 'var(--space-2) 14px', fontSize: 'var(--text-sm)' }}
               onClick={handleNativeCameraCapture}
               disabled={receiptProcessing}
             >
@@ -1242,11 +1242,11 @@ export function ExpenseForm({
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '6px',
-                padding: '8px 14px',
-                borderRadius: '10px',
+                padding: 'var(--space-2) 14px',
+                borderRadius: 'var(--border-radius-sm)',
                 border: '1.5px dashed var(--border-color)',
                 background: 'var(--bg-surface-hover)',
-                fontSize: '12px',
+                fontSize: 'var(--text-sm)',
                 fontWeight: 600,
                 color: 'var(--text-primary)',
                 cursor: 'pointer',
@@ -1268,11 +1268,11 @@ export function ExpenseForm({
 
       {/* Extra photos -- only once the expense has a stable id to attach to */}
       {editingExpense && enableExpensePhotoLinking && (
-        <div style={{ marginTop: '16px', paddingTop: '14px', borderTop: '1px dashed var(--border-color)' }}>
-          <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)' }}>
-            🖼️ More Photos
+        <div style={{ marginTop: 'var(--space-4)', paddingTop: '14px', borderTop: '1px dashed var(--border-color)' }}>
+          <span style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-secondary)' }}>
+            <IconImage size={14} className="text-icon" />More Photos
           </span>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '8px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)', marginTop: 'var(--space-2)' }}>
             {(editingExpense.photoPaths || []).map((path) => (
               <div
                 key={path}
@@ -1280,7 +1280,7 @@ export function ExpenseForm({
                   position: 'relative',
                   width: '72px',
                   height: '72px',
-                  borderRadius: '10px',
+                  borderRadius: 'var(--border-radius-sm)',
                   overflow: 'hidden',
                   border: '1px solid var(--border-color)',
                 }}
@@ -1288,7 +1288,7 @@ export function ExpenseForm({
                 {extraPhotoUrls[path] ? (
                   <img src={extraPhotoUrls[path]} alt="Trip photo" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 ) : (
-                  <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px', opacity: 0.5 }}>⏳</div>
+                  <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--text-lg)', opacity: 0.5 }}>⏳</div>
                 )}
                 <button
                   type="button"
@@ -1304,12 +1304,12 @@ export function ExpenseForm({
                     border: 'none',
                     background: 'rgba(0,0,0,0.6)',
                     color: '#fff',
-                    fontSize: '11px',
+                    fontSize: 'var(--text-xs)',
                     lineHeight: 1,
                     cursor: 'pointer',
                   }}
                 >
-                  ✕
+                  <IconX size={14} />
                 </button>
               </div>
             ))}
@@ -1317,7 +1317,7 @@ export function ExpenseForm({
               style={{
                 width: '72px',
                 height: '72px',
-                borderRadius: '10px',
+                borderRadius: 'var(--border-radius-sm)',
                 border: '1.5px dashed var(--border-color)',
                 display: 'flex',
                 alignItems: 'center',
@@ -1619,12 +1619,12 @@ export function ExpenseForm({
         <div className="app-header-top">
           <div className="app-title-group">
             <span className="app-eyebrow">{trip?.name}</span>
-            <h2 id="expense-form-title" className="app-logo" style={{ fontSize: '22px', color: '#FFFFFF', viewTransitionName: editingExpense ? 'expense-shared-title' : undefined }}>{editingExpense ? 'Edit Expense' : 'New Expense'}</h2>
+            <h2 id="expense-form-title" className="app-logo" style={{ fontSize: 'var(--text-xl)', color: '#FFFFFF', viewTransitionName: editingExpense ? 'expense-shared-title' : undefined }}>{editingExpense ? 'Edit Expense' : 'New Expense'}</h2>
           </div>
           <button
             type="button"
             className="secondary-btn"
-            style={{ padding: '7px 8px', color: '#FFFFFF', borderColor: 'rgba(255,255,255,0.28)', background: 'rgba(255,255,255,0.1)', flexShrink: 0 }}
+            style={{ padding: '7px var(--space-2)', color: '#FFFFFF', borderColor: 'rgba(255,255,255,0.28)', background: 'rgba(255,255,255,0.1)', flexShrink: 0 }}
             aria-label="Close"
             title="Close"
             onClick={onCancel}
@@ -1643,10 +1643,10 @@ export function ExpenseForm({
             justifyContent: 'space-between',
             background: 'var(--bg-secondary)',
             border: '1px solid var(--border-color)',
-            borderRadius: '8px',
+            borderRadius: 'var(--border-radius-sm)',
             padding: '6px 10px',
-            marginBottom: '12px',
-            fontSize: '12px',
+            marginBottom: 'var(--space-3)',
+            fontSize: 'var(--text-sm)',
             color: 'var(--text-secondary)',
           }}
         >
@@ -1663,7 +1663,7 @@ export function ExpenseForm({
               color: 'var(--color-danger)',
               cursor: 'pointer',
               fontWeight: 600,
-              fontSize: '11.5px',
+              fontSize: 'var(--text-xs)',
               padding: '2px 6px',
             }}
           >
@@ -1686,35 +1686,35 @@ export function ExpenseForm({
                 display: 'flex',
                 alignItems: 'center',
                 gap: '6px',
-                padding: '6px 12px',
-                fontSize: '12px',
+                padding: '6px var(--space-3)',
+                fontSize: 'var(--text-sm)',
                 fontWeight: 600,
                 background: 'rgba(var(--primary-accent-rgb, 59, 130, 246), 0.1)',
                 color: 'var(--primary-accent)',
                 border: '1px dashed var(--primary-accent)',
-                borderRadius: '20px',
+                borderRadius: 'var(--border-radius-lg)',
                 cursor: 'pointer',
               }}
             >
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}><IconSparkles size={14} /> Quick Fill</span>
-              <span style={{ fontSize: '11px', opacity: 0.8, fontWeight: 400 }}>e.g. "Dinner 1450 food" or "Uber 350"</span>
+              <span style={{ fontSize: 'var(--text-xs)', opacity: 0.8, fontWeight: 400 }}>e.g. "Dinner 1450 food" or "Uber 350"</span>
             </button>
           ) : (
             <div
               className="fade-in"
               style={{
-                padding: '10px 12px',
+                padding: '10px var(--space-3)',
                 background: 'var(--bg-secondary)',
                 borderRadius: 'var(--border-radius-md)',
                 border: '1px solid var(--primary-accent)',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '8px',
+                gap: 'var(--space-2)',
               }}
             >
               <div className="u-between">
-                <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--primary-accent)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  ⚡ Smart Quick Fill
+                <span style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--primary-accent)', display: 'flex', alignItems: 'center', gap: 'var(--space-1)' }}>
+                  <IconZap size={14} className="text-icon" />Smart Quick Fill
                 </span>
                 <button
                   type="button"
@@ -1728,7 +1728,7 @@ export function ExpenseForm({
                 <input
                   type="text"
                   className="input-field"
-                  style={{ fontSize: '13px', padding: '8px 10px', flex: 1 }}
+                  style={{ fontSize: 'var(--text-sm)', padding: 'var(--space-2) 10px', flex: 1 }}
                   placeholder='e.g. "Dinner 1450 food" or "Uber to airport 420"'
                   value={quickInput}
                   onChange={(e) => setQuickInput(e.target.value)}
@@ -1743,7 +1743,7 @@ export function ExpenseForm({
                 <button
                   type="button"
                   className="primary-btn"
-                  style={{ padding: '0 14px', fontSize: '12px', height: '38px', flexShrink: 0 }}
+                  style={{ padding: '0 14px', fontSize: 'var(--text-sm)', height: '38px', flexShrink: 0 }}
                   onClick={() => handleApplyQuickFill()}
                 >
                   Fill
@@ -1765,9 +1765,9 @@ export function ExpenseForm({
                 type="button"
                 className="currency-pill-btn"
                 style={{
-                  fontSize: '11px',
-                  padding: '3px 8px',
-                  borderRadius: '12px',
+                  fontSize: 'var(--text-xs)',
+                  padding: '3px var(--space-2)',
+                  borderRadius: 'var(--border-radius-sm)',
                   background: selectedCurrency !== baseCurrency ? 'var(--primary-accent)' : 'var(--bg-card-hover)',
                   color: selectedCurrency !== baseCurrency ? '#fff' : 'var(--text-secondary)',
                   border: '1px solid var(--border-color)',
@@ -1775,7 +1775,7 @@ export function ExpenseForm({
                   fontWeight: 600,
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '4px'
+                  gap: 'var(--space-1)'
                 }}
                 onClick={() => setShowCurrencyPicker(!showCurrencyPicker)}
                 title="Change Currency"
@@ -1786,16 +1786,16 @@ export function ExpenseForm({
             ) : (
               <span
                 style={{
-                  fontSize: '11px',
-                  padding: '3px 8px',
-                  borderRadius: '12px',
+                  fontSize: 'var(--text-xs)',
+                  padding: '3px var(--space-2)',
+                  borderRadius: 'var(--border-radius-sm)',
                   background: 'var(--bg-card-hover)',
                   color: 'var(--text-secondary)',
                   border: '1px solid var(--border-color)',
                   fontWeight: 600,
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '4px'
+                  gap: 'var(--space-1)'
                 }}
               >
                 <span>{getCurrencySymbol(selectedCurrency)}</span>
@@ -1848,14 +1848,14 @@ export function ExpenseForm({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              gap: '8px',
+              gap: 'var(--space-2)',
               padding: '6px 10px',
-              marginTop: '8px',
-              marginBottom: '4px',
+              marginTop: 'var(--space-2)',
+              marginBottom: 'var(--space-1)',
               borderRadius: 'var(--border-radius-sm)',
               background: 'rgba(15, 111, 99, 0.08)',
               border: '1px solid rgba(15, 111, 99, 0.25)',
-              fontSize: '12px',
+              fontSize: 'var(--text-sm)',
             }}
           >
             <span style={{ color: 'var(--text-secondary)' }}>
@@ -1865,7 +1865,7 @@ export function ExpenseForm({
               <button
                 type="button"
                 className="pill-chip"
-                style={{ fontSize: '11px', padding: '3px 8px', borderRadius: '10px', border: 'none', background: 'var(--primary-accent)', color: '#fff', fontWeight: 700, cursor: 'pointer' }}
+                style={{ fontSize: 'var(--text-xs)', padding: '3px var(--space-2)', borderRadius: 'var(--border-radius-sm)', border: 'none', background: 'var(--primary-accent)', color: '#fff', fontWeight: 700, cursor: 'pointer' }}
                 onClick={() => {
                   setSelectedCurrency(detectedCurrency);
                   setCurrencyChipDismissed(true);
@@ -1875,7 +1875,7 @@ export function ExpenseForm({
               </button>
               <button
                 type="button"
-                style={{ fontSize: '11px', padding: '3px 8px', borderRadius: '10px', border: '1px solid var(--border-color)', background: 'transparent', color: 'var(--text-secondary)', cursor: 'pointer' }}
+                style={{ fontSize: 'var(--text-xs)', padding: '3px var(--space-2)', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)', background: 'transparent', color: 'var(--text-secondary)', cursor: 'pointer' }}
                 onClick={() => setCurrencyChipDismissed(true)}
               >
                 Dismiss
@@ -1889,9 +1889,9 @@ export function ExpenseForm({
             display: 'flex',
             flexWrap: 'wrap',
             gap: '6px',
-            marginTop: '8px',
-            marginBottom: '4px',
-            padding: '8px',
+            marginTop: 'var(--space-2)',
+            marginBottom: 'var(--space-1)',
+            padding: 'var(--space-2)',
             background: 'var(--bg-secondary)',
             borderRadius: 'var(--border-radius-sm)',
             border: '1px solid var(--border-color)'
@@ -1902,9 +1902,9 @@ export function ExpenseForm({
                 type="button"
                 className={`pill-chip ${selectedCurrency === c.code ? 'active' : ''}`}
                 style={{
-                  fontSize: '11px',
-                  padding: '4px 8px',
-                  borderRadius: '10px',
+                  fontSize: 'var(--text-xs)',
+                  padding: 'var(--space-1) var(--space-2)',
+                  borderRadius: 'var(--border-radius-sm)',
                   border: '1px solid var(--border-color)',
                   background: selectedCurrency === c.code ? 'var(--primary-accent)' : 'var(--bg-primary)',
                   color: selectedCurrency === c.code ? '#fff' : 'var(--text-primary)',
@@ -1924,18 +1924,18 @@ export function ExpenseForm({
 
         {/* Live Calculation Preview when user types math expression */}
         {/[+\-*/x()]/.test(amount) && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', margin: '4px 0 10px' }}>
-            <span style={{ fontSize: '13px', fontWeight: 600, color: evaluatedMath !== null ? 'var(--primary-accent)' : 'var(--text-secondary)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--space-2)', margin: 'var(--space-1) 0 10px' }}>
+            <span style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: evaluatedMath !== null ? 'var(--primary-accent)' : 'var(--text-secondary)' }}>
               {evaluatedMath !== null ? `= ${getCurrencySymbol(selectedCurrency)} ${evaluatedMath.toFixed(2)}` : 'Incomplete calculation…'}
             </span>
             {evaluatedMath !== null && (
               <button
                 type="button"
                 className="secondary-btn"
-                style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '12px' }}
+                style={{ fontSize: 'var(--text-xs)', padding: '2px var(--space-2)', borderRadius: 'var(--border-radius-sm)' }}
                 onClick={() => setAmount(String(evaluatedMath))}
               >
-                ✓ Apply
+                <IconCheck size={14} className="text-icon" />Apply
               </button>
             )}
           </div>
@@ -1976,19 +1976,19 @@ export function ExpenseForm({
           <div className="form-fx-ticker fade-in" role="status" aria-live="polite">
             <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
               <div className="u-row-6">
-                <span style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.04em', opacity: 0.75, fontWeight: 600 }}>Trip Base Value</span>
-                <span style={{ fontSize: '11px', padding: '1px 5px', borderRadius: '4px', background: 'rgba(47, 111, 237, 0.15)', color: 'var(--primary-accent)', fontWeight: 700 }}>
+                <span style={{ fontSize: 'var(--text-xs)', textTransform: 'uppercase', letterSpacing: '0.04em', opacity: 0.75, fontWeight: 600 }}>Trip Base Value</span>
+                <span style={{ fontSize: 'var(--text-xs)', padding: '1px 5px', borderRadius: '4px', background: 'rgba(47, 111, 237, 0.15)', color: 'var(--primary-accent)', fontWeight: 700 }}>
                   1 {selectedCurrency} = {currencyConversion.rate} {baseCurrency}
                 </span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px', fontSize: '15px', fontWeight: 800, color: 'var(--text-primary)' }}>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--space-1)', fontSize: 'var(--text-md)', fontWeight: 800, color: 'var(--text-primary)' }}>
                 <span>≈</span>
                 <RollingNumber
                   value={currencyConversion.convertedAmount}
                   prefix={getCurrencySymbol(baseCurrency)}
                   decimals={2}
                 />
-                <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-secondary)' }}>{baseCurrency}</span>
+                <span style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-secondary)' }}>{baseCurrency}</span>
               </div>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', alignItems: 'stretch' }}>
@@ -1999,11 +1999,11 @@ export function ExpenseForm({
                   background: 'var(--primary-accent)',
                   color: '#fff',
                   border: 'none',
-                  padding: '6px 12px',
-                  borderRadius: '8px',
+                  padding: '6px var(--space-3)',
+                  borderRadius: 'var(--border-radius-sm)',
                   cursor: 'pointer',
                   fontWeight: 700,
-                  fontSize: '11px',
+                  fontSize: 'var(--text-xs)',
                   letterSpacing: '0.02em',
                   boxShadow: '0 2px 8px rgba(47, 111, 237, 0.25)',
                   whiteSpace: 'nowrap'
@@ -2022,8 +2022,8 @@ export function ExpenseForm({
                   type="button"
                   className="btn-ghost"
                   style={{
-                    padding: '4px 8px',
-                    fontSize: '11px',
+                    padding: 'var(--space-1) var(--space-2)',
+                    fontSize: 'var(--text-xs)',
                     fontWeight: 600,
                     color: 'var(--primary-accent)',
                     whiteSpace: 'nowrap',
@@ -2044,23 +2044,23 @@ export function ExpenseForm({
         {/* Receipt OCR Auto-Fill Suggestion Chip */}
         {ocrSuggestion && (
           <div className="fade-in" style={{
-            marginTop: '8px',
-            padding: '8px 10px',
+            marginTop: 'var(--space-2)',
+            padding: 'var(--space-2) 10px',
             borderRadius: 'var(--border-radius-sm)',
             background: 'rgba(230,162,60,0.12)',
             border: '1px solid rgba(230,162,60,0.35)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            fontSize: '12px'
+            fontSize: 'var(--text-sm)'
           }}>
             <span style={{ color: 'var(--text-primary)' }}>
-              ⚡ <strong>Receipt OCR:</strong> Found {ocrSuggestion.amount ? `${currencySymbol} ${ocrSuggestion.amount}` : ''} {ocrSuggestion.merchant ? `at ${ocrSuggestion.merchant}` : ''}
+              <IconZap size={14} className="text-icon" /><strong>Receipt OCR:</strong> Found {ocrSuggestion.amount ? `${currencySymbol} ${ocrSuggestion.amount}` : ''} {ocrSuggestion.merchant ? `at ${ocrSuggestion.merchant}` : ''}
             </span>
             <button
               type="button"
               className="primary-btn"
-              style={{ padding: '3px 8px', fontSize: '11px' }}
+              style={{ padding: '3px var(--space-2)', fontSize: 'var(--text-xs)' }}
               onClick={() => {
                 if (ocrSuggestion.amount) setAmount(String(ocrSuggestion.amount));
                 if (ocrSuggestion.merchant) {
@@ -2085,14 +2085,14 @@ export function ExpenseForm({
         {duplicateExpense && ignoredDuplicateId !== duplicateExpense.id && (
           <div className="fade-in" style={{
             marginTop: '6px',
-            padding: '8px 10px',
+            padding: 'var(--space-2) 10px',
             borderRadius: 'var(--border-radius-sm)',
             background: 'rgba(235,107,86,0.1)',
             border: '1px solid rgba(235,107,86,0.3)',
             display: 'flex',
             flexDirection: 'column',
-            gap: '8px',
-            fontSize: '11px',
+            gap: 'var(--space-2)',
+            fontSize: 'var(--text-xs)',
             color: 'var(--color-danger)'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', width: '100%' }}>
@@ -2103,7 +2103,7 @@ export function ExpenseForm({
               <button
                 type="button"
                 className="secondary-btn hit-area hit-area-tall"
-                style={{ padding: '2px 6px', fontSize: '11px', height: '20px', display: 'flex', alignItems: 'center', minWidth: '42px', justifyContent: 'center' }}
+                style={{ padding: '2px 6px', fontSize: 'var(--text-xs)', height: '20px', display: 'flex', alignItems: 'center', minWidth: '42px', justifyContent: 'center' }}
                 onClick={() => setShowDuplicateDetails(!showDuplicateDetails)}
               >
                 {showDuplicateDetails ? 'Hide' : 'Details'}
@@ -2111,7 +2111,7 @@ export function ExpenseForm({
               <button
                 type="button"
                 className="secondary-btn hit-area hit-area-tall"
-                style={{ padding: '2px 6px', fontSize: '11px', height: '20px', display: 'flex', alignItems: 'center', background: 'rgba(235,107,86,0.15)', minWidth: '42px', justifyContent: 'center' }}
+                style={{ padding: '2px 6px', fontSize: 'var(--text-xs)', height: '20px', display: 'flex', alignItems: 'center', background: 'rgba(235,107,86,0.15)', minWidth: '42px', justifyContent: 'center' }}
                 onClick={() => {
                   triggerHaptic('light');
                   setIgnoredDuplicateId(duplicateExpense.id);
@@ -2123,12 +2123,12 @@ export function ExpenseForm({
 
             {showDuplicateDetails && (
               <div className="fade-in" style={{
-                padding: '8px',
+                padding: 'var(--space-2)',
                 background: 'var(--bg-app)',
                 border: '1px solid var(--border-color)',
                 borderRadius: 'var(--border-radius-sm)',
                 color: 'var(--text-secondary)',
-                fontSize: '11px',
+                fontSize: 'var(--text-xs)',
                 display: 'grid',
                 gridTemplateColumns: '1fr 1fr',
                 gap: '6px'
@@ -2146,7 +2146,7 @@ export function ExpenseForm({
         )}
 
         {isAmountFormError && (
-          <p style={{ color: 'var(--color-danger)', fontSize: '12px', marginTop: '6px', marginBottom: 0 }}>
+          <p style={{ color: 'var(--color-danger)', fontSize: 'var(--text-sm)', marginTop: '6px', marginBottom: 0 }}>
             {formError}
           </p>
         )}
@@ -2167,7 +2167,7 @@ export function ExpenseForm({
               gap: '6px',
               overflowX: 'auto',
               paddingBottom: '6px',
-              marginBottom: '4px',
+              marginBottom: 'var(--space-1)',
               scrollbarWidth: 'none',
               WebkitOverflowScrolling: 'touch',
             }}
@@ -2181,8 +2181,8 @@ export function ExpenseForm({
                   alignItems: 'center',
                   gap: '5px',
                   padding: '5px 11px',
-                  borderRadius: '9999px',
-                  fontSize: '11.5px',
+                  borderRadius: 'var(--border-radius-pill)',
+                  fontSize: 'var(--text-xs)',
                   fontWeight: 600,
                   background: 'var(--bg-surface-hover, rgba(255, 255, 255, 0.07))',
                   color: 'var(--text-primary)',
@@ -2219,8 +2219,8 @@ export function ExpenseForm({
                     alignItems: 'center',
                     gap: '5px',
                     padding: '5px 11px',
-                    borderRadius: '9999px',
-                    fontSize: '11.5px',
+                    borderRadius: 'var(--border-radius-pill)',
+                    fontSize: 'var(--text-xs)',
                     fontWeight: 600,
                     background: isSelected ? 'var(--primary-accent)' : 'var(--bg-surface-hover, rgba(255, 255, 255, 0.07))',
                     color: isSelected ? '#fff' : 'var(--text-primary)',
@@ -2231,7 +2231,7 @@ export function ExpenseForm({
                     transition: 'all 0.15s ease',
                   }}
                 >
-                  <span style={{ fontSize: '13px' }}>{chip.icon}</span>
+                  <span style={{ fontSize: 'var(--text-sm)' }}>{chip.icon}</span>
                   <span>{chip.label}</span>
                 </button>
               );
@@ -2285,13 +2285,13 @@ export function ExpenseForm({
           )}
         </div>
         {autoSelectedCategoryName && (
-          <div className="fade-in" style={{ marginTop: '5px', fontSize: '11px', color: 'var(--primary-accent)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+          <div className="fade-in" style={{ marginTop: '5px', fontSize: 'var(--text-xs)', color: 'var(--primary-accent)', display: 'flex', alignItems: 'center', gap: 'var(--space-1)' }}>
             <IconSparkles size={12} />
             <span>Auto-selected: <strong>{autoSelectedCategoryName}</strong></span>
           </div>
         )}
         {isTitleFormError && (
-          <p style={{ color: 'var(--color-danger)', fontSize: '12px', marginTop: '6px', marginBottom: 0 }}>
+          <p style={{ color: 'var(--color-danger)', fontSize: 'var(--text-sm)', marginTop: '6px', marginBottom: 0 }}>
             {formError}
           </p>
         )}
@@ -2304,10 +2304,10 @@ export function ExpenseForm({
           const multiPayerActive = isFeatureEnabled('enableMultiPayerExpenses', { tripId: trip?.id });
           return (
             <>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--space-2)' }}>
                 <legend className="form-label" style={{ marginBottom: 0 }}>Paid By</legend>
                 {multiPayerActive && (
-                  <div style={{ display: 'inline-flex', background: 'var(--bg-surface-hover)', borderRadius: '8px', padding: '2px', border: '1px solid var(--border-color)' }}>
+                  <div style={{ display: 'inline-flex', background: 'var(--bg-surface-hover)', borderRadius: 'var(--border-radius-sm)', padding: '2px', border: '1px solid var(--border-color)' }}>
                     <button
                       type="button"
                       className={`segment-btn ${payerMode === 'single' ? 'active' : ''}`}
@@ -2317,7 +2317,7 @@ export function ExpenseForm({
                       }}
                       style={{
                         padding: '3px 10px',
-                        fontSize: '11.5px',
+                        fontSize: 'var(--text-xs)',
                         fontWeight: 600,
                         border: 'none',
                         borderRadius: '6px',
@@ -2341,7 +2341,7 @@ export function ExpenseForm({
                       }}
                       style={{
                         padding: '3px 10px',
-                        fontSize: '11.5px',
+                        fontSize: 'var(--text-xs)',
                         fontWeight: 600,
                         border: 'none',
                         borderRadius: '6px',
@@ -2360,7 +2360,7 @@ export function ExpenseForm({
               {payerMode === 'single' ? (
                 <>
                   {payer && !visibleMembers.some((m) => m.id === payer) && (
-                    <p style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: 500, color: 'var(--color-warning-text)', marginBottom: '4px' }}>
+                    <p style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: 'var(--text-sm)', fontWeight: 500, color: 'var(--color-warning-text)', marginBottom: 'var(--space-1)' }}>
                       <IconAlertCircle size={14} className="icon-sm" /> Previous payer was removed — choose someone new.
                     </p>
                   )}
@@ -2386,9 +2386,9 @@ export function ExpenseForm({
                   </div>
                 </>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', background: 'var(--bg-surface-hover)', padding: '12px', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                    <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Enter how much each member paid:</span>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', background: 'var(--bg-surface-hover)', padding: 'var(--space-3)', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-1)' }}>
+                    <span style={{ fontSize: 'var(--text-sm)', color: 'var(--text-muted)' }}>Enter how much each member paid:</span>
                     <button
                       type="button"
                       className="btn-ghost"
@@ -2414,7 +2414,7 @@ export function ExpenseForm({
                         });
                         setMultiPayerShares(newMap);
                       }}
-                      style={{ fontSize: '11.5px', color: 'var(--primary-accent)', padding: '2px 8px', border: '1px solid var(--border-color)', borderRadius: '6px', cursor: 'pointer' }}
+                      style={{ fontSize: 'var(--text-xs)', color: 'var(--primary-accent)', padding: '2px var(--space-2)', border: '1px solid var(--border-color)', borderRadius: '6px', cursor: 'pointer' }}
                     >
                       Split Equally
                     </button>
@@ -2424,17 +2424,17 @@ export function ExpenseForm({
                     const val = multiPayerShares[m.id] ?? '';
                     const isIncluded = parseFloat(val) > 0;
                     return (
-                      <div key={m.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'space-between' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-                          <div style={{ width: '24px', height: '24px', borderRadius: '50%', background: isIncluded ? 'var(--primary-accent)' : avatarColorForName(m.name), color: '#FFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', fontWeight: 700, flexShrink: 0 }}>
+                      <div key={m.id} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', justifyContent: 'space-between' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', minWidth: 0 }}>
+                          <div style={{ width: '24px', height: '24px', borderRadius: '50%', background: isIncluded ? 'var(--primary-accent)' : avatarColorForName(m.name), color: '#FFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--text-xs)', fontWeight: 700, flexShrink: 0 }}>
                             {initial(m.name)}
                           </div>
-                          <span style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          <span style={{ fontSize: 'var(--text-sm)', fontWeight: 500, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {m.name}
                           </span>
                         </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
-                          <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{selectedCurrency}</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', flexShrink: 0 }}>
+                          <span style={{ fontSize: 'var(--text-sm)', color: 'var(--text-muted)' }}>{selectedCurrency}</span>
                           <input
                             type="number"
                             inputMode="decimal"
@@ -2447,12 +2447,12 @@ export function ExpenseForm({
                             }}
                             style={{
                               width: '85px',
-                              padding: '6px 8px',
+                              padding: '6px var(--space-2)',
                               borderRadius: '6px',
                               border: '1px solid var(--border-color)',
                               background: 'var(--bg-surface)',
                               color: 'var(--text-primary)',
-                              fontSize: '13px',
+                              fontSize: 'var(--text-sm)',
                               fontWeight: 600,
                               fontVariantNumeric: 'tabular-nums',
                               textAlign: 'right',
@@ -2470,9 +2470,9 @@ export function ExpenseForm({
                     const isMatching = Math.abs(diff) < 0.01;
 
                     return (
-                      <div style={{ marginTop: '6px', padding: '6px 10px', borderRadius: '6px', background: isMatching ? 'rgba(52, 211, 153, 0.1)' : 'rgba(245, 158, 11, 0.1)', border: `1px solid ${isMatching ? 'rgba(52, 211, 153, 0.3)' : 'rgba(245, 158, 11, 0.3)'}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px' }}>
+                      <div style={{ marginTop: '6px', padding: '6px 10px', borderRadius: '6px', background: isMatching ? 'rgba(52, 211, 153, 0.1)' : 'rgba(245, 158, 11, 0.1)', border: `1px solid ${isMatching ? 'rgba(52, 211, 153, 0.3)' : 'rgba(245, 158, 11, 0.3)'}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 'var(--text-sm)' }}>
                         <span style={{ color: isMatching ? 'var(--color-success-text)' : 'var(--color-warning-text)', fontWeight: 600 }}>
-                          {isMatching ? '✓ Total allocated matches expense' : diff > 0 ? `Remaining: ${selectedCurrency} ${diff.toFixed(2)}` : `Over allocated: ${selectedCurrency} ${(-diff).toFixed(2)}`}
+                          {isMatching ? <><IconCheck size={14} className="text-icon" />Total allocated matches expense</> : diff > 0 ? `Remaining: ${selectedCurrency} ${diff.toFixed(2)}` : `Over allocated: ${selectedCurrency} ${(-diff).toFixed(2)}`}
                         </span>
                         <span style={{ fontFamily: 'var(--font-family-mono)', fontWeight: 700, color: 'var(--text-primary)' }}>
                           {totalAllocated.toFixed(2)} / {numericAmt.toFixed(2)}
@@ -2514,7 +2514,7 @@ export function ExpenseForm({
             <button
               type="button"
               className="secondary-btn"
-              style={{ padding: '8px 14px', fontSize: '13px' }}
+              style={{ padding: 'var(--space-2) 14px', fontSize: 'var(--text-sm)' }}
               onClick={() => setShowReceiptSection(true)}
             >
               + Add Receipt
@@ -2523,14 +2523,14 @@ export function ExpenseForm({
             <>
               <label className="form-label" id="expense-receipt-label">Receipt (optional)</label>
               {receiptImage ? (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
                   <img
                     src={receiptImage}
                     alt="Receipt preview"
                     decoding="async"
                     style={{ width: '64px', height: '64px', objectFit: 'cover', borderRadius: 'var(--border-radius-sm)', border: '1px solid var(--border-color)' }}
                   />
-                  <button type="button" className="secondary-btn" style={{ padding: '6px 12px', fontSize: '12px' }} onClick={() => setReceiptImage('')}>
+                  <button type="button" className="secondary-btn" style={{ padding: '6px var(--space-3)', fontSize: 'var(--text-sm)' }} onClick={() => setReceiptImage('')}>
                     Remove
                   </button>
                 </div>
@@ -2538,11 +2538,11 @@ export function ExpenseForm({
                 <button
                   type="button"
                   className="secondary-btn"
-                  style={{ padding: '8px 14px', fontSize: '13px' }}
+                  style={{ padding: 'var(--space-2) 14px', fontSize: 'var(--text-sm)' }}
                   onClick={handleNativeCameraCapture}
                   disabled={receiptProcessing}
                 >
-                  📷 Take or Choose Photo
+                  <IconCamera size={14} className="text-icon" />Take or Choose Photo
                 </button>
               ) : (
                 <input
@@ -2555,7 +2555,7 @@ export function ExpenseForm({
                 />
               )}
               {receiptProcessing && (
-                <p style={{ fontSize: '12px', color: 'var(--text-secondary)', marginTop: '4px' }}>Processing image...</p>
+                <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', marginTop: 'var(--space-1)' }}>Processing image...</p>
               )}
             </>
           )}
@@ -2570,13 +2570,13 @@ export function ExpenseForm({
           style={{
             display: 'flex',
             alignItems: 'flex-start',
-            gap: '8px',
-            marginTop: '8px',
-            padding: '8px 10px',
+            gap: 'var(--space-2)',
+            marginTop: 'var(--space-2)',
+            padding: 'var(--space-2) 10px',
             borderRadius: 'var(--border-radius-sm)',
             background: 'rgba(47,111,237,0.07)',
             border: '1px solid rgba(47,111,237,0.2)',
-            fontSize: '12px',
+            fontSize: 'var(--text-sm)',
             color: 'var(--text-primary)',
           }}
         >
@@ -2588,7 +2588,7 @@ export function ExpenseForm({
             onClick={dismissPresetsTip}
             aria-label="Dismiss tip"
             title="Dismiss"
-            style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '0 2px', fontSize: '14px', lineHeight: 1, flexShrink: 0 }}
+            style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '0 2px', fontSize: 'var(--text-md)', lineHeight: 1, flexShrink: 0 }}
           >
             &times;
           </button>
@@ -2596,16 +2596,16 @@ export function ExpenseForm({
       )}
 
       {/* Smart Split Presets Bar */}
-      <div className="form-group" style={{ marginTop: '8px', marginBottom: '8px' }}>
+      <div className="form-group" style={{ marginTop: 'var(--space-2)', marginBottom: 'var(--space-2)' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
-          <span style={{ fontSize: '11px', color: 'var(--text-secondary)', fontWeight: 600, marginRight: '2px' }}>Presets:</span>
+          <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', fontWeight: 600, marginRight: '2px' }}>Presets:</span>
           <button
             type="button"
             className="split-preset-chip"
             onClick={applyPresetEqualAll}
             title="Split expense equally among all members"
           >
-            ⚡ Equal All
+            <IconZap size={14} className="text-icon" />Equal All
           </button>
           <button
             type="button"
@@ -2613,7 +2613,7 @@ export function ExpenseForm({
             onClick={applyPresetPayerFiftyGroup}
             title="Payer pays 50%, remaining members split 50%"
           >
-            ⚖️ 50% Payer / 50% Group
+            <IconScale size={14} className="text-icon" />50% Payer / 50% Group
           </button>
           <button
             type="button"
@@ -2621,7 +2621,7 @@ export function ExpenseForm({
             onClick={applyPresetOnlyPayer}
             title="Payer pays 100% (personal expense)"
           >
-            👤 Only Payer
+            <IconUser size={14} className="text-icon" />Only Payer
           </button>
           <button
             type="button"
@@ -2629,16 +2629,16 @@ export function ExpenseForm({
             onClick={applyPresetExcludePayer}
             title="Split equally among everyone except the payer"
           >
-            🚫 Exclude Payer
+            <IconBan size={14} className="text-icon" />Exclude Payer
           </button>
         </div>
       </div>
 
       {/* Checkboxes to select division participants */}
-      <div className="form-group" style={{ marginTop: '8px' }}>
+      <div className="form-group" style={{ marginTop: 'var(--space-2)' }}>
         <div className="form-label" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span>Division of Expense</span>
-          <div style={{ display: 'flex', gap: '8px', fontSize: '11px', textTransform: 'none' }}>
+          <div style={{ display: 'flex', gap: 'var(--space-2)', fontSize: 'var(--text-xs)', textTransform: 'none' }}>
             <button
               type="button"
               style={{ background: 'none', border: 'none', color: 'var(--primary-accent)', cursor: 'pointer', fontWeight: 600 }}
@@ -2669,18 +2669,18 @@ export function ExpenseForm({
         {/* Itemized Receipt Breakdown Builder */}
         {splitMode === 'itemized' && (
           <div style={{
-            padding: '16px',
-            borderRadius: '14px',
+            padding: 'var(--space-4)',
+            borderRadius: 'var(--border-radius-md)',
             background: 'var(--bg-card-subtle, rgba(0,0,0,0.03))',
             border: '1px solid var(--border-color)',
-            marginBottom: '16px',
+            marginBottom: 'var(--space-4)',
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--space-3)' }}>
               <div>
-                <h4 style={{ margin: 0, fontSize: '13.5px', fontWeight: 700, color: 'var(--text-primary)' }}>
-                  🧾 Line Items Breakdown
+                <h4 style={{ margin: 0, fontSize: 'var(--text-sm)', fontWeight: 700, color: 'var(--text-primary)' }}>
+                  <IconReceipt size={14} className="text-icon" />Line Items Breakdown
                 </h4>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
+                <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>
                   Assign items to participants who shared them
                 </div>
               </div>
@@ -2690,9 +2690,9 @@ export function ExpenseForm({
                     type="button"
                     className="secondary-btn"
                     style={{
-                      padding: '4px 10px',
-                      fontSize: '11.5px',
-                      borderRadius: '8px',
+                      padding: 'var(--space-1) 10px',
+                      fontSize: 'var(--text-xs)',
+                      borderRadius: 'var(--border-radius-sm)',
                       background: 'rgba(20, 184, 166, 0.1)',
                       borderColor: 'rgba(20, 184, 166, 0.3)',
                       color: 'var(--primary-accent)',
@@ -2703,13 +2703,13 @@ export function ExpenseForm({
                       setIsReceiptScannerOpen(true);
                     }}
                   >
-                    📷 Scan OCR
+                    <IconCamera size={14} className="text-icon" />Scan OCR
                   </button>
                 )}
                 <button
                   type="button"
                   className="secondary-btn"
-                  style={{ padding: '4px 10px', fontSize: '11.5px', borderRadius: '8px' }}
+                  style={{ padding: 'var(--space-1) 10px', fontSize: 'var(--text-xs)', borderRadius: 'var(--border-radius-sm)' }}
                   onClick={handleAddReceiptItem}
                 >
                   ＋ Add Item
@@ -2718,7 +2718,7 @@ export function ExpenseForm({
             </div>
 
             {receiptItems.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '16px', color: 'var(--text-muted)', fontSize: '12.5px' }}>
+              <div style={{ textAlign: 'center', padding: 'var(--space-4)', color: 'var(--text-muted)', fontSize: 'var(--text-sm)' }}>
                 No line items added yet. Click <strong>"＋ Add Item"</strong> to break down dishes, drinks, or tickets.
               </div>
             ) : (
@@ -2727,20 +2727,20 @@ export function ExpenseForm({
                   <div
                     key={item.id}
                     style={{
-                      padding: '12px',
-                      borderRadius: '10px',
+                      padding: 'var(--space-3)',
+                      borderRadius: 'var(--border-radius-sm)',
                       background: 'var(--bg-surface, #fff)',
                       border: '1px solid var(--border-color)',
                     }}
                   >
-                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '8px' }}>
+                    <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center', marginBottom: 'var(--space-2)' }}>
                       <input
                         type="text"
                         className="input-field"
                         placeholder={`Item ${idx + 1} (e.g. Pizza)`}
                         value={item.name}
                         onChange={(e) => handleUpdateReceiptItem(item.id, { name: e.target.value })}
-                        style={{ flex: 2, padding: '6px 10px', fontSize: '13px' }}
+                        style={{ flex: 2, padding: '6px 10px', fontSize: 'var(--text-sm)' }}
                       />
                       <div style={{ position: 'relative', flex: 1 }}>
                         <input
@@ -2753,30 +2753,30 @@ export function ExpenseForm({
                             const val = parseFloat(e.target.value) || 0;
                             handleUpdateReceiptItem(item.id, { amount: val });
                           }}
-                          style={{ padding: '6px 10px', fontSize: '13px' }}
+                          style={{ padding: '6px 10px', fontSize: 'var(--text-sm)' }}
                         />
                       </div>
                       <button
                         type="button"
                         className="secondary-btn"
-                        style={{ padding: '6px 8px', color: 'var(--color-danger)', borderColor: 'transparent' }}
+                        style={{ padding: '6px var(--space-2)', color: 'var(--color-danger)', borderColor: 'transparent' }}
                         onClick={() => handleRemoveReceiptItem(item.id)}
                         title="Remove item"
                       >
-                        ✕
+                        <IconX size={14} />
                       </button>
                     </div>
 
                     {/* Member Assignees Selector for this Item */}
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', alignItems: 'center' }}>
-                      <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginRight: '2px' }}>Shared by:</span>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-1)', alignItems: 'center' }}>
+                      <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', marginRight: '2px' }}>Shared by:</span>
                       <button
                         type="button"
                         onClick={() => {
                           triggerHaptic('light');
                           handleUpdateReceiptItem(item.id, { assignedMemberIds: visibleMembers.map((m) => m.id) });
                         }}
-                        style={{ fontSize: '10px', padding: '1px 6px', borderRadius: '4px', border: '1px solid var(--border-color)', background: 'transparent', color: 'var(--text-secondary)', cursor: 'pointer' }}
+                        style={{ fontSize: 'var(--text-xs)', padding: '1px 6px', borderRadius: '4px', border: '1px solid var(--border-color)', background: 'transparent', color: 'var(--text-secondary)', cursor: 'pointer' }}
                       >
                         All
                       </button>
@@ -2786,16 +2786,16 @@ export function ExpenseForm({
                           triggerHaptic('light');
                           handleUpdateReceiptItem(item.id, { assignedMemberIds: [] });
                         }}
-                        style={{ fontSize: '10px', padding: '1px 6px', borderRadius: '4px', border: '1px solid var(--border-color)', background: 'transparent', color: 'var(--text-secondary)', cursor: 'pointer' }}
+                        style={{ fontSize: 'var(--text-xs)', padding: '1px 6px', borderRadius: '4px', border: '1px solid var(--border-color)', background: 'transparent', color: 'var(--text-secondary)', cursor: 'pointer' }}
                       >
                         Clear
                       </button>
                       {item.assignedMemberIds.length > 1 && item.amount > 0 && (
-                        <span style={{ fontSize: '11px', color: 'var(--primary-accent)', fontWeight: 600, marginLeft: 'auto' }}>
+                        <span style={{ fontSize: 'var(--text-xs)', color: 'var(--primary-accent)', fontWeight: 600, marginLeft: 'auto' }}>
                           {currencySymbol} {(item.amount / item.assignedMemberIds.length).toFixed(2)} ea
                         </span>
                       )}
-                      <div style={{ width: '100%', display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '2px' }}>
+                      <div style={{ width: '100%', display: 'flex', flexWrap: 'wrap', gap: 'var(--space-1)', marginTop: '2px' }}>
                         {visibleMembers.map((m) => {
                           const isAssigned = item.assignedMemberIds.includes(m.id);
                           return (
@@ -2804,16 +2804,16 @@ export function ExpenseForm({
                               type="button"
                               onClick={() => handleToggleMemberOnItem(item.id, m.id)}
                               style={{
-                                padding: '2px 8px',
-                                borderRadius: '999px',
-                                fontSize: '11px',
+                                padding: '2px var(--space-2)',
+                                borderRadius: 'var(--border-radius-pill)',
+                                fontSize: 'var(--text-xs)',
                                 border: isAssigned ? '1px solid var(--primary-accent)' : '1px solid var(--border-color)',
                                 background: isAssigned ? 'rgba(15, 169, 143, 0.12)' : 'transparent',
                                 color: isAssigned ? 'var(--primary-accent)' : 'var(--text-muted)',
                                 cursor: 'pointer',
                               }}
                             >
-                              {isAssigned ? '✓ ' : '+ '}{m.name}
+                              {isAssigned ? <IconCheck size={12} className="text-icon" /> : '+ '}{m.name}
                             </button>
                           );
                         })}
@@ -2825,9 +2825,9 @@ export function ExpenseForm({
             )}
 
             {/* Extras: Tax, Tip, Discount */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', marginTop: '12px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--space-2)', marginTop: 'var(--space-3)' }}>
               <div>
-                <label style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginBottom: '2px' }}>Tax</label>
+                <label style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', display: 'block', marginBottom: '2px' }}>Tax</label>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -2835,11 +2835,11 @@ export function ExpenseForm({
                   placeholder="0.00"
                   value={receiptTax}
                   onChange={(e) => setReceiptTax(e.target.value)}
-                  style={{ padding: '6px 8px', fontSize: '12.5px' }}
+                  style={{ padding: '6px var(--space-2)', fontSize: 'var(--text-sm)' }}
                 />
               </div>
               <div>
-                <label style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginBottom: '2px' }}>Tip</label>
+                <label style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', display: 'block', marginBottom: '2px' }}>Tip</label>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -2847,11 +2847,11 @@ export function ExpenseForm({
                   placeholder="0.00"
                   value={receiptTip}
                   onChange={(e) => setReceiptTip(e.target.value)}
-                  style={{ padding: '6px 8px', fontSize: '12.5px' }}
+                  style={{ padding: '6px var(--space-2)', fontSize: 'var(--text-sm)' }}
                 />
               </div>
               <div>
-                <label style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginBottom: '2px' }}>Discount</label>
+                <label style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', display: 'block', marginBottom: '2px' }}>Discount</label>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -2859,23 +2859,23 @@ export function ExpenseForm({
                   placeholder="0.00"
                   value={receiptDiscount}
                   onChange={(e) => setReceiptDiscount(e.target.value)}
-                  style={{ padding: '6px 8px', fontSize: '12.5px' }}
+                  style={{ padding: '6px var(--space-2)', fontSize: 'var(--text-sm)' }}
                 />
               </div>
             </div>
 
             {/* Calculated Total Bar */}
             <div style={{
-              marginTop: '12px',
-              padding: '10px 12px',
-              borderRadius: '8px',
+              marginTop: 'var(--space-3)',
+              padding: '10px var(--space-3)',
+              borderRadius: 'var(--border-radius-sm)',
               background: 'rgba(15, 169, 143, 0.08)',
               border: '1px solid rgba(15, 169, 143, 0.2)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
             }}>
-              <div style={{ fontSize: '12px' }}>
+              <div style={{ fontSize: 'var(--text-sm)' }}>
                 <span>Subtotal: <strong>{currencySymbol} {formatMoneyNumber(itemizedSubtotal, currencySymbol)}</strong></span>
                 <span style={{ margin: '0 6px', color: 'var(--text-muted)' }}>•</span>
                 <span>Calculated: <strong style={{ color: 'var(--primary-accent)' }}>{currencySymbol} {formatMoneyNumber(itemizedCalculatedTotal, currencySymbol)}</strong></span>
@@ -2883,7 +2883,7 @@ export function ExpenseForm({
               <button
                 type="button"
                 className="secondary-btn"
-                style={{ padding: '4px 8px', fontSize: '11px', color: 'var(--primary-accent)', borderColor: 'var(--primary-accent)' }}
+                style={{ padding: 'var(--space-1) var(--space-2)', fontSize: 'var(--text-xs)', color: 'var(--primary-accent)', borderColor: 'var(--primary-accent)' }}
                 onClick={handleSyncItemizedTotal}
               >
                 Sync Total
@@ -2892,14 +2892,14 @@ export function ExpenseForm({
 
             {/* Live Member Share Breakdown */}
             {receiptItems.length > 0 && splitSelectedIds.length > 0 && (
-              <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px dashed var(--border-color)' }}>
-                <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px', display: 'flex', justifyContent: 'space-between' }}>
+              <div style={{ marginTop: '14px', paddingTop: 'var(--space-3)', borderTop: '1px dashed var(--border-color)' }}>
+                <div style={{ fontSize: 'var(--text-sm)', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 'var(--space-2)', display: 'flex', justifyContent: 'space-between' }}>
                   <span>Member Shares (incl. pro-rata tax & tip):</span>
                   <span style={{ color: 'var(--primary-accent)' }}>{formatAmount(itemizedBreakdownResult.calculatedTotal, currencySymbol)}</span>
                 </div>
 
                 {/* Segmented Proportion Bar */}
-                <div className="split-proportion-bar" style={{ height: '6px', borderRadius: '3px', overflow: 'hidden', display: 'flex', marginBottom: '8px', background: 'var(--border-color)' }}>
+                <div className="split-proportion-bar" style={{ height: '6px', borderRadius: '3px', overflow: 'hidden', display: 'flex', marginBottom: 'var(--space-2)', background: 'var(--border-color)' }}>
                   {splitSelectedIds.map((id) => {
                     const member = visibleMembers.find((m) => m.id === id);
                     const brk = itemizedBreakdownResult.memberBreakdowns[id];
@@ -2929,8 +2929,8 @@ export function ExpenseForm({
                       <div
                         key={id}
                         style={{
-                          padding: '6px 8px',
-                          borderRadius: '8px',
+                          padding: '6px var(--space-2)',
+                          borderRadius: 'var(--border-radius-sm)',
                           background: 'var(--bg-surface, #fff)',
                           border: '1px solid var(--border-color)',
                           display: 'flex',
@@ -2938,10 +2938,10 @@ export function ExpenseForm({
                           justifyContent: 'space-between',
                         }}
                       >
-                        <span style={{ fontSize: '11.5px', fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '75px' }}>
+                        <span style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '75px' }}>
                           {member?.name || 'Member'}
                         </span>
-                        <span style={{ fontSize: '11.5px', fontWeight: 700, color: memberOwed > 0 ? 'var(--primary-accent)' : 'var(--text-muted)' }}>
+                        <span style={{ fontSize: 'var(--text-xs)', fontWeight: 700, color: memberOwed > 0 ? 'var(--primary-accent)' : 'var(--text-muted)' }}>
                           {formatAmount(memberOwed, currencySymbol)}
                         </span>
                       </div>
@@ -2956,7 +2956,7 @@ export function ExpenseForm({
         {splitMode !== 'equal' && splitMode !== 'itemized' && splitSelectedIds.length > 0 && (
           <div style={{ marginBottom: '10px' }}>
             <div style={{
-              fontSize: '12px', fontWeight: 600, marginBottom: '6px',
+              fontSize: 'var(--text-sm)', fontWeight: 600, marginBottom: '6px',
               display: 'flex', alignItems: 'center', justifyContent: 'space-between',
               color: splitMode === 'custom'
                 ? 'var(--text-secondary)'
@@ -2970,7 +2970,7 @@ export function ExpenseForm({
                     : `Total shares: ${splitConfigSum.toFixed(2)}`}
               </span>
               {splitConfigMatches && (splitMode === 'exact' || splitMode === 'percentage') && (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', color: 'var(--color-success)', fontSize: '11px' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', color: 'var(--color-success)', fontSize: 'var(--text-xs)' }}>
                   <IconCheck size={13} className="icon-sm" /> Balanced
                 </span>
               )}
@@ -3008,14 +3008,14 @@ export function ExpenseForm({
 
         {/* Quick Select Group Buttons */}
         {visibleTripGroups.length > 0 && (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '8px' }}>
-            <span style={{ fontSize: '11px', color: 'var(--text-secondary)', alignSelf: 'center', marginRight: '4px' }}>Groups:</span>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: 'var(--space-2)' }}>
+            <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)', alignSelf: 'center', marginRight: 'var(--space-1)' }}>Groups:</span>
             {visibleTripGroups.map((grp) => (
               <button
                 key={grp.id}
                 type="button"
                 className="secondary-btn"
-                style={{ padding: '4px 8px', fontSize: '11px', borderRadius: '8px' }}
+                style={{ padding: 'var(--space-1) var(--space-2)', fontSize: 'var(--text-xs)', borderRadius: 'var(--border-radius-sm)' }}
                 onClick={() => handleApplyGroupToSplitLocal(grp.memberIds, true)}
               >
                 ＋ {grp.name}
@@ -3160,18 +3160,18 @@ export function ExpenseForm({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: '12px 14px',
-          marginTop: '12px',
+          padding: 'var(--space-3) 14px',
+          marginTop: 'var(--space-3)',
           background: 'var(--bg-surface)',
           border: '1px solid var(--border-color)',
-          borderRadius: '12px',
+          borderRadius: 'var(--border-radius-sm)',
         }}
       >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', paddingRight: '12px' }}>
-          <span style={{ fontSize: '13.5px', fontWeight: 600, color: 'var(--text-primary)' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', paddingRight: 'var(--space-3)' }}>
+          <span style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-primary)' }}>
             Count in trip totals & balances
           </span>
-          <span style={{ fontSize: '11.5px', color: 'var(--text-muted)', lineHeight: 1.3 }}>
+          <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', lineHeight: 1.3 }}>
             When off, expense remains in your list but is excluded from group totals and balances
           </span>
         </div>
@@ -3187,7 +3187,7 @@ export function ExpenseForm({
         />
       </div>
       {isGeneralFormError && (
-        <p id="expense-form-error" role="alert" aria-live="assertive" style={{ color: 'var(--color-danger)', fontSize: '13px', marginTop: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <p id="expense-form-error" role="alert" aria-live="assertive" style={{ color: 'var(--color-danger)', fontSize: 'var(--text-sm)', marginTop: 'var(--space-3)', display: 'flex', alignItems: 'center', gap: '6px' }}>
           <IconAlertCircle size={15} />
           <span>{formError}</span>
         </p>

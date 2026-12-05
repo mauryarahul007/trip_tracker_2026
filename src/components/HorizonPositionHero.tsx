@@ -1,3 +1,5 @@
+import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
+
 /**
  * Horizon trip Balances hero — port of Flutter HorizonPositionHero.
  * Night-navy card: eyebrow, big mono amount, optional caption, Your share / You paid / Total spent.
@@ -10,6 +12,7 @@ export function HorizonPositionHero({
   tone,
   stats,
   onTap,
+  countUp,
 }: {
   eyebrow: string;
   amount: string;
@@ -18,7 +21,11 @@ export function HorizonPositionHero({
   tone: number;
   stats: Array<{ label: string; value: string }>;
   onTap?: () => void;
+  /** Tween the headline when the balance changes. `amount` stays the accessible value. */
+  countUp?: { value: number; format: (value: number) => string };
 }) {
+  const animated = useAnimatedNumber(countUp?.value ?? 0);
+  const shownAmount = countUp ? countUp.format(animated) : amount;
   const amountColor =
     tone > 0 ? 'var(--horizon-success, #22C55E)' : tone < 0 ? 'var(--horizon-danger, #EF4444)' : '#FFFFFF';
 
@@ -28,7 +35,7 @@ export function HorizonPositionHero({
       <p className="horizon-position-hero-eyebrow">{eyebrow.toUpperCase()}</p>
       <div className="horizon-position-hero-amount-row">
         <span className="horizon-position-hero-amount amount-mono" data-testid="horizon-position-amount" style={{ color: amountColor }}>
-          {amount}
+          {shownAmount}
         </span>
         {caption ? <span className="horizon-position-hero-caption">{caption}</span> : null}
       </div>

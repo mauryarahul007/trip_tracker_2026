@@ -692,3 +692,61 @@ export function IconRotateCcw({ size = 20, className = 'icon', style }: IconProp
     </svg>
   );
 }
+
+export function IconZap({ size = 20, className = 'icon', style }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} style={style} aria-hidden="true" {...base}>
+      <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
+    </svg>
+  );
+}
+
+export function IconScale({ size = 20, className = 'icon', style }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} style={style} aria-hidden="true" {...base}>
+      <path d="M12 3v18" />
+      <path d="M7 21h10" />
+      <path d="M5 7h14" />
+      <path d="m5 7-3 7a3 3 0 0 0 6 0L5 7z" />
+      <path d="m19 7-3 7a3 3 0 0 0 6 0l-3-7z" />
+    </svg>
+  );
+}
+
+export function IconImage({ size = 20, className = 'icon', style }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} style={style} aria-hidden="true" {...base}>
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <circle cx="9" cy="9" r="2" />
+      <path d="m21 15-5-5L5 21" />
+    </svg>
+  );
+}
+
+export function IconCar({ size = 20, className = 'icon', style }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} style={style} aria-hidden="true" {...base}>
+      <path d="M5 17H3v-5l2-5h14l2 5v5h-2" />
+      <path d="M3 12h18" />
+      <circle cx="7.5" cy="17" r="2" />
+      <circle cx="16.5" cy="17" r="2" />
+    </svg>
+  );
+}
+
+export function IconHome({ size = 20, className = 'icon', style }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} style={style} aria-hidden="true" {...base}>
+      <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V10z" />
+    </svg>
+  );
+}
+
+export function IconBan({ size = 20, className = 'icon', style }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} style={style} aria-hidden="true" {...base}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m5.6 5.6 12.8 12.8" />
+    </svg>
+  );
+}
