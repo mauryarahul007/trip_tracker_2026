@@ -1161,7 +1161,7 @@ const Map<String, ({String label, String pack, String description})> flagMeta = 
   'enableSpendWhoOwesWhom': (
     label: 'Spend who-owes-whom (web)',
     pack: 'trip',
-    description: 'Web Spend only. ON: below the expense and settlement-payment lists, Spend shows a Who owes whom section built from the expenses currently visible under Spend filters/search; the section and long transfer lists expand or collapse. OFF: that footer is gone; Balances still has full-trip settle. Does not change settlement math, record payments, or add a tab.',
+    description: 'Web Spend only. ON: below the expense and settlement-payment lists, Spend shows a Who owes whom section built from the expenses currently visible under Spend filters/search; the section and long transfer lists expand or collapse. Every recorded payment has its own Paid row with its date and note, and tapping it opens that payment. OFF: that footer is gone; Balances still has full-trip settle. Does not change settlement math, record payments, or add a tab.',
   ),
   'enableSplitExclusionDefaults': (
     label: 'Per-Category Split Exclusion Defaults',

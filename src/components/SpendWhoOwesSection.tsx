@@ -31,6 +31,8 @@ type Props = {
   onReviewExpense?: (expense: Expense) => void;
 };
 
+const PAID_PREVIEW_ROWS = 5;
+
 function isSettlementExpense(e: Expense): boolean {
   return Boolean(e.isSettlement) || e.title.startsWith('Settlement:');
 }
@@ -49,6 +51,16 @@ function partyLabel(transfer: Transfer): {
     fromKind,
     toKind,
   };
+}
+
+/** "Oct 19 · UPI Google Pay": the payment date, plus the note appended to the settlement title. */
+function paymentDetail(e: Expense): string {
+  const day = new Date(`${e.date.slice(0, 10)}T00:00:00`);
+  const date = Number.isNaN(day.getTime())
+    ? ''
+    : day.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  const note = e.title.split(' — ').slice(1).join(' — ').trim();
+  return [date, note].filter(Boolean).join(' · ');
 }
 
 function memberName(members: Record<string, Member>, id: string): string {
@@ -86,6 +98,18 @@ export function SpendWhoOwesSection({
     return groupSettlementsByPair(settlements);
   }, [filteredExpenses]);
 
+  /** Every recorded payment on its own row, newest first, so each one can be opened. */
+  const payments = useMemo(
+    () =>
+      paidGroups
+        .flatMap((g) => g.payments.map((expense) => ({ expense, toMemberId: g.toMemberId })))
+        .sort(
+          (a, b) =>
+            b.expense.date.localeCompare(a.expense.date) || b.expense.createdAt - a.expense.createdAt,
+        ),
+    [paidGroups],
+  );
+
   const allSettled = openTransfers.length === 0;
   const paidTotal = useMemo(
     () => paidGroups.reduce((sum, g) => sum + g.totalPaid, 0),
@@ -112,8 +136,8 @@ export function SpendWhoOwesSection({
 
   const visibleOpen = openRowsExpanded ? openTransfers : openTransfers.slice(0, 3);
   const hiddenOpen = openTransfers.length - visibleOpen.length;
-  const visiblePaid = paidRowsExpanded ? paidGroups : paidGroups.slice(0, 2);
-  const hiddenPaid = paidGroups.length - visiblePaid.length;
+  const visiblePaid = paidRowsExpanded ? payments : payments.slice(0, PAID_PREVIEW_ROWS);
+  const hiddenPaid = payments.length - visiblePaid.length;
 
   const statusLabel = allSettled ? 'All settled' : `Still open · ${openTransfers.length}`;
   const statusClass = allSettled ? 'is-settled' : 'is-open';
@@ -241,12 +265,11 @@ export function SpendWhoOwesSection({
             <div className="spend-who-owes-block">
               <h4 className="spend-who-owes-block-title">Paid</h4>
               <ul className="spend-who-owes-list">
-                {visiblePaid.map((g) => {
-                  const from = memberName(members, g.fromMemberId);
-                  const to = memberName(members, g.toMemberId);
-                  const count = g.payments.length;
-                  const latest = g.payments[0];
-                  const clickable = Boolean(onReviewExpense && latest);
+                {visiblePaid.map(({ expense, toMemberId }) => {
+                  const from = memberName(members, expense.paidBy);
+                  const to = memberName(members, toMemberId);
+                  const detail = paymentDetail(expense);
+                  const clickable = Boolean(onReviewExpense);
                   const rowInner = (
                     <>
                       <span
@@ -261,30 +284,23 @@ export function SpendWhoOwesSection({
                           <strong>{from}</strong>
                           {' → '}
                           <strong>{to}</strong>
-                          {count > 1 ? (
-                            <span className="spend-who-owes-kind"> · {count}×</span>
-                          ) : null}
                         </span>
-                        {clickable ? (
-                          <span className="spend-who-owes-tap-hint">
-                            {count > 1 ? 'Tap for latest payment' : 'Tap for details'}
-                          </span>
-                        ) : null}
+                        {detail ? <span className="spend-who-owes-tap-hint">{detail}</span> : null}
                       </span>
                       <span className="spend-who-owes-amt amount-mono is-paid">
-                        {formatAmount(g.totalPaid, currencySymbol)}
+                        {formatAmount(expense.amount, currencySymbol)}
                       </span>
                     </>
                   );
                   return (
-                    <li key={`${g.fromMemberId}-${g.toMemberId}`}>
+                    <li key={expense.id}>
                       {clickable ? (
                         <button
                           type="button"
                           className="spend-who-owes-row is-paid-row is-clickable"
                           onClick={() => {
                             triggerHaptic('light');
-                            onReviewExpense?.(latest);
+                            onReviewExpense?.(expense);
                           }}
                         >
                           {rowInner}
@@ -296,7 +312,7 @@ export function SpendWhoOwesSection({
                   );
                 })}
               </ul>
-              {paidGroups.length > 2 && (
+              {payments.length > PAID_PREVIEW_ROWS && (
                 <button
                   type="button"
                   className="spend-who-owes-toggle-rows"

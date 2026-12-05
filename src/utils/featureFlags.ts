@@ -1372,7 +1372,7 @@ export const FEATURE_FLAGS_META: Record<FeatureFlagKey, FeatureFlagMeta> = {
     key: 'enableSpendWhoOwesWhom',
     label: 'Spend who-owes-whom (web)',
     description:
-      'Web Spend only. ON: below the expense and settlement-payment lists, Spend shows a Who owes whom section built from the expenses currently visible under Spend filters/search; the section and long transfer lists expand or collapse. OFF: that footer is gone; Balances still has full-trip settle. Does not change settlement math, record payments, or add a tab.',
+      'Web Spend only. ON: below the expense and settlement-payment lists, Spend shows a Who owes whom section built from the expenses currently visible under Spend filters/search; the section and long transfer lists expand or collapse. Every recorded payment has its own Paid row with its date and note, and tapping it opens that payment. OFF: that footer is gone; Balances still has full-trip settle. Does not change settlement math, record payments, or add a tab.',
     category: 'core',
     pack: 'trip',
     defaultEnabledForUsers: true,

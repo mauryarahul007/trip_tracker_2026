@@ -9,6 +9,11 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.117.1',
+    date: '2026-12-05',
+    changes: ['Spend Settlements on the website now lists every payment on its own row with its date, and each row opens that payment.'],
+  },
+  {
     version: '3.117.0',
     date: '2026-12-05',
     changes: [

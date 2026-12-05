@@ -6283,3 +6283,10 @@ This document logs all meaningful technical decisions, library choices, design p
 * **Context:** The Flutter app still had the old sign-in and staff screens. Flutter CI had been failing: old sign-in tests, web currency spacing (v3.114.3) never carried to Flutter or the fixtures, a climate fixture that depended on the current month, trip tests with fixed dates that had passed, and stale generated files.
 * **Decision:** Port the web sign-in and Staff pages under the shared `enableLoginRefresh` flag. `formatAmount` and the settlement card in Flutter put a space after the symbol, as on web. Give the undated climate case a fixed date, make the two trip tests use relative dates, and cap the width of the Spend row amount column.
 * **Trade-offs Accepted:** Every amount formatted this way in Flutter changes, flag or no flag. The sign-in tan is darker than web for contrast, and iOS keeps the Apple button.
+
+---
+
+## 334. Web Settlements lists every payment (v3.117.1)
+* **Context:** The Spend Settlements card merged payments between the same two people into one "2×" row, and tapping it opened only the latest, so earlier payments could not be seen or opened there.
+* **Decision:** Show each recorded payment as its own row, newest first, with date and note, opening that payment. Five rows show before "+N more". No change to settlement math.
+* **Trade-offs Accepted:** Trips with many repeat payments get a longer list.

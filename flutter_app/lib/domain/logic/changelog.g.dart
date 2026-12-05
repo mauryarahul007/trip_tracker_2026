@@ -8,6 +8,9 @@ class ChangelogEntry {
 }
 
 const List<ChangelogEntry> changelogEntries = [
+  ChangelogEntry('3.117.1', '2026-12-05', [
+    'Spend Settlements on the website now lists every payment on its own row with its date, and each row opens that payment.',
+  ]),
   ChangelogEntry('3.117.0', '2026-12-05', [
     'The Android and iOS app has the new sign-in screen: three highlights, six boxes for your trip code, and a Staff link to a redesigned Ops Deck page.',
     'Amounts in the app now have a space after the currency symbol (₹ 1,234.50), matching the website.',
@@ -52,8 +55,5 @@ const List<ChangelogEntry> changelogEntries = [
     'Hub is tiles-only: Route card removed on web and Flutter so the trip name is not clipped under the sticky header.',
     'Verified Superadmins (including Google sign-in) land on Ops Deck via is_superadmin(); Preview Traveler View still available.',
     'Horizon polish: clearer money amounts, budget edit from pace, report forms above the dock, and denser Spend/Balances/Hub chrome.',
-  ]),
-  ChangelogEntry('3.114.4', '2026-11-30', [
-    'CI/deploy build unblocked: unused React import and Expense test fixture types in Horizon Budget Pace.',
   ]),
 ];

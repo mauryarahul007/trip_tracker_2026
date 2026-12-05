@@ -21,6 +21,7 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
+| 2026-12-05 | v3.117.1 | WEB-SETTLEMENT-PAYMENT-ROWS | [Spend Settlements lists every payment](#web-settlement-payment-rows--spend-settlements-lists-every-payment) |
 | 2026-12-05 | v3.117.0 | FLUTTER-LOGIN-WEB-PARITY | [Flutter sign-in and Staff pages match the web](#flutter-login-web-parity--flutter-sign-in-and-staff-pages-match-the-web) |
 | 2026-12-05 | 3.116.0 | WEB-UI-POLISH-P4 | [Web UI polish phase 4: sign-in refresh, code boxes, Add expense notice, desktop fixes](#web-ui-polish-p4--web-ui-polish-phase-4) |
 | 2026-12-05 | 3.115.0 | WEB-UI-POLISH-P3 | [Web UI polish phase 3: spacing tokens, aligned amounts, balance count-up, icons](#web-ui-polish-p3--web-ui-polish-phase-3) |
@@ -6059,3 +6060,23 @@ Local webapp. Open a trip with expenses → **Spend**.
 2. Set the phone's text size to large and open Spend with an expense you paid and others share.
 
 Pass: no amount is shown without the space on those screens, and no row shows an overflow stripe or loses its title.
+
+---
+
+## WEB-SETTLEMENT-PAYMENT-ROWS — Spend Settlements lists every payment
+
+**Shipped:** v3.117.1. Web only. Flag: `enableSpendWhoOwesWhom` (Trip, ON).
+
+### Steps
+1. Use a trip where one person has paid the same other person twice, plus one payment the other way.
+2. Open **Spend** and expand **Settlements**.
+3. Under **Paid**, each payment has its own row, newest first, with who paid whom, the date, the method or note, and its own amount.
+4. Tap each row: the review popup shows that same payment.
+5. The header total equals the sum of the rows. With more than five payments, **+N more** shows the rest.
+
+### Negative checks
+- `enableSpendWhoOwesWhom` OFF: no Settlements card; Balances still settles the trip.
+- Open balances and totals are unchanged.
+
+### Pass
+- No payments are merged, and every row opens its own payment.
