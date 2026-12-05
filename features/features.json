@@ -3730,12 +3730,15 @@
     "title": "Flutter sign-in and Staff pages match the web",
     "description": "Flutter app. enableLoginRefresh (Core, default ON) now covers Flutter: three benefit rows, six-box trip code with invite-link paste, two columns on wide screens, and a redesigned Ops Deck Staff page with in-page password reset. Also carries the web's currency spacing into Flutter amounts, fixes a Spend row overflow at large text, and repairs Flutter CI (stale tests and fixtures).",
     "category": "ui-ux",
-    "status": "requested",
+    "status": "shipped",
     "requestedBy": "claude-cli",
     "environment": {
       "platform": "web"
     },
     "createdAt": "2026-12-05T11:13:57.366Z",
-    "updatedAt": "2026-12-05T11:13:57.366Z"
+    "updatedAt": "2026-12-05T11:14:11.434Z",
+    "shippedBy": "claude-cli",
+    "shippedAt": "2026-12-05T11:14:11.434Z",
+    "shippedNote": "Shipped in c2ef7ada (v3.117.0)."
   }
 ]

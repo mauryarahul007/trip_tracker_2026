@@ -10,10 +10,10 @@
 | Metric | Count |
 | :--- | :--- |
 | **Total Tracked** | **234** |
-| **💡 Requested** | **5** |
+| **💡 Requested** | **4** |
 | **📋 Planned** | **0** |
 | **🟡 In Progress** | **0** |
-| **✅ Shipped** | **229** |
+| **✅ Shipped** | **230** |
 | **⚪ Won't Do** | **0** |
 
 ---
@@ -26,7 +26,6 @@
 | **[FEAT-024](#feat-024)** | `admin` | CI pipeline for lint, build, and test on push/PR | `claude-cli` | 💡 Requested |
 | **[FEAT-103](#feat-103)** | `analytics` | Show group wise spends | `in-app-flutter` | 💡 Requested |
 | **[FEAT-167](#feat-167)** | `ui-ux` | Automatic Android APK build from main (Flutter merged into main) | `claude-cli` | 💡 Requested |
-| **[FEAT-234](#feat-234)** | `ui-ux` | Flutter sign-in and Staff pages match the web | `claude-cli` | 💡 Requested |
 
 ---
 
@@ -67,15 +66,6 @@ Group will know how much they spent for a trip. currently its member wise only.
 - **Requested By**: `claude-cli` on 19/10/2026 (web)
 
 Automatic Android APK build from main (Flutter merged into main)
-
----
-
-### FEAT-234: Flutter sign-in and Staff pages match the web
-
-- **Category**: `ui-ux` | **Status**: `requested`
-- **Requested By**: `claude-cli` on 5/12/2026 (web)
-
-Flutter app. enableLoginRefresh (Core, default ON) now covers Flutter: three benefit rows, six-box trip code with invite-link paste, two columns on wide screens, and a redesigned Ops Deck Staff page with in-page password reset. Also carries the web's currency spacing into Flutter amounts, fixes a Spend row overflow at large text, and repairs Flutter CI (stale tests and fixtures).
 
 ---
 
@@ -312,6 +302,7 @@ Flutter app. enableLoginRefresh (Core, default ON) now covers Flutter: three ben
 | **FEAT-231** | Itinerary Strip login (web + Flutter) | `ui-ux` | `agent` | `agent` | Shipped in 54d90965 (v3.114.7). |
 | **FEAT-232** | Web UI polish: teal theme, consistent scales, smoother controls, SVG icons, /ops-login | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in 598ae7b0 (v3.115.0). |
 | **FEAT-233** | Web sign-in refresh with six-box trip code | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in 39b2c2ac (v3.116.0). |
+| **FEAT-234** | Flutter sign-in and Staff pages match the web | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in c2ef7ada (v3.117.0). |
 
 ---
 
