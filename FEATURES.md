@@ -9,11 +9,11 @@
 
 | Metric | Count |
 | :--- | :--- |
-| **Total Tracked** | **231** |
+| **Total Tracked** | **232** |
 | **💡 Requested** | **4** |
 | **📋 Planned** | **0** |
 | **🟡 In Progress** | **0** |
-| **✅ Shipped** | **227** |
+| **✅ Shipped** | **228** |
 | **⚪ Won't Do** | **0** |
 
 ---
@@ -34,7 +34,7 @@
 ### FEAT-002: Test
 
 - **Category**: `ui-ux` | **Status**: `requested`
-- **Requested By**: `mauryarahul007@gmail.com` on 21/8/2026 (web)
+- **Requested By**: `mauryarahul007@gmail.com` on 8/21/2026 (web)
 - **Route**: `#nav-3`
 
 Test
@@ -44,7 +44,7 @@ Test
 ### FEAT-024: CI pipeline for lint, build, and test on push/PR
 
 - **Category**: `admin` | **Status**: `requested`
-- **Requested By**: `claude-cli` on 1/9/2026 (web)
+- **Requested By**: `claude-cli` on 9/1/2026 (web)
 
 CI pipeline for lint, build, and test on push/PR
 
@@ -53,7 +53,7 @@ CI pipeline for lint, build, and test on push/PR
 ### FEAT-103: Show group wise spends
 
 - **Category**: `analytics` | **Status**: `requested`
-- **Requested By**: `in-app-flutter` on 14/10/2026 (ios)
+- **Requested By**: `in-app-flutter` on 10/14/2026 (ios)
 - **Route**: `settings/feature-request`
 
 Group will know how much they spent for a trip. currently its member wise only.
@@ -63,7 +63,7 @@ Group will know how much they spent for a trip. currently its member wise only.
 ### FEAT-167: Automatic Android APK build from main (Flutter merged into main)
 
 - **Category**: `ui-ux` | **Status**: `requested`
-- **Requested By**: `claude-cli` on 19/10/2026 (web)
+- **Requested By**: `claude-cli` on 10/19/2026 (web)
 
 Automatic Android APK build from main (Flutter merged into main)
 
@@ -300,6 +300,7 @@ Automatic Android APK build from main (Flutter merged into main)
 | **FEAT-229** | Hub Route drop + SA Ops elevate + Horizon polish | `ui-ux` | `agent` | `agent` | Shipped in 6ea7d811 (v3.114.5). |
 | **FEAT-230** | Spend Expand/Timeline + centered pulse loader | `ui-ux` | `agent` | `agent` | Shipped in 88916c77 (v3.114.6). |
 | **FEAT-231** | Itinerary Strip login (web + Flutter) | `ui-ux` | `agent` | `agent` | Shipped in 54d90965 (v3.114.7). |
+| **FEAT-232** | Web UI polish: teal theme, consistent scales, smoother controls, SVG icons, /ops-login | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in 598ae7b0 (v3.115.0). |
 
 ---
 
