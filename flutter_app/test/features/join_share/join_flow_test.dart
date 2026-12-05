@@ -61,7 +61,7 @@ void main() {
       expect(find.text('Invite not found'), findsOneWidget);
       await tester.tap(button('Back to sign in'));
       await settle(tester);
-      expect(find.text('Welcome to Trip Tracker'), findsWidgets);
+      expect(find.byKey(const Key('itinerary-title')), findsOneWidget);
     });
 
     testApp('rate-limited lookups show a countdown and block retry until it ends', (tester) async {

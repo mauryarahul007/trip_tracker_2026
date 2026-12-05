@@ -54,8 +54,8 @@ void main() {
       final s = await seedTrip(tester);
       await addExpense(tester, s, amount: 90);
       await home(tester);
-      expect(find.text('Get ₹60.00'), findsOneWidget);
-      expect(find.text('Pay ₹0.00'), findsOneWidget);
+      expect(find.text('Get ₹ 60.00'), findsOneWidget);
+      expect(find.text('Pay ₹ 0.00'), findsOneWidget);
     });
 
     testApp('Live now card with day label and spent; Upcoming and Past trips as rows', (tester) async {
@@ -67,7 +67,7 @@ void main() {
       expect(find.text('Live now'), findsOneWidget);
       expect(key('horizon-live-trip'), findsOneWidget);
       expect(find.text('Day 2/5'), findsOneWidget);
-      expect(tester.widget<Text>(key('horizon-live-spent')).data, '₹0.00 spent');
+      expect(tester.widget<Text>(key('horizon-live-spent')).data, '₹ 0.00 spent');
       expect(find.text('Upcoming'), findsOneWidget);
       expect(find.text('Past trips'), findsOneWidget);
       for (final id in [now, later, old]) {

@@ -38,7 +38,7 @@ void main() {
       travellers: 4,
       transfers: [for (var i = 0; i < 8; i++) t(i)],
     );
-    expect(l.lines[3], '₹1,200.00');
+    expect(l.lines[3], '₹ 1,200.00');
     expect(l.lines.where((x) => x.contains('→')).length, 6);
     expect(l.lines, contains('+2 more'));
     expect(l.fileName, 'Goa_Trip_summary.png');

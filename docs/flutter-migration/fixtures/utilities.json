@@ -374,7 +374,7 @@
       },
       {
         "destination": "Nowhere",
-        "startDate": null,
+        "startDate": "2026-03-15",
         "result": {
           "seasonName": "Mild / Moderate",
           "isCold": false,

@@ -96,9 +96,12 @@ void main() {
       await open(tester, ConflictSheet(tripId: s.tripId));
       expect(find.byKey(Key('conflict-yours-$id')), findsOneWidget);
       expect(find.byKey(Key('conflict-server-$id')), findsOneWidget);
-      expect(find.descendant(of: find.byKey(Key('conflict-yours-$id')), matching: find.text('₹90.00')), findsOneWidget);
       expect(
-        find.descendant(of: find.byKey(Key('conflict-server-$id')), matching: find.text('₹120.00')),
+        find.descendant(of: find.byKey(Key('conflict-yours-$id')), matching: find.text('₹ 90.00')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: find.byKey(Key('conflict-server-$id')), matching: find.text('₹ 120.00')),
         findsOneWidget,
       );
       await tester.tap(find.byKey(Key('conflict-mine-$id')));
@@ -112,7 +115,7 @@ void main() {
       expect(find.byKey(const Key('horizon-detail')), findsOneWidget);
       expect(find.text('Asha paid'), findsOneWidget);
       expect(find.text('Split equally'), findsOneWidget);
-      expect(find.text('3 people · ₹30.00 each'), findsOneWidget);
+      expect(find.text('3 people · ₹ 30.00 each'), findsOneWidget);
       expect(find.byKey(Key('share-${s.ben}')), findsNothing);
       await tester.tap(find.byKey(const Key('detail-split-row')));
       await settle(tester, rounds: 2);

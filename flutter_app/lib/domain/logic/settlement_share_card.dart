@@ -39,7 +39,7 @@ class SettlementShareCardLayout {
 /// Always 2 decimals, grouped for [locale] (unlike `formatAmount`, which follows the currency).
 String formatSettlementAmount(double amount, String currencySymbol, [String locale = 'en_US']) {
   final n = amount.isFinite ? amount : 0.0;
-  return '$currencySymbol${formatMoneyNumber(n, 'USD', locale)}';
+  return '$currencySymbol ${formatMoneyNumber(n, 'USD', locale)}';
 }
 
 String buildSettlementShareCaption(SettlementShareCardInput i, [String locale = 'en_US']) {

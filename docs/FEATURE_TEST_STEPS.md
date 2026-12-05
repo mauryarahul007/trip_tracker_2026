@@ -21,6 +21,7 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
+| 2026-12-05 | v3.117.0 | FLUTTER-LOGIN-WEB-PARITY | [Flutter sign-in and Staff pages match the web](#flutter-login-web-parity--flutter-sign-in-and-staff-pages-match-the-web) |
 | 2026-12-05 | 3.116.0 | WEB-UI-POLISH-P4 | [Web UI polish phase 4: sign-in refresh, code boxes, Add expense notice, desktop fixes](#web-ui-polish-p4--web-ui-polish-phase-4) |
 | 2026-12-05 | 3.115.0 | WEB-UI-POLISH-P3 | [Web UI polish phase 3: spacing tokens, aligned amounts, balance count-up, icons](#web-ui-polish-p3--web-ui-polish-phase-3) |
 | 2026-12-05 | 3.115.0 | WEB-UI-POLISH-P2 | [Web UI polish phase 2: scales, motion, control states, theme and People fixes](#web-ui-polish-p2--web-ui-polish-phase-2) |
@@ -6026,3 +6027,35 @@ Local webapp. Open a trip with expenses → **Spend**.
 - All steps pass; joining, saving and balances behave as before.
 
 ---
+
+## FLUTTER-LOGIN-WEB-PARITY — Flutter sign-in and Staff pages match the web
+
+**Shipped:** v3.117.0. Flutter only.
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| Web-style sign-in and Staff pages | `enableLoginRefresh` | ON (Core) |
+
+### Steps
+1. Signed out: route artwork, **Trip Tracker**, three benefit rows, Google button (Apple under it on iOS), legal links, **Have a trip code?** with six boxes and **Join**, slogan with a small **Staff** link.
+2. Type a code: boxes fill in capitals; **Join** enables at six. Long-press paste an invite link: only the code stays. Join opens the invite preview.
+3. Sign in with Google.
+4. Tap **Staff**: Ops Deck page with six tiles, **Admin email**, **Password**, **Forgot?**, **Unlock Ops Deck**, **← Traveler**. A Superadmin account unlocks the portal; a normal account is refused.
+5. **Forgot?** keeps you on the page: **Send reset link** shows "If … is registered, a reset link has been sent." and **Back** returns.
+6. Tablet or window 1024 wide or more: artwork and benefits left, sign-in card right.
+7. Small phone with large system text: the page scrolls and nothing overlaps.
+
+### Negative checks
+- `enableLoginRefresh` OFF (saved on the device): previous Flutter layout with six cards, one code field, **Superadmin** button and the separate reset screen.
+- The boarding-pass login (`boardingPassLogin` override) looks as before; its **Staff ›** opens the new Staff page.
+
+### Pass
+- All steps pass; joining and sign-in behave as before.
+
+### Amount spacing and large text (v3.117.0, no flag)
+
+1. Open any trip and check Spend, Balances and a settle-up share card: amounts read `₹ 1,234.50`, with a space.
+2. Set the phone's text size to large and open Spend with an expense you paid and others share.
+
+Pass: no amount is shown without the space on those screens, and no row shows an overflow stripe or loses its title.

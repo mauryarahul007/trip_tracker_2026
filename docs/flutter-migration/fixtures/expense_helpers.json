@@ -242,14 +242,14 @@
       "layout": {
         "width": 1080,
         "height": 640,
-        "amountText": "₹1,234.50",
-        "caption": "Hey Ben, just a reminder to settle ₹1,234.50 to Asha for our trip \"Goa Weekend\".",
+        "amountText": "₹ 1,234.50",
+        "caption": "Hey Ben, just a reminder to settle ₹ 1,234.50 to Asha for our trip \"Goa Weekend\".",
         "fileName": "Goa_Weekend_settle.png",
         "lines": [
           "Goa Weekend",
           "Settle up",
           "Ben → Asha",
-          "₹1,234.50",
+          "₹ 1,234.50",
           "Tracked with Trip Tracker"
         ]
       }
@@ -266,14 +266,14 @@
       "layout": {
         "width": 1080,
         "height": 720,
-        "amountText": "$0.01",
-        "caption": "Hey A, just a reminder to settle $0.01 to B for our trip \"Trip\".",
+        "amountText": "$ 0.01",
+        "caption": "Hey A, just a reminder to settle $ 0.01 to B for our trip \"Trip\".",
         "fileName": "trip_settle.png",
         "lines": [
           "Trip",
           "Settle up",
           "A → B",
-          "$0.01",
+          "$ 0.01",
           "UPI asha@okhdfc",
           "Tracked with Trip Tracker"
         ]
@@ -290,14 +290,14 @@
       "layout": {
         "width": 1080,
         "height": 640,
-        "amountText": "€0.00",
-        "caption": "Hey X, just a reminder to settle €0.00 to Y for our trip \"Trip/with: odd*chars? & spaces\".",
+        "amountText": "€ 0.00",
+        "caption": "Hey X, just a reminder to settle € 0.00 to Y for our trip \"Trip/with: odd*chars? & spaces\".",
         "fileName": "Tripwith_oddchars__spaces_settle.png",
         "lines": [
           "Trip/with: odd*chars? & spaces",
           "Settle up",
           "X → Y",
-          "€0.00",
+          "€ 0.00",
           "Tracked with Trip Tracker"
         ]
       }
@@ -314,14 +314,14 @@
       "layout": {
         "width": 1080,
         "height": 640,
-        "amountText": "£1,234,567.89",
-        "caption": "Hey P, just a reminder to settle £1,234,567.89 to Q for our trip \"Big\".",
+        "amountText": "£ 1,234,567.89",
+        "caption": "Hey P, just a reminder to settle £ 1,234,567.89 to Q for our trip \"Big\".",
         "fileName": "Big_settle.png",
         "lines": [
           "Big",
           "Settle up",
           "P → Q",
-          "£1,234,567.89",
+          "£ 1,234,567.89",
           "Tracked with Trip Tracker"
         ]
       }

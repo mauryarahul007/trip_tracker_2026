@@ -90,6 +90,8 @@ const Map<String, bool> defaultFeatureFlags = {
   'enableGuestJoin': true,
   'enableHapticsSetting': true,
   'enableHighContrast': true,
+  'enableHorizonHubPin': true,
+  'enableHorizonHubWidgets': true,
   'enableHorizonNav': true,
   'enableHorizonUi': true,
   'enableIcsExport': true,
@@ -107,6 +109,7 @@ const Map<String, bool> defaultFeatureFlags = {
   'enableLifecycleNudges': false,
   'enableLiveLocationShare': false,
   'enableLiveLocationStaleAge': true,
+  'enableLoginRefresh': true,
   'enableMapCollapsedByDefault': true,
   'enableMealNudges': true,
   'enableMemberDelete': true,
@@ -181,6 +184,7 @@ const Map<String, bool> defaultFeatureFlags = {
   'enableSpendInsights': true,
   'enableSpendRing': true,
   'enableSpendSectionChips': true,
+  'enableSpendWhoOwesWhom': true,
   'enableSplitExclusionDefaults': false,
   'enableSplitwiseImport': false,
   'enableStickyDayHeaders': false,
@@ -229,6 +233,8 @@ const Map<String, bool> defaultFeatureFlags = {
   'enableVisualTravelTimeline': true,
   'enableVoiceInput': true,
   'enableWeatherItineraryNudges': false,
+  'enableWebTealTheme': true,
+  'enableWebVisualPolish': true,
   'enableWhatsAppSettlementShare': true,
   'enableWhatsNewHub': false,
   'enableYouPaidVsShare': true,
@@ -239,7 +245,7 @@ const Map<String, ({String label, String pack, String description})> flagMeta = 
   'boardingPassLogin': (
     label: 'Boarding Pass Login',
     pack: 'core',
-    description: 'ON: the traveler login/home screen becomes a ticket-styled boarding pass — perforated stub, rotating destination photo (from the Landing Page Cover Gallery below), gate-code quick-join, barcode-style staff link. OFF: today\'s glass-card login screen, unchanged. Does not touch the Superadmin credentials screen either way.',
+    description: 'Legacy. The traveler login is always the light itinerary-strip landing (route hero, Trip / Spend / Settle, Google CTA). Arming this flag no longer switches the web login; Flutter non-prod QA can still force boarding via flag override. Does not touch Superadmin credentials.',
   ),
   'cycleDestinationCovers': (
     label: 'Cycling Destination Photos',
@@ -319,9 +325,9 @@ const Map<String, ({String label, String pack, String description})> flagMeta = 
     description: 'ON: by default only meaningful actions vibrate (save, settle, delete, warnings); plain taps like switching tabs or opening menus stay silent. Settings → Appearance gains a Haptics choice (All / Important only / Off) remembered per device. Native iOS and Android builds use the system haptic engine, so iPhones get feedback at all (they had none before). OFF: every tap vibrates on Android web/app, iPhones get no haptics, and there is no Settings choice. Does not affect sounds or notifications.',
   ),
   'enableCalmPassportUi': (
-    label: 'Calm Passport Look (Flutter)',
+    label: 'Calm Passport Look',
     pack: 'core',
-    description: 'Flutter app and web app: ON: the app takes the Calm Passport look -- paper ground (#F4F3EE), one teal action colour, ink chips, owe amounts in red with a minus sign and owed amounts in green with a plus sign, matching card/button/sheet radii and shadows. On Flutter this also sets the trip bar to Spend, Balances, Chat, Plans and Hub (People and Activity stay reachable from the trip header and the Hub). OFF: the previous colours, radii and shadows (and on Flutter, the previous trip bar). Does not change any expense, balance, split, sync or login logic. Since v3.82 the Flutter app always uses this layout and ignores this flag (one trip navigation ships) but the colour/shape tokens stay flag-read on both platforms.',
+    description: 'Flutter + web. ON: paper ground (#F4F3EE), teal actions, signed owe/owed colours, Calm card/sheet radii. OFF: previous palette and shapes. Does not change expense, balance, split, sync or login logic. Flutter trip nav has used this dock since v3.82; colour/shape tokens still read the flag on both platforms.',
   ),
   'enableCategoryColorRings': (
     label: 'Category Icon Color Rings & Tabular Alignment',
@@ -677,6 +683,16 @@ const Map<String, ({String label, String pack, String description})> flagMeta = 
     pack: 'trip',
     description: 'Flutter app: ON: Settings > Appearance offers a High contrast switch (off until you turn it on) that darkens text and strengthens borders. OFF: no such switch. Does not change colours for anyone who has not turned it on.',
   ),
+  'enableHorizonHubPin': (
+    label: 'Horizon Hub pin tools (web)',
+    pack: 'core',
+    description: 'Web Hub only (needs Horizon Blue Look). ON: each Tools row gets a pin; pinned tools stay at the top of Tools on that device (local only). OFF: pins disappear and order is the default list. Does not sync pins to the cloud or change destinations.',
+  ),
+  'enableHorizonHubWidgets': (
+    label: 'Horizon Hub money & Next-up widgets (web)',
+    pack: 'core',
+    description: 'Web Hub only (needs Horizon Blue Look). ON: Hub shows a compact You’re owed / You owe strip and a Next-up pass line when data exists; taps open Balances or Plans/Spend. OFF: those widgets are gone; Tools and More lists stay. Does not change settlement math, passes, or add a new tab.',
+  ),
   'enableHorizonNav': (
     label: 'Horizon App-Wide Navigation (Flutter)',
     pack: 'core',
@@ -685,7 +701,7 @@ const Map<String, ({String label, String pack, String description})> flagMeta = 
   'enableHorizonUi': (
     label: 'Horizon Blue Look',
     pack: 'core',
-    description: 'Flutter app and web app. ON: the app takes the Horizon look -- cool grey ground (#F5F6FA, dark #0A0E1A), white or deep-navy cards, one Horizon blue action colour (#2950E8, dark #7D9BFF), a sunset orange accent (#FF7A45) for highlights and badges, a night-navy trip hero (#14204A), owe amounts in red (#C62F2A) with a minus sign and owed amounts in green (#0E7A43) with a plus sign, and new category tints. It applies in light, dark and pure-black themes. OFF: the Calm Passport look (paper ground, teal action) stays exactly as before. Does not change any expense, balance, split, sync, notification or login logic. It also gives buttons, cards, chips, inputs and sheets the Horizon shapes (12-24px corners, filled chips, floating snackbars), and changes both bottom bars: a raised blue Add button sits in the centre, and the trip bar shows Balances, Spend, Add, Chat, Hub (Activity moves to the header bell; Plans and People stay in the Hub). OFF: the Calm bars come back, with Activity in the trip bar and the floating Add button. Later Horizon phases (screen layouts) read this same flag.',
+    description: 'Flutter + web. ON: cool grey ground (#F5F6FA), Horizon blue CTA (#2950E8), night-navy heroes, signed owe/owed colours, Horizon radii, raised centre Add; trip dock is Balances · Spend · Add · Chat · Hub (Activity via header bell). OFF: Calm Passport look and dock. Does not change expense, balance, split, sync or login logic.',
   ),
   'enableIcsExport': (
     label: 'ICS Calendar Export for Passes',
@@ -763,6 +779,11 @@ const Map<String, ({String label, String pack, String description})> flagMeta = 
     pack: 'travel',
     description: 'Flutter app: ON: the public live location screen shows Updated Xm ago from the last successful poll. OFF: no relative age line. Does not change sharing or the map.',
   ),
+  'enableLoginRefresh': (
+    label: 'Refreshed Sign-in Screen',
+    pack: 'core',
+    description: 'Traveler sign-in screen in the web app (and the Capacitor shells that load it): ON: three short benefit rows replace the six feature cards, the trip code is typed into six character boxes (paste of a code or invite link works), windows at least 1024px wide show two columns, and browsers get a small Staff link in the footer that opens /ops-login. OFF: six feature cards, one text field for the code, a single narrow column and no Staff link (/ops-login still works by address). Flutter app: ON shows the same refreshed traveler screen and a new Ops Deck Staff page reached from a Staff link, with in-page password reset; OFF shows the previous Flutter sign-in and staff screens. Does not change Google sign-in, the join flow after the code is submitted, or how Superadmin credentials are checked. The sign-in screen shows before flag values are fetched, so a browser with no saved values uses the default (ON) whatever this switch says.',
+  ),
   'enableMapCollapsedByDefault': (
     label: 'Collapse Map by Default',
     pack: 'trip',
@@ -796,7 +817,7 @@ const Map<String, ({String label, String pack, String description})> flagMeta = 
   'enableMotionPolish': (
     label: 'Smooth Motion & Touch Feedback',
     pack: 'core',
-    description: 'ON: every dialog, sheet and drawer fades/slides out when closed instead of vanishing; bottom sheets (split explainer, @tripbot confirm, UPI pay) can be dragged down to dismiss; buttons shrink slightly on press; opening a trip morphs the tapped card into the trip header; switching tabs slides content in the direction of travel; home trip cards, new ledger rows and changed balances animate in, and the Analytics Total Spent counts up to its new value. OFF: dialogs close instantly, those sheets only close via buttons/backdrop, no press shrink, plain crossfades. Does not change any data, layout, or the Ops Deck; users with Reduce Motion set see no animation either way.',
+    description: 'ON: every dialog, sheet and drawer fades/slides out when closed instead of vanishing; bottom sheets (split explainer, @tripbot confirm, UPI pay) can be dragged down to dismiss; buttons shrink slightly on press; opening a trip morphs the tapped card into the trip header; switching tabs slides content in the direction of travel; home trip cards, new ledger rows and changed balances animate in, and the Analytics Total Spent and the web Balances headline amount count up to their new value. OFF: dialogs close instantly, those sheets only close via buttons/backdrop, no press shrink, plain crossfades. Does not change any data, layout, or the Ops Deck; users with Reduce Motion set see no animation either way.',
   ),
   'enableMultiPayerExpenses': (
     label: 'Multi-Payer Shared Expenses',
@@ -861,9 +882,9 @@ const Map<String, ({String label, String pack, String description})> flagMeta = 
     description: 'Flutter app: ON: Alerts and trip Activity use denser custom rows (unread pip, type icon, primary action) and quieter filter chips. OFF: stock ListTile and ChoiceChip layout. Does not change notification delivery.',
   ),
   'enableNotificationTypePrefs': (
-    label: 'Per-Type Notification Switches (Flutter)',
+    label: 'Per-Type Notification Switches',
     pack: 'core',
-    description: 'Flutter app: ON: Notification preferences shows switches for New expenses, Payments, Members, and Pass reminders so travelers can mute push alerts by category while keeping in-app Alerts rows. Signed-out or local-only users see only Pass reminders. OFF: those four rows are hidden and Notification preferences shows only Push status, Quiet hours, Daily digest, and Muted trips. Does not mute chat messages or trip deletion alerts, and does not hide items from the in-app Alerts list.',
+    description: 'Flutter + web. ON: Notification preferences shows an Alert types section with switches for New expenses, Payments, Members, and Pass reminders so travelers can mute push by category while keeping in-app Alerts rows. Signed-out users see only Pass reminders. OFF: those rows are hidden; Quiet hours, Daily digest, and Mute still work. Does not mute chat or trip-deleted pushes, and does not hide in-app Alerts.',
   ),
   'enableOfflineFeedback': (
     label: 'Offline Bug Reports and Suggestions (Flutter)',
@@ -972,9 +993,9 @@ const Map<String, ({String label, String pack, String description})> flagMeta = 
     description: 'Safeguards deleted expenses in a 24-hour staging area with instant restore.',
   ),
   'enableReduceMotion': (
-    label: 'Reduce Motion Setting (Flutter)',
+    label: 'Reduce Motion Setting',
     pack: 'trip',
-    description: 'Flutter app: ON: Settings > Appearance has a Reduce motion switch; when it is on (or the phone\'s own setting is on) counting numbers, progress bars and section animations jump straight to their final state. OFF: no switch, and animations follow the app default. Does not remove any information.',
+    description: 'Flutter + web. ON: Settings › Appearance has a Reduce motion switch; when it is on (or the OS prefers-reduced-motion is on) non-essential animations are skipped. OFF: no switch; animations follow the app default. Does not remove any information or change expense math.',
   ),
   'enableRememberDefaultSplit': (
     label: 'Remember Default Split',
@@ -1097,9 +1118,9 @@ const Map<String, ({String label, String pack, String description})> flagMeta = 
     description: 'Flutter app: ON: on trips that have groups, everyone sees a Group view / Person view switch above Who pays whom on the Summary tab. Group view settles between groups; Person view lists the same debts person to person. It only changes what this viewer sees: it does not change balances, the trip\'s Fewest payments setting, or what other members see. OFF: Who pays whom always follows the groups.',
   ),
   'enableShapedSkeletons': (
-    label: 'Loading Shapes That Match (Flutter)',
+    label: 'Loading Shapes That Match',
     pack: 'core',
-    description: 'Flutter app: ON: while Balances, Spend or People load, the placeholder matches the real screen (the summary hero, then avatar or category rows). OFF: a generic card and grey bars. Needs Skeleton Loaders (enableSkeletonLoaders); with that off the spinner shows. Purely visual: does not change loading speed or data.',
+    description: 'Flutter + web. ON: while Balances, Spend or People load, the placeholder matches the real screen (hero then avatar/category rows). OFF: a generic card and grey bars. Needs Skeleton Loaders (enableSkeletonLoaders); with that off the spinner shows. Purely visual: does not change loading speed or data.',
   ),
   'enableShareSummaryImage': (
     label: 'Share Summary as Image (Flutter)',
@@ -1113,9 +1134,9 @@ const Map<String, ({String label, String pack, String description})> flagMeta = 
         'Allow trip members to toggle between greedy debt flow minimization and direct bilateral reimbursement.',
   ),
   'enableSkeletonLoaders': (
-    label: 'Skeleton Loaders (Flutter)',
+    label: 'Skeleton Loaders',
     pack: 'trip',
-    description: 'Flutter app: ON: while the Trips list, Expenses and Summary load, soft placeholder blocks show instead of a spinner; with Reduce motion on they do not pulse. OFF: the spinner. Does not change what loads.',
+    description: 'Flutter + web. ON: while Trips, Spend, Balances or People load, soft placeholder blocks show instead of a spinner; with Reduce motion on they do not pulse. OFF: the spinner. Does not change what loads.',
   ),
   'enableSmartExpenseDefaults': (
     label: 'Smart Expense Defaults (Flutter)',
@@ -1136,6 +1157,11 @@ const Map<String, ({String label, String pack, String description})> flagMeta = 
     label: 'Spend Section Chips (Flutter)',
     pack: 'trip',
     description: 'Flutter app: ON: Spend shows a quiet All / Expenses / Refunds / Settlements chip row that filters which sections appear. OFF: no section chip row; Settlements still list below expenses as before. Does not change amounts or add a new tab.',
+  ),
+  'enableSpendWhoOwesWhom': (
+    label: 'Spend who-owes-whom (web)',
+    pack: 'trip',
+    description: 'Web Spend only. ON: below the expense and settlement-payment lists, Spend shows a Who owes whom section built from the expenses currently visible under Spend filters/search; the section and long transfer lists expand or collapse. OFF: that footer is gone; Balances still has full-trip settle. Does not change settlement math, record payments, or add a tab.',
   ),
   'enableSplitExclusionDefaults': (
     label: 'Per-Category Split Exclusion Defaults',
@@ -1379,6 +1405,16 @@ const Map<String, ({String label, String pack, String description})> flagMeta = 
     pack: 'labs',
     description: 'Daily server check of each upcoming route-stop destination; pushes a nudge when bad weather is forecast for the next day.',
   ),
+  'enableWebTealTheme': (
+    label: 'Web Teal Colour',
+    pack: 'core',
+    description: 'Web only (needs Horizon Blue Look). ON: travelers keep the Horizon layouts, but buttons, links, selected tabs, the centre Add button, trip headers and Settle Up use Calm Passport teal. OFF: Horizon cobalt blue, night-navy headers and the orange Settle Up button return. Does not change layouts, the dock, balances, settlement maths, or the Flutter app.',
+  ),
+  'enableWebVisualPolish': (
+    label: 'Web Horizon visual parity',
+    pack: 'core',
+    description: 'Web only (needs Horizon Blue Look). ON: Balances shows Flutter-matching Budget pace under the hero, Settle plan rows with All-settled empty, Pay/Mark paid detail cards; Hub shows tinted bento tiles (no Route card); money sizes/radii match Flutter Horizon. OFF: prior Horizon chips + settle cards only; denser pacing stays in Spending breakdown. Does not add tabs, change settlement math, or alter Flutter.',
+  ),
   'enableWhatsAppSettlementShare': (
     label: 'WhatsApp Settlement Share Card',
     pack: 'core',
@@ -1472,6 +1508,11 @@ const Map<String, List<String>> consumerPacks = {
     'enableCompassNav',
     'enableCalmPassportUi',
     'enableHorizonUi',
+    'enableWebVisualPolish',
+    'enableWebTealTheme',
+    'enableLoginRefresh',
+    'enableHorizonHubWidgets',
+    'enableHorizonHubPin',
     'enableJoinCodePreview',
     'enableNotificationTypePrefs',
     'enableNavPolish',
@@ -1597,6 +1638,7 @@ const Map<String, List<String>> consumerPacks = {
     'enableScrollCompressDock',
     'enableSpendSectionChips',
     'enableSettleFromSpend',
+    'enableSpendWhoOwesWhom',
     'enableCategoryVectorIcons',
     'enableTripsAppBarDiet',
     'enableNotificationInboxPolish',

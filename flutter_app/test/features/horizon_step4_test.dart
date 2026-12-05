@@ -24,8 +24,8 @@ void main() {
       final s = await open(tester, 'members');
       expect(find.text('Members · 3'), findsOneWidget);
       expect(find.text('You'), findsOneWidget);
-      expect(find.textContaining('paid ₹90.00'), findsOneWidget);
-      expect(tester.widget<Text>(find.byKey(Key('member-balance-${s.me}'))).data, '+₹60.00');
+      expect(find.textContaining('paid ₹ 90.00'), findsOneWidget);
+      expect(tester.widget<Text>(find.byKey(Key('member-balance-${s.me}'))).data, '+₹ 60.00');
       expect(find.byKey(const Key('member-add')), findsOneWidget);
       await tester.tap(find.byKey(const Key('people-groups')));
       await settle(tester);

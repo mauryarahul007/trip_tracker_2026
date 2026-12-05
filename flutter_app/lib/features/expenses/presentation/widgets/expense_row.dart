@@ -418,38 +418,51 @@ class _ExpenseRowState extends State<ExpenseRow> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Row(
+                    // Long amounts at large text shrink here instead of squeezing the title out.
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.44),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Column(
                           mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            Text(
-                              _money(context, shownAmount, shownCode),
-                              key: const Key('row-amount'),
-                              style: AppTypography.moneyDisplay(
-                                fontSize: 16,
-                                color: _amountColor(tokens),
-                              ).copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.2),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  _money(context, shownAmount, shownCode),
+                                  key: const Key('row-amount'),
+                                  style: AppTypography.moneyDisplay(
+                                    fontSize: 16,
+                                    color: _amountColor(tokens),
+                                  ).copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.2),
+                                ),
+                                if (isForeign) _currencyToggle(tokens, l10n, e, base, showingForeign),
+                              ],
                             ),
-                            if (isForeign) _currencyToggle(tokens, l10n, e, base, showingForeign),
+                            if (tokens.horizon && !_isRefund)
+                              ?_horizonImpact(context, e, base)
+                            else ...[
+                              if (shareLine != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 2),
+                                  child: Text(shareLine, style: TextStyle(fontSize: 12, color: tokens.textMuted)),
+                                ),
+                              if (backLine != null)
+                                Text(
+                                  backLine,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: tokens.colorSuccess,
+                                  ),
+                                ),
+                            ],
                           ],
                         ),
-                        if (tokens.horizon && !_isRefund)
-                          ?_horizonImpact(context, e, base)
-                        else ...[
-                          if (shareLine != null)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 2),
-                              child: Text(shareLine, style: TextStyle(fontSize: 12, color: tokens.textMuted)),
-                            ),
-                          if (backLine != null)
-                            Text(
-                              backLine,
-                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: tokens.colorSuccess),
-                            ),
-                        ],
-                      ],
+                      ),
                     ),
                   ],
                 ),

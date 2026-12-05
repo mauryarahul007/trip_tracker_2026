@@ -226,7 +226,7 @@ void main() {
     await openLive(tester, id);
     expect(key('today-card'), findsOneWidget);
     expect(find.descendant(of: key('today-card'), matching: find.text('Day 2 of 5')), findsOneWidget);
-    expect(tester.widget<Text>(key('today-spent')).data, '₹0.00');
+    expect(tester.widget<Text>(key('today-spent')).data, '₹ 0.00');
     expect(key('closeout-prompt'), findsNothing); // the trip is not over
   });
 
@@ -321,7 +321,7 @@ void main() {
     await addExpense(tester, s, amount: 574, split: [s.me, s.ben]); // Ben owes Asha 287
     await openLedger(tester, s);
     await openSettleSheet(tester);
-    expect(find.text('Pay a round amount: ₹280.00'), findsOneWidget);
+    expect(find.text('Pay a round amount: ₹ 280.00'), findsOneWidget);
     await tester.tap(key('settle-round'));
     await settle(tester, rounds: 4);
     expect(

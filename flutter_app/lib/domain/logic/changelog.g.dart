@@ -8,61 +8,52 @@ class ChangelogEntry {
 }
 
 const List<ChangelogEntry> changelogEntries = [
-  ChangelogEntry('3.114.0', '2026-11-29', [
-    'Notification preferences now includes switches for New expenses, Payments, Members, and Pass reminders so you control which push alerts reach your phone (Flutter).',
-    'Web app Horizon look (dock, trips home, money, settings, and travel chrome) when Horizon UI is on — matches the Flutter redesign.',
-    'Ops Deck: searchable Flags, Trips, Users, Features, Audit, and Bugs lists, plus a solid SA menu and shorter flag descriptions.',
+  ChangelogEntry('3.117.0', '2026-12-05', [
+    'The Android and iOS app has the new sign-in screen: three highlights, six boxes for your trip code, and a Staff link to a redesigned Ops Deck page.',
+    'Amounts in the app now have a space after the currency symbol (₹ 1,234.50), matching the website.',
+    'Spend rows with long amounts no longer overflow at large text sizes.',
   ]),
-  ChangelogEntry('3.113.0', '2026-11-25', [
-    'Pays for: a new expense now always covers your partner when you are on it, even if the last split left them out, so it opens as Shares with you counting as 2 (Flutter).',
-    'Organisers can delete a member from People. Someone on no expense is removed after a confirm; someone on any expense can only be archived, so balances never change (Flutter).',
+  ChangelogEntry('3.116.2', '2026-12-05', [
+    'The web sign-in screen has a small Staff link again, so Superadmin sign-in is reachable without typing its address.',
   ]),
-  ChangelogEntry('3.112.0', '2026-11-25', [
-    'Pays for now works on every way of adding an expense: Quick add leaves your partner out and charges you both shares too (Flutter).',
-    'If your partner is ticked into a split (a saved draft, a remembered split, or by hand), a "<you> pays for <partner> · Apply" chip fixes it in one tap (Flutter).',
+  ChangelogEntry('3.116.1', '2026-12-05', ['Maintenance release: no changes to how the app looks or works.']),
+  ChangelogEntry('3.116.0', '2026-12-05', [
+    'New sign-in screen on web: three clear highlights, six boxes for your trip code (paste an invite link too), and two columns on wide screens.',
+    'Add expense warns about a likely duplicate and tells you when it restored an unsaved draft.',
+    'Desktop fixes: the + button no longer covers Spend, and the Spending breakdown card is full width.',
+    'Trip activity now has its own icon, so it no longer looks like a second notifications bell.',
   ]),
-  ChangelogEntry('3.111.0', '2026-11-25', [
-    'Couples count as 2 now works like a couple: on People, pick who a member pays for (e.g. your partner). New expenses leave your partner out and charge you both shares, so ₹300 between you, your partner and Rohan is ₹200 / ₹0 / ₹100 (Flutter).',
-    'Your partner\'s row reads "Paid for by <you>" and yours "Counts as 2"; if you are not on an expense, your partner is charged normally. Extra people not in the trip can still be added as +1 to +3 (Flutter).',
+  ChangelogEntry('3.115.0', '2026-12-05', [
+    'Cleaner web look: one teal colour across sign-in and trips, consistent text sizes and spacing, and drawn icons in place of most interface emoji.',
+    'Dark and light mode fixes: the Trips header and the Add expense tip are now readable, and the trip date no longer wraps on phones.',
+    'Smoother feel: clearer hover, press and keyboard focus states, aligned amounts, and a balance total that counts up.',
+    'Fixed the People tab crashing when opened.',
+    'Superadmin sign-in moved to its own address; the traveler sign-in screen no longer shows it on the web.',
+    'Packing suggestions no longer add winter gear when the forecast says it is warm.',
   ]),
-  ChangelogEntry('3.110.0', '2026-11-25', [
-    'Couples count as 2: on People, an organiser can set how many people a member stands for (1 to 4), and the row reads "Counts as 2" (Flutter).',
-    'New expenses in that trip start as a Shares split using those counts, so ₹400 between a couple and two others is ₹200 / ₹100 / ₹100; saved expenses are unchanged (Flutter).',
+  ChangelogEntry('3.114.10', '2026-11-30', [
+    'Spend Expand all / Collapse all works in one tap on web and Flutter (label no longer fights day cards).',
   ]),
-  ChangelogEntry('3.109.0', '2026-11-25', [
-    'Join with code shows the trip name, dates and people as soon as the 6-character code is in, or says when no trip uses it (Flutter).',
-    'All balances has a Remind everyone button that shares one message listing who owes you what (Flutter).',
-    'After you remind someone, their row reads "Reminded today" or "Reminded 2d ago" on All balances and in Settle up (Flutter).',
+  ChangelogEntry('3.114.9', '2026-11-30', [
+    'CI unblocked: changelog entries for recent patches and Flutter login const-analysis clean.',
   ]),
-  ChangelogEntry('3.108.0', '2026-11-25', [
-    'New trip asks for Starts and Ends, Currency beside an optional Budget and a cover colour, and "Create and invite" opens the invite sheet; Join with code fills in a code you already copied (Flutter).',
-    'Me opens with one card for Notifications, Default currency and Fingerprint lock; Storage shows a usage bar with Data saver and Clear cache (Flutter).',
-    'Diagnostics shows Sync and Queue cards with a Copy log button, legal pages open with a list of sections, and Delete account puts Cancel and Delete side by side (Flutter).',
+  ChangelogEntry('3.114.8', '2026-11-30', [
+    'Build fix: removed unused login invite-blurb state and formatted Flutter login sources.',
   ]),
-  ChangelogEntry('3.107.0', '2026-11-25', [
-    'Trip settings put the trip rules in one card, with Freeze, Archive and Close trip as rows and Delete trip at the end; Close out shows a short checklist and one Freeze and close button (Flutter).',
-    'Invite shows the code beside its QR with Copy, a Can add expenses / View only switch, WhatsApp and Copy link; a sync conflict shows your version and theirs side by side (Flutter).',
-    'Expense details lead with who paid and how it was split, with Edit and Delete up front and the rest under More; Filter spend has icon chips, payer avatars and Any / This trip / Today / Custom dates (Flutter).',
-    'Hub tiles show live facts like "Food is 38%", Activity reads "Asha added Scuba", and Trip tools ends with a Trip Wrapped row (Flutter).',
+  ChangelogEntry('3.114.7', '2026-11-30', [
+    'New default login: light itinerary-strip homepage for travelers and Superadmin Ops Deck (web + Flutter).',
+    'Superadmin opens a matching Ops Deck shell with six capability tiles and Unlock.',
   ]),
-  ChangelogEntry('3.106.0', '2026-11-25', [
-    'Add expense opens a Split page from the split chip: Equal, Shares, Exact or %, one row per person, and a "left to assign" bar until the amounts add up (Flutter).',
-    'Quick add reads like a message ("lunch 2400"), previews the expense, and can jump to Change split or Scan bill (Flutter).',
-    'Settle up lists every payment that clears the trip, with Remind and Mark paid; Pay by UPI leads with PhonePe, GPay and Paytm when a UPI id is saved (Flutter).',
+  ChangelogEntry('3.114.6', '2026-11-30', [
+    'Spend: Expand/Collapse all is back under Horizon polish, quieter filter toolbar, and List/Timeline toggle restored.',
+    'Centered Uiverse pulse loader on login, logout, trips boot, Spend, Chat, Settings, Share, and other traveler loading screens.',
   ]),
-  ChangelogEntry('3.105.0', '2026-11-25', [
-    'All balances filters by Owed to you or You owe, Alerts has a Mark all read button, and Me shows your trip count with an Edit button (Flutter).',
-    'Expenses waiting to sync show a Queued tag, the undo toast is dark navy, and a link to a missing trip shows a clear page with Back to my trips and Join with a code (Flutter).',
-    'Expense details show what you owe or lent, Quick add names the trip on its button, sync conflicts name the expense, and the Filters and UPI sheets are cleaner (Flutter).',
+  ChangelogEntry('3.114.5', '2026-11-30', [
+    'Hub is tiles-only: Route card removed on web and Flutter so the trip name is not clipped under the sticky header.',
+    'Verified Superadmins (including Google sign-in) land on Ops Deck via is_superadmin(); Preview Traveler View still available.',
+    'Horizon polish: clearer money amounts, budget edit from pace, report forms above the dock, and denser Spend/Balances/Hub chrome.',
   ]),
-  ChangelogEntry('3.104.0', '2026-11-25', [
-    'People shows what each person paid and their net, with a Members and Groups switch and clear Add a person and Invite rows (Flutter).',
-    'Insights opens with a category donut and a daily tip; Activity rows lead with what happened; Categories show expense counts with your own ones listed apart; the checklist has a simple progress bar; the recycle bin has a Restore button on each row (Flutter).',
-    'Fixed: the Set Budget button on Insights showed unreadable text (Flutter).',
-  ]),
-  ChangelogEntry('3.103.0', '2026-11-25', [
-    'Add expense opens on the amount: a big number pad, "What for?", and quick chips for category, who paid, the split and a receipt. Save shows each person\'s share. "More details" opens the full form (Flutter).',
-    'Itinerary redesign: pick a day from a date strip, see stops on a timeline with the next one highlighted, and tap a stop for directions, add bill, done, edit or delete. The day\'s bills fold into one Spent row (Flutter).',
-    'Quick add on Trips home asks which trip when none is happening today, and the add screen shows which trip the expense goes to (Flutter).',
+  ChangelogEntry('3.114.4', '2026-11-30', [
+    'CI/deploy build unblocked: unused React import and Expense test fixture types in Horizon Budget Pace.',
   ]),
 ];

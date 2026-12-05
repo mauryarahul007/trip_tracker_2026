@@ -9,8 +9,8 @@
 
 | Metric | Count |
 | :--- | :--- |
-| **Total Tracked** | **233** |
-| **💡 Requested** | **4** |
+| **Total Tracked** | **234** |
+| **💡 Requested** | **5** |
 | **📋 Planned** | **0** |
 | **🟡 In Progress** | **0** |
 | **✅ Shipped** | **229** |
@@ -26,6 +26,7 @@
 | **[FEAT-024](#feat-024)** | `admin` | CI pipeline for lint, build, and test on push/PR | `claude-cli` | 💡 Requested |
 | **[FEAT-103](#feat-103)** | `analytics` | Show group wise spends | `in-app-flutter` | 💡 Requested |
 | **[FEAT-167](#feat-167)** | `ui-ux` | Automatic Android APK build from main (Flutter merged into main) | `claude-cli` | 💡 Requested |
+| **[FEAT-234](#feat-234)** | `ui-ux` | Flutter sign-in and Staff pages match the web | `claude-cli` | 💡 Requested |
 
 ---
 
@@ -34,7 +35,7 @@
 ### FEAT-002: Test
 
 - **Category**: `ui-ux` | **Status**: `requested`
-- **Requested By**: `mauryarahul007@gmail.com` on 8/21/2026 (web)
+- **Requested By**: `mauryarahul007@gmail.com` on 21/8/2026 (web)
 - **Route**: `#nav-3`
 
 Test
@@ -44,7 +45,7 @@ Test
 ### FEAT-024: CI pipeline for lint, build, and test on push/PR
 
 - **Category**: `admin` | **Status**: `requested`
-- **Requested By**: `claude-cli` on 9/1/2026 (web)
+- **Requested By**: `claude-cli` on 1/9/2026 (web)
 
 CI pipeline for lint, build, and test on push/PR
 
@@ -53,7 +54,7 @@ CI pipeline for lint, build, and test on push/PR
 ### FEAT-103: Show group wise spends
 
 - **Category**: `analytics` | **Status**: `requested`
-- **Requested By**: `in-app-flutter` on 10/14/2026 (ios)
+- **Requested By**: `in-app-flutter` on 14/10/2026 (ios)
 - **Route**: `settings/feature-request`
 
 Group will know how much they spent for a trip. currently its member wise only.
@@ -63,9 +64,18 @@ Group will know how much they spent for a trip. currently its member wise only.
 ### FEAT-167: Automatic Android APK build from main (Flutter merged into main)
 
 - **Category**: `ui-ux` | **Status**: `requested`
-- **Requested By**: `claude-cli` on 10/19/2026 (web)
+- **Requested By**: `claude-cli` on 19/10/2026 (web)
 
 Automatic Android APK build from main (Flutter merged into main)
+
+---
+
+### FEAT-234: Flutter sign-in and Staff pages match the web
+
+- **Category**: `ui-ux` | **Status**: `requested`
+- **Requested By**: `claude-cli` on 5/12/2026 (web)
+
+Flutter app. enableLoginRefresh (Core, default ON) now covers Flutter: three benefit rows, six-box trip code with invite-link paste, two columns on wide screens, and a redesigned Ops Deck Staff page with in-page password reset. Also carries the web's currency spacing into Flutter amounts, fixes a Spend row overflow at large text, and repairs Flutter CI (stale tests and fixtures).
 
 ---
 

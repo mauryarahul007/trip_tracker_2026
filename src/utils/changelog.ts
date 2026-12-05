@@ -9,6 +9,15 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.117.0',
+    date: '2026-12-05',
+    changes: [
+      'The Android and iOS app has the new sign-in screen: three highlights, six boxes for your trip code, and a Staff link to a redesigned Ops Deck page.',
+      'Amounts in the app now have a space after the currency symbol (₹ 1,234.50), matching the website.',
+      'Spend rows with long amounts no longer overflow at large text sizes.',
+    ],
+  },
+  {
     version: '3.116.2',
     date: '2026-12-05',
     changes: ['The web sign-in screen has a small Staff link again, so Superadmin sign-in is reachable without typing its address.'],

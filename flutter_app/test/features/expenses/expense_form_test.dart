@@ -78,7 +78,7 @@ void main() {
       await typeAmount(tester, '100');
       await typeTitle(tester, 'Dinner at Chalet');
       expect(key('preview-${s.me}'), findsOneWidget);
-      expect(tester.widget<Text>(key('preview-${s.me}')).data, '₹33.34'); // payer takes the spare paisa
+      expect(tester.widget<Text>(key('preview-${s.me}')).data, '₹ 33.34'); // payer takes the spare paisa
       await save(tester);
 
       final list = await expensesOf(tester, s);
@@ -155,12 +155,12 @@ void main() {
       expect(await expensesOf(tester, s), isEmpty);
     });
 
-    testApp('math expressions: 12*3+4 shows = ₹40.00 and saves 40', (tester) async {
+    testApp('math expressions: 12*3+4 shows = ₹ 40.00 and saves 40', (tester) async {
       await pumpApp(tester, user: asha);
       final s = await seedTrip(tester);
       await openForm(tester, s);
       await typeAmount(tester, '12*3+4');
-      expect(tester.widget<Text>(key('amount-eval')).data, '= ₹40.00');
+      expect(tester.widget<Text>(key('amount-eval')).data, '= ₹ 40.00');
       await typeTitle(tester, 'Snacks');
       await save(tester);
       expect(((await expensesOf(tester, s)).single as Expense).amount, 40);
@@ -292,7 +292,7 @@ void main() {
       await tester.enterText(find.byKey(ValueKey('cfg-${s.ben}-custom-0')), '1');
       await tester.enterText(find.byKey(ValueKey('cfg-${s.cara}-custom-0')), '1');
       await settle(tester, rounds: 2);
-      expect(tester.widget<Text>(key('preview-${s.me}')).data, '₹50.00');
+      expect(tester.widget<Text>(key('preview-${s.me}')).data, '₹ 50.00');
       await save(tester);
       final e = (await expensesOf(tester, s)).single as Expense;
       expect(e.resolvedShares[s.me], 50);
@@ -428,7 +428,7 @@ void main() {
       await tap(tester, key('payer-mode'));
       expect(
         tester.widget<Text>(key('allocated')).data,
-        'Allocated ₹100.00 of ₹100.00',
+        'Allocated ₹ 100.00 of ₹ 100.00',
       ); // seeded from the single payer
       await tester.enterText(find.byKey(ValueKey('payer-amt-${s.me}-0')), '60');
       await settle(tester, rounds: 2);
@@ -462,7 +462,7 @@ void main() {
       await settle(tester);
       await typeAmount(tester, '10');
       await typeTitle(tester, 'Sushi');
-      expect(tester.widget<Text>(key('conversion')).data, '≈ ₹872.50 at 87.25');
+      expect(tester.widget<Text>(key('conversion')).data, '≈ ₹ 872.50 at 87.25');
       await save(tester);
       final e = (await expensesOf(tester, s)).single as Expense;
       expect(e.amount, 872.5);
@@ -483,7 +483,7 @@ void main() {
       await tester.enterText(find.byType(TextField).last, '80');
       await tester.tap(button('Save').last);
       await settle(tester, rounds: 12);
-      expect(tester.widget<Text>(key('conversion')).data, '≈ ₹800.00 at 80.0');
+      expect(tester.widget<Text>(key('conversion')).data, '≈ ₹ 800.00 at 80.0');
       final q = await real(tester, () => containerOf(tester).read(outboxStoreProvider).all());
       expect(q.map((i) => i.type), contains(OutboxType.setTripCollabField));
     });

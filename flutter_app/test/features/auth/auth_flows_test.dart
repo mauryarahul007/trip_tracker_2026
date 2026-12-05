@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:trip_tracker/app/router.dart';
 import 'package:trip_tracker/data/auth/social_auth.dart';
 import 'package:trip_tracker/domain/logic/app_lock_policy.dart';
 import 'package:trip_tracker/domain/repositories/repositories.dart';
@@ -7,6 +10,7 @@ import 'package:trip_tracker/features/auth/application/onboarding_state.dart';
 import 'package:trip_tracker/shared/widgets/app_button.dart';
 
 import '../../support/pump_app.dart';
+import '../../support/seed.dart' show containerOf;
 
 Finder button(String label) => find.widgetWithText(AppButton, label);
 
@@ -24,8 +28,25 @@ void main() {
       expect(button('Continue with Apple'), findsNothing);
     });
 
-    testApp('wide window: two-pane landing with the Night Sky pitch; phone width has no pitch pane', (tester) async {
+    testApp('wide window: two columns like the web; phone width is one column', (tester) async {
       await pumpApp(tester);
+      expect(find.byKey(const Key('login-two-column')), findsNothing); // harness is phone-sized
+      tester.view.physicalSize = const Size(1400, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('login-two-column')), findsOneWidget);
+      expect(button('Continue with Google'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testApp('enableLoginRefresh off: the previous layout, with the Superadmin button and the pitch pane', (
+      tester,
+    ) async {
+      await pumpApp(tester, flagsOff: {'enableLoginRefresh'});
+      expect(find.text('Superadmin'), findsOneWidget);
+      expect(find.byKey(const Key('join-code-field')), findsNothing);
+      expect(find.text('Split spends as you go'), findsNothing);
       expect(find.byKey(const Key('login-hero')), findsNothing); // harness is phone-sized
       tester.view.physicalSize = const Size(1400, 900);
       tester.view.devicePixelRatio = 1;
@@ -68,19 +89,20 @@ void main() {
       expect(find.text('Continue as guest'), findsNothing);
       expect(find.text('Try the demo'), findsNothing);
       expect(find.text('New here? Create an account'), findsNothing);
-      expect(find.text('Superadmin login'), findsOneWidget);
+      expect(find.text('Staff'), findsOneWidget);
+      expect(find.text('Superadmin'), findsNothing);
     });
 
     testApp('superadmin section expands, signs in and rejects empty fields', (tester) async {
       final app = await pumpApp(tester);
       await openSuperadmin(tester);
-      await tester.tap(button('Sign In'));
+      await tester.tap(button('Unlock Ops Deck'));
       await tester.pumpAndSettle();
       expect(find.text('Enter your email and password.'), findsOneWidget);
       expect(app.auth.calls, isEmpty);
       await tester.enterText(field(0), 'root@b.c');
       await tester.enterText(field(1), 'pw');
-      await tester.tap(button('Sign In'));
+      await tester.tap(button('Unlock Ops Deck'));
       await tester.pumpAndSettle();
       expect(app.auth.calls, ['superadmin:root@b.c']);
       // A superadmin lands on the Superadmin screen, not the traveller Trips page.
@@ -97,7 +119,7 @@ void main() {
       app.auth.failNext = const AuthException(AuthFailure.notSuperadmin, 'x');
       await tester.enterText(field(0), 'user@b.c');
       await tester.enterText(field(1), 'pw');
-      await tester.tap(button('Sign In'));
+      await tester.tap(button('Unlock Ops Deck'));
       await tester.pumpAndSettle();
       expect(find.textContaining('not a superadmin'), findsOneWidget);
     });
@@ -108,18 +130,34 @@ void main() {
       await tester.enterText(field(0), 'a@b.c');
       await tester.enterText(field(1), 'pw');
       app.auth.failNext = const AuthException(AuthFailure.banned, 'x');
-      await tester.tap(button('Sign In'));
+      await tester.tap(button('Unlock Ops Deck'));
       await tester.pumpAndSettle();
       expect(find.text('This account has been suspended.'), findsOneWidget);
       app.auth.failNext = const AuthException(AuthFailure.network, 'x');
-      await tester.tap(button('Sign In'));
+      await tester.tap(button('Unlock Ops Deck'));
       await tester.pumpAndSettle();
       expect(find.textContaining("Can't reach the server"), findsOneWidget);
     });
 
+    testApp('code boxes: Join waits for six characters and a pasted invite link keeps only the code', (tester) async {
+      final app = await pumpApp(tester);
+      FilledButton join() => tester.widget<FilledButton>(find.byKey(const Key('join-code-button')));
+      final codeField = find.byKey(const Key('join-code-field'));
+      await tester.enterText(codeField, 'ab-3');
+      await tester.pump();
+      expect(tester.widget<TextField>(codeField).controller!.text, 'AB3');
+      expect(join().onPressed, isNull);
+      await tester.enterText(codeField, 'https://example.com/join/abc123?x=1');
+      await tester.pump();
+      expect(tester.widget<TextField>(codeField).controller!.text, 'ABC123');
+      await tester.tap(find.byKey(const Key('join-code-button')));
+      await settle(tester, rounds: 8);
+      expect(app.join.calls, contains('preview:ABC123'));
+    });
+
     testApp('6-digit trip code opens the join screen logged out', (tester) async {
       final app = await pumpApp(tester);
-      await tester.enterText(find.widgetWithText(TextField, '').last, 'abc123');
+      await tester.enterText(find.byKey(const Key('join-code-field')), 'abc123');
       await tester.testTextInput.receiveAction(TextInputAction.go);
       await settle(tester, rounds: 8);
       expect(app.join.calls, contains('preview:ABC123'));
@@ -158,8 +196,30 @@ void main() {
   });
 
   group('reset password', () {
-    testApp('request sends the link and confirms', (tester) async {
+    testApp('Staff page "Forgot?" sends the link without leaving the page; Back returns', (tester) async {
       final app = await pumpApp(tester);
+      await openSuperadmin(tester);
+      await tester.ensureVisible(find.byKey(const Key('staff-forgot')));
+      await tester.tap(find.byKey(const Key('staff-forgot')));
+      await tester.pumpAndSettle();
+      expect(button('Unlock Ops Deck'), findsNothing);
+      await tester.ensureVisible(button('Send reset link'));
+      await tester.tap(button('Send reset link'));
+      await tester.pumpAndSettle();
+      expect(find.text('Enter your email and password.'), findsOneWidget);
+      expect(app.auth.calls, isEmpty);
+      await tester.enterText(field(0), 'a@b.c');
+      await tester.tap(button('Send reset link'));
+      await tester.pumpAndSettle();
+      expect(app.auth.calls, ['reset:a@b.c']);
+      expect(find.text('If a@b.c is registered, a reset link has been sent.'), findsOneWidget);
+      await tester.tap(button('Back'));
+      await tester.pumpAndSettle();
+      expect(button('Unlock Ops Deck'), findsOneWidget);
+    });
+
+    testApp('request sends the link and confirms', (tester) async {
+      final app = await pumpApp(tester, flagsOff: {'enableLoginRefresh'});
       await openSuperadmin(tester);
       await tester.tap(find.text('Forgot Password?'));
       await tester.pumpAndSettle();
@@ -172,8 +232,7 @@ void main() {
 
     testApp('recovery link switches to set-new-password with validation', (tester) async {
       final app = await pumpApp(tester);
-      await openSuperadmin(tester);
-      await tester.tap(find.text('Forgot Password?'));
+      unawaited(containerOf(tester).read(routerProvider).push<void>('/reset-password')); // as the deep link does
       await tester.pumpAndSettle();
       app.auth.recovery.add(true);
       await tester.pumpAndSettle();

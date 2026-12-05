@@ -25,7 +25,7 @@ Future<void> typeAmount(WidgetTester tester, String digits) async {
 
 void main() {
   group('Horizon PR 1: split page and Quick add (flag enableHorizonUi)', () {
-    testApp('Split chip opens "Split ₹2,400" with an equal share per person', (tester) async {
+    testApp('Split chip opens "Split ₹ 2,400" with an equal share per person', (tester) async {
       await pumpApp(tester, user: asha, flagsOn: {'enableHorizonUi'});
       final s = await seedTrip(tester);
       await go(tester, '/trip/${s.tripId}/expenses/new');
@@ -33,12 +33,12 @@ void main() {
       await tester.tap(find.byKey(const Key('horizon-chip-split')));
       await settle(tester, rounds: 6);
       expect(find.byKey(const Key('horizon-split')), findsOneWidget);
-      expect(find.text('Split ₹2,400'), findsOneWidget);
-      expect(find.text('₹800.00'), findsNWidgets(3));
+      expect(find.text('Split ₹ 2,400'), findsOneWidget);
+      expect(find.text('₹ 800.00'), findsNWidgets(3));
       // Untick Ben: the other two now pay half each.
       await tester.tap(find.byKey(Key('split-${s.ben}')));
       await settle(tester, rounds: 2);
-      expect(find.text('₹1,200.00'), findsNWidgets(2));
+      expect(find.text('₹ 1,200.00'), findsNWidgets(2));
       await tester.tap(find.byKey(const Key('horizon-split-done')));
       await settle(tester, rounds: 4);
       expect(find.byKey(const Key('horizon-amount-first')), findsOneWidget);
@@ -59,7 +59,7 @@ void main() {
       await tester.enterText(boxes.at(0), '1000');
       await tester.enterText(boxes.at(1), '1000');
       await settle(tester, rounds: 2);
-      expect(find.text('₹400.00 left to assign'), findsOneWidget);
+      expect(find.text('₹ 400.00 left to assign'), findsOneWidget);
       expect(tester.widget<FilledButton>(find.byKey(const Key('horizon-split-done'))).onPressed, isNull);
       await tester.enterText(boxes.at(2), '400');
       await settle(tester, rounds: 2);
@@ -92,13 +92,13 @@ void main() {
       await tester.enterText(find.byKey(const Key('quick-add-text')), 'lunch 2400');
       await settle(tester, rounds: 2);
       expect(find.byKey(const Key('quick-add-preview')), findsOneWidget);
-      expect(tester.widget<Text>(find.byKey(const Key('quick-add-preview-amount'))).data, '₹2,400.00');
+      expect(tester.widget<Text>(find.byKey(const Key('quick-add-preview-amount'))).data, '₹ 2,400.00');
       expect(tester.widget<Text>(find.byKey(const Key('quick-add-preview-sub'))).data, 'You paid · Equal · 3 · Today');
       expect(find.byKey(const Key('quick-add-trip')), findsOneWidget);
       await tester.tap(find.byKey(const Key('quick-add-split')));
       await settle(tester, rounds: 14);
       expect(find.byKey(const Key('horizon-split')), findsOneWidget);
-      expect(find.text('Split ₹2,400'), findsOneWidget);
+      expect(find.text('Split ₹ 2,400'), findsOneWidget);
     });
 
     testApp('Flag off: Quick add keeps the old box and no chips', (tester) async {

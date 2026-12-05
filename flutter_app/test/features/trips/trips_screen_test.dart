@@ -48,9 +48,11 @@ void main() {
   testApp('trips list: sorted newest first, search filters, name sort reorders', (tester) async {
     await pumpApp(tester, user: asha);
     final c = containerOf(tester);
-    await seedTrip(tester, c, 'Goa Weekend', start: '2026-12-01', end: '2026-12-04', destination: 'Goa');
-    await seedTrip(tester, c, 'Alps Ski', start: '2026-12-20', end: '2026-12-27', destination: 'Switzerland');
-    await seedTrip(tester, c, 'Beach Break', start: '2026-11-05', end: '2026-11-08');
+    // Relative dates: two trips must stay upcoming and one past, whenever the test runs.
+    String day(int offset) => DateTime.now().add(Duration(days: offset)).toIso8601String().substring(0, 10);
+    await seedTrip(tester, c, 'Goa Weekend', start: day(10), end: day(13), destination: 'Goa');
+    await seedTrip(tester, c, 'Alps Ski', start: day(30), end: day(37), destination: 'Switzerland');
+    await seedTrip(tester, c, 'Beach Break', start: day(-30), end: day(-27));
     await settle(tester);
 
     List<String> order() => tester

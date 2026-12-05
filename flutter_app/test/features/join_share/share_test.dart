@@ -26,8 +26,8 @@ void main() {
       expect(find.text('4'), findsOneWidget); // travelers
       expect(find.text('12'), findsOneWidget); // expenses
       expect(find.byKey(const Key('spend-INR')), findsOneWidget);
-      expect(find.text('₹24,500.50'), findsOneWidget);
-      expect(find.text('\$40.00'), findsOneWidget);
+      expect(find.text('₹ 24,500.50'), findsOneWidget);
+      expect(find.text('\$ 40.00'), findsOneWidget);
       expect(app.share.calls, ['summary:tok-abc', 'view:tok-abc']);
       expect(app.auth.calls, isEmpty); // never asked to sign in
     });

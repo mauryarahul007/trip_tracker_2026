@@ -97,7 +97,7 @@ void main() {
       await settle(tester, rounds: 2);
       await tester.tap(key('settle-confirm'));
       await settle(tester, rounds: 14);
-      expect(find.text('Partial payment recorded. ₹20.00 still to settle.'), findsOneWidget);
+      expect(find.text('Partial payment recorded. ₹ 20.00 still to settle.'), findsOneWidget);
       await tester.tap(key('settle-rest'));
       await settle(tester, rounds: 8);
       expect(key('settle-amount'), findsOneWidget);
@@ -209,11 +209,11 @@ void main() {
       expect(find.text('Empty means no limit: every expense is added without approval.'), findsOneWidget);
       await tester.enterText(key('threshold-field'), '500');
       await settle(tester, rounds: 2);
-      expect(find.text('Expenses above ₹500.00 need approval'), findsOneWidget);
+      expect(find.text('Expenses above ₹ 500.00 need approval'), findsOneWidget);
       await tester.tap(key('threshold-save'));
       await settle(tester, rounds: 8);
       expect(await savedThreshold(tester, s), 500);
-      expect(find.text('Expenses above ₹500.00 need approval'), findsOneWidget); // now the tile subtitle
+      expect(find.text('Expenses above ₹ 500.00 need approval'), findsOneWidget); // now the tile subtitle
     });
 
     testApp('zero or junk is refused and Save is disabled', (tester) async {

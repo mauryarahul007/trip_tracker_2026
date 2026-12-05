@@ -131,8 +131,8 @@ void main() {
       await go(tester, '/trip/${s.tripId}/ledger');
       await settle(tester);
       expect(find.byKey(const Key('sticky-balance')), findsNothing);
-      expect(tester.widget<Text>(find.byKey(const Key('horizon-position-amount'))).data, '+₹60.00');
-      expect(find.text('₹90.00'), findsWidgets); // you paid and the trip total
+      expect(tester.widget<Text>(find.byKey(const Key('horizon-position-amount'))).data, '+₹ 60.00');
+      expect(find.text('₹ 90.00'), findsWidgets); // you paid and the trip total
     });
 
     test('rowImpact: lent, owe, even and not involved', () {
@@ -165,7 +165,7 @@ void main() {
       containerOf(tester).read(routerProvider).go('/trip/${s.tripId}/expenses');
       await settle(tester, rounds: 14);
       // Horizon Spend keeps every day open, so there is nothing to expand.
-      expect(tester.widget<Text>(find.byKey(const Key('row-impact')).first).data, 'you lent ₹60.00');
+      expect(tester.widget<Text>(find.byKey(const Key('row-impact')).first).data, 'you lent ₹ 60.00');
     });
 
     testApp('Add expense opens amount-first: pad, chips, Save each', (tester) async {
@@ -180,10 +180,10 @@ void main() {
       await tester.tap(find.byKey(const Key('pad-back')));
       await tester.tap(find.byKey(const Key('pad-0')));
       await settle(tester, rounds: 2);
-      expect(tester.widget<Text>(find.byKey(const Key('horizon-amount'))).data, '₹2,400');
+      expect(tester.widget<Text>(find.byKey(const Key('horizon-amount'))).data, '₹ 2,400');
       expect(find.text('Equal · 3'), findsOneWidget);
       expect(find.text('You paid'), findsOneWidget);
-      expect(find.text('Save · ₹800.00 each'), findsOneWidget);
+      expect(find.text('Save · ₹ 800.00 each'), findsOneWidget);
 
       // Payer chip opens the members sheet.
       await tester.tap(find.byKey(const Key('horizon-chip-payer')));

@@ -6276,3 +6276,10 @@ This document logs all meaningful technical decisions, library choices, design p
 * **Context:** Decision 326 moved Superadmin sign-in to `/ops-login` and removed the web button, leaving no visible way in from the sign-in screen.
 * **Decision:** Add a small Staff link in the footer for browsers, under `enableLoginRefresh`, opening `/ops-login`. Native shells keep their Superadmin button.
 * **Trade-offs Accepted:** Travelers can see the link. With the flag off there is no link, though the address still works.
+
+---
+
+## 333. Flutter sign-in parity and green Flutter CI (v3.117.0)
+* **Context:** The Flutter app still had the old sign-in and staff screens. Flutter CI had been failing: old sign-in tests, web currency spacing (v3.114.3) never carried to Flutter or the fixtures, a climate fixture that depended on the current month, trip tests with fixed dates that had passed, and stale generated files.
+* **Decision:** Port the web sign-in and Staff pages under the shared `enableLoginRefresh` flag. `formatAmount` and the settlement card in Flutter put a space after the symbol, as on web. Give the undated climate case a fixed date, make the two trip tests use relative dates, and cap the width of the Spend row amount column.
+* **Trade-offs Accepted:** Every amount formatted this way in Flutter changes, flag or no flag. The sign-in tan is darker than web for contrast, and iOS keeps the Apple button.

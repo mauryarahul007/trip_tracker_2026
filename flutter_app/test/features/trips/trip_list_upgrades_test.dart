@@ -23,7 +23,7 @@ void main() {
     expect(key('trip-avatars'), findsOneWidget);
     expect(
       tester.widget<Text>(find.descendant(of: key('trip-money'), matching: find.byType(Text))).data,
-      "You're owed ₹60.00",
+      "You're owed ₹ 60.00",
     );
   });
 
@@ -83,7 +83,7 @@ void main() {
     await home(tester);
     expect(
       tester.widget<Text>(find.descendant(of: key('trips-overview'), matching: find.byType(Text)).first).data,
-      "You're owed ₹60.00 across 1 trip",
+      "You're owed ₹ 60.00 across 1 trip",
     );
   });
 
@@ -93,7 +93,7 @@ void main() {
     await addExpense(tester, s, amount: 90);
     await home(tester);
     expect(key('trips-overview'), findsNothing);
-    expect(tester.widget<Text>(key('horizon-hero-amount')).data, '+₹60.00');
+    expect(tester.widget<Text>(key('horizon-hero-amount')).data, '+₹ 60.00');
     expect(key('horizon-quick-actions'), findsOneWidget);
   });
 

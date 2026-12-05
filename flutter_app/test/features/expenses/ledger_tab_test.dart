@@ -96,7 +96,7 @@ void main() {
     await openLedger(tester, s);
     expect(find.descendant(of: key('settle-stamp'), matching: find.text('NOT SETTLED')), findsOneWidget);
     expect(find.descendant(of: key('sticky-balance'), matching: find.text('STILL TO SETTLE')), findsOneWidget);
-    expect(find.byWidgetPredicate((w) => w is RollingMoneyText && w.text == '₹60.00'), findsOneWidget); // 30 + 30 open
+    expect(find.byWidgetPredicate((w) => w is RollingMoneyText && w.text == '₹ 60.00'), findsOneWidget); // 30 + 30 open
     expect(key('money-receive'), findsNothing);
     expect(key('money-pay'), findsNothing);
   });
@@ -111,7 +111,7 @@ void main() {
     expect(key('paid-vs-share'), findsOneWidget);
     expect(key('money-receive'), findsNothing);
     expect(key('money-pay'), findsNothing);
-    expect(find.descendant(of: key('paid-vs-share'), matching: find.text('+₹60.00')), findsOneWidget);
+    expect(find.descendant(of: key('paid-vs-share'), matching: find.text('+₹ 60.00')), findsOneWidget);
     await tester.tap(key('paid-vs-share'));
     await settle(tester, rounds: 4);
     expect(key('balance-explainer'), findsOneWidget);
@@ -222,10 +222,10 @@ void main() {
     await tester.enterText(key('settle-amount'), '10');
     await settle(tester, rounds: 2);
     expect(find.text('Confirm partial settlement'), findsOneWidget);
-    expect(text(tester, 'settle-remaining'), 'Remaining ₹20.00');
+    expect(text(tester, 'settle-remaining'), 'Remaining ₹ 20.00');
     await tester.tap(key('settle-confirm'));
     await settle(tester, rounds: 14);
-    expect(find.descendant(of: key('transfer-0'), matching: find.text('₹20.00')), findsOneWidget);
+    expect(find.descendant(of: key('transfer-0'), matching: find.text('₹ 20.00')), findsOneWidget);
   });
 
   testApp('zero amount is refused', (tester) async {

@@ -149,8 +149,8 @@ void main() {
     await addExpense(tester, s, title: 'Big thing', amount: 1000, approvalGate: true);
     await openSummaryNumbers(tester, s); // the totals live in the Summary tab's "Trip numbers" section
 
-    expect(tester.widget<Text>(find.byKey(const Key('stat-total'))).data, '₹1,200.00');
-    expect(tester.widget<Text>(find.byKey(const Key('stat-avg'))).data, '₹400.00'); // 3 travelers
+    expect(tester.widget<Text>(find.byKey(const Key('stat-total'))).data, '₹ 1,200.00');
+    expect(tester.widget<Text>(find.byKey(const Key('stat-avg'))).data, '₹ 400.00'); // 3 travelers
     expect(tester.widget<Text>(find.byKey(const Key('stat-top'))).data, 'Stay & Hotel 75%');
   });
 
@@ -195,7 +195,7 @@ void main() {
       await settle(tester);
       await tester.tap(find.text('Expand all days'));
       await settle(tester);
-      expect(find.textContaining('your share ₹40.00'), findsWidgets);
+      expect(find.textContaining('your share ₹ 40.00'), findsWidgets);
       expect(find.byKey(const Key('row-review')), findsOneWidget);
       expect(find.text('Payer was removed — assign a new payer.'), findsOneWidget);
       expect(c, isNotNull);
@@ -310,16 +310,16 @@ void main() {
       await settle(tester);
       await tester.tap(find.text('Expand all days'));
       await settle(tester);
-      expect(tester.widget<Text>(find.byKey(const Key('row-amount'))).data, '₹872.50');
+      expect(tester.widget<Text>(find.byKey(const Key('row-amount'))).data, '₹ 872.50');
       await tester.tap(find.byKey(const Key('row-currency-toggle')));
       await settle(tester);
       expect(
         tester.widget<Text>(find.byKey(const Key('row-amount'))).data,
-        '\$10.00',
+        '\$ 10.00',
       ); // 872.5 INR at the default rates
       await tester.tap(find.byKey(const Key('row-currency-toggle')));
       await settle(tester);
-      expect(tester.widget<Text>(find.byKey(const Key('row-amount'))).data, '₹872.50');
+      expect(tester.widget<Text>(find.byKey(const Key('row-amount'))).data, '₹ 872.50');
     });
 
     testApp('a refund row reads as a Refund with a minus amount; its parent gets a Refunded mark', (tester) async {
@@ -360,10 +360,10 @@ void main() {
       expect(find.byKey(const Key('row-refunded-badge')), findsOneWidget);
       expect(find.textContaining('Back to '), findsOneWidget);
       final amounts = tester.widgetList<Text>(find.byKey(const Key('row-amount'))).map((t) => t.data).toList();
-      expect(amounts, contains('−₹60.00'));
+      expect(amounts, contains('−₹ 60.00'));
       // The day header nets the refund off: 300 − 60.
       final total = find.byWidgetPredicate((w) => w.key.toString().contains("'day-total-"));
-      expect(tester.widget<Text>(total).data, '₹240.00');
+      expect(tester.widget<Text>(total).data, '₹ 240.00');
     });
   });
 
@@ -716,9 +716,9 @@ void main() {
       await addExpense(tester, s, title: 'Beach lunch', amount: 100, split: [s.me, s.ben, s.cara]);
       await openRow(tester, s, 'Beach lunch');
       expect(find.byKey(const Key('detail-title')), findsOneWidget);
-      expect(tester.widget<Text>(find.byKey(const Key('detail-amount'))).data, '₹100.00');
-      expect(tester.widget<Text>(find.byKey(Key('share-${s.me}'))).data, '₹33.34'); // payer takes the spare paisa
-      expect(tester.widget<Text>(find.byKey(Key('share-${s.ben}'))).data, '₹33.33');
+      expect(tester.widget<Text>(find.byKey(const Key('detail-amount'))).data, '₹ 100.00');
+      expect(tester.widget<Text>(find.byKey(Key('share-${s.me}'))).data, '₹ 33.34'); // payer takes the spare paisa
+      expect(tester.widget<Text>(find.byKey(Key('share-${s.ben}'))).data, '₹ 33.33');
     });
 
     testApp('wide window: tapping a row opens the detail in a side panel that can be closed', (tester) async {

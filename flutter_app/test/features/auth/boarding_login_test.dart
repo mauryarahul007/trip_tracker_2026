@@ -89,8 +89,8 @@ void main() {
     final fields = find.descendant(of: key('superadmin-form'), matching: find.byType(TextField));
     await tester.enterText(fields.at(0), 'root@b.c');
     await tester.enterText(fields.at(1), 'pw');
-    await tester.ensureVisible(find.text('Sign In'));
-    await tester.tap(find.text('Sign In'));
+    await tester.ensureVisible(find.text('Unlock Ops Deck'));
+    await tester.tap(find.text('Unlock Ops Deck'));
     await tester.pumpAndSettle();
     expect(app.auth.calls, ['superadmin:root@b.c']);
     expect(key('admin-portal'), findsOneWidget);

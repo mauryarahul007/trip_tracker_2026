@@ -79,11 +79,11 @@ String formatMoneyNumber(double amount, [String currencyOrSymbol = '', String lo
   return out;
 }
 
+/// Symbol or code, a space, then the number — the same shape as the web's `formatAmount`.
 String formatAmount(dynamic amount, String currencySymbol, [String locale = 'en_US']) {
-  if (amount is num) {
-    return '$currencySymbol${formatMoneyNumber(amount.toDouble(), currencySymbol, locale)}';
-  }
-  return '$currencySymbol$amount';
+  final symbol = currencySymbol.trim();
+  final number = amount is num ? formatMoneyNumber(amount.toDouble(), symbol, locale) : '$amount';
+  return symbol.isEmpty ? number : '$symbol $number';
 }
 
 /// Live USD-based rates overlaid by trip custom rates. Custom wins.

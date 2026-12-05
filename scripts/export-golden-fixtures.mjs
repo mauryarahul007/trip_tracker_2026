@@ -789,7 +789,7 @@ console.log('--- Generating Golden Fixtures ---');
     })),
     groupNames: [[], ['Alice'], ['Alice Smith', 'Bob'], ['A', 'B', 'C'], ['  Zed  ', 'Y', 'X', 'W']]
       .map((names) => ({ names, result: groupNamingMod.buildAutoGroupName(names) })),
-    climates: [['Iceland', '2026-01-15'], ['Switzerland', '2026-10-01'], ['India', '2026-05-10'], ['Australia', '2026-12-20'], ['Goa', '2026-07-01'], ['Nowhere', undefined]]
+    climates: [['Iceland', '2026-01-15'], ['Switzerland', '2026-10-01'], ['India', '2026-05-10'], ['Australia', '2026-12-20'], ['Goa', '2026-07-01'], ['Nowhere', '2026-03-15']]
       .map(([destination, startDate]) => ({ destination, startDate: startDate ?? null, result: packingSuggestionsMod.inferSeasonalClimate(destination, startDate) })),
     syncLabels: [
       { id: '1', type: 'addExpense', payload: { title: 'Dinner', amount: 45 } },

@@ -370,8 +370,10 @@ void main() {
     ) async {
       await pumpApp(tester, user: asha, prefsExtra: {'trips_view_mode': 'cards'});
       final c = containerOf(tester);
-      await seedTrip(tester, c, 'Goa Weekend', start: '2026-12-01', end: '2026-12-04');
-      await seedTrip(tester, c, 'Old Trip', start: '2026-01-01', end: '2026-01-04');
+      // Relative dates: one trip must stay upcoming, whenever the test runs.
+      String day(int offset) => DateTime.now().add(Duration(days: offset)).toIso8601String().substring(0, 10);
+      await seedTrip(tester, c, 'Goa Weekend', start: day(10), end: day(13));
+      await seedTrip(tester, c, 'Old Trip', start: day(-60), end: day(-57));
       await settle(tester);
       expect(tester.widget<Text>(find.byKey(const Key('journeys-title'))).data, 'Departures');
       expect(tester.widget<Text>(find.byKey(const Key('journeys-count'))).data, '2 TRIPS · 0 ACTIVE');

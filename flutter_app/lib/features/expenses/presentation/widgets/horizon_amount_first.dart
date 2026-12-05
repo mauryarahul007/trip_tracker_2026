@@ -148,7 +148,7 @@ class HorizonAmountFirst extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    '$symbol$shown',
+                    '$symbol $shown',
                     key: const Key('horizon-amount'),
                     style: TextStyle(
                       fontFamily: AppTypography.fontMono,

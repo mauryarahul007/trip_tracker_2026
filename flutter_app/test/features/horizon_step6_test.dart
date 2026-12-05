@@ -67,7 +67,7 @@ void main() {
     testApp('Expense detail shows what it means for me', (tester) async {
       final (s, id) = await setup(tester);
       await open(tester, ExpenseDetailSheet(tripId: s.tripId, expenseId: id, onEdit: () {}, onDelete: () {}));
-      expect(find.text('You lent ₹60.00 ↓'), findsOneWidget);
+      expect(find.text('You lent ₹ 60.00 ↓'), findsOneWidget);
     });
 
     testApp('Sync conflict names the expense; Quick add names the trip', (tester) async {

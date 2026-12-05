@@ -359,7 +359,7 @@ void main() {
       }
       expect(tester.widget<Text>(key('keypad-display')).data, '12×3');
       expect(tester.widget<TextField>(key('amount-field')).controller!.text, '12*3'); // the calculator reads *
-      expect(tester.widget<Text>(key('amount-eval')).data, '= ₹36.00');
+      expect(tester.widget<Text>(key('amount-eval')).data, '= ₹ 36.00');
       await tester.tap(key('keypad-done'));
       await settle(tester, rounds: 6);
       expect(key('amount-keypad'), findsNothing);
