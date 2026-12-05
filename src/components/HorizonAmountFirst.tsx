@@ -11,6 +11,13 @@ function groupAmount(raw: string): string {
   return parts.length > 1 ? `${withCommas}.${parts[1]}` : withCommas;
 }
 
+export type HorizonFormNotice = {
+  tone: 'warning' | 'info';
+  message: string;
+  actionLabel: string;
+  onAction: () => void;
+};
+
 type Props = {
   symbol: string;
   amountText: string;
@@ -23,6 +30,8 @@ type Props = {
   onMore: () => void;
   onCancel: () => void;
   subLine?: string | null;
+  /** One notice under the amount: duplicate warning or restored draft. */
+  notice?: HorizonFormNotice | null;
   error?: string | null;
   saving?: boolean;
 };
@@ -40,6 +49,7 @@ export function HorizonAmountFirst({
   onMore,
   onCancel,
   subLine,
+  notice,
   error,
   saving,
 }: Props) {
@@ -74,6 +84,15 @@ export function HorizonAmountFirst({
           <p className="horizon-amount-first-error" role="alert" data-testid="horizon-form-error">
             {error}
           </p>
+        ) : null}
+
+        {notice ? (
+          <div className={`horizon-form-notice is-${notice.tone}`} role="status" data-testid="horizon-form-notice">
+            <span className="horizon-form-notice-text">{notice.message}</span>
+            <button type="button" className="horizon-form-notice-action" onClick={notice.onAction}>
+              {notice.actionLabel}
+            </button>
+          </div>
         ) : null}
 
         <label className="horizon-what-for">

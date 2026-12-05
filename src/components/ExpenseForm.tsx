@@ -35,7 +35,7 @@ import { getPredictiveQuickChips } from '../utils/predictiveExpenses';
 import { getLatestNonSettlementExpense } from '../utils/lastExpense';
 import { loadDefaultSplit, saveDefaultSplit } from '../utils/defaultSplit';
 import { evaluateMathExpression } from '../utils/mathExpression';
-import { HorizonAmountFirst, HorizonSplitPanel } from './HorizonAmountFirst';
+import { HorizonAmountFirst, HorizonSplitPanel, type HorizonFormNotice } from './HorizonAmountFirst';
 
 
 const getTodayDateString = () => {
@@ -1384,6 +1384,23 @@ export function ExpenseForm({
       ? `≈ ${formatAmount(currencyConversion.convertedAmount, getCurrencySymbol(baseCurrency))} · ${baseCurrency}`
       : null;
 
+    // One notice at a time on the short screen; a likely duplicate outranks a restored draft.
+    const horizonNotice: HorizonFormNotice | null = !compactForm
+      ? null
+      : duplicateExpense && ignoredDuplicateId !== duplicateExpense.id
+        ? {
+            tone: 'warning',
+            message: `Possible duplicate: ${duplicateExpense.title}, ${formatAmount(duplicateExpense.amount, currencySymbol).replace(/ /g, '\u00a0')} on ${duplicateExpense.date}.`,
+            actionLabel: 'Not a duplicate',
+            onAction: () => {
+              triggerHaptic('light');
+              setIgnoredDuplicateId(duplicateExpense.id);
+            },
+          }
+        : isDraftRestored
+          ? { tone: 'info', message: 'Restored your unsaved draft.', actionLabel: 'Discard', onAction: handleDiscardDraft }
+          : null;
+
     const handleHorizonKey = (k: string) => {
       triggerHaptic('light');
       setAmount((prev) => {
@@ -1534,6 +1551,7 @@ export function ExpenseForm({
               }}
               onCancel={onCancel}
               subLine={subLine}
+              notice={horizonNotice}
               error={formError || null}
               saving={isSubmitting}
             />

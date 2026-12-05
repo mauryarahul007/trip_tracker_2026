@@ -21,6 +21,7 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
+| 2026-12-05 | 3.116.0 | WEB-UI-POLISH-P4 | [Web UI polish phase 4: sign-in refresh, code boxes, Add expense notice, desktop fixes](#web-ui-polish-p4--web-ui-polish-phase-4) |
 | 2026-12-05 | 3.115.0 | WEB-UI-POLISH-P3 | [Web UI polish phase 3: spacing tokens, aligned amounts, balance count-up, icons](#web-ui-polish-p3--web-ui-polish-phase-3) |
 | 2026-12-05 | 3.115.0 | WEB-UI-POLISH-P2 | [Web UI polish phase 2: scales, motion, control states, theme and People fixes](#web-ui-polish-p2--web-ui-polish-phase-2) |
 | 2026-12-05 | 3.115.0 | WEB-UI-POLISH-P1 | [Web UI polish phase 1 + teal colour](#web-ui-polish-p1--web-ui-polish-phase-1--teal-colour) |
@@ -5991,3 +5992,36 @@ Local webapp. Open a trip with expenses → **Spend**.
 ### Pass
 - All steps pass in light and dark; no balance or settlement figure changes.
 
+---
+
+## WEB-UI-POLISH-P4 — Web UI polish phase 4
+
+**Shipped:** v3.116.0. Web only.
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| Sign-in benefit rows, six code boxes, two desktop columns | `enableLoginRefresh` | ON (Core) |
+| Duplicate / restored-draft notice on the short New expense screen | `enableCompactExpenseForm` (shown on the `enableHorizonUi` short screen) | ON (Core) |
+| Side rail + button, trip activity icon, Spending breakdown width | _(none — fixes)_ | always |
+
+### Steps
+1. Signed out, open `/login` on a phone: route artwork, three benefit rows, Google button, six code boxes. On a 320px-wide, short screen nothing overlaps.
+2. At 1024px width and wider: artwork and benefits on the left, sign-in card on the right.
+3. Type a code: boxes fill in capitals and **Join** stays grey until all six are filled. Backspace removes the last box. Enter opens the join page.
+4. Paste a full invite link into the boxes: only the six-character code is kept. On a real phone, long-press paste works.
+5. With a screen reader, the field is announced once as "Enter 6-digit trip code".
+6. In a trip with an expense dated today, open **Add expense** and enter the same amount and title: a duplicate warning appears under the amount. **Not a duplicate** removes it.
+7. Enter an amount, close the form, reopen it: "Restored your unsaved draft." appears (a duplicate warning, if any, shows first). **Discard** clears the form.
+8. Desktop, 1000px or wider: the side bar's + button does not cover the Spend label.
+9. Trip header: notifications shows a bell, trip activity shows a pulse line.
+10. Desktop Balances: the **Spending breakdown** card is as wide as the cards above it.
+
+### Negative checks
+- `enableLoginRefresh` OFF on a signed-in browser with saved flags: six feature cards, one code field, single column. `/ops-login` looks the same either way.
+- `enableCompactExpenseForm` OFF: no notice on the short New expense screen.
+
+### Pass
+- All steps pass; joining, saving and balances behave as before.
+
+---

@@ -9,6 +9,16 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.116.0',
+    date: '2026-12-05',
+    changes: [
+      'New sign-in screen on web: three clear highlights, six boxes for your trip code (paste an invite link too), and two columns on wide screens.',
+      'Add expense warns about a likely duplicate and tells you when it restored an unsaved draft.',
+      'Desktop fixes: the + button no longer covers Spend, and the Spending breakdown card is full width.',
+      'Trip activity now has its own icon, so it no longer looks like a second notifications bell.',
+    ],
+  },
+  {
     version: '3.115.0',
     date: '2026-12-05',
     changes: [

@@ -6254,3 +6254,11 @@ This document logs all meaningful technical decisions, library choices, design p
 * **Context:** With no start date, the season was guessed from today's month, so in December a 31°C Goa forecast still suggested a winter jacket (and failed a date-dependent test).
 * **Decision:** The guessed cold season applies only when no temperature is supplied. Named mountain destinations and temperatures under 15°C still add cold gear.
 * **Trade-offs Accepted:** Without a temperature or start date, the suggestion still follows today's month.
+
+---
+
+## 330. Sign-in refresh, short-form notice, desktop fixes (v3.116.0)
+
+* **Context:** The sign-in screen had six equal feature cards and a 10-character code field for 6-character codes. The short New expense screen showed neither the duplicate warning nor that a draft had been restored. On desktop the rail's + button covered the Spend label, and the header showed two identical bells.
+* **Decision:** New `enableLoginRefresh` flag (Core, default ON) for benefit rows, six boxes over one real input, and two columns from 1024px. The short form shows one notice, duplicate first, under `enableCompactExpenseForm`. Rail, activity icon and breakdown width are plain fixes. No new desktop dashboard.
+* **Trade-offs Accepted:** Six boxes assume the 6-character codes the database generates. Sign-in renders before flags are fetched, so a first-time browser gets the default. Capacitor shells show the new sign-in at their next release.

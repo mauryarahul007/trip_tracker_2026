@@ -14,6 +14,7 @@ import { IconShield, IconAlertCircle, IconCheck, IconLock, IconMapPin, IconWalle
 import { triggerHaptic } from '../utils/haptics';
 import { TurnstileWidget } from './TurnstileWidget';
 import { PulseLoader } from './PulseLoader';
+import { JoinCodeBoxes, JOIN_CODE_LENGTH } from './JoinCodeBoxes';
 
 const GOOGLE_MARK = (
   <svg viewBox="0 0 24 24" width="20" height="20" className="login-google-icon" aria-hidden="true">
@@ -41,6 +42,7 @@ export function LoginScreen({ persona = 'traveler' }: { persona?: 'traveler' | '
 
   const isSuperadmin = useTripStore((s) => s.isSuperadmin);
   const setUserIdentity = useTripStore((s) => s.setUserIdentity);
+  const isLoginRefresh = useTripStore((s) => s.isFeatureEnabled('enableLoginRefresh'));
   // Itinerary Strip is the product default login. Boarding Pass stays in the
   // tree for reference but is never selected here — even if Ops has
   // boardingPassLogin armed (that was shadowing mockup D locally).
@@ -403,7 +405,7 @@ export function LoginScreen({ persona = 'traveler' }: { persona?: 'traveler' | '
             </main>
           </>
           ) : (
-          <div className="is-shell">
+          <div className={`is-shell${isLoginRefresh ? ' is-refresh' : ''}`}>
             {/* Shared full-height shell: hero → brand → mid → dock (traveler + admin) */}
             <div className="is-route-hero" aria-hidden="true">
               <svg className="is-route-svg" viewBox="0 0 360 180" preserveAspectRatio="xMidYMid slice">
@@ -436,50 +438,82 @@ export function LoginScreen({ persona = 'traveler' }: { persona?: 'traveler' | '
             </header>
 
             <div className="is-mid">
-              <div className="is-feature-grid" role="list" aria-label="What Trip Tracker does">
-                <div className="is-feature-tile" role="listitem">
-                  <span className="is-feature-icon is-feature-icon-teal" aria-hidden="true">
-                    <IconMapPin size={18} />
-                  </span>
-                  <strong>Trip</strong>
-                  <span>Plan stops &amp; track the journey</span>
+              {isLoginRefresh ? (
+                <ul className="is-benefits" aria-label="What Trip Tracker does">
+                  <li className="is-benefit">
+                    <span className="is-feature-icon is-feature-icon-teal" aria-hidden="true">
+                      <IconWallet size={18} />
+                    </span>
+                    <span className="is-benefit-text">
+                      <strong>Split spends as you go</strong>
+                      <span>Log and split in real time, even with no signal</span>
+                    </span>
+                  </li>
+                  <li className="is-benefit">
+                    <span className="is-feature-icon is-feature-icon-tan" aria-hidden="true">
+                      <IconMembers size={18} />
+                    </span>
+                    <span className="is-benefit-text">
+                      <strong>Settle up cleanly</strong>
+                      <span>See who owes whom and close balances</span>
+                    </span>
+                  </li>
+                  <li className="is-benefit">
+                    <span className="is-feature-icon is-feature-icon-teal" aria-hidden="true">
+                      <IconShare size={18} />
+                    </span>
+                    <span className="is-benefit-text">
+                      <strong>Bring your group</strong>
+                      <span>Share a 6-digit join code and everyone stays in sync</span>
+                    </span>
+                  </li>
+                </ul>
+              ) : (
+                <div className="is-feature-grid" role="list" aria-label="What Trip Tracker does">
+                  <div className="is-feature-tile" role="listitem">
+                    <span className="is-feature-icon is-feature-icon-teal" aria-hidden="true">
+                      <IconMapPin size={18} />
+                    </span>
+                    <strong>Trip</strong>
+                    <span>Plan stops &amp; track the journey</span>
+                  </div>
+                  <div className="is-feature-tile" role="listitem">
+                    <span className="is-feature-icon is-feature-icon-tan" aria-hidden="true">
+                      <IconWallet size={18} />
+                    </span>
+                    <strong>Spend</strong>
+                    <span>Log &amp; split in real time</span>
+                  </div>
+                  <div className="is-feature-tile" role="listitem">
+                    <span className="is-feature-icon is-feature-icon-teal" aria-hidden="true">
+                      <IconMembers size={18} />
+                    </span>
+                    <strong>Settle</strong>
+                    <span>Close balances cleanly</span>
+                  </div>
+                  <div className="is-feature-tile" role="listitem">
+                    <span className="is-feature-icon is-feature-icon-tan" aria-hidden="true">
+                      <IconShare size={18} />
+                    </span>
+                    <strong>Invite</strong>
+                    <span>Share a 6-digit join code</span>
+                  </div>
+                  <div className="is-feature-tile" role="listitem">
+                    <span className="is-feature-icon is-feature-icon-teal" aria-hidden="true">
+                      <IconSparkles size={18} />
+                    </span>
+                    <strong>Offline</strong>
+                    <span>Add spends with no signal</span>
+                  </div>
+                  <div className="is-feature-tile" role="listitem">
+                    <span className="is-feature-icon is-feature-icon-tan" aria-hidden="true">
+                      <IconSync size={18} />
+                    </span>
+                    <strong>Sync</strong>
+                    <span>Everyone updates instantly</span>
+                  </div>
                 </div>
-                <div className="is-feature-tile" role="listitem">
-                  <span className="is-feature-icon is-feature-icon-tan" aria-hidden="true">
-                    <IconWallet size={18} />
-                  </span>
-                  <strong>Spend</strong>
-                  <span>Log &amp; split in real time</span>
-                </div>
-                <div className="is-feature-tile" role="listitem">
-                  <span className="is-feature-icon is-feature-icon-teal" aria-hidden="true">
-                    <IconMembers size={18} />
-                  </span>
-                  <strong>Settle</strong>
-                  <span>Close balances cleanly</span>
-                </div>
-                <div className="is-feature-tile" role="listitem">
-                  <span className="is-feature-icon is-feature-icon-tan" aria-hidden="true">
-                    <IconShare size={18} />
-                  </span>
-                  <strong>Invite</strong>
-                  <span>Share a 6-digit join code</span>
-                </div>
-                <div className="is-feature-tile" role="listitem">
-                  <span className="is-feature-icon is-feature-icon-teal" aria-hidden="true">
-                    <IconSparkles size={18} />
-                  </span>
-                  <strong>Offline</strong>
-                  <span>Add spends with no signal</span>
-                </div>
-                <div className="is-feature-tile" role="listitem">
-                  <span className="is-feature-icon is-feature-icon-tan" aria-hidden="true">
-                    <IconSync size={18} />
-                  </span>
-                  <strong>Sync</strong>
-                  <span>Everyone updates instantly</span>
-                </div>
-              </div>
+              )}
             </div>
 
             <main className="is-dock">
@@ -526,6 +560,8 @@ export function LoginScreen({ persona = 'traveler' }: { persona?: 'traveler' | '
                 <Link to="/privacy" className="is-legal-link">Privacy Policy</Link>.
               </p>
 
+              {isLoginRefresh && <p className="join-code-label" aria-hidden="true">Have a trip code?</p>}
+
               <form onSubmit={handleQuickJoinSubmit} className="is-join-row">
                 <div style={{ display: 'none' }} aria-hidden="true">
                   <label htmlFor="landing_join_hp">Leave empty</label>
@@ -539,18 +575,22 @@ export function LoginScreen({ persona = 'traveler' }: { persona?: 'traveler' | '
                     autoComplete="off"
                   />
                 </div>
-                <input
-                  type="text"
-                  placeholder="Enter 6-digit trip code"
-                  value={quickJoinCode}
-                  onChange={(e) => setQuickJoinCode(e.target.value.toUpperCase())}
-                  className="is-join-input"
-                  aria-label="Enter 6-digit trip code"
-                  maxLength={10}
-                  autoComplete="off"
-                  spellCheck="false"
-                />
-                <button type="submit" disabled={!quickJoinCode.trim()} className="is-join-btn">
+                {isLoginRefresh ? (
+                  <JoinCodeBoxes value={quickJoinCode} onChange={setQuickJoinCode} />
+                ) : (
+                  <input
+                    type="text"
+                    placeholder="Enter 6-digit trip code"
+                    value={quickJoinCode}
+                    onChange={(e) => setQuickJoinCode(e.target.value.toUpperCase())}
+                    className="is-join-input"
+                    aria-label="Enter 6-digit trip code"
+                    maxLength={10}
+                    autoComplete="off"
+                    spellCheck="false"
+                  />
+                )}
+                <button type="submit" disabled={isLoginRefresh ? quickJoinCode.length < JOIN_CODE_LENGTH : !quickJoinCode.trim()} className="is-join-btn">
                   Join
                 </button>
               </form>

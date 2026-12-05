@@ -2,7 +2,7 @@
 
 Scope: React web app (`src/`) only. No Flutter changes. No balance, split, sync or auth logic changes.
 
-Status (2026-12-05): Phases 1 to 3 shipped in v3.115.0, except task 3.1 (needs a decision). Phase 4 not started.
+Status (2026-12-05): Phases 1 to 3 shipped in v3.115.0, except task 3.1 (needs a decision). Phase 4 shipped in v3.116.0.
 
 Changes from the draft:
 - D1 is delivered by a new web-only flag, `enableWebTealTheme`, which recolours the Horizon layouts. Turning `enableHorizonUi` off would also have changed many layouts and the Flutter app.

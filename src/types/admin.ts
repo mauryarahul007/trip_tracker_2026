@@ -101,6 +101,7 @@ export type FeatureFlagKey =
   | 'enableHorizonUi'
   | 'enableWebVisualPolish'
   | 'enableWebTealTheme'
+  | 'enableLoginRefresh'
   | 'enableHorizonHubWidgets'
   | 'enableHorizonHubPin'
   | 'enableJoinCodePreview'

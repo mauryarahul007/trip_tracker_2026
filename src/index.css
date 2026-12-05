@@ -17869,6 +17869,10 @@ body:has(.settings-overlay-panel:not(.dir-out)) .nav-dock-scrim {
     margin-top: 0;
     align-self: center;
   }
+  /* The bottom bar lifts the + button; in the rail that lift covers the tab above. */
+  .nav-tabs.horizon-nav.nav-rail .nav-tab-fab.horizon-raised-add {
+    margin-top: 0;
+  }
 }
 @media (min-width: 1200px) {
   .nav-tabs.nav-rail {
@@ -21629,10 +21633,6 @@ button.spend-who-owes-row.is-clickable:focus-visible {
   box-shadow: var(--horizon-shadow-sm, var(--shadow-sm));
   background: var(--bg-surface);
 }
-:root[data-web-visual-polish="on"] .summary-breakdown {
-  max-width: 720px;
-}
-
 /* Flutter HorizonSettlePlan + empty (enableWebVisualPolish) */
 .horizon-settle-plan {
   margin: 0 0 20px;
@@ -22188,5 +22188,181 @@ body:has(.horizon-settle-sheet-backdrop) .nav-dock-scrim {
 @container (max-width: 180px) {
   .trip-dashboard-header .header-status-badge {
     display: none;
+  }
+}
+
+/* enableCompactExpenseForm: single notice on the short New expense screen. */
+.horizon-form-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--border-radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+.horizon-form-notice.is-warning {
+  border-color: color-mix(in srgb, var(--color-danger) 40%, transparent);
+  background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+}
+.horizon-form-notice-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.horizon-form-notice-action {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 var(--space-2);
+  border: none;
+  background: transparent;
+  color: var(--primary-accent);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* enableLoginRefresh: benefit rows, six-box trip code, two columns on wide windows. */
+.is-benefits {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0 var(--space-1);
+  list-style: none;
+}
+.is-benefit {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.is-benefit-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: #5E6B66;
+}
+.is-benefit-text strong {
+  font-size: var(--text-md);
+  color: #14201C;
+}
+.join-code-label {
+  margin: var(--space-1) 0 -4px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: #5E6B66;
+}
+.join-code {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.join-code-boxes {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+.join-code-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  border: 1px solid #E3E3DA;
+  border-radius: var(--border-radius-sm);
+  background: #FFFFFF;
+  color: #14201C;
+  font-family: var(--font-family-mono);
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+.join-code-box.is-filled {
+  border-color: #9FCDC4;
+}
+.join-code-input:focus + .join-code-boxes .join-code-box.is-active {
+  border-color: #0E6B5E;
+  box-shadow: 0 0 0 2px rgba(14, 107, 94, 0.28);
+}
+/* Transparent but on top, so taps and long-press paste reach the real field. 16px stops iOS zooming. */
+.join-code-input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 16px;
+}
+.join-code .join-code-input:focus-visible {
+  outline: none; /* the active box carries the focus ring */
+  box-shadow: none;
+}
+.join-code-input::selection {
+  background: transparent;
+}
+.is-shell.is-refresh .is-join-btn {
+  min-height: 48px;
+}
+/* Short phones: let the page scroll instead of the benefits sliding under the sign-in dock. */
+.login-screen-wrap.itinerary-strip-mode .login-landing-container:has(.is-shell.is-refresh) {
+  height: auto;
+}
+.is-shell.is-refresh .is-mid {
+  min-height: auto;
+}
+@media (max-height: 700px) and (max-width: 1023px) {
+  .is-shell.is-refresh .is-route-hero {
+    flex-basis: 110px;
+    min-height: 110px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .login-screen-wrap.itinerary-strip-mode .login-landing-container:has(.is-shell.is-refresh) {
+    max-width: 1040px;
+  }
+  .is-shell.is-refresh {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      'hero dock'
+      'brand dock'
+      'mid dock';
+    align-content: center;
+    column-gap: 64px;
+    row-gap: var(--space-5);
+  }
+  .is-shell.is-refresh .is-route-hero {
+    grid-area: hero;
+    height: 240px;
+  }
+  .is-shell.is-refresh .is-brand {
+    grid-area: brand;
+    text-align: left;
+  }
+  .is-shell.is-refresh .is-title-rule {
+    margin-left: 0;
+  }
+  .is-shell.is-refresh .is-mid {
+    grid-area: mid;
+  }
+  .is-shell.is-refresh .is-dock {
+    grid-area: dock;
+    align-self: center;
+    margin: 0;
+    padding: var(--space-5);
+    border: 1px solid #E3E3DA;
+    border-radius: var(--border-radius-lg);
+    background: #FFFFFF;
+    box-shadow: 0 12px 32px rgba(20, 32, 28, 0.08);
   }
 }

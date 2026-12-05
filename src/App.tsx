@@ -86,7 +86,7 @@ import { FitHeading } from './components/FitHeading';
 import { triggerHaptic, configureHaptics } from './utils/haptics';
 import { getLatestNonSettlementExpense } from './utils/lastExpense';
 import { useEscapeKey } from './utils/useEscapeKey';
-import { IconCalendar, IconChevronLeft, IconChevronDown, IconChevronUp, IconShield, IconSearch, IconPlus, IconWallet, IconMapPin, IconCheck, IconMembers, IconClose, IconShare, IconSettings, IconBell, IconEdit, IconPieChart, IconReceipt, IconTag, IconLock, IconClipboardList, IconSparkles, IconAnalytics, IconLayers, IconAlertCircle, IconZap, IconX } from './components/Icons';
+import { IconCalendar, IconChevronLeft, IconChevronDown, IconChevronUp, IconShield, IconSearch, IconPlus, IconWallet, IconMapPin, IconCheck, IconMembers, IconClose, IconShare, IconSettings, IconBell, IconEdit, IconPieChart, IconReceipt, IconTag, IconLock, IconClipboardList, IconSparkles, IconAnalytics, IconLayers, IconAlertCircle, IconZap, IconX, IconActivity } from './components/Icons';
 import { TripStartCard } from './components/TripStartCard';
 import { DeferredTripMapHero } from './components/DeferredTripMapHero';
 import { ActionSheet } from './components/common/ActionSheet';
@@ -2919,7 +2919,7 @@ export default function App() {
                     title="Trip activity"
                     aria-label={tripActivityUnreadCount > 0 ? `Trip activity, ${tripActivityUnreadCount} unread` : 'Trip activity'}
                   >
-                    <IconBell size={15} />
+                    <IconActivity size={15} />
                     {tripActivityUnreadCount > 0 && (
                       <span className="header-action-badge" aria-hidden="true">
                         {tripActivityUnreadCount > 99 ? '99+' : tripActivityUnreadCount}
