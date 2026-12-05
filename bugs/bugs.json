@@ -11399,5 +11399,31 @@
     "resolvedBy": "claude-cli",
     "resolvedAt": "2026-12-05T08:26:53.207Z",
     "resolutionNote": "Fixed in 39b2c2ac (v3.116.0): rail resets the raised button's negative top margin."
+  },
+  {
+    "id": "BUG-369",
+    "title": "No way to reach Superadmin sign-in from the web login screen",
+    "description": "After Superadmin sign-in moved to /ops-login, the web sign-in screen showed no link or button to reach it.",
+    "severity": "medium",
+    "category": "ui-ux",
+    "status": "resolved",
+    "foundBy": "claude-cli",
+    "environment": {
+      "platform": "web",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Open the web sign-in screen signed out",
+      "Look for a way to sign in as Superadmin"
+    ],
+    "expectedBehavior": "A visible way to reach Superadmin sign-in",
+    "actualBehavior": "Only reachable by typing /ops-login",
+    "diagnostics": {},
+    "createdAt": "2026-12-05T08:45:55.492Z",
+    "updatedAt": "2026-12-05T08:45:55.803Z",
+    "resolvedBy": "claude-cli",
+    "resolvedAt": "2026-12-05T08:45:55.802Z",
+    "resolutionNote": "Fixed in ae56f824 (v3.116.2): quiet Staff link in the sign-in footer opens /ops-login."
   }
 ]
