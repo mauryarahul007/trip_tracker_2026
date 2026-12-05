@@ -11425,5 +11425,31 @@
     "resolvedBy": "claude-cli",
     "resolvedAt": "2026-12-05T08:45:55.802Z",
     "resolutionNote": "Fixed in ae56f824 (v3.116.2): quiet Staff link in the sign-in footer opens /ops-login."
+  },
+  {
+    "id": "BUG-370",
+    "title": "Web Settlements merges repeat payments and opens only the latest",
+    "description": "On web Spend, two payments between the same two people showed as one 2x row; tapping it opened only the latest, so the earlier payment could not be seen or opened. The Flutter app listed all of them.",
+    "severity": "medium",
+    "category": "ui-ux",
+    "status": "resolved",
+    "foundBy": "claude-cli",
+    "environment": {
+      "platform": "web",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Navigate to application",
+      "Perform action that triggers bug"
+    ],
+    "expectedBehavior": "",
+    "actualBehavior": "",
+    "diagnostics": {},
+    "createdAt": "2026-12-05T11:21:32.213Z",
+    "updatedAt": "2026-12-05T11:21:32.401Z",
+    "resolvedBy": "claude-cli",
+    "resolvedAt": "2026-12-05T11:21:32.401Z",
+    "resolutionNote": "Fixed in 698a8388 (v3.117.1): every payment has its own row and opens that payment."
   }
 ]

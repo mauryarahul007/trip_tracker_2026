@@ -9,10 +9,10 @@
 
 | Metric | Count | Status Notes |
 | :--- | :--- | :--- |
-| **Total Tracked** | **369** | All recorded bugs across sessions |
+| **Total Tracked** | **370** | All recorded bugs across sessions |
 | **🟢 Open** | **54** | 🚨 **52 CRITICAL**, 2 High |
 | **🟡 In Progress** | **0** | Active investigation or fix |
-| **✅ Resolved** | **289** | Verified & closed |
+| **✅ Resolved** | **290** | Verified & closed |
 | **⚪ Won't Fix** | **26** | Expected behavior / deferred |
 
 ---
@@ -5882,6 +5882,7 @@ When reporting problem the case summary and everything should.coem above the bot
 | **BUG-367** | Short New expense screen hides duplicate warning and restored draft | `ui-ux` | `medium` | `claude-cli` | `claude-cli` | Fixed in 39b2c2ac (v3.116.0): single notice slot on the short screen, duplicate first. |
 | **BUG-368** | Desktop side rail + button covers the Spend label | `ui-ux` | `medium` | `claude-cli` | `claude-cli` | Fixed in 39b2c2ac (v3.116.0): rail resets the raised button's negative top margin. |
 | **BUG-369** | No way to reach Superadmin sign-in from the web login screen | `ui-ux` | `medium` | `claude-cli` | `claude-cli` | Fixed in ae56f824 (v3.116.2): quiet Staff link in the sign-in footer opens /ops-login. |
+| **BUG-370** | Web Settlements merges repeat payments and opens only the latest | `ui-ux` | `medium` | `claude-cli` | `claude-cli` | Fixed in 698a8388 (v3.117.1): every payment has its own row and opens that payment. |
 
 ---
 
