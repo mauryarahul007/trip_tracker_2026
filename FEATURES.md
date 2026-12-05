@@ -9,11 +9,11 @@
 
 | Metric | Count |
 | :--- | :--- |
-| **Total Tracked** | **232** |
+| **Total Tracked** | **233** |
 | **💡 Requested** | **4** |
 | **📋 Planned** | **0** |
 | **🟡 In Progress** | **0** |
-| **✅ Shipped** | **228** |
+| **✅ Shipped** | **229** |
 | **⚪ Won't Do** | **0** |
 
 ---
@@ -301,6 +301,7 @@ Automatic Android APK build from main (Flutter merged into main)
 | **FEAT-230** | Spend Expand/Timeline + centered pulse loader | `ui-ux` | `agent` | `agent` | Shipped in 88916c77 (v3.114.6). |
 | **FEAT-231** | Itinerary Strip login (web + Flutter) | `ui-ux` | `agent` | `agent` | Shipped in 54d90965 (v3.114.7). |
 | **FEAT-232** | Web UI polish: teal theme, consistent scales, smoother controls, SVG icons, /ops-login | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in 598ae7b0 (v3.115.0). |
+| **FEAT-233** | Web sign-in refresh with six-box trip code | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in 39b2c2ac (v3.116.0). |
 
 ---
 

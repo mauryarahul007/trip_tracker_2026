@@ -11347,5 +11347,57 @@
     "resolvedBy": "agent",
     "resolvedAt": "2026-11-30T17:17:59.937Z",
     "resolutionNote": "Fixed in 0468c4c0 (v3.114.10): day-only expand label on web; Flutter _dayExpanded overrides without build seed."
+  },
+  {
+    "id": "BUG-367",
+    "title": "Short New expense screen hides duplicate warning and restored draft",
+    "description": "The default web New expense screen never showed the duplicate-expense warning and restored an unsaved draft without saying so.",
+    "severity": "medium",
+    "category": "ui-ux",
+    "status": "resolved",
+    "foundBy": "claude-cli",
+    "environment": {
+      "platform": "web",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Add an expense",
+      "open Add expense again",
+      "enter the same amount and title"
+    ],
+    "expectedBehavior": "A duplicate warning, or a restored-draft notice with Discard",
+    "actualBehavior": "No notice on the short screen",
+    "diagnostics": {},
+    "createdAt": "2026-12-05T08:26:52.453Z",
+    "updatedAt": "2026-12-05T08:26:52.705Z",
+    "resolvedBy": "claude-cli",
+    "resolvedAt": "2026-12-05T08:26:52.705Z",
+    "resolutionNote": "Fixed in 39b2c2ac (v3.116.0): single notice slot on the short screen, duplicate first."
+  },
+  {
+    "id": "BUG-368",
+    "title": "Desktop side rail + button covers the Spend label",
+    "description": "On web at 1000px and wider, the raised + button kept the bottom-bar lift inside the vertical rail.",
+    "severity": "medium",
+    "category": "ui-ux",
+    "status": "resolved",
+    "foundBy": "claude-cli",
+    "environment": {
+      "platform": "web",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Open a trip on a desktop-width window"
+    ],
+    "expectedBehavior": "The + button sits below Spend",
+    "actualBehavior": "The + button overlaps the Spend label",
+    "diagnostics": {},
+    "createdAt": "2026-12-05T08:26:52.956Z",
+    "updatedAt": "2026-12-05T08:26:53.207Z",
+    "resolvedBy": "claude-cli",
+    "resolvedAt": "2026-12-05T08:26:53.207Z",
+    "resolutionNote": "Fixed in 39b2c2ac (v3.116.0): rail resets the raised button's negative top margin."
   }
 ]

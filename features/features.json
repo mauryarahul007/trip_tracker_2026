@@ -3708,5 +3708,21 @@
     "shippedAt": "2026-12-05T07:54:42.980Z",
     "shippedBy": "claude-cli",
     "shippedNote": "Shipped in 598ae7b0 (v3.115.0)."
+  },
+  {
+    "id": "FEAT-233",
+    "title": "Web sign-in refresh with six-box trip code",
+    "description": "Web only. enableLoginRefresh (Core, default ON): three benefit rows, six-box trip code with invite-link paste, two columns on wide screens. Also gives trip activity its own header icon and widens the Spending breakdown card.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "claude-cli",
+    "environment": {
+      "platform": "web"
+    },
+    "createdAt": "2026-12-05T08:26:52.135Z",
+    "updatedAt": "2026-12-05T08:26:52.135Z",
+    "shippedAt": "2026-12-05T08:26:52.135Z",
+    "shippedBy": "claude-cli",
+    "shippedNote": "Shipped in 39b2c2ac (v3.116.0)."
   }
 ]
