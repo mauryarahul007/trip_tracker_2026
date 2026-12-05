@@ -597,7 +597,18 @@ export function LoginScreen({ persona = 'traveler' }: { persona?: 'traveler' | '
 
               <footer className="is-footer">
                 <p className="is-footer-slogan">Plan better. Spend wiser. Travel more.</p>
-                {/* Browsers sign staff in at /ops-login. Native shells have no URL bar. */}
+                {/* Browsers get a quiet link to /ops-login. Native shells keep the button. */}
+                {isLoginRefresh && !Capacitor.isNativePlatform() && (
+                  <button
+                    type="button"
+                    onClick={() => switchPersona('admin')}
+                    className="is-staff-link"
+                    data-testid="is-staff-link"
+                    aria-label="Staff sign in"
+                  >
+                    Staff
+                  </button>
+                )}
                 {Capacitor.isNativePlatform() && (
                   <button
                     type="button"

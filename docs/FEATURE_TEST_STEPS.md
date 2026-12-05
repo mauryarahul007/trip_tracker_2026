@@ -5931,7 +5931,7 @@ Local webapp. Open a trip with expenses → **Spend**.
 | Superadmin route, join button, amount colours, notification icons, onboarding colours | _(none — fixes)_ | always |
 
 ### Steps
-1. Signed out on web, open `/login`: no Superadmin button. The empty-code Join button is grey; type a code and it turns teal.
+1. Signed out on web, open `/login`: no Superadmin button (a small Staff link was added later, see WEB-UI-POLISH-P4). The empty-code Join button is grey; type a code and it turns teal.
 2. Open `/ops-login`: Ops Deck sign-in shows. **← Traveler** returns to `/login`. On the deployed Pages site, hard-refresh `/ops-login` and confirm the app loads.
 3. In a native (Capacitor) build, the traveler login still shows the **Superadmin** button.
 4. Sign in as Superadmin from `/ops-login?redirect=%2F` and confirm you land in the app.
@@ -6016,6 +6016,7 @@ Local webapp. Open a trip with expenses → **Spend**.
 8. Desktop, 1000px or wider: the side bar's + button does not cover the Spend label.
 9. Trip header: notifications shows a bell, trip activity shows a pulse line.
 10. Desktop Balances: the **Spending breakdown** card is as wide as the cards above it.
+11. Signed out in a browser, the sign-in footer has a small **Staff** link; it opens the Superadmin sign-in, and **← Traveler** returns. Native builds show the **Superadmin** button and no Staff link. With `enableLoginRefresh` OFF there is no Staff link.
 
 ### Negative checks
 - `enableLoginRefresh` OFF on a signed-in browser with saved flags: six feature cards, one code field, single column. `/ops-login` looks the same either way.

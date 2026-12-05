@@ -9,6 +9,11 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.116.2',
+    date: '2026-12-05',
+    changes: ['The web sign-in screen has a small Staff link again, so Superadmin sign-in is reachable without typing its address.'],
+  },
+  {
     version: '3.116.1',
     date: '2026-12-05',
     changes: ['Maintenance release: no changes to how the app looks or works.'],

@@ -22308,6 +22308,20 @@ body:has(.horizon-settle-sheet-backdrop) .nav-dock-scrim {
 .join-code-input::selection {
   background: transparent;
 }
+/* Quiet on purpose: travelers should not read it as a second sign-in. The tap area stays 44px. */
+.is-staff-link {
+  min-width: 44px;
+  min-height: 44px;
+  margin: -14px -8px -14px 0;
+  padding: 0 var(--space-2);
+  border: none;
+  background: transparent;
+  color: #5E6B66;
+  font-size: var(--text-xs);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
 .is-shell.is-refresh .is-join-btn {
   min-height: 48px;
 }

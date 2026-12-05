@@ -1186,7 +1186,7 @@ export const FEATURE_FLAGS_META: Record<FeatureFlagKey, FeatureFlagMeta> = {
   enableLoginRefresh: {
     key: 'enableLoginRefresh',
     label: 'Refreshed Sign-in Screen (web)',
-    description: 'Traveler sign-in screen in the web app (and the Capacitor shells that load it): ON: three short benefit rows replace the six feature cards, the trip code is typed into six character boxes (paste of a code or invite link works), and windows at least 1024px wide show two columns. OFF: six feature cards, one text field for the code and a single narrow column. Does not change Google sign-in, the join flow after the code is submitted, the Superadmin sign-in, or the Flutter app. The sign-in screen shows before flag values are fetched, so a browser with no saved values uses the default (ON) whatever this switch says.',
+    description: 'Traveler sign-in screen in the web app (and the Capacitor shells that load it): ON: three short benefit rows replace the six feature cards, the trip code is typed into six character boxes (paste of a code or invite link works), windows at least 1024px wide show two columns, and browsers get a small Staff link in the footer that opens /ops-login. OFF: six feature cards, one text field for the code, a single narrow column and no Staff link (/ops-login still works by address). Does not change Google sign-in, the join flow after the code is submitted, the Superadmin sign-in, or the Flutter app. The sign-in screen shows before flag values are fetched, so a browser with no saved values uses the default (ON) whatever this switch says.',
     category: 'core',
     pack: 'core',
     defaultEnabledForUsers: true,

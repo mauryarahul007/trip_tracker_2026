@@ -6269,3 +6269,10 @@ This document logs all meaningful technical decisions, library choices, design p
 * **Context:** Plan task 3.1 (layout-matched skeletons) conflicted with decision 321, which moved traveler screens to one pulse loader.
 * **Decision:** Close 3.1 without change and mark `docs/webapp-ui-plan.md` complete.
 * **Trade-offs Accepted:** Loading screens do not preview the final layout.
+
+---
+
+## 332. Quiet Staff link on the web sign-in screen (v3.116.2)
+* **Context:** Decision 326 moved Superadmin sign-in to `/ops-login` and removed the web button, leaving no visible way in from the sign-in screen.
+* **Decision:** Add a small Staff link in the footer for browsers, under `enableLoginRefresh`, opening `/ops-login`. Native shells keep their Superadmin button.
+* **Trade-offs Accepted:** Travelers can see the link. With the flag off there is no link, though the address still works.
