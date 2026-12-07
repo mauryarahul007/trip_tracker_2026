@@ -6290,3 +6290,11 @@ This document logs all meaningful technical decisions, library choices, design p
 * **Context:** The Spend Settlements card merged payments between the same two people into one "2×" row, and tapping it opened only the latest, so earlier payments could not be seen or opened there.
 * **Decision:** Show each recorded payment as its own row, newest first, with date and note, opening that payment. Five rows show before "+N more". No change to settlement math.
 * **Trade-offs Accepted:** Trips with many repeat payments get a longer list.
+
+---
+
+## 335. Map peek, then the trip sheet expands by itself (v3.118.0)
+* **Context:** Opening a trip showed the content sheet at half height over the map, or straight at full screen with "Collapse Map by Default". Travelers had to swipe the sheet up every time to reach the trip.
+* **Decision:** New flag `enableMapPeekThenExpand` (Trip, ON), web and Flutter. The trip opens at half over the live map; 1.2s after the map has drawn, the sheet slides to full on its own. Expands anyway after 4s, or right away when the trip has nothing to map. Any touch, click or scroll during the peek cancels it. In Flutter the 1.8s photo hold is skipped under this flag so the map is actually seen, and the live map runs whenever the sheet is at half height. Web reuses the sheet's `forceFull` edge; Data Saver skips the peek.
+* **Trade-offs Accepted:** The live map now loads on every trip open (more battery and data than the static cover). With the flag OFF, Flutter can briefly open at half before flags finish loading and then slide to full.
+

@@ -21,6 +21,7 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
+| 2026-12-07 | unreleased | MAP-PEEK-EXPAND | [Trip opens on the map, then the sheet slides up (web + Flutter)](#map-peek-expand--trip-opens-on-the-map-then-the-sheet-slides-up-web--flutter) |
 | 2026-12-05 | v3.117.1 | WEB-SETTLEMENT-PAYMENT-ROWS | [Spend Settlements lists every payment](#web-settlement-payment-rows--spend-settlements-lists-every-payment) |
 | 2026-12-05 | v3.117.0 | FLUTTER-LOGIN-WEB-PARITY | [Flutter sign-in and Staff pages match the web](#flutter-login-web-parity--flutter-sign-in-and-staff-pages-match-the-web) |
 | 2026-12-05 | 3.116.0 | WEB-UI-POLISH-P4 | [Web UI polish phase 4: sign-in refresh, code boxes, Add expense notice, desktop fixes](#web-ui-polish-p4--web-ui-polish-phase-4) |
@@ -6080,3 +6081,37 @@ Pass: no amount is shown without the space on those screens, and no row shows an
 
 ### Pass
 - No payments are merged, and every row opens its own payment.
+
+---
+
+## MAP-PEEK-EXPAND — Trip opens on the map, then the sheet slides up (web + Flutter)
+
+**Shipped:** unreleased. Web app and Flutter app (phones). Flag: `enableMapPeekThenExpand` (Trip, ON). Related: `enableMapCollapsedByDefault`, `enableDataSaverMode`.
+
+### Steps (Flutter phone)
+1. On a phone, open a trip that has route stops (or a destination with a known place).
+2. The tab sheet starts at half height and the live route map shows above it. The destination photo does not hold for its usual 1.8s; the map fades in as soon as it is drawn.
+3. About 1.2s after the map appears, the sheet slides up to full screen by itself, with no haptic buzz.
+4. Open a trip with no stops and no known destination: the photo shows and the sheet slides up about 1.2s after opening.
+5. Open a trip and touch the screen (map, header or sheet) before it slides up: the sheet stays where it is. Swipe it up and down by hand: it behaves as before.
+6. With the sheet full, switch tabs and come back from a sub-page: the sheet does not peek again. Leave the trip and open it again: the peek runs again.
+7. Turn on airplane mode and open a trip: the sheet still slides up after at most 4s.
+8. Drag the sheet down to half after it has expanded: the live map loads again.
+
+### Negative checks
+- `enableMapPeekThenExpand` OFF: no auto-expand. With `enableMapCollapsedByDefault` ON the sheet opens full screen (static cover behind it); OFF, it stays at half until swiped up.
+- Flutter tablet or wide window (side rail): unchanged, no peek.
+
+### Steps (web, phone-size browser window)
+1. Open a trip with stops: the sheet starts at half with the map above; about 1.2s after the map has drawn the sheet slides up to full.
+2. Open a trip with no stops and no destination: the sheet slides up about 1.2s after opening.
+3. Open a trip and tap, click or scroll anywhere before it slides up: the sheet stays where it is.
+4. After it expands, drag the sheet down and open the trip chat: the chat still opens the sheet to full.
+5. Throttle the network to slow 3G and open a trip: the sheet slides up after at most 4s.
+
+### Negative checks (web)
+- `enableMapPeekThenExpand` OFF: the sheet opens as before (full with `enableMapCollapsedByDefault` ON, half otherwise).
+- Data Saver on: map hidden, sheet opens full, no peek.
+
+### Pass
+- Steps 2–8 behave as described and nothing moves after the traveler touches the screen.

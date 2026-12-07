@@ -1264,6 +1264,49 @@ export default function App() {
   // without WebGL pixel sampling.
   const [headerTone, setHeaderTone] = useState<'light' | 'dark'>('light');
   const [sheetFull, setSheetFull] = useState(false);
+
+  // Map peek then auto-expand (flag enableMapPeekThenExpand): a trip opens with the sheet at half over the live
+  // map, holds 1.2s once the map has drawn, then slides the sheet to full. Expands anyway after 4s when the map is
+  // slow. Any touch, click or wheel during the peek cancels it. Data saver keeps the map off, so no peek there.
+  const mapPeekOn = Boolean(activeTrip) && !dataSaverActive &&
+    isFeatureEnabled('enableMapPeekThenExpand', { tripId: activeTrip?.id, userId: userId || undefined });
+  const sheetStartFull =
+    (isFeatureEnabled('enableMapCollapsedByDefault', { tripId: activeTrip?.id, userId: userId || undefined }) || dataSaverActive) && !mapPeekOn;
+  const [mapPeekExpand, setMapPeekExpand] = useState(false);
+  const mapPeekPendingRef = useRef(false);
+  const mapPeekTimerRef = useRef<number | null>(null);
+  const finishMapPeek = useCallback(() => {
+    if (!mapPeekPendingRef.current) return;
+    mapPeekPendingRef.current = false;
+    setMapPeekExpand(true);
+  }, []);
+  const onPeekMapShown = useCallback(() => {
+    if (!mapPeekPendingRef.current) return;
+    if (mapPeekTimerRef.current !== null) window.clearTimeout(mapPeekTimerRef.current);
+    mapPeekTimerRef.current = window.setTimeout(finishMapPeek, 1200);
+  }, [finishMapPeek]);
+  useEffect(() => {
+    if (!mapPeekOn || !activeTrip?.id) return;
+    mapPeekPendingRef.current = true;
+    mapPeekTimerRef.current = window.setTimeout(finishMapPeek, 4000);
+    const cancel = () => {
+      mapPeekPendingRef.current = false;
+      if (mapPeekTimerRef.current !== null) window.clearTimeout(mapPeekTimerRef.current);
+    };
+    window.addEventListener('pointerdown', cancel, true);
+    window.addEventListener('wheel', cancel, { capture: true, passive: true });
+    return () => {
+      cancel();
+      window.removeEventListener('pointerdown', cancel, true);
+      window.removeEventListener('wheel', cancel, true);
+    };
+    // Once per trip open: flag flips after that do not restart the peek.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTrip?.id]);
+  // forceFull acts on its rising edge only: drop the signal right after so chat focus can raise it again later.
+  useEffect(() => {
+    if (mapPeekExpand) setMapPeekExpand(false);
+  }, [mapPeekExpand]);
   // Status bar icons need to flip with whatever's actually behind them:
   // the map's static dark tone while the header's showing, the app surface's
   // own theme once the sheet goes full-screen over everything.
@@ -2800,7 +2843,7 @@ export default function App() {
               </button>
             </div>
           ) : (
-            <DeferredTripMapHero trip={activeTrip ?? null} onToneChange={setHeaderTone} />
+            <DeferredTripMapHero trip={activeTrip ?? null} onToneChange={setHeaderTone} onShown={mapPeekOn ? onPeekMapShown : undefined} />
           )}
           <header
             ref={headerRef}
@@ -3053,10 +3096,10 @@ export default function App() {
           </header>
 
           <TripContentSheet
-            key={(isFeatureEnabled('enableMapCollapsedByDefault', { tripId: activeTrip?.id, userId: userId || undefined }) || dataSaverActive) ? 'map-full' : 'map-half'}
-            startFull={isFeatureEnabled('enableMapCollapsedByDefault', { tripId: activeTrip?.id, userId: userId || undefined }) || dataSaverActive}
+            key={sheetStartFull ? 'map-full' : 'map-half'}
+            startFull={sheetStartFull}
             onFullChange={setSheetFull}
-            forceFull={chatViewActive || activeTab === 'chat'}
+            forceFull={chatViewActive || activeTab === 'chat' || mapPeekExpand}
           >
           <main className="app-main" ref={setSwipeHost}>
             {/* View Switching Tab Content */}

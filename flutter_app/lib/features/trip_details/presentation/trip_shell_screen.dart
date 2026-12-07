@@ -144,6 +144,41 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
   final _sheetKey = GlobalKey<TripContentSheetState>();
   final _sheetProgressNotifier = ValueNotifier<double>(0.0);
 
+  // Map peek then auto-expand (flag `enableMapPeekThenExpand`): the trip opens with the sheet at half height over
+  // the live map, holds for [_peekHold] once the map is on screen, then slides the sheet to full screen. [_peekCap]
+  // expands anyway when the map is slow or missing. Any touch while the peek is pending cancels it for good.
+  static const _peekHold = Duration(milliseconds: 1200);
+  static const _peekCap = Duration(seconds: 4);
+  bool _peekStarted = false;
+  bool _peekPending = false;
+  Timer? _peekTimer;
+  bool _sheetFull = false;
+
+  void _startPeek() {
+    if (_peekStarted) return;
+    _peekStarted = true;
+    _peekPending = true;
+    _peekTimer = Timer(_peekCap, _finishPeek);
+  }
+
+  void _onPeekMapShown() {
+    if (!_peekPending) return;
+    _peekTimer?.cancel();
+    _peekTimer = Timer(_peekHold, _finishPeek);
+  }
+
+  void _finishPeek() {
+    if (!mounted || !_peekPending) return;
+    _peekPending = false;
+    _sheetKey.currentState?.expandFull(haptic: false);
+  }
+
+  void _cancelPeek() {
+    if (!_peekPending) return;
+    _peekPending = false;
+    _peekTimer?.cancel();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -163,6 +198,7 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
 
   @override
   void dispose() {
+    _peekTimer?.cancel();
     _sheetProgressNotifier.dispose();
     unawaited(_realtime?.closeTrip());
     tripShellClosed.add(null);
@@ -310,7 +346,13 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
     final cleanBar = ref.watch(flagProvider(('enableCleanTopBar', widget.tripId))).value ?? true;
     final wide = MediaQuery.sizeOf(context).width >= kSideNavBreakpoint && tabs.length >= 2;
     final mapCollapsedByDefault = ref.watch(flagProvider(('enableMapCollapsedByDefault', widget.tripId))).value ?? true;
-    final startFull = wide || mapCollapsedByDefault;
+    final peekOn = !wide && (ref.watch(flagProvider(('enableMapPeekThenExpand', widget.tripId))).value ?? true);
+    if (peekOn) {
+      _startPeek();
+    } else {
+      _cancelPeek();
+    }
+    final startFull = wide || (mapCollapsedByDefault && !peekOn);
     final calm = ref.watch(compassFlagProvider((calmPassportFlag, widget.tripId)));
     final compass = !calm && ref.watch(compassFlagProvider((compassNavFlag, widget.tripId)));
     // Horizon (enableHorizonUi): the Add button sits in the middle of the dock on every tab instead of floating.
@@ -403,8 +445,11 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
             child: DeferredTripMapHero(
               trip: trip,
               height: backdropHeight,
-              // Collapsed-by-default / map closed: static cover only — no map engine until expanded.
-              mountMap: mapExpanded || !mapCollapsedByDefault,
+              // Collapsed-by-default / map closed: static cover only — no map engine until expanded. With map peek on,
+              // the live map runs whenever the sheet is not full screen.
+              mountMap: mapExpanded || !mapCollapsedByDefault || (peekOn && !_sheetFull),
+              skipPhotoMinimum: peekOn,
+              onShown: _onPeekMapShown,
             ),
           ),
 
@@ -414,6 +459,9 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
             key: _sheetKey,
             startFull: startFull,
             spring: polish,
+            onFullChange: (full) {
+              if (full != _sheetFull) setState(() => _sheetFull = full);
+            },
             progressNotifier: _sheetProgressNotifier,
             headerHeight: 60.0, // 4 + 52 toolbar + 4, the squeezed header's height below the status bar
             collapsedFraction: wide ? 0.0 : 0.50,
@@ -468,68 +516,74 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _onBack();
       },
-      child: AppScaffold(
-        maxContentWidth: null,
-        safeTop: false,
-        body: NotificationListener<ScrollNotification>(
-          onNotification: (n) {
-            final compressOn =
-                (ref.read(flagProvider(('enableScrollCompressDock', widget.tripId))).value ?? true) &&
-                !AppMotion.reduce;
-            if (!compressOn) return false;
-            updateDockCompress(
-              n: n,
-              compressed: _dockCompressed,
-              setCompressed: (v) => setState(() => _dockCompressed = v),
-            );
-            return false;
-          },
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (wide)
-                AppSideNav(
-                  items: navItems,
-                  currentIndex: dockActive < 0 ? 0 : dockActive,
-                  onTap: (i) => _goTab(dock[i].index),
-                  extended: MediaQuery.sizeOf(context).width >= kSideNavExtendedBreakpoint,
+      // Any touch during the map peek means the traveler is doing something: stop the auto-expand.
+      child: Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (_) => _cancelPeek(),
+        child: AppScaffold(
+          maxContentWidth: null,
+          safeTop: false,
+          body: NotificationListener<ScrollNotification>(
+            onNotification: (n) {
+              final compressOn =
+                  (ref.read(flagProvider(('enableScrollCompressDock', widget.tripId))).value ?? true) &&
+                  !AppMotion.reduce;
+              if (!compressOn) return false;
+              updateDockCompress(
+                n: n,
+                compressed: _dockCompressed,
+                setCompressed: (v) => setState(() => _dockCompressed = v),
+              );
+              return false;
+            },
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (wide)
+                  AppSideNav(
+                    items: navItems,
+                    currentIndex: dockActive < 0 ? 0 : dockActive,
+                    onTap: (i) => _goTab(dock[i].index),
+                    extended: MediaQuery.sizeOf(context).width >= kSideNavExtendedBreakpoint,
+                  ),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1040), child: dashboardStack),
+                  ),
                 ),
-              Expanded(
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1040), child: dashboardStack),
-                ),
-              ),
-              if (compassWebRail && currentTab == TripNavTab.expenses) CompassBalancesRail(tripId: widget.tripId),
-            ],
+                if (compassWebRail && currentTab == TripNavTab.expenses) CompassBalancesRail(tripId: widget.tripId),
+              ],
+            ),
           ),
-        ),
-        // Calm Passport: one floating Add expense button over the content, Balances and Spend only —
-        // other tabs have their own primary action (Add person on Members, Plans' own add per pane).
-        floatingActionButton: calm && !horizon && (currentTab == TripNavTab.ledger || currentTab == TripNavTab.expenses)
-            ? CalmAddButton(
-                label: l10n.expAdd,
-                onTap: () => unawaited(startAddExpense(context, ref, widget.tripId, dial: dial)),
-              )
-            : null,
-        bottomNavigationBar: dock.length < 2 || wide
-            ? null
-            : _KeyboardAwareDock(
-                enabled: polish,
-                child: AppBottomNav(
-                  polish: polish,
-                  // Shipping chrome is the polished dock. Notch stays Labs: only when polish is off.
-                  notch: !polish && ref.watch(compassFlagProvider((notchNavFlag, widget.tripId))),
-                  compressed: _dockCompressed,
-                  currentIndex: dockActive < 0 ? 0 : dockActive,
-                  onTap: (i) => _goTab(dock[i].index, polish: polish),
-                  items: navItems,
-                  centerAction: compass || horizon
-                      ? () => unawaited(startAddExpense(context, ref, widget.tripId, dial: dial))
-                      : null,
-                  centerLabel: l10n.expAdd,
+          // Calm Passport: one floating Add expense button over the content, Balances and Spend only —
+          // other tabs have their own primary action (Add person on Members, Plans' own add per pane).
+          floatingActionButton:
+              calm && !horizon && (currentTab == TripNavTab.ledger || currentTab == TripNavTab.expenses)
+              ? CalmAddButton(
+                  label: l10n.expAdd,
+                  onTap: () => unawaited(startAddExpense(context, ref, widget.tripId, dial: dial)),
+                )
+              : null,
+          bottomNavigationBar: dock.length < 2 || wide
+              ? null
+              : _KeyboardAwareDock(
+                  enabled: polish,
+                  child: AppBottomNav(
+                    polish: polish,
+                    // Shipping chrome is the polished dock. Notch stays Labs: only when polish is off.
+                    notch: !polish && ref.watch(compassFlagProvider((notchNavFlag, widget.tripId))),
+                    compressed: _dockCompressed,
+                    currentIndex: dockActive < 0 ? 0 : dockActive,
+                    onTap: (i) => _goTab(dock[i].index, polish: polish),
+                    items: navItems,
+                    centerAction: compass || horizon
+                        ? () => unawaited(startAddExpense(context, ref, widget.tripId, dial: dial))
+                        : null,
+                    centerLabel: l10n.expAdd,
+                  ),
                 ),
-              ),
+        ),
       ),
     );
   }

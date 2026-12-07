@@ -110,9 +110,9 @@ class TripContentSheetState extends State<TripContentSheet> with TickerProviderS
     animateTo(target);
   }
 
-  /// Expand to full screen
-  void expandFull() {
-    animateTo(0.0);
+  /// Expand to full screen. [haptic] false for expansions the app starts on its own (flag `enableMapPeekThenExpand`).
+  void expandFull({bool haptic = true}) {
+    animateTo(0.0, haptic: haptic);
   }
 
   /// Collapse to peek map
@@ -121,8 +121,8 @@ class TripContentSheetState extends State<TripContentSheet> with TickerProviderS
   }
 
   /// [velocity] is in sheet-fractions per second (positive = moving down), carried into the spring.
-  void animateTo(double targetFraction, {double velocity = 0.0}) {
-    unawaited(AppHaptics.light());
+  void animateTo(double targetFraction, {double velocity = 0.0, bool haptic = true}) {
+    if (haptic) unawaited(AppHaptics.light());
     if (widget.spring) {
       _animController.stop();
       if (AppMotion.of(context, AppMotion.fast) == Duration.zero) {

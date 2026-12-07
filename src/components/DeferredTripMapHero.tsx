@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { Trip } from '../types';
 import { lazyImport } from '../utils/lazyImport';
 import { useTripPhoto } from './TripStack';
@@ -10,6 +10,9 @@ const TripMapHero = lazy(lazyImport(() =>
 type Props = {
   trip: Trip | null;
   onToneChange: (tone: 'light' | 'dark') => void;
+  // Fired once the live map has drawn, or right away when the trip has nothing to put on a map (no stops and no
+  // destination). Drives the map peek (flag enableMapPeekThenExpand).
+  onShown?: () => void;
 };
 
 // The live map (maplibre, ~1MB) used to load the instant a trip opened,
@@ -18,10 +21,17 @@ type Props = {
 // browser is idle underneath the photo, and the photo fades away only once
 // the map has drawn tiles ('load') -- never a blank map frame in between.
 // A trip with no resolvable stops never loads a map, so it keeps the photo.
-export function DeferredTripMapHero({ trip, onToneChange }: Props) {
+export function DeferredTripMapHero({ trip, onToneChange, onShown }: Props) {
   const [mapReady, setMapReady] = useState(false);
   const [mapDrawn, setMapDrawn] = useState(false);
   const photoUrl = useTripPhoto(trip?.destination, trip?.coverImageUrl, trip?.name);
+  const onShownRef = useRef(onShown);
+  onShownRef.current = onShown;
+  const noMap = Boolean(trip) && !(trip?.stops?.length) && !trip?.destination?.trim();
+
+  useEffect(() => {
+    if (mapDrawn || noMap) onShownRef.current?.();
+  }, [mapDrawn, noMap]);
 
   useEffect(() => {
     const w = window as Window & {

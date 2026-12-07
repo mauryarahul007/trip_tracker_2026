@@ -8,6 +8,9 @@ class ChangelogEntry {
 }
 
 const List<ChangelogEntry> changelogEntries = [
+  ChangelogEntry('3.118.0', '2026-12-07', [
+    'Opening a trip now shows the route map for a moment, then the trip page slides up to full screen on its own. Touch the screen to keep the map in view.',
+  ]),
   ChangelogEntry('3.117.1', '2026-12-05', [
     'Spend Settlements on the website now lists every payment on its own row with its date, and each row opens that payment.',
   ]),
@@ -50,10 +53,5 @@ const List<ChangelogEntry> changelogEntries = [
   ChangelogEntry('3.114.6', '2026-11-30', [
     'Spend: Expand/Collapse all is back under Horizon polish, quieter filter toolbar, and List/Timeline toggle restored.',
     'Centered Uiverse pulse loader on login, logout, trips boot, Spend, Chat, Settings, Share, and other traveler loading screens.',
-  ]),
-  ChangelogEntry('3.114.5', '2026-11-30', [
-    'Hub is tiles-only: Route card removed on web and Flutter so the trip name is not clipped under the sticky header.',
-    'Verified Superadmins (including Google sign-in) land on Ops Deck via is_superadmin(); Preview Traveler View still available.',
-    'Horizon polish: clearer money amounts, budget edit from pace, report forms above the dock, and denser Spend/Balances/Hub chrome.',
   ]),
 ];

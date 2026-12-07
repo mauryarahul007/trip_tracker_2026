@@ -21,12 +21,22 @@ class DeferredTripMapHero extends ConsumerStatefulWidget {
   /// When false (collapsed sheet / map closed), keep the static cover only — never mount the map engine.
   final bool mountMap;
 
+  /// Show the map as soon as it is drawn instead of holding the photo for the 1.8s minimum (flag
+  /// `enableMapPeekThenExpand`: the sheet only peeks for a moment, so the photo minimum would hide the map).
+  final bool skipPhotoMinimum;
+
+  /// Called once per presentation cycle when the live map is on screen, or when it is known there is no map to
+  /// draw (no stops with coordinates).
+  final VoidCallback? onShown;
+
   const DeferredTripMapHero({
     super.key,
     required this.trip,
     this.onToneChange,
     this.height = 220,
     this.mountMap = true,
+    this.skipPhotoMinimum = false,
+    this.onShown,
   });
 
   @override
@@ -38,6 +48,7 @@ class _DeferredTripMapHeroState extends ConsumerState<DeferredTripMapHero> {
   bool _mapDrawn = false;
   bool _mapSignalsReady = false;
   bool _photoMinElapsed = false;
+  bool _shownReported = false;
   Timer? _idleTimer;
   Timer? _minPhotoTimer;
 
@@ -72,8 +83,15 @@ class _DeferredTripMapHeroState extends ConsumerState<DeferredTripMapHero> {
       _mapDrawn = false;
       _mapSignalsReady = false;
       _photoMinElapsed = false;
+      _shownReported = false;
       _startPresentationCycle();
     }
+  }
+
+  void _reportShown() {
+    if (_shownReported) return;
+    _shownReported = true;
+    widget.onShown?.call();
   }
 
   @override
@@ -89,11 +107,13 @@ class _DeferredTripMapHeroState extends ConsumerState<DeferredTripMapHero> {
     if (!widget.mountMap) return;
 
     // 1. Minimum photo presentation timer: user sees the destination image for 1.8s
-    _minPhotoTimer = Timer(_minPhotoDuration, () {
+    if (widget.skipPhotoMinimum) _photoMinElapsed = true;
+    _minPhotoTimer = Timer(widget.skipPhotoMinimum ? Duration.zero : _minPhotoDuration, () {
       if (!mounted || !widget.mountMap) return;
       _photoMinElapsed = true;
       if (_mapSignalsReady) {
         setState(() => _mapDrawn = true);
+        _reportShown();
       }
     });
 
@@ -110,6 +130,7 @@ class _DeferredTripMapHeroState extends ConsumerState<DeferredTripMapHero> {
     _mapSignalsReady = true;
     if (_photoMinElapsed) {
       setState(() => _mapDrawn = true);
+      _reportShown();
     }
   }
 
@@ -120,6 +141,12 @@ class _DeferredTripMapHeroState extends ConsumerState<DeferredTripMapHero> {
     final resolvedStops =
         resolvedStopsAsync.value ?? widget.trip.stops.where((s) => s.lat != null && s.lng != null).toList();
     final hasValidStops = resolvedStops.isNotEmpty;
+    // Stops resolved and none can be drawn: there will be no map, so the peek can move on right away.
+    if (widget.mountMap && !hasValidStops && resolvedStopsAsync.hasValue && !_shownReported) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _reportShown();
+      });
+    }
 
     return SizedBox(
       height: widget.height,

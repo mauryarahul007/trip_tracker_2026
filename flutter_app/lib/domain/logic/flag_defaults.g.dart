@@ -111,6 +111,7 @@ const Map<String, bool> defaultFeatureFlags = {
   'enableLiveLocationStaleAge': true,
   'enableLoginRefresh': true,
   'enableMapCollapsedByDefault': true,
+  'enableMapPeekThenExpand': true,
   'enableMealNudges': true,
   'enableMemberDelete': true,
   'enableMemberLastSeen': false,
@@ -788,6 +789,11 @@ const Map<String, ({String label, String pack, String description})> flagMeta = 
     label: 'Collapse Map by Default',
     pack: 'trip',
     description: 'Open a trip with the content sheet covering the map. Swipe down to peek the route.',
+  ),
+  'enableMapPeekThenExpand': (
+    label: 'Map Peek Then Auto-Expand',
+    pack: 'trip',
+    description: 'ON: when a traveler opens a trip (web app and Flutter phone app), the content sheet starts at half height with the live route map above it; 1.2s after the map appears the sheet slides up to full screen by itself (it expands anyway after 4s if the map is slow, and about 1.2s after opening when the trip has no route). Any touch, click or scroll during the peek cancels the auto-expand and leaves the sheet where it is. In Flutter the live map also loads whenever the sheet is at half height. OFF: the sheet opens as "Collapse Map by Default" decides (full screen, or half until swiped up) and nothing moves on its own. Does not apply with Data Saver on (web), on Flutter tablets/wide screens, or to the route panel; does not change how the sheet drags.',
   ),
   'enableMealNudges': (
     label: 'Meal-time Expense Nudges (Flutter)',
@@ -1554,6 +1560,7 @@ const Map<String, List<String>> consumerPacks = {
     'enableAdvancedSplits',
     'enableDeepLinkedTabs',
     'enableMapCollapsedByDefault',
+    'enableMapPeekThenExpand',
     'enableTravelerPassport',
     'enableGroupSpend',
     'enableSettleAll',

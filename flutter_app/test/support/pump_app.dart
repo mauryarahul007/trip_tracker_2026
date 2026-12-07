@@ -156,6 +156,8 @@ Future<TestApp> pumpApp(
     flags: FakeFlags(flagsOn, {
       ...flagsOff,
       if (!flagsOn.contains('enableSummaryFocus')) 'enableSummaryFocus',
+      // Map peek opens trips at half height; older tests expect the sheet full, so peek tests opt in with flagsOn.
+      if (!flagsOn.contains('enableMapPeekThenExpand')) 'enableMapPeekThenExpand',
       for (final k in _compassFlags)
         if (!flagsOn.contains(k)) k,
     }),

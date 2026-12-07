@@ -3740,5 +3740,18 @@
     "shippedBy": "claude-cli",
     "shippedAt": "2026-12-05T11:14:11.434Z",
     "shippedNote": "Shipped in c2ef7ada (v3.117.0)."
+  },
+  {
+    "id": "FEAT-235",
+    "title": "Trip opens on the map, then the sheet slides up",
+    "description": "Web and Flutter. New flag enableMapPeekThenExpand (Trip, default ON): a trip opens with the content sheet at half height over the live route map; 1.2s after the map has drawn the sheet slides up to full screen on its own (4s cap, or right away when there is nothing to map). Any touch, click or scroll during the peek cancels it. Flutter skips the 1.8s photo hold under this flag and runs the live map whenever the sheet is at half. Data Saver (web) and Flutter wide screens are unchanged.",
+    "category": "ui-ux",
+    "status": "requested",
+    "requestedBy": "claude-cli",
+    "environment": {
+      "platform": "web"
+    },
+    "createdAt": "2026-12-07T05:53:29.443Z",
+    "updatedAt": "2026-12-07T05:53:29.443Z"
   }
 ]

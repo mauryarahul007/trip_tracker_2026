@@ -55,6 +55,7 @@ export type FeatureFlagKey =
   | 'enableOfflineMapTiles'
   | 'enableLiveLocationShare'
   | 'enableMapCollapsedByDefault'
+  | 'enableMapPeekThenExpand'
   | 'enableWeatherItineraryNudges'
   | 'enableDataSaverMode'
   // Phase 4: FinTech Pro & Global Jetsetter Suite
