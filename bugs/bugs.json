@@ -11458,7 +11458,7 @@
     "description": "Web and Flutter kept the trip budget only on the device (localStorage / SharedPreferences); the database had no budget field, so uninstalling the app or clearing browser data lost it. Fix: trips.budget column + set_trip_budget RPC (migration 0125), budget read from and saved to the trip on both apps (Flutter via the offline queue), one-time upload of device-only budgets.",
     "severity": "medium",
     "category": "offline-sync",
-    "status": "open",
+    "status": "resolved",
     "foundBy": "claude-cli",
     "environment": {
       "platform": "web",
@@ -11473,6 +11473,9 @@
     "actualBehavior": "",
     "diagnostics": {},
     "createdAt": "2026-12-07T06:14:39.761Z",
-    "updatedAt": "2026-12-07T06:14:39.778Z"
+    "updatedAt": "2026-12-07T06:30:58.472Z",
+    "resolvedBy": "claude-cli",
+    "resolvedAt": "2026-12-07T06:30:58.472Z",
+    "resolutionNote": "Fixed in ae3f04f4 (v3.118.1): trips.budget + set_trip_budget (migration 0125), web and Flutter read/save the budget on the trip."
   }
 ]

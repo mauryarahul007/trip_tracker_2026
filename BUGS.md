@@ -10,9 +10,9 @@
 | Metric | Count | Status Notes |
 | :--- | :--- | :--- |
 | **Total Tracked** | **371** | All recorded bugs across sessions |
-| **🟢 Open** | **55** | 🚨 **52 CRITICAL**, 2 High |
+| **🟢 Open** | **54** | 🚨 **52 CRITICAL**, 2 High |
 | **🟡 In Progress** | **0** | Active investigation or fix |
-| **✅ Resolved** | **290** | Verified & closed |
+| **✅ Resolved** | **291** | Verified & closed |
 | **⚪ Won't Fix** | **26** | Expected behavior / deferred |
 
 ---
@@ -98,7 +98,6 @@ The ListTile is wrapped in a DecoratedBox that has a background color. Because L
 The ListTile is wrapped in a DecoratedBox that has a background color. Because L | `auto-crash-handler` | 🟢 Open |
 | **[BUG-361](#bug-361)** | 🟠 High | `general` | Once banalce is set, we should have option to update the balance | `mauryarahul007@gmail.com` | 🟢 Open |
 | **[BUG-362](#bug-362)** | 🟠 High | `ui-ux` | When reporting problem the case summary and everything should.coem above the bottom navigation | `mauryarahul007@gmail.com` | 🟢 Open |
-| **[BUG-371](#bug-371)** | 🟡 Medium | `offline-sync` | Trip budget forgotten after reinstall or cleared browser data | `claude-cli` | 🟢 Open |
 
 ---
 
@@ -5590,20 +5589,6 @@ When reporting problem the case summary and everything should.coem above the bot
 
 ---
 
-### BUG-371: Trip budget forgotten after reinstall or cleared browser data
-
-- **Severity**: `MEDIUM` | **Category**: `offline-sync` | **Status**: `open`
-- **Found By**: `claude-cli` on 12/7/2026 (web)
-
-**Description**:
-Web and Flutter kept the trip budget only on the device (localStorage / SharedPreferences); the database had no budget field, so uninstalling the app or clearing browser data lost it. Fix: trips.budget column + set_trip_budget RPC (migration 0125), budget read from and saved to the trip on both apps (Flutter via the offline queue), one-time upload of device-only budgets.
-
-**Steps to Reproduce**:
-1. Navigate to application
-2. Perform action that triggers bug
-
----
-
 ## ✅ Resolved Bugs History
 
 | ID | Title | Category | Severity | Found By | Resolved By | Fix Note |
@@ -5898,6 +5883,7 @@ Web and Flutter kept the trip budget only on the device (localStorage / SharedPr
 | **BUG-368** | Desktop side rail + button covers the Spend label | `ui-ux` | `medium` | `claude-cli` | `claude-cli` | Fixed in 39b2c2ac (v3.116.0): rail resets the raised button's negative top margin. |
 | **BUG-369** | No way to reach Superadmin sign-in from the web login screen | `ui-ux` | `medium` | `claude-cli` | `claude-cli` | Fixed in ae56f824 (v3.116.2): quiet Staff link in the sign-in footer opens /ops-login. |
 | **BUG-370** | Web Settlements merges repeat payments and opens only the latest | `ui-ux` | `medium` | `claude-cli` | `claude-cli` | Fixed in 698a8388 (v3.117.1): every payment has its own row and opens that payment. |
+| **BUG-371** | Trip budget forgotten after reinstall or cleared browser data | `offline-sync` | `medium` | `claude-cli` | `claude-cli` | Fixed in ae3f04f4 (v3.118.1): trips.budget + set_trip_budget (migration 0125), web and Flutter read/save the budget on the trip. |
 
 ---
 
