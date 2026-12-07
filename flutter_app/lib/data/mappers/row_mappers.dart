@@ -45,6 +45,7 @@ Trip tripFromRow(Map<String, dynamic> r, {List<String> memberIds = const [], Lis
     'shareExpiresAt': r['share_expires_at'],
     'shareViewCount': (r['share_view_count'] as num?)?.toInt() ?? 0,
     'approvalThreshold': (r['approval_threshold'] as num?)?.toDouble(),
+    'budget': (r['budget'] as num?)?.toDouble() ?? 0,
     'createdAt': _ms(r['created_at']),
     'updatedAt': _ms(r['updated_at']),
   });

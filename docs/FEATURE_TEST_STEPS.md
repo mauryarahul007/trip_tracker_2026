@@ -21,6 +21,7 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
+| 2026-12-07 | v3.118.1 | BUG-371 / TRIP-BUDGET-SYNC | [Trip budget is saved with the trip (web + Flutter)](#bug-371--trip-budget-is-saved-with-the-trip-web--flutter) |
 | 2026-12-07 | unreleased | MAP-PEEK-EXPAND | [Trip opens on the map, then the sheet slides up (web + Flutter)](#map-peek-expand--trip-opens-on-the-map-then-the-sheet-slides-up-web--flutter) |
 | 2026-12-05 | v3.117.1 | WEB-SETTLEMENT-PAYMENT-ROWS | [Spend Settlements lists every payment](#web-settlement-payment-rows--spend-settlements-lists-every-payment) |
 | 2026-12-05 | v3.117.0 | FLUTTER-LOGIN-WEB-PARITY | [Flutter sign-in and Staff pages match the web](#flutter-login-web-parity--flutter-sign-in-and-staff-pages-match-the-web) |
@@ -6115,3 +6116,29 @@ Pass: no amount is shown without the space on those screens, and no row shows an
 
 ### Pass
 - Steps 2–8 behave as described and nothing moves after the traveler touches the screen.
+
+---
+
+## BUG-371 — Trip budget is saved with the trip (web + Flutter)
+
+**Shipped:** v3.118.1. Web and Flutter. No new flag (the budget screens keep their existing flags). Needs migration 0125 live.
+
+### Steps
+1. Flutter: open a trip, set a budget of 50,000 on Spend/Trip numbers.
+2. Uninstall the app, reinstall, sign in and open the same trip: the budget is still 50,000.
+3. Web: open the same trip in another browser (or a private window): it shows 50,000. Change it to 40,000.
+4. Back on the phone, pull to refresh or reopen the trip: it shows 40,000.
+5. Sign in as another member of the trip: they see the same budget and can change it.
+6. Flutter offline: turn on airplane mode, change the budget, turn it off: the new value reaches the web within one sync.
+7. Clear the budget on one device: it is cleared on the others after they sync.
+
+### Upgrade check
+- A budget set on a device before v3.118.1 appears on the server (and on other devices) after that device opens the trip once with the new version.
+
+### Negative checks
+- Budget flags OFF: no budget card, nothing uploaded.
+- A trip without a budget shows "Set a trip budget" everywhere.
+
+### Pass
+- The budget survives reinstall and cleared browser data, and every member sees the same value.
+

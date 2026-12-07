@@ -73,6 +73,9 @@ class Trip {
   final String? shareExpiresAt;
   final int shareViewCount;
   final double? approvalThreshold;
+
+  /// Shared trip budget in the base currency (trips.budget, migration 0125). 0 = none.
+  final double budget;
   final String? coverImageUrl;
   final int createdAt;
   final int updatedAt;
@@ -109,6 +112,7 @@ class Trip {
     this.shareExpiresAt,
     this.shareViewCount = 0,
     this.approvalThreshold,
+    this.budget = 0,
     this.coverImageUrl,
     required this.createdAt,
     required this.updatedAt,
@@ -146,6 +150,7 @@ class Trip {
     String? shareExpiresAt,
     int? shareViewCount,
     double? approvalThreshold,
+    double? budget,
     String? coverImageUrl,
     int? createdAt,
     int? updatedAt,
@@ -182,6 +187,7 @@ class Trip {
       shareExpiresAt: shareExpiresAt ?? this.shareExpiresAt,
       shareViewCount: shareViewCount ?? this.shareViewCount,
       approvalThreshold: approvalThreshold ?? this.approvalThreshold,
+      budget: budget ?? this.budget,
       coverImageUrl: coverImageUrl ?? this.coverImageUrl,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -221,6 +227,7 @@ class Trip {
       if (shareExpiresAt != null) 'shareExpiresAt': shareExpiresAt,
       'shareViewCount': shareViewCount,
       if (approvalThreshold != null) 'approvalThreshold': approvalThreshold,
+      if (budget > 0) 'budget': budget,
       if (coverImageUrl != null) 'coverImageUrl': coverImageUrl,
       'createdAt': createdAt,
       'updatedAt': updatedAt,
@@ -277,6 +284,7 @@ class Trip {
       shareExpiresAt: json['shareExpiresAt'] as String?,
       shareViewCount: (json['shareViewCount'] as num?)?.toInt() ?? 0,
       approvalThreshold: (json['approvalThreshold'] as num?)?.toDouble(),
+      budget: (json['budget'] as num?)?.toDouble() ?? 0,
       coverImageUrl: json['coverImageUrl'] as String?,
       createdAt: (json['createdAt'] is String)
           ? DateTime.tryParse(json['createdAt'] as String)?.millisecondsSinceEpoch ?? 0

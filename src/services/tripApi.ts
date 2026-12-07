@@ -46,6 +46,7 @@ function mapTrip(row: TripRow, memberIds: string[], groupIds: string[]): Trip {
     splitwiseImportedAt: (row as any).splitwise_imported_at ? new Date((row as any).splitwise_imported_at).getTime() : null,
     splitwiseImportCount: Number((row as any).splitwise_import_count ?? 0) || 0,
     approvalThreshold: (row as any).approval_threshold ?? null,
+    budget: Number((row as any).budget) > 0 ? Number((row as any).budget) : undefined,
     createdAt: new Date(row.created_at).getTime(),
     updatedAt: new Date(row.updated_at).getTime(),
   };
@@ -308,6 +309,13 @@ export async function updateTripRow(id: string, patch: { name: string; startDate
       updated_at: new Date().toISOString(),
     })
     .eq('id', id);
+  if (error) throw error;
+}
+
+// Shared trip budget (migration 0125). Any participant may set it; undefined clears it. Throws when the function is
+// not deployed yet, so the caller keeps the budget in this browser and retries on the next load.
+export async function updateTripBudget(id: string, budget: number | undefined): Promise<void> {
+  const { error } = await supabase.rpc('set_trip_budget' as never, { p_trip_id: id, p_budget: budget ?? null } as never);
   if (error) throw error;
 }
 

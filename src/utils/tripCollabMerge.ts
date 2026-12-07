@@ -37,6 +37,8 @@ export function applyRemoteTrip(local: Trip, remote: Trip, keepLocalCollab: bool
     notes: keepLocalCollab ? local.notes : remote.notes,
     passes: keepLocalCollab ? local.passes : remote.passes,
     fxConfig: keepLocalCollab ? local.fxConfig : remote.fxConfig,
+    // A server without the 0125 column sends no budget: keep this browser's until the graph load hands it over.
+    budget: keepLocalCollab ? local.budget : remote.budget ?? local.budget,
     updatedAt: remote.updatedAt,
     expenseCount: local.expenseCount,
   };

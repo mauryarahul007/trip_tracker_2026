@@ -76,6 +76,21 @@ void main() {
     });
   });
 
+  test('budget: saved on the trip and queued for set_trip_budget (any participant), cleared with 0', () async {
+    await trips.setBudget(id, 50000);
+    expect((await trips.watchTrip(id).first)!.budget, 50000);
+    await trips.setBudget(id, 0);
+    expect((await trips.watchTrip(id).first)!.budget, 0);
+    final q = await outbox.all();
+    expect([for (final i in q) i.type], [OutboxType.setTripBudget, OutboxType.setTripBudget]);
+    expect([for (final i in q) i.payload['budget']], [50000.0, 0.0]);
+  });
+
+  test('budget survives a round trip through the server row (reinstall)', () async {
+    final t = Trip.fromJson({...(await trips.watchTrip(id).first)!.toJson(), 'budget': 1234.5});
+    expect(Trip.fromJson(t.toJson()).budget, 1234.5);
+  });
+
   test('route stops go through the owner column update, not the collab RPC (which refuses them)', () async {
     await trips.setStops(id, const [TripStop(id: 's1', name: 'Gangtok'), TripStop(id: 's2', name: 'Pelling')]);
     expect([for (final s in (await trips.watchTrip(id).first)!.stops) s.name], ['Gangtok', 'Pelling']);

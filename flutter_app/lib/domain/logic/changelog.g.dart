@@ -8,6 +8,9 @@ class ChangelogEntry {
 }
 
 const List<ChangelogEntry> changelogEntries = [
+  ChangelogEntry('3.118.1', '2026-12-07', [
+    'Your trip budget is now saved with the trip, so it stays after reinstalling the app or clearing the browser, and everyone on the trip sees the same budget.',
+  ]),
   ChangelogEntry('3.118.0', '2026-12-07', [
     'Opening a trip now shows the route map for a moment, then the trip page slides up to full screen on its own. Touch the screen to keep the map in view.',
   ]),
@@ -49,9 +52,5 @@ const List<ChangelogEntry> changelogEntries = [
   ChangelogEntry('3.114.7', '2026-11-30', [
     'New default login: light itinerary-strip homepage for travelers and Superadmin Ops Deck (web + Flutter).',
     'Superadmin opens a matching Ops Deck shell with six capability tiles and Unlock.',
-  ]),
-  ChangelogEntry('3.114.6', '2026-11-30', [
-    'Spend: Expand/Collapse all is back under Horizon polish, quieter filter toolbar, and List/Timeline toggle restored.',
-    'Centered Uiverse pulse loader on login, logout, trips boot, Spend, Chat, Settings, Share, and other traveler loading screens.',
   ]),
 ];

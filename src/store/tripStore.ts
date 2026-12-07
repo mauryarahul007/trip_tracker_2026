@@ -11,6 +11,7 @@ import { splitConfigForSave } from '../utils/splitConfigForSave';
 import { getCurrencyDecimals } from '../utils/currency';
 import { newId } from '../utils/uuid';
 import { applyLiveCollabRow, mergeTripRoster } from '../utils/tripCollabMerge';
+import { reconcileServerBudget } from '../utils/tripBudgetSync';
 import { fetchResolvedFeatureFlags, fetchAllFeatureFlagOverrides, setFeatureFlagOverride } from '../services/featureFlagApi';
 import { supabase, isMissingSupabaseEnv } from '../services/supabaseClient';
 import {
@@ -28,6 +29,7 @@ import {
   updateTripCategoryOrder,
   updateTripPasses,
   updateTripFxConfig,
+  updateTripBudget,
   archiveTripRow,
   freezeTripRow,
   closeTripRow,
@@ -91,6 +93,67 @@ export function getStoredTripBudget(tripId: string): number | undefined {
   } catch {
     return undefined;
   }
+}
+
+const budgetMigratedKey = (tripId: string) => `trip.budget.synced.${tripId}`;
+
+function isTripBudgetMigrated(tripId: string): boolean {
+  try {
+    return localStorage.getItem(budgetMigratedKey(tripId)) === '1';
+  } catch {
+    return false;
+  }
+}
+
+const budgetPendingKey = (tripId: string) => `trip.budget.pending.${tripId}`;
+
+function isTripBudgetPending(tripId: string): boolean {
+  try {
+    return localStorage.getItem(budgetPendingKey(tripId)) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** The server has this browser's budget: stop uploading it, and let the server value win from now on. */
+function markTripBudgetMigrated(tripId: string): void {
+  try {
+    localStorage.setItem(budgetMigratedKey(tripId), '1');
+    localStorage.removeItem(budgetPendingKey(tripId));
+  } catch {
+    /* storage full or blocked: the upload simply runs again next load */
+  }
+}
+
+function markTripBudgetPending(tripId: string): void {
+  try {
+    localStorage.setItem(budgetPendingKey(tripId), '1');
+  } catch {
+    /* nothing to do */
+  }
+}
+
+/**
+ * Server trips -> budgets to show. The server value wins and is cached here; a budget that lived only in this
+ * browser (before migration 0125) is uploaded once. Uploads run in the background.
+ */
+export function reconcileGraphBudgets(trips: Trip[], canUpload: boolean): Trip[] {
+  if (typeof window === 'undefined') return trips;
+  return trips.map((t) => {
+    const migrated = isTripBudgetMigrated(t.id);
+    const r = reconcileServerBudget(t.budget, getStoredTripBudget(t.id), migrated, isTripBudgetPending(t.id));
+    if (r.upload) {
+      if (canUpload) {
+        updateTripBudget(t.id, r.budget)
+          .then(() => markTripBudgetMigrated(t.id))
+          .catch((err) => console.warn('Trip budget upload deferred:', err));
+      }
+    } else if (typeof t.budget === 'number' || migrated) {
+      setStoredTripBudget(t.id, r.budget);
+      markTripBudgetMigrated(t.id);
+    }
+    return r.budget === t.budget ? t : { ...t, budget: r.budget };
+  });
 }
 
 export function setStoredTripBudget(tripId: string, budget: number | undefined): void {
@@ -755,7 +818,10 @@ export function sanitizeTripsPasses(trips: Trip[]): { sanitizedTrips: Trip[]; ha
   if (!trips || !Array.isArray(trips)) return { sanitizedTrips: [], hadDataUrls: false };
   let hadDataUrls = false;
   const sanitizedTrips = trips.map((t) => {
-    if (!t.passes || !Array.isArray(t.passes)) return t;
+    if (!t.passes || !Array.isArray(t.passes)) {
+      const cached = t.budget ?? getStoredTripBudget(t.id);
+      return cached === t.budget ? t : { ...t, budget: cached };
+    }
     let modified = false;
     const passes = t.passes.map((p) => {
       if (p.attachmentUrl && p.attachmentUrl.startsWith('data:')) {
@@ -1274,7 +1340,7 @@ export const useTripStore = create<TripStore>()(
 
       try {
         const graph = await fetchMyTripGraph();
-        const { sanitizedTrips: cleanGraphTrips } = sanitizeTripsPasses(graph.trips);
+        const { sanitizedTrips: cleanGraphTrips } = sanitizeTripsPasses(reconcileGraphBudgets(graph.trips, true));
         graph.trips = cleanGraphTrips;
 
         const activeTripId = get().activeTripId;
@@ -1340,7 +1406,7 @@ export const useTripStore = create<TripStore>()(
       lastTripsRefreshAt = now;
       try {
         const graph = await fetchMyTripGraph();
-        const { sanitizedTrips: cleanGraphTrips } = sanitizeTripsPasses(graph.trips);
+        const { sanitizedTrips: cleanGraphTrips } = sanitizeTripsPasses(reconcileGraphBudgets(graph.trips, true));
         set({ ...graph, trips: cleanGraphTrips, storageError: null });
       } catch (e) {
         setError(e);
@@ -2200,6 +2266,19 @@ export const useTripStore = create<TripStore>()(
       set((state) => ({
         trips: state.trips.map((t) => (t.id === tripId ? { ...t, budget: clean } : t)),
       }));
+      // Saved on the server so it survives a cleared browser or reinstall. If that fails (offline, or 0125 not
+      // deployed) it stays cached here and the next load uploads it.
+      if (!isMissingSupabaseEnv && navigator.onLine) {
+        try {
+          await updateTripBudget(tripId, clean);
+          markTripBudgetMigrated(tripId);
+        } catch (err) {
+          markTripBudgetPending(tripId);
+          console.warn('Trip budget saved on this device only for now:', err);
+        }
+      } else if (!isMissingSupabaseEnv) {
+        markTripBudgetPending(tripId);
+      }
     },
 
     addItineraryItem: async (tripId, itemData) => {

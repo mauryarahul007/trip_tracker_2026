@@ -65,6 +65,12 @@ class SupabaseOutboxRemote implements OutboxRemote {
           'set_trip_collab_field',
           params: {'p_trip_id': p['id'], 'p_field': p['field'], 'p_value': p['value']},
         );
+      case OutboxType.setTripBudget:
+        final budget = (p['budget'] as num?)?.toDouble() ?? 0;
+        await db.rpc<dynamic>(
+          'set_trip_budget',
+          params: {'p_trip_id': p['id'], 'p_budget': budget > 0 ? budget : null},
+        );
       case OutboxType.deleteTrip:
         // Deleting an already-deleted trip matches 0 rows: fine, replay-safe.
         await db.from('trips').delete().eq('id', p['id'] as String);

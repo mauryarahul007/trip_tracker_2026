@@ -57,6 +57,9 @@ abstract class TripRepository {
   Future<void> setMemberWeights(String id, Map<String, double> weights);
   Future<void> setMemberCovers(String id, Map<String, String> covers);
 
+  /// Shared trip budget (0 clears). Any participant may set it (set_trip_budget, migration 0125).
+  Future<void> setBudget(String id, double budget);
+
   /// Organizer / contributor / viewer. Owner/admin write (trips.member_roles).
   Future<void> setMemberRole(String id, String memberId, String role);
 

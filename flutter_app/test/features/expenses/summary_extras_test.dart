@@ -89,6 +89,21 @@ void main() {
     expect(key('share-summary'), findsNothing);
   });
 
+  testApp('a budget saved only on this phone (before server sync) is uploaded to the trip once', (tester) async {
+    final app = await pumpApp(tester, user: asha);
+    final s = await seedTrip(tester);
+    await app.prefs.setDouble('trip.budget.${s.tripId}', 100);
+    await addExpense(tester, s, amount: 90);
+    await openLedger(tester, s);
+    await reveal(tester, 'budget-card');
+    expect(tester.widget<Text>(key('budget-status')).data, contains('left'));
+    await settle(tester, rounds: 4);
+    final saved = await real(tester, () => app.db.select(app.db.tripsTable).get());
+    expect(saved.single.domainJson, contains('"budget":100'));
+    expect(app.prefs.getDouble('trip.budget.${s.tripId}'), isNull);
+    expect(app.prefs.getBool('trip.budget.synced.${s.tripId}'), isTrue);
+  });
+
   testApp('budget: set it, see what is left; the day-by-day list shows the spend', (tester) async {
     final app = await pumpApp(tester, user: asha);
     final s = await seedTrip(tester);
@@ -103,7 +118,10 @@ void main() {
     await settle(tester, rounds: 6);
     expect(key('budget-bar'), findsOneWidget);
     expect(tester.widget<Text>(key('budget-status')).data, contains('left'));
-    expect(app.prefs.getDouble('trip.budget.${s.tripId}'), 100);
+    // Saved on the trip (synced), not only in this device's preferences: a reinstall keeps it.
+    expect(app.prefs.getDouble('trip.budget.${s.tripId}'), isNull);
+    final saved = await real(tester, () => app.db.select(app.db.tripsTable).get());
+    expect(saved.single.domainJson, contains('"budget":100'));
 
     await tester.tap(key('budget-card'));
     await settle(tester, rounds: 4);

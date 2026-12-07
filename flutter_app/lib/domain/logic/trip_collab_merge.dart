@@ -30,6 +30,7 @@ Trip applyRemoteTrip(Trip local, Trip remote, [bool keepLocalCollab = false]) {
     notes: keepLocalCollab ? local.notes : remote.notes,
     passes: keepLocalCollab ? local.passes : remote.passes,
     fxConfig: keepLocalCollab ? local.fxConfig : remote.fxConfig,
+    budget: keepLocalCollab ? local.budget : remote.budget,
     updatedAt: remote.updatedAt,
     expenseCount: local.expenseCount,
   );

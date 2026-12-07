@@ -6298,3 +6298,10 @@ This document logs all meaningful technical decisions, library choices, design p
 * **Decision:** New flag `enableMapPeekThenExpand` (Trip, ON), web and Flutter. The trip opens at half over the live map; 1.2s after the map has drawn, the sheet slides to full on its own. Expands anyway after 4s, or right away when the trip has nothing to map. Any touch, click or scroll during the peek cancels it. In Flutter the 1.8s photo hold is skipped under this flag so the map is actually seen, and the live map runs whenever the sheet is at half height. Web reuses the sheet's `forceFull` edge; Data Saver skips the peek.
 * **Trade-offs Accepted:** The live map now loads on every trip open (more battery and data than the static cover). With the flag OFF, Flutter can briefly open at half before flags finish loading and then slide to full.
 
+---
+
+## 336. Trip budget saved with the trip (v3.118.1, BUG-371)
+* **Context:** The trip budget lived only on the device (web localStorage, Flutter SharedPreferences; see #5070 trade-off), so a reinstall or cleared browser lost it.
+* **Decision:** Shared budget on the trip: `trips.budget` + `set_trip_budget` (migration 0125), which any participant may call, since a direct trips update is admin-only. Web reads it from the trip row and saves through the RPC, keeping localStorage as an offline cache with a pending marker for edits that have not reached the server. Flutter adds `Trip.budget` and queues saves (`setTripBudget` outbox item). A budget that only lived on the device is uploaded once, then the server wins.
+* **Trade-offs Accepted:** One budget for the whole trip, last write wins, and any member can change it. App versions before 3.118.1 keep using their device-only budget.
+

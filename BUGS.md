@@ -9,8 +9,8 @@
 
 | Metric | Count | Status Notes |
 | :--- | :--- | :--- |
-| **Total Tracked** | **370** | All recorded bugs across sessions |
-| **🟢 Open** | **54** | 🚨 **52 CRITICAL**, 2 High |
+| **Total Tracked** | **371** | All recorded bugs across sessions |
+| **🟢 Open** | **55** | 🚨 **52 CRITICAL**, 2 High |
 | **🟡 In Progress** | **0** | Active investigation or fix |
 | **✅ Resolved** | **290** | Verified & closed |
 | **⚪ Won't Fix** | **26** | Expected behavior / deferred |
@@ -98,6 +98,7 @@ The ListTile is wrapped in a DecoratedBox that has a background color. Because L
 The ListTile is wrapped in a DecoratedBox that has a background color. Because L | `auto-crash-handler` | 🟢 Open |
 | **[BUG-361](#bug-361)** | 🟠 High | `general` | Once banalce is set, we should have option to update the balance | `mauryarahul007@gmail.com` | 🟢 Open |
 | **[BUG-362](#bug-362)** | 🟠 High | `ui-ux` | When reporting problem the case summary and everything should.coem above the bottom navigation | `mauryarahul007@gmail.com` | 🟢 Open |
+| **[BUG-371](#bug-371)** | 🟡 Medium | `offline-sync` | Trip budget forgotten after reinstall or cleared browser data | `claude-cli` | 🟢 Open |
 
 ---
 
@@ -106,7 +107,7 @@ The ListTile is wrapped in a DecoratedBox that has a background color. Because L
 ### BUG-237: PassportStamp is not defined
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 24/9/2026 (web)
+- **Found By**: `auto-crash-handler` on 9/24/2026 (web)
 - **Route**: `#nav-2` (Online: `true`)
 
 **Description**:
@@ -148,7 +149,7 @@ ReferenceError: PassportStamp is not defined
 ### BUG-238: itineraryProgress is not defined
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 24/9/2026 (web)
+- **Found By**: `auto-crash-handler` on 9/24/2026 (web)
 - **Route**: `#/` (Online: `true`)
 
 **Description**:
@@ -190,7 +191,7 @@ ReferenceError: itineraryProgress is not defined
 ### BUG-239: itineraryProgress is not defined
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 24/9/2026 (web)
+- **Found By**: `auto-crash-handler` on 9/24/2026 (web)
 - **Route**: `#/` (Online: `true`)
 
 **Description**:
@@ -232,7 +233,7 @@ ReferenceError: itineraryProgress is not defined
 ### BUG-240: getCurrencySymbol is not defined
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 25/9/2026 (web)
+- **Found By**: `auto-crash-handler` on 9/25/2026 (web)
 - **Route**: `#nav-2` (Online: `true`)
 
 **Description**:
@@ -274,7 +275,7 @@ ReferenceError: getCurrencySymbol is not defined
 ### BUG-241: useCallback is not defined
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 25/9/2026 (web)
+- **Found By**: `auto-crash-handler` on 9/25/2026 (web)
 - **Route**: `#nav-2` (Online: `true`)
 
 **Description**:
@@ -316,7 +317,7 @@ ReferenceError: useCallback is not defined
 ### BUG-242: userDisplayName is not defined
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 25/9/2026 (web)
+- **Found By**: `auto-crash-handler` on 9/25/2026 (web)
 - **Route**: `#nav-2` (Online: `true`)
 
 **Description**:
@@ -358,7 +359,7 @@ ReferenceError: userDisplayName is not defined
 ### BUG-243: userAvatarUrl is not defined
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 25/9/2026 (web)
+- **Found By**: `auto-crash-handler` on 9/25/2026 (web)
 - **Route**: `#nav-2` (Online: `true`)
 
 **Description**:
@@ -400,7 +401,7 @@ ReferenceError: userAvatarUrl is not defined
 ### BUG-244: usePhotoTextTone is not defined
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 25/9/2026 (web)
+- **Found By**: `auto-crash-handler` on 9/25/2026 (web)
 - **Route**: `#nav-2` (Online: `true`)
 
 **Description**:
@@ -442,7 +443,7 @@ ReferenceError: usePhotoTextTone is not defined
 ### BUG-245: avatarColorForName is not defined
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 25/9/2026 (web)
+- **Found By**: `auto-crash-handler` on 9/25/2026 (web)
 - **Route**: `#nav-2` (Online: `true`)
 
 **Description**:
@@ -484,7 +485,7 @@ ReferenceError: avatarColorForName is not defined
 ### BUG-246: IconPieChart is not defined
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 27/9/2026 (web)
+- **Found By**: `auto-crash-handler` on 9/27/2026 (web)
 - **Route**: `#nav-1` (Online: `true`)
 
 **Description**:
@@ -526,7 +527,7 @@ ReferenceError: IconPieChart is not defined
 ### BUG-247: Uncaught 
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 27/9/2026 (web)
+- **Found By**: `auto-crash-handler` on 9/27/2026 (web)
 - **Route**: `#nav-1` (Online: `true`)
 
 **Description**:
@@ -568,7 +569,7 @@ NotFoundError: Failed to execute 'removeChild' on 'Node': The node to be removed
 ### BUG-261: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 5/10/2026 (web)
+- **Found By**: `auto-crash-handler` on 10/5/2026 (web)
 - **Route**: `#/` (Online: `true`)
 
 **Description**:
@@ -599,7 +600,7 @@ EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is n
 ### BUG-262: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 5/10/2026 (web)
+- **Found By**: `auto-crash-handler` on 10/5/2026 (web)
 - **Route**: `#/` (Online: `true`)
 
 **Description**:
@@ -630,7 +631,7 @@ EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is n
 ### BUG-263: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 5/10/2026 (web)
+- **Found By**: `auto-crash-handler` on 10/5/2026 (web)
 - **Route**: `#/` (Online: `true`)
 
 **Description**:
@@ -661,7 +662,7 @@ EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is n
 ### BUG-264: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 5/10/2026 (web)
+- **Found By**: `auto-crash-handler` on 10/5/2026 (web)
 - **Route**: `#/` (Online: `true`)
 
 **Description**:
@@ -692,7 +693,7 @@ EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is n
 ### BUG-265: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 5/10/2026 (web)
+- **Found By**: `auto-crash-handler` on 10/5/2026 (web)
 - **Route**: `#/` (Online: `true`)
 
 **Description**:
@@ -723,7 +724,7 @@ EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is n
 ### BUG-266: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 5/10/2026 (web)
+- **Found By**: `auto-crash-handler` on 10/5/2026 (web)
 - **Route**: `#/` (Online: `true`)
 
 **Description**:
@@ -754,7 +755,7 @@ EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is n
 ### BUG-267: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 5/10/2026 (web)
+- **Found By**: `auto-crash-handler` on 10/5/2026 (web)
 - **Route**: `#/` (Online: `true`)
 
 **Description**:
@@ -785,7 +786,7 @@ EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is n
 ### BUG-268: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 5/10/2026 (web)
+- **Found By**: `auto-crash-handler` on 10/5/2026 (web)
 - **Route**: `#/` (Online: `true`)
 
 **Description**:
@@ -816,7 +817,7 @@ EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is n
 ### BUG-269: Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 5/10/2026 (web)
+- **Found By**: `auto-crash-handler` on 10/5/2026 (web)
 - **Route**: `#/` (Online: `true`)
 
 **Description**:
@@ -847,7 +848,7 @@ EvalError: Refused to evaluate a string as JavaScript because 'unsafe-eval' is n
 ### BUG-270: A RenderFlex overflowed by 423 pixels on the bottom.
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 7/10/2026 (android)
+- **Found By**: `auto-crash-handler` on 10/7/2026 (android)
 - **Route**: `auto` (Online: `true`)
 
 **Description**:
@@ -864,7 +865,7 @@ No stack trace available.
 ### BUG-271: A RenderFlex overflowed by 423 pixels on the bottom.
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 7/10/2026 (android)
+- **Found By**: `auto-crash-handler` on 10/7/2026 (android)
 - **Route**: `auto` (Online: `true`)
 
 **Description**:
@@ -881,7 +882,7 @@ No stack trace available.
 ### BUG-274: A RenderFlex overflowed by 347 pixels on the bottom.
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 8/10/2026 (android)
+- **Found By**: `auto-crash-handler` on 10/8/2026 (android)
 - **Route**: `auto` (Online: `true`)
 
 **Description**:
@@ -898,7 +899,7 @@ No stack trace available.
 ### BUG-275: A RenderFlex overflowed by 531 pixels on the bottom.
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 8/10/2026 (android)
+- **Found By**: `auto-crash-handler` on 10/8/2026 (android)
 - **Route**: `auto` (Online: `true`)
 
 **Description**:
@@ -2095,7 +2096,7 @@ To safely refer to the state of providers inside State.dispose(), save the provi
 Ref relies on BuildContext, and BuildContext is unsafe to 
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 18/10/2026 (android)
+- **Found By**: `auto-crash-handler` on 10/18/2026 (android)
 - **Route**: `auto` (Online: `true`)
 
 **Description**:
@@ -2598,7 +2599,7 @@ To safely refer to the state of providers inside State.dispose(), save the provi
 Ref relies on BuildContext, and BuildContext is unsafe to 
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 19/10/2026 (android)
+- **Found By**: `auto-crash-handler` on 10/19/2026 (android)
 - **Route**: `auto` (Online: `true`)
 
 **Description**:
@@ -3099,7 +3100,7 @@ To safely refer to the state of providers inside State.dispose(), save the provi
 Ref relies on BuildContext, and BuildContext is unsafe to 
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 19/10/2026 (android)
+- **Found By**: `auto-crash-handler` on 10/19/2026 (android)
 - **Route**: `auto` (Online: `true`)
 
 **Description**:
@@ -3600,7 +3601,7 @@ To safely refer to the state of providers inside State.dispose(), save the provi
 Ref relies on BuildContext, and BuildContext is unsafe to 
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 19/10/2026 (android)
+- **Found By**: `auto-crash-handler` on 10/19/2026 (android)
 - **Route**: `auto` (Online: `true`)
 
 **Description**:
@@ -4101,7 +4102,7 @@ To safely refer to the state of providers inside State.dispose(), save the provi
 Ref relies on BuildContext, and BuildContext is unsafe to 
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 22/10/2026 (android)
+- **Found By**: `auto-crash-handler` on 10/22/2026 (android)
 - **Route**: `auto` (Online: `true`)
 
 **Description**:
@@ -4604,7 +4605,7 @@ To safely refer to the state of providers inside State.dispose(), save the provi
 Ref relies on BuildContext, and BuildContext is unsafe to 
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 26/10/2026 (android)
+- **Found By**: `auto-crash-handler` on 10/26/2026 (android)
 - **Route**: `auto` (Online: `true`)
 
 **Description**:
@@ -5108,7 +5109,7 @@ The key [GlobalKey#f5f63] was used by multiple widgets. The parents of those wid
 - Repai
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 27/10/2026 (android)
+- **Found By**: `auto-crash-handler` on 10/27/2026 (android)
 - **Route**: `auto` (Online: `true`)
 
 **Description**:
@@ -5173,7 +5174,7 @@ A GlobalKey can only be specified on one widget at a time in the widget tree.
   Causing statement: BEGIN IMMEDIATE, parameters: 
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 2/11/2026 (android)
+- **Found By**: `auto-crash-handler` on 11/2/2026 (android)
 - **Route**: `auto` (Online: `true`)
 
 **Description**:
@@ -5272,7 +5273,7 @@ At this point the state of the widget's element tree is no longer stable.
 To safely re
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 4/11/2026 (android)
+- **Found By**: `auto-crash-handler` on 11/4/2026 (android)
 - **Route**: `auto` (Online: `true`)
 
 **Description**:
@@ -5350,7 +5351,7 @@ To safely refer to a widget's ancestor in its dispose() method, save a reference
 ### BUG-347: A RenderFlex overflowed by 109 pixels on the bottom.
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 7/11/2026 (android)
+- **Found By**: `auto-crash-handler` on 11/7/2026 (android)
 - **Route**: `auto` (Online: `true`)
 
 **Description**:
@@ -5368,7 +5369,7 @@ No stack trace available.
 The ListTile is wrapped in a DecoratedBox that has a background color. Because L
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 12/11/2026 (android)
+- **Found By**: `auto-crash-handler` on 11/12/2026 (android)
 - **Route**: `auto` (Online: `true`)
 
 **Description**:
@@ -5388,7 +5389,7 @@ To fix this, wrap the ListTile in its own Material widget, or remove the backgro
 The ListTile is wrapped in a DecoratedBox that has a background color. Because L
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 12/11/2026 (android)
+- **Found By**: `auto-crash-handler` on 11/12/2026 (android)
 - **Route**: `auto` (Online: `true`)
 
 **Description**:
@@ -5408,7 +5409,7 @@ To fix this, wrap the ListTile in its own Material widget, or remove the backgro
 The ListTile is wrapped in a DecoratedBox that has a background color. Because L
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 13/11/2026 (android)
+- **Found By**: `auto-crash-handler` on 11/13/2026 (android)
 - **Route**: `auto` (Online: `true`)
 
 **Description**:
@@ -5428,7 +5429,7 @@ To fix this, wrap the ListTile in its own Material widget, or remove the backgro
 The ListTile is wrapped in a DecoratedBox that has a background color. Because L
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 13/11/2026 (android)
+- **Found By**: `auto-crash-handler` on 11/13/2026 (android)
 - **Route**: `auto` (Online: `true`)
 
 **Description**:
@@ -5448,7 +5449,7 @@ To fix this, wrap the ListTile in its own Material widget, or remove the backgro
 The ListTile is wrapped in a DecoratedBox that has a background color. Because L
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 13/11/2026 (android)
+- **Found By**: `auto-crash-handler` on 11/13/2026 (android)
 - **Route**: `auto` (Online: `true`)
 
 **Description**:
@@ -5468,7 +5469,7 @@ To fix this, wrap the ListTile in its own Material widget, or remove the backgro
 The ListTile is wrapped in a DecoratedBox that has a background color. Because L
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 13/11/2026 (android)
+- **Found By**: `auto-crash-handler` on 11/13/2026 (android)
 - **Route**: `auto` (Online: `true`)
 
 **Description**:
@@ -5488,7 +5489,7 @@ To fix this, wrap the ListTile in its own Material widget, or remove the backgro
 The ListTile is wrapped in a DecoratedBox that has a background color. Because L
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 13/11/2026 (android)
+- **Found By**: `auto-crash-handler` on 11/13/2026 (android)
 - **Route**: `auto` (Online: `true`)
 
 **Description**:
@@ -5507,7 +5508,7 @@ To fix this, wrap the ListTile in its own Material widget, or remove the backgro
 ### BUG-356: A RenderFlex overflowed by 1.5 pixels on the bottom.
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 13/11/2026 (android)
+- **Found By**: `auto-crash-handler` on 11/13/2026 (android)
 - **Route**: `auto` (Online: `true`)
 
 **Description**:
@@ -5525,7 +5526,7 @@ No stack trace available.
 The ListTile is wrapped in a DecoratedBox that has a background color. Because L
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 14/11/2026 (android)
+- **Found By**: `auto-crash-handler` on 11/14/2026 (android)
 - **Route**: `auto` (Online: `true`)
 
 **Description**:
@@ -5545,7 +5546,7 @@ To fix this, wrap the ListTile in its own Material widget, or remove the backgro
 The ListTile is wrapped in a DecoratedBox that has a background color. Because L
 
 - **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `open`
-- **Found By**: `auto-crash-handler` on 18/11/2026 (android)
+- **Found By**: `auto-crash-handler` on 11/18/2026 (android)
 - **Route**: `auto` (Online: `true`)
 
 **Description**:
@@ -5564,7 +5565,7 @@ To fix this, wrap the ListTile in its own Material widget, or remove the backgro
 ### BUG-361: Once banalce is set, we should have option to update the balance
 
 - **Severity**: `HIGH` | **Category**: `general` | **Status**: `open`
-- **Found By**: `mauryarahul007@gmail.com` on 30/11/2026 (web)
+- **Found By**: `mauryarahul007@gmail.com` on 11/30/2026 (web)
 - **Route**: `#nav-6` (Online: `true`)
 
 **Description**:
@@ -5578,7 +5579,7 @@ Once banalce is set, we should have option to update the balance
 ### BUG-362: When reporting problem the case summary and everything should.coem above the bottom navigation
 
 - **Severity**: `HIGH` | **Category**: `ui-ux` | **Status**: `open`
-- **Found By**: `mauryarahul007@gmail.com` on 30/11/2026 (web)
+- **Found By**: `mauryarahul007@gmail.com` on 11/30/2026 (web)
 - **Route**: `#nav-6` (Online: `true`)
 
 **Description**:
@@ -5586,6 +5587,20 @@ When reporting problem the case summary and everything should.coem above the bot
 
 **Steps to Reproduce**:
 1. When reporting problem the case summary and everything should.coem above the bottom navigation
+
+---
+
+### BUG-371: Trip budget forgotten after reinstall or cleared browser data
+
+- **Severity**: `MEDIUM` | **Category**: `offline-sync` | **Status**: `open`
+- **Found By**: `claude-cli` on 12/7/2026 (web)
+
+**Description**:
+Web and Flutter kept the trip budget only on the device (localStorage / SharedPreferences); the database had no budget field, so uninstalling the app or clearing browser data lost it. Fix: trips.budget column + set_trip_budget RPC (migration 0125), budget read from and saved to the trip on both apps (Flutter via the offline queue), one-time upload of device-only budgets.
+
+**Steps to Reproduce**:
+1. Navigate to application
+2. Perform action that triggers bug
 
 ---
 

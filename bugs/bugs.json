@@ -11451,5 +11451,28 @@
     "resolvedBy": "claude-cli",
     "resolvedAt": "2026-12-05T11:21:32.401Z",
     "resolutionNote": "Fixed in 698a8388 (v3.117.1): every payment has its own row and opens that payment."
+  },
+  {
+    "id": "BUG-371",
+    "title": "Trip budget forgotten after reinstall or cleared browser data",
+    "description": "Web and Flutter kept the trip budget only on the device (localStorage / SharedPreferences); the database had no budget field, so uninstalling the app or clearing browser data lost it. Fix: trips.budget column + set_trip_budget RPC (migration 0125), budget read from and saved to the trip on both apps (Flutter via the offline queue), one-time upload of device-only budgets.",
+    "severity": "medium",
+    "category": "offline-sync",
+    "status": "open",
+    "foundBy": "claude-cli",
+    "environment": {
+      "platform": "web",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Navigate to application",
+      "Perform action that triggers bug"
+    ],
+    "expectedBehavior": "",
+    "actualBehavior": "",
+    "diagnostics": {},
+    "createdAt": "2026-12-07T06:14:39.761Z",
+    "updatedAt": "2026-12-07T06:14:39.778Z"
   }
 ]

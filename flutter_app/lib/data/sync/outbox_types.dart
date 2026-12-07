@@ -11,6 +11,7 @@ class OutboxType {
   static const deleteTrip = 'deleteTrip';
   static const setTripCollabField =
       'setTripCollabField'; // checklist / notes / passes / fx_config (participants may write)
+  static const setTripBudget = 'setTripBudget'; // trips.budget via set_trip_budget (participants may write)
   static const addMember = 'addMember';
   static const updateMember = 'updateMember';
   static const toggleArchiveMember = 'toggleArchiveMember';
@@ -39,6 +40,7 @@ class OutboxType {
     updateTripState,
     deleteTrip,
     setTripCollabField,
+    setTripBudget,
     addMember,
     updateMember,
     toggleArchiveMember,

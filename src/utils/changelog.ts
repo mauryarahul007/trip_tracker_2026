@@ -9,6 +9,13 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.118.1',
+    date: '2026-12-07',
+    changes: [
+      'Your trip budget is now saved with the trip, so it stays after reinstalling the app or clearing the browser, and everyone on the trip sees the same budget.',
+    ],
+  },
+  {
     version: '3.118.0',
     date: '2026-12-07',
     changes: [

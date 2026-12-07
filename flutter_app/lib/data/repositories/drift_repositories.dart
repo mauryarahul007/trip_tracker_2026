@@ -238,6 +238,13 @@ class DriftTripRepository extends _DriftRepo implements TripRepository {
   }
 
   @override
+  Future<void> setBudget(String id, double budget) => write(() async {
+    final clean = budget > 0 ? (budget * 100).roundToDouble() / 100 : 0.0;
+    if (await _patchTrip(id, {'budget': clean}) == null) return;
+    await outbox.enqueue(OutboxType.setTripBudget, {'id': id, 'budget': clean}, tripId: id);
+  });
+
+  @override
   Future<void> setFxConfig(String id, TripFxConfig config) => write(() async {
     if (await _patchTrip(id, {'fxConfig': config.toJson()}) == null) return;
     await outbox.enqueue(OutboxType.setTripCollabField, {
