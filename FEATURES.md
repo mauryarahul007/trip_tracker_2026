@@ -10,10 +10,10 @@
 | Metric | Count |
 | :--- | :--- |
 | **Total Tracked** | **235** |
-| **💡 Requested** | **5** |
+| **💡 Requested** | **4** |
 | **📋 Planned** | **0** |
 | **🟡 In Progress** | **0** |
-| **✅ Shipped** | **230** |
+| **✅ Shipped** | **231** |
 | **⚪ Won't Do** | **0** |
 
 ---
@@ -26,7 +26,6 @@
 | **[FEAT-024](#feat-024)** | `admin` | CI pipeline for lint, build, and test on push/PR | `claude-cli` | 💡 Requested |
 | **[FEAT-103](#feat-103)** | `analytics` | Show group wise spends | `in-app-flutter` | 💡 Requested |
 | **[FEAT-167](#feat-167)** | `ui-ux` | Automatic Android APK build from main (Flutter merged into main) | `claude-cli` | 💡 Requested |
-| **[FEAT-235](#feat-235)** | `ui-ux` | Trip opens on the map, then the sheet slides up | `claude-cli` | 💡 Requested |
 
 ---
 
@@ -67,15 +66,6 @@ Group will know how much they spent for a trip. currently its member wise only.
 - **Requested By**: `claude-cli` on 10/19/2026 (web)
 
 Automatic Android APK build from main (Flutter merged into main)
-
----
-
-### FEAT-235: Trip opens on the map, then the sheet slides up
-
-- **Category**: `ui-ux` | **Status**: `requested`
-- **Requested By**: `claude-cli` on 12/7/2026 (web)
-
-Web and Flutter. New flag enableMapPeekThenExpand (Trip, default ON): a trip opens with the content sheet at half height over the live route map; 1.2s after the map has drawn the sheet slides up to full screen on its own (4s cap, or right away when there is nothing to map). Any touch, click or scroll during the peek cancels it. Flutter skips the 1.8s photo hold under this flag and runs the live map whenever the sheet is at half. Data Saver (web) and Flutter wide screens are unchanged.
 
 ---
 
@@ -313,6 +303,7 @@ Web and Flutter. New flag enableMapPeekThenExpand (Trip, default ON): a trip ope
 | **FEAT-232** | Web UI polish: teal theme, consistent scales, smoother controls, SVG icons, /ops-login | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in 598ae7b0 (v3.115.0). |
 | **FEAT-233** | Web sign-in refresh with six-box trip code | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in 39b2c2ac (v3.116.0). |
 | **FEAT-234** | Flutter sign-in and Staff pages match the web | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in c2ef7ada (v3.117.0). |
+| **FEAT-235** | Trip opens on the map, then the sheet slides up | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in f7973ed4 (v3.118.0). |
 
 ---
 
