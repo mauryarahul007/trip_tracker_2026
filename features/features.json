@@ -3756,5 +3756,21 @@
     "shippedBy": "claude-cli",
     "shippedAt": "2026-12-07T05:53:53.538Z",
     "shippedNote": "Shipped in f7973ed4 (v3.118.0)."
+  },
+  {
+    "id": "FEAT-236",
+    "title": "Calm desk and a Balances hero that reads in one pass",
+    "description": "Web only. enableWebTealTheme is the Calm Passport palette (warm paper, teal actions, night-green heroes). enableWebCalmDesk (Core, default ON, needs Horizon) adds the wide-window side panel, one filled Start on an empty home, one large money figure on Home, Balances, and Spend, even spend rows with a day total, category chips with Save pinned, and one status line. The Balances hero reads Owed to you or You owe, then the amount with no plus or minus, then one line for what you paid and your share. Names stay on the settle rows. A title that starts with Settlement: counts as a settlement. Flutter and the Ops Deck are unchanged.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "claude-cli",
+    "environment": {
+      "platform": "web"
+    },
+    "createdAt": "2026-12-11T18:37:16.233Z",
+    "updatedAt": "2026-12-11T18:37:16.233Z",
+    "shippedAt": "2026-12-11T18:37:16.233Z",
+    "shippedBy": "claude-cli",
+    "shippedNote": "Shipped in 8b033b2c (v3.119.0)."
   }
 ]

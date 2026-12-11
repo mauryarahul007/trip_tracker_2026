@@ -9,11 +9,11 @@
 
 | Metric | Count |
 | :--- | :--- |
-| **Total Tracked** | **235** |
+| **Total Tracked** | **236** |
 | **💡 Requested** | **4** |
 | **📋 Planned** | **0** |
 | **🟡 In Progress** | **0** |
-| **✅ Shipped** | **231** |
+| **✅ Shipped** | **232** |
 | **⚪ Won't Do** | **0** |
 
 ---
@@ -304,6 +304,7 @@ Automatic Android APK build from main (Flutter merged into main)
 | **FEAT-233** | Web sign-in refresh with six-box trip code | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in 39b2c2ac (v3.116.0). |
 | **FEAT-234** | Flutter sign-in and Staff pages match the web | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in c2ef7ada (v3.117.0). |
 | **FEAT-235** | Trip opens on the map, then the sheet slides up | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in f7973ed4 (v3.118.0). |
+| **FEAT-236** | Calm desk and a Balances hero that reads in one pass | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in 8b033b2c (v3.119.0). |
 
 ---
 
