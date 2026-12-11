@@ -228,6 +228,7 @@ export default function App() {
     payByCurrency: crossTripPayByCurrency,
     settledTripIds,
     tripSpending,
+    netByTripId,
   } = useCrossTripBalances(trips, userId);
   const signOut = useAuthStore((s) => s.signOut);
   const deleteOwnAccount = useAuthStore((s) => s.deleteOwnAccount);
@@ -523,6 +524,7 @@ export default function App() {
   const [hasVisitedMembers, setHasVisitedMembers] = useState(activeTab === 'members');
   const [hasVisitedNotes, setHasVisitedNotes] = useState(activeTab === 'notes');
   const [hasVisitedChat, setHasVisitedChat] = useState(activeTab === 'chat');
+  const [pendingOpenSettle, setPendingOpenSettle] = useState(false);
   useEffect(() => {
     if (activeTab === 'settings') setHasVisitedSettings(true);
     if (activeTab === 'members') setHasVisitedMembers(true);
@@ -1638,6 +1640,8 @@ export default function App() {
   // an expense-less trip gets a start card. Open/closed is a per-device pref.
   const compactSummaryOn = !!activeTripId && isFeatureEnabled('enableCompactSummary', { tripId: activeTripId, userId: userId || undefined });
   const [breakdownOpen, setBreakdownOpen] = useState(() => {
+    // Calm desk: start collapsed; traveler can expand this session without being forced shut.
+    if (isCalmDesk) return false;
     try { return localStorage.getItem('tt-summary-breakdown-open') === '1'; } catch { return false; }
   });
   const toggleBreakdown = (open: boolean) => {
@@ -2797,6 +2801,7 @@ export default function App() {
           members={members}
           settledTripIds={settledTripIds}
           tripSpending={tripSpending}
+          netByTripId={netByTripId}
           showAddTrip={showAddTrip}
           setShowAddTrip={setShowAddTrip}
           newTripName={newTripName}
@@ -3144,6 +3149,11 @@ export default function App() {
                             const exp = expenses.find((e) => e.id === expenseId);
                             if (exp) setSelectedReviewExpense(exp);
                           }}
+                          onOpenBalances={() => setActiveTab('expenses')}
+                          onOpenSettle={() => {
+                            setPendingOpenSettle(true);
+                            setActiveTab('expenses');
+                          }}
                         />
                       </Suspense>
                     )}
@@ -3197,6 +3207,8 @@ export default function App() {
                     joinedCount={visibleMembers.filter((m) => m.linkedUserId && m.linkedUserId !== userId).length}
                     onInvite={() => setShowShareTrip(true)}
                     onAddExpense={() => handleOpenAddExpense()}
+                    calm={isCalmDesk && isFeatureEnabled('enableHorizonUi', { tripId: activeTrip.id, userId: userId || undefined })}
+                    currencySymbol={getCurrencySymbol(activeTrip.baseCurrency)}
                   />
                 ) : activeTrip && nonSettlementExpenses.length === 0 && expensesLoadingTripId === activeTrip.id ? (
                   // Balances computed from a not-yet-loaded expense list read as
@@ -3220,6 +3232,8 @@ export default function App() {
                       setShowExpenseFilterDrawer(false);
                       setActiveTab('ledger');
                     }}
+                    openSettleRequest={pendingOpenSettle}
+                    onOpenSettleRequestConsumed={() => setPendingOpenSettle(false)}
                   />
                 )}
                 {compactSummaryOn ? (
@@ -3389,6 +3403,11 @@ export default function App() {
                     onOpenExpenseFromChat={(expenseId) => {
                       const exp = expenses.find((e) => e.id === expenseId);
                       if (exp) setSelectedReviewExpense(exp);
+                    }}
+                    onOpenBalances={() => setActiveTab('expenses')}
+                    onOpenSettle={() => {
+                      setPendingOpenSettle(true);
+                      setActiveTab('expenses');
                     }}
                     onReviewExpense={setSelectedReviewExpense}
                     onEditExpense={handleStartEditExpense}

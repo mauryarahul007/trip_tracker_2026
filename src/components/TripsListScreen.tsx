@@ -30,7 +30,7 @@ import {
   HorizonEmptyHome,
   HorizonGreeting,
   HorizonQuickActions,
-  calmDeskOweLine,
+  calmDeskMoneyBits,
   netsFromByCurrency,
 } from './HorizonHomeChrome';
 import { formatAmount, getCurrencySymbol } from '../utils/currency';
@@ -75,12 +75,14 @@ function formatTripCardDate(startDate?: string, endDate?: string): string {
 function LuxuryGridTripCard({
   trip,
   tripSpending,
+  netByTripId,
   onSelectTrip,
   onOpenActionSheet,
 }: {
   trip: Trip;
   members?: Record<string, Member>;
   tripSpending?: Record<string, number>;
+  netByTripId?: Record<string, number>;
   onSelectTrip: (id: string) => void;
   onOpenActionSheet: (trip: Trip) => void;
 }) {
@@ -105,6 +107,9 @@ function LuxuryGridTripCard({
   }, [tripSpending, tripExpenses, trip.id]);
 
   const currencySymbol = getCurrencySymbol(trip.baseCurrency || 'USD') || '$';
+  const calmDesk = useTripStore((s) => s.isFeatureEnabled('enableWebCalmDesk'));
+  const personalNet = netByTripId?.[trip.id];
+  const hasPersonalNet = typeof personalNet === 'number';
 
   const tripBudget = (trip as unknown as { budget?: number }).budget;
   const isBudgetSet = typeof tripBudget === 'number' && tripBudget > 0;
@@ -216,9 +221,23 @@ function LuxuryGridTripCard({
     }
   };
 
+  const isPastQuiet = calmDesk && statusLabel === 'Past';
+  const spendTitle = isBudgetSet
+    ? `Budget: ${formatAmount(tripBudget!, currencySymbol)} · Spent ${formatAmount(totalSpent, currencySymbol)}`
+    : `Total logged expenses: ${formatAmount(totalSpent, currencySymbol)}`;
+  let netLabel = 'Settled';
+  let netClass = 'is-net-settled';
+  if (hasPersonalNet && personalNet > 0.009) {
+    netLabel = `Owed to you ${formatAmount(personalNet, currencySymbol)}`;
+    netClass = 'is-net-owed';
+  } else if (hasPersonalNet && personalNet < -0.009) {
+    netLabel = `You owe ${formatAmount(Math.abs(personalNet), currencySymbol)}`;
+    netClass = 'is-net-owe';
+  }
+
   return (
     <div
-      className={`concept2-grid-card tone-${tone}`}
+      className={`concept2-grid-card tone-${tone}${isPastQuiet ? ' is-past-quiet' : ''}`}
       data-trip-card={trip.id}
       role="button"
       tabIndex={0}
@@ -259,13 +278,18 @@ function LuxuryGridTripCard({
             <span className="concept2-status-dot" aria-hidden="true" />
             <span>{statusLabel}</span>
           </div>
-          <div
-            className="concept2-card-spend-text"
-            title={isBudgetSet ? `Budget: ${currencySymbol} ${Math.round(tripBudget).toLocaleString()}` : `Total logged expenses: ${currencySymbol} ${Math.round(totalSpent).toLocaleString()}`}
-          >
-            <span className="concept2-spend-label">{isBudgetSet ? 'Budget: ' : 'Spent: '}</span>
-            <span className="concept2-spend-amount">{currencySymbol} {Math.round(isBudgetSet ? tripBudget : totalSpent).toLocaleString()}</span>
-          </div>
+          {calmDesk && hasPersonalNet ? (
+            <div className={`concept2-card-spend-text ${netClass}`} title={spendTitle}>
+              <span className="concept2-spend-amount">{netLabel}</span>
+            </div>
+          ) : (
+            <div className="concept2-card-spend-text" title={spendTitle}>
+              <span className="concept2-spend-label">{isBudgetSet ? 'Budget: ' : 'Spent: '}</span>
+              <span className="concept2-spend-amount">
+                {formatAmount(Math.round(isBudgetSet ? tripBudget! : totalSpent), currencySymbol)}
+              </span>
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -281,6 +305,7 @@ type Props = {
   members: Record<string, Member>;
   settledTripIds?: Record<string, boolean>;
   tripSpending?: Record<string, number>;
+  netByTripId?: Record<string, number>;
   showAddTrip: boolean;
   setShowAddTrip: (show: boolean) => void;
   newTripName: string;
@@ -325,6 +350,7 @@ export function TripsListScreen({
   members,
   settledTripIds,
   tripSpending,
+  netByTripId,
   showAddTrip,
   setShowAddTrip,
   newTripName,
@@ -1028,6 +1054,7 @@ export function TripsListScreen({
                   tripCount={trips.filter((t) => !t.archived).length || trips.length}
                   getAmount={single ? formatAmount(getRaw, sym) : null}
                   payAmount={single ? formatAmount(payRaw, sym) : null}
+                  calm={calmDesk}
                   onTap={() => {
                     triggerHaptic('light');
                     (onOpenAllBalances || onOpenSettings)();
@@ -1391,6 +1418,7 @@ export function TripsListScreen({
                       trip={trip}
                       members={members}
                       tripSpending={tripSpending}
+                      netByTripId={netByTripId}
                       onSelectTrip={onSelectTrip}
                       onOpenActionSheet={setActionSheetTrip}
                     />
@@ -1440,7 +1468,17 @@ export function TripsListScreen({
             <div className="calm-home-panel">
               <p className="calm-home-panel-kicker">Last trip</p>
               <p className="calm-home-panel-title">{calmLastTrip.name}</p>
-              <p className="calm-home-panel-line">{calmDeskOweLine(crossTripByCurrency)}</p>
+              {(() => {
+                const money = calmDeskMoneyBits(crossTripByCurrency);
+                return (
+                  <div className={`calm-home-panel-money is-${money.tone}`} data-testid="calm-home-money">
+                    <p className="calm-home-panel-status">{money.status}</p>
+                    {money.amount ? (
+                      <p className="calm-home-panel-amount amount-mono">{money.amount}</p>
+                    ) : null}
+                  </div>
+                );
+              })()}
               <button
                 type="button"
                 className="horizon-empty-primary"

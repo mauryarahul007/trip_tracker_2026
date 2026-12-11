@@ -18,13 +18,22 @@ export type HorizonPlanRowModel = {
 type Props = {
   rows: HorizonPlanRowModel[];
   onSettleUp?: () => void;
+  /** When true, Settle up is a quiet text control (hero owns the primary CTA). */
+  settleSecondary?: boolean;
+  /** Compact Simplified / Direct control for calm desk. */
+  simplify?: {
+    isSimplified: boolean;
+    onSimplified: () => void;
+    onDirect: () => void;
+    onHowItWorks: () => void;
+  };
 };
 
 /**
  * Flutter HorizonSettlePlan — compact Balances settle list
  * (horizon_ledger.dart). Gated by enableWebVisualPolish on web.
  */
-export function HorizonSettlePlan({ rows, onSettleUp }: Props) {
+export function HorizonSettlePlan({ rows, onSettleUp, settleSecondary = false, simplify }: Props) {
   const header =
     rows.length === 0
       ? 'Settle plan · all square'
@@ -37,11 +46,42 @@ export function HorizonSettlePlan({ rows, onSettleUp }: Props) {
       <div className="horizon-settle-plan-head">
         <h2 className="horizon-settle-plan-title">{header}</h2>
         {rows.length > 0 && onSettleUp ? (
-          <button type="button" className="horizon-settle-plan-up" data-testid="horizon-settle-up" onClick={onSettleUp}>
+          <button
+            type="button"
+            className={`horizon-settle-plan-up${settleSecondary ? ' is-secondary' : ''}`}
+            data-testid="horizon-settle-up"
+            onClick={onSettleUp}
+          >
             Settle up
           </button>
         ) : null}
       </div>
+
+      {simplify ? (
+        <div className="horizon-settle-plan-mode" data-testid="horizon-settle-mode">
+          <div className="horizon-settle-plan-mode-seg" role="group" aria-label="Settlement mode">
+            <button
+              type="button"
+              className={simplify.isSimplified ? 'is-active' : undefined}
+              aria-pressed={simplify.isSimplified}
+              onClick={simplify.onSimplified}
+            >
+              Simplified
+            </button>
+            <button
+              type="button"
+              className={!simplify.isSimplified ? 'is-active' : undefined}
+              aria-pressed={!simplify.isSimplified}
+              onClick={simplify.onDirect}
+            >
+              Direct
+            </button>
+          </div>
+          <button type="button" className="horizon-settle-plan-mode-how" onClick={simplify.onHowItWorks}>
+            How it works
+          </button>
+        </div>
+      ) : null}
 
       {rows.length === 0 ? (
         <div className="horizon-settle-empty" data-testid="all-settled">

@@ -21,6 +21,8 @@ export interface CrossTripBalances {
   settledTripIds: Record<string, boolean>;
   // Total spending per trip id computed from all logged expenses.
   tripSpending: Record<string, number>;
+  // Personal net per trip (positive = owed to you). 0 when settled or no membership.
+  netByTripId: Record<string, number>;
 }
 
 function getLocalSpending(): Record<string, number> {
@@ -66,12 +68,20 @@ export function useCrossTripBalances(trips: Trip[], userId: string | null): Cros
     payByCurrency: {},
     settledTripIds: {},
     tripSpending: getLocalSpending(),
+    netByTripId: {},
   }));
   const tripIdsKey = trips.map((t) => t.id).join(',');
 
   useEffect(() => {
     const localSpending = getLocalSpending();
-    const empty = { byCurrency: {}, getByCurrency: {}, payByCurrency: {}, settledTripIds: {}, tripSpending: localSpending };
+    const empty = {
+      byCurrency: {},
+      getByCurrency: {},
+      payByCurrency: {},
+      settledTripIds: {},
+      tripSpending: localSpending,
+      netByTripId: {},
+    };
     if (!userId || trips.length === 0 || !navigator.onLine) {
       setResult(empty);
       return;
@@ -86,6 +96,7 @@ export function useCrossTripBalances(trips: Trip[], userId: string | null): Cros
         const getByCurrency: Record<string, number> = {};
         const payByCurrency: Record<string, number> = {};
         const settledTripIds: Record<string, boolean> = {};
+        const netByTripId: Record<string, number> = {};
         const tripSpending = sumTripSpending(allExpenses, useTripStore.getState().expenses || []);
 
         tripsSnapshot.forEach((trip) => {
@@ -96,6 +107,7 @@ export function useCrossTripBalances(trips: Trip[], userId: string | null): Cros
           const myMemberId = trip.memberIds.find((id) => curMembers[id]?.linkedUserId === userId);
           if (!myMemberId) return;
           const mine = tripBalances.find((b) => b.memberId === myMemberId)?.balance ?? 0;
+          netByTripId[trip.id] = Math.abs(mine) < 0.01 ? 0 : Number(mine.toFixed(2));
           if (Math.abs(mine) < 0.01) return;
           const cur = trip.baseCurrency;
           byCurrency[cur] = Number(((byCurrency[cur] || 0) + mine).toFixed(2));
@@ -105,7 +117,7 @@ export function useCrossTripBalances(trips: Trip[], userId: string | null): Cros
             payByCurrency[cur] = Number(((payByCurrency[cur] || 0) + -mine).toFixed(2));
           }
         });
-        setResult({ byCurrency, getByCurrency, payByCurrency, settledTripIds, tripSpending });
+        setResult({ byCurrency, getByCurrency, payByCurrency, settledTripIds, tripSpending, netByTripId });
       })
       .catch(() => { if (!cancelled) setResult(empty); });
     return () => { cancelled = true; };

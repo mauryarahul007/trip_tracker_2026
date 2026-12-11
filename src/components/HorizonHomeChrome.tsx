@@ -23,6 +23,7 @@ export function HorizonBalanceHero({
   getAmount,
   payAmount,
   onTap,
+  calm = false,
 }: {
   nets: HorizonNet[];
   tripCount: number;
@@ -30,43 +31,56 @@ export function HorizonBalanceHero({
   getAmount: string | null;
   payAmount: string | null;
   onTap: () => void;
+  /** Calm desk: status first, amount without +/−. */
+  calm?: boolean;
 }) {
   const single = nets.length === 1 ? nets[0] : null;
   const animatedNet = useAnimatedNumber(single?.net ?? 0, 320);
   let amount: string;
   let caption = '';
+  let status = '';
   let tone: 'owed' | 'owe' | 'neutral' = 'neutral';
   if (nets.length === 0) {
     amount = 'All square';
+    status = "You're settled";
   } else if (nets.length > 1) {
     amount = `${nets.length} currencies`;
+    status = 'Still open';
   } else if (animatedNet > 0) {
     const sym = getCurrencySymbol(nets[0].currency);
-    amount = `+${formatAmount(animatedNet, sym)}`;
-    caption = 'owed to you';
+    amount = calm ? formatAmount(animatedNet, sym) : `+${formatAmount(animatedNet, sym)}`;
+    caption = calm ? '' : 'owed to you';
+    status = 'Owed to you';
     tone = 'owed';
   } else if (animatedNet < 0) {
     const sym = getCurrencySymbol(nets[0].currency);
-    amount = `−${formatAmount(-animatedNet, sym)}`;
-    caption = 'you owe';
+    amount = calm ? formatAmount(-animatedNet, sym) : `−${formatAmount(-animatedNet, sym)}`;
+    caption = calm ? '' : 'you owe';
+    status = 'You owe';
     tone = 'owe';
   } else {
-    amount = 'All square';
+    amount = calm ? `${getCurrencySymbol(nets[0].currency)}0` : 'All square';
+    status = "You're settled";
   }
 
   const across =
     tripCount === 1 ? 'Across 1 trip' : `Across ${tripCount} trips`;
+  const eyebrow = calm ? status : across.toUpperCase();
+  const aria = calm
+    ? `${status}: ${amount} · ${across}`
+    : `${across}: ${amount}${caption ? ` ${caption}` : ''}`;
 
   return (
     <button
       type="button"
-      className="horizon-balance-hero"
+      className={`horizon-balance-hero${calm ? ' is-calm' : ''}`}
       data-testid="horizon-balance-hero"
       onClick={onTap}
-      aria-label={`${across}: ${amount}${caption ? ` ${caption}` : ''}`}
+      aria-label={aria}
     >
       <span className="horizon-balance-hero-glow" aria-hidden="true" />
-      <p className="horizon-balance-hero-eyebrow">{across.toUpperCase()}</p>
+      <p className={`horizon-balance-hero-eyebrow${calm ? ` is-${tone}` : ''}`}>{eyebrow}</p>
+      {calm ? <p className="horizon-balance-hero-across">{across}</p> : null}
       <div className="horizon-balance-hero-amount-row">
         <span
           className={`horizon-balance-hero-amount amount-mono horizon-balance-hero-amount-${tone}`}
@@ -88,6 +102,29 @@ export function HorizonBalanceHero({
       ) : null}
     </button>
   );
+}
+
+/** Status + amount for the calm desk side panel. */
+export function calmDeskMoneyBits(byCurrency: Record<string, number>): {
+  status: string;
+  amount: string;
+  tone: 'owed' | 'owe' | 'neutral';
+} {
+  const nets = netsFromByCurrency(byCurrency);
+  if (nets.length === 0) {
+    return { status: "You're settled", amount: '', tone: 'neutral' };
+  }
+  if (nets.length > 1) {
+    return { status: 'Still open', amount: `${nets.length} currencies`, tone: 'neutral' };
+  }
+  const sym = getCurrencySymbol(nets[0].currency);
+  if (nets[0].net > 0) {
+    return { status: 'Owed to you', amount: formatAmount(nets[0].net, sym), tone: 'owed' };
+  }
+  if (nets[0].net < 0) {
+    return { status: 'You owe', amount: formatAmount(-nets[0].net, sym), tone: 'owe' };
+  }
+  return { status: "You're settled", amount: formatAmount(0, sym), tone: 'neutral' };
 }
 
 export type HorizonQuickActionItem = {

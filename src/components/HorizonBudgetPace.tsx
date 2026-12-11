@@ -7,6 +7,8 @@ import { TripBudgetModal } from './TripBudgetModal';
 type Props = {
   trip: Trip;
   expenses: Expense[];
+  /** Calm desk settled trip: one quiet row, no bar. */
+  quiet?: boolean;
 };
 
 /**
@@ -14,7 +16,7 @@ type Props = {
  * (horizon_ledger.dart). Shown when enableHorizonUi + enableWebVisualPolish.
  * Edit opens the shared TripBudgetModal (same as Spending breakdown).
  */
-export function HorizonBudgetPace({ trip, expenses }: Props) {
+export function HorizonBudgetPace({ trip, expenses, quiet = false }: Props) {
   const model = buildHorizonBudgetPaceModel(trip, expenses);
   const [editing, setEditing] = useState(false);
 
@@ -22,7 +24,7 @@ export function HorizonBudgetPace({ trip, expenses }: Props) {
     <>
       <button
         type="button"
-        className={`horizon-budget-pace${model.warn ? ' is-warn' : ''}${model.hasBudget ? '' : ' is-empty'}`}
+        className={`horizon-budget-pace${model.warn ? ' is-warn' : ''}${model.hasBudget ? '' : ' is-empty'}${quiet ? ' is-quiet' : ''}`}
         data-testid="horizon-budget-pace"
         onClick={() => setEditing(true)}
         aria-label={model.hasBudget ? 'Edit trip budget' : 'Set a budget'}
@@ -43,7 +45,7 @@ export function HorizonBudgetPace({ trip, expenses }: Props) {
             <IconChevronRight size={18} className="horizon-budget-pace-chevron" aria-hidden />
           )}
         </div>
-        {model.hasBudget ? (
+        {!quiet && model.hasBudget ? (
           <div
             className="horizon-budget-pace-track"
             data-testid="horizon-budget-bar"
@@ -58,7 +60,7 @@ export function HorizonBudgetPace({ trip, expenses }: Props) {
             />
           </div>
         ) : null}
-        <p className="horizon-budget-pace-caption">{model.caption}</p>
+        {!quiet ? <p className="horizon-budget-pace-caption">{model.caption}</p> : null}
       </button>
 
       <TripBudgetModal trip={trip} open={editing} onClose={() => setEditing(false)} />

@@ -733,7 +733,7 @@ export function ExpenseList({
   const renderDayGroupCard = (
     group: { date: string; expenses: Expense[] },
     groupIdx: number,
-    opts?: { collapseKeyPrefix?: string; amountSuffix?: string; showBurn?: boolean }
+    opts?: { collapseKeyPrefix?: string; amountSuffix?: string; showBurn?: boolean; cumulativeThroughDay?: number }
   ) => {
     const collapseKeyPrefix = opts?.collapseKeyPrefix ?? '';
     const collapseKey = `${collapseKeyPrefix}${group.date}`;
@@ -778,7 +778,14 @@ export function ExpenseList({
             />
             <span className="horizon-spend-day-label-text">{groupLabel}</span>
             {calmDesk ? (
-              <span className="horizon-spend-day-total amount-mono">{formatAmount(groupTotal, currencySymbol)}</span>
+              <span className="horizon-spend-day-totals">
+                <span className="horizon-spend-day-total amount-mono">{formatAmount(groupTotal, currencySymbol)}</span>
+                {typeof opts?.cumulativeThroughDay === 'number' ? (
+                  <span className="horizon-spend-day-cum amount-mono" title="Trip spend through this day">
+                    {formatAmount(opts.cumulativeThroughDay, currencySymbol)}
+                  </span>
+                ) : null}
+              </span>
             ) : (
               <span className="horizon-spend-day-count">{group.expenses.length}</span>
             )}
@@ -1475,8 +1482,10 @@ export function ExpenseList({
                 <IconEdit size={28} />
               </span>
             </div>
-            <h2 className="horizon-empty-title">No expenses yet</h2>
-            <p className="horizon-empty-body">Add the first expense to start splitting costs.</p>
+            <h2 className="horizon-empty-title">{calmDesk ? 'Nothing logged yet' : 'No expenses yet'}</h2>
+            <p className="horizon-empty-body">
+              {calmDesk ? 'Add a shared cost to start the balance.' : 'Add the first expense to start splitting costs.'}
+            </p>
             <button type="button" className="horizon-empty-primary" onClick={() => onAddExpense?.()}>
               Add expense
             </button>
@@ -1566,7 +1575,19 @@ export function ExpenseList({
               </button>
             </div>
           )}
-          {dayGroups.map((group, groupIdx) => renderDayGroupCard(group, groupIdx, { showBurn: true }))}
+          {(() => {
+            let running = 0;
+            return dayGroups.map((group, groupIdx) => {
+              const dayTotal = group.expenses
+                .filter((e) => !e.excludeFromTotals)
+                .reduce((sum, e) => sum + e.amount, 0);
+              running += dayTotal;
+              return renderDayGroupCard(group, groupIdx, {
+                showBurn: true,
+                cumulativeThroughDay: calmDesk ? running : undefined,
+              });
+            });
+          })()}
 
           {/* When Who-owes is on, it is the single Settlements surface — skip duplicate day cards. */}
           {!showWhoOwes && settlementGroups.length > 0 && (

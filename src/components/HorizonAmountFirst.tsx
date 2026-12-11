@@ -1,6 +1,16 @@
+import { useEffect, useRef, type ReactNode } from 'react';
+import '@material/chips/dist/mdc.chips.min.css';
+
 export type HorizonFormChip = {
   key: string;
+  /** Value shown (e.g. You paid, Equal · 3). */
   label: string;
+  /** Optional leading glyph (person / split / camera). */
+  icon?: ReactNode;
+  /** Caption for choice controls (Paid by / Split). */
+  fieldLabel?: string;
+  /** Secondary text action (Receipt). */
+  secondary?: boolean;
   onClick: () => void;
 };
 
@@ -8,8 +18,63 @@ export type HorizonCategoryChip = {
   id: string;
   label: string;
   active: boolean;
+  icon?: ReactNode;
   onClick: () => void;
 };
+
+/** Material (@material/chips) action / choice chip. */
+function MdcChip({
+  id,
+  label,
+  icon,
+  selected,
+  choice,
+  onClick,
+  testId,
+  tabIndex = 0,
+}: {
+  id: string;
+  label: string;
+  icon?: ReactNode;
+  selected?: boolean;
+  choice?: boolean;
+  onClick: () => void;
+  testId?: string;
+  tabIndex?: number;
+}) {
+  return (
+    <div
+      className={`mdc-chip${selected ? ' mdc-chip--selected' : ''}`}
+      role="row"
+      id={id}
+    >
+      <div className="mdc-chip__ripple" />
+      {icon ? (
+        <span className="mdc-chip__icon mdc-chip__icon--leading" aria-hidden="true">
+          {icon}
+        </span>
+      ) : null}
+      <span role="gridcell">
+        <button
+          type="button"
+          className="mdc-chip__primary-action"
+          tabIndex={tabIndex}
+          data-testid={testId}
+          aria-pressed={choice ? Boolean(selected) : undefined}
+          onClick={onClick}
+        >
+          <span className="mdc-chip__text">{label}</span>
+        </button>
+      </span>
+    </div>
+  );
+}
+
+/** "Food & Dining" → "Food" for compact labels. */
+export function shortCategoryLabel(name: string): string {
+  const head = name.split(/[&·|/–—]/)[0]?.trim() || name.trim();
+  return head.split(/\s+/)[0] || name;
+}
 
 function groupAmount(raw: string): string {
   if (!raw) return raw;
@@ -31,28 +96,37 @@ type Props = {
   title: string;
   onTitleChange: (v: string) => void;
   chips: HorizonFormChip[];
-  /** Calm desk: one scrolling row of categories, instead of a category sheet. */
+  /** Live share line, e.g. "₹ 166.67 each" (Tricount-style). */
+  sharePreview?: string | null;
+  /** Horizontal select-in-place category chips. */
   categoryChips?: HorizonCategoryChip[];
+  onCategoryMore?: () => void;
   onKey: (key: string) => void;
   saveLabel: string;
   onSave: () => void;
   onMore: () => void;
   onCancel: () => void;
   subLine?: string | null;
-  /** One notice under the amount: duplicate warning or restored draft. */
   notice?: HorizonFormNotice | null;
   error?: string | null;
   saving?: boolean;
+  calmDesk?: boolean;
 };
 
-/** Flutter HorizonAmountFirst — amount, What for?, chips, keypad, Save. */
+/**
+ * Horizon amount-first add expense:
+ * amount → note → Material choice chips (category) → centered Material
+ * action chips (You paid / Equal) → live share → keypad → Save.
+ */
 export function HorizonAmountFirst({
   symbol,
   amountText,
   title,
   onTitleChange,
   chips,
+  sharePreview,
   categoryChips,
+  onCategoryMore,
   onKey,
   saveLabel,
   onSave,
@@ -62,6 +136,7 @@ export function HorizonAmountFirst({
   notice,
   error,
   saving,
+  calmDesk = false,
 }: Props) {
   const shown = amountText ? groupAmount(amountText) : '0';
   const rows: string[][] = [
@@ -70,6 +145,38 @@ export function HorizonAmountFirst({
     ['7', '8', '9'],
     ['.', '0', 'back'],
   ];
+  const catScrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!calmDesk) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      if (tag === 'textarea') return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onCancel();
+        return;
+      }
+      if (e.key !== 'Enter') return;
+      if (/[+\-*/x()]/.test(amountText)) return;
+      const n = parseFloat(amountText);
+      if (!amountText || !Number.isFinite(n) || n <= 0 || saving) return;
+      e.preventDefault();
+      onSave();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [calmDesk, amountText, onCancel, onSave, saving]);
+
+  useEffect(() => {
+    const active = catScrollRef.current?.querySelector<HTMLElement>('.mdc-chip--selected');
+    active?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  }, [categoryChips?.find((c) => c.active)?.id]);
+
+  const actionChips = chips.filter((c) => !c.secondary);
+  const secondaryChips = chips.filter((c) => c.secondary);
+  const showCatRail = Boolean(categoryChips && categoryChips.length > 0);
 
   return (
     <div className="horizon-amount-first" data-testid="horizon-amount-first">
@@ -77,7 +184,9 @@ export function HorizonAmountFirst({
         <button type="button" className="horizon-amount-first-close" onClick={onCancel} aria-label="Cancel">
           ✕
         </button>
-        <h2 id="expense-form-title" className="horizon-amount-first-title">New expense</h2>
+        <h2 id="expense-form-title" className="horizon-amount-first-title">
+          New expense
+        </h2>
         <span style={{ width: 36 }} />
       </header>
 
@@ -87,7 +196,7 @@ export function HorizonAmountFirst({
           className={`horizon-amount-first-amount amount-mono${amountText ? '' : ' is-empty'}`}
           data-testid="horizon-amount"
         >
-          {symbol}{shown}
+          {calmDesk ? `${symbol} ${shown}` : `${symbol}${shown}`}
         </p>
         {subLine ? <p className="horizon-amount-first-sub">{subLine}</p> : null}
         {error ? (
@@ -117,33 +226,86 @@ export function HorizonAmountFirst({
           />
         </label>
 
-        {categoryChips && categoryChips.length > 0 ? (
-          <div className="horizon-category-row" role="group" aria-label="Category">
-            {categoryChips.map((c) => (
+        {showCatRail ? (
+          <div className="horizon-cat-rail" aria-label="Category">
+            <div
+              className="mdc-chip-set mdc-chip-set--choice horizon-cat-rail-scroll"
+              role="grid"
+              ref={catScrollRef}
+            >
+              {categoryChips!.map((c, i) => (
+                <MdcChip
+                  key={c.id}
+                  id={`horizon-cat-${c.id}`}
+                  label={c.label}
+                  icon={c.icon}
+                  choice
+                  selected={c.active}
+                  tabIndex={c.active || (i === 0 && !categoryChips!.some((x) => x.active)) ? 0 : -1}
+                  testId={c.active ? 'horizon-chip-category' : undefined}
+                  onClick={c.onClick}
+                />
+              ))}
+            </div>
+            {onCategoryMore ? (
               <button
-                key={c.id}
                 type="button"
-                className={`horizon-form-chip${c.active ? ' is-active' : ''}`}
-                aria-pressed={c.active}
-                onClick={c.onClick}
+                className="horizon-cat-more"
+                aria-label="All categories"
+                onClick={onCategoryMore}
               >
-                {c.label}
+                ⋯
               </button>
+            ) : null}
+          </div>
+        ) : null}
+
+        {actionChips.length > 0 ? (
+          <div
+            className="mdc-chip-set horizon-form-chips"
+            role="grid"
+            aria-label="Paid by and split"
+          >
+            {actionChips.map((c) => (
+              <MdcChip
+                key={c.key}
+                id={c.key}
+                label={c.label}
+                icon={c.icon}
+                testId={c.key}
+                onClick={c.onClick}
+              />
             ))}
           </div>
         ) : null}
 
-        <div className="horizon-form-chips">
-          {chips.map((c) => (
-            <button key={c.key} type="button" className="horizon-form-chip" data-testid={c.key} onClick={c.onClick}>
+        {sharePreview ? (
+          <p className="horizon-share-preview amount-mono" data-testid="horizon-share-preview">
+            {sharePreview}
+          </p>
+        ) : null}
+
+        <div className="horizon-meta-secondary">
+          {secondaryChips.map((c) => (
+            <button
+              key={c.key}
+              type="button"
+              className="horizon-meta-secondary-btn"
+              data-testid={c.key}
+              onClick={c.onClick}
+            >
               {c.label}
             </button>
           ))}
+          <button
+            type="button"
+            className="horizon-more-details-link"
+            data-testid="horizon-more-details"
+            onClick={onMore}
+          >
+            More details
+          </button>
         </div>
-
-        <button type="button" className="horizon-more-details-link" data-testid="horizon-more-details" onClick={onMore}>
-          More details
-        </button>
 
         <div className="horizon-keypad" aria-label="Amount keypad">
           {rows.map((row) => (

@@ -23,6 +23,7 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 |--------|---------|-----|---------|
 | 2026-12-11 | 3.119.0 | WEB-CALM-PROFILE | [Calm Passport colour on the web app](#web-calm-profile--calm-passport-colour-on-the-web-app) |
 | 2026-12-11 | 3.119.0 | WEB-CALM-DESK | [Calm desk on the web app](#web-calm-desk--calm-desk-on-the-web-app) |
+| 2026-12-12 | 3.120.0 | WEB-CALM-POLISH-2 | [Calm desk polish wave 2](#web-calm-polish-2--calm-desk-polish-wave-2) |
 | 2026-12-12 | 3.119.1 | WEB-BALANCE-HERO | [Balances hero card](#web-balance-hero--balances-hero-card) |
 | 2026-12-09 | 3.119.0 | SETTLEMENT-IDENTITY | [One rule for what counts as a settlement](#settlement-identity--one-rule-for-what-counts-as-a-settlement) |
 | 2026-12-07 | v3.118.1 | BUG-371 / TRIP-BUDGET-SYNC | [Trip budget is saved with the trip (web + Flutter)](#bug-371--trip-budget-is-saved-with-the-trip-web--flutter) |
@@ -6215,14 +6216,14 @@ Pass: no amount is shown without the space on those screens, and no row shows an
 ### Steps
 1. On a phone-width window with no trips, the home is one column. Start a trip is the only filled button. Join with code is text. The destination field is on the card and focused. Demo trip stays a small link.
 2. Widen the window past 1100px. The page is warm paper edge to edge. The same Where to first? card sits on the right. The phone column does not show a second copy.
-3. With at least one trip, the right panel names the trip you opened last, one line of what you owe (or You're settled), and one Add expense button. Add expense opens that trip's expense sheet.
+3. With at least one trip, the right panel names the trip you opened last, then status and amount (Owed to you / You owe / You're settled), and one Add expense button. Add expense opens that trip's expense sheet. The home across-trips card uses the same status-first language with no plus or minus on the figure.
 4. On Home, Balances, and Spend, the large figure is the same size. Change a balance or add an expense: the figure counts to the new number. Spend's line under the figure reads Spent on this trip.
 5. On Spend, a day header is one line such as Day 2 · Sat with that day's total on the right. Rows share one height. Saving an expense flashes the new row teal. Deleting an expense folds the row and offers Undo.
-6. Add expense: the amount is first and largest. Categories are one horizontal row. Save stays at the bottom of the sheet. The sheet closes onto the new row. No second toast.
+6. Add expense: amount first, then “What for?”, a horizontal scroll of category chips (tap to select; ⋯ opens all), then Flutter-style ActionChips **You paid** and **Equal · N** (open payer / split). Live share such as `₹ 1.67 each` under the chips when Equal among 2+. Receipt / More details are quiet text. Save stays sticky. Sheet closes onto the new row. No second toast.
 7. The home header, the page, and the dock are the same paper. A trip hero stays night green. If you are offline and also see a status suggestion, only one line is on screen. Coming back online replaces it with Back online.
 
 ### Negative checks
-- Turn `enableWebCalmDesk` OFF: the wide window is the narrow column again, with no right-hand panel. Join with code is a bordered button. The destination field is not on the empty card. Spend day headers show a count, not the day's total. Categories go back to the category sheet (Horizon add) or wrap inside More details. Offline, data-saver, and Back online can stack again.
+- Turn `enableWebCalmDesk` OFF: the wide window is the narrow column again, with no right-hand panel. Join with code is a bordered button. The destination field is not on the empty card. Spend day headers show a count, not the day's total. Offline, data-saver, and Back online can stack again.
 - Balances and settlement figures match the flag-on numbers.
 - The Ops Deck and the Flutter app look the same with the flag ON or OFF.
 
@@ -6233,25 +6234,58 @@ Pass: no amount is shown without the space on those screens, and no row shows an
 
 ## WEB-BALANCE-HERO — Balances hero card
 
-**Shipped:** 3.119.1. Web only. Same numbers as before. Needs `enableHorizonUi` and `enableWebCalmDesk`. Settled, open, and group trips share one card.
+**Shipped:** 3.119.1+. Web only. Same numbers as before. Needs `enableHorizonUi` and `enableWebCalmDesk`. Settled, open, group, and empty trips share one card frame.
 
 ### Flags
 | Behavior | Flag | Default |
 |----------|------|---------|
-| Status, figure, then one explanation line. Names stay in Settle plan | `enableWebCalmDesk` | ON (Core) |
+| Status, figure, who·amount, Why, Settle up, quiet settle mode | `enableWebCalmDesk` | ON (Core) |
 | Night-green hero | `enableWebTealTheme` | ON (Core) |
 
 ### Steps
 1. Open a trip and go to Balances. The hero sits in the same column as Settle plan, with the same side inset as the trip sheet.
 2. The first line is the status: “Owed to you” in green, “You owe” in red, or “You’re settled” when nothing is left. It does not say “Your position”.
-3. The large figure is the amount only, in the paper colour, centered on the card, with no plus or minus and no gap after the rupee sign. No names sit under it. The “You’re owed · see who” chip above the card is gone. Who owes whom is in Settle plan.
-4. Under a hairline, one centered sentence explains the figure: “You paid ₹500. Your share is ₹166.67.” There are no three columns. A settled trip uses that same card: “You’re settled”, a centered ₹0, and the same paid and share line. A group trip uses that same card too.
-5. You paid and your share match the boarding pass. The settle rows below are unchanged.
+3. The large figure is centered, paper colour, no plus or minus. When 1–3 people owe you (or you owe them), a centered line under the figure shows each with an amount (`Upama ₹166.67 · Suyog ₹166.66`). Never names without amounts. Settle plan still lists every row.
+4. Under a hairline, “You paid … Your share …” appears only when those amounts are non-zero. Tap it (Why) to open a sheet of expenses that make the number. An “Updated …” line sits under the card.
+5. When you are owed or you owe, **Settle up** is on the hero and opens the settle sheet. The Settle plan header keeps a quieter Settle up. Simplified / Direct lives as a small control on the Settle plan header (not a loud segment above).
+6. A settled trip uses the same card with ₹0. Budget pace is a quiet one-line row. The Simplified education box is gone. Settle plan shows “All settled up”.
+7. A trip with no expenses shows the same night-green frame: “Nothing logged yet”, ₹0, Add expense primary, Invite as text, quiet steps below.
+8. After recording a settlement, a short receipt under the hero names who and the amount, then clears.
 
 ### Negative checks
-- Turn `enableWebCalmDesk` OFF: the hero returns to the uppercase label, the caption beside the figure, and the softer Total spent column. The “You’re owed · see who” chip comes back.
+- Turn `enableWebCalmDesk` OFF: uppercase label, caption beside the figure, three columns, loud Simplified segment + How it works box, classic TripStartCard, home figure with +/−. Chip for “You’re owed · see who” can return.
 - The rupee amounts do not change between flag ON and OFF.
 
 ### Pass
-- Settled, open, and group trips use the same card: status, amount, then why. The names are only in Settle plan. Flag OFF restores the previous hero.
+- Open, settled, group, and empty trips share one hero language. Settle is one tap from the card. Flag OFF restores the previous chrome.
+
+---
+
+## WEB-CALM-POLISH-2 — Calm desk polish wave 2
+
+**Shipped:** 3.120.0. Web only. Reuses `enableWebCalmDesk`. No settlement maths changes. No Flutter.
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| Step settle, spaced ₹, trip-card nets, spend cumulative, chat chips, Enter/Esc | `enableWebCalmDesk` | ON (Core) |
+| Horizon layouts | `enableHorizonUi` | ON (Core) |
+| Desktop rail calm styling | `enableDesktopRail` + calm desk | Rail optional |
+
+### Steps
+1. **Spaced ₹** — On Balances (open or settled), the hero shows `₹ 333.33` / `₹ 0.00` (space after the symbol), not `₹333.33`. TripStart calm zero and home figures match.
+2. **Step settle** — From the hero Settle up (or plan), the sheet shows one payment: “1 of N”, amount field open (“Rest stays open”), Pay / Mark paid. UPI / Pay rails only when you owe. Remind {name} when you are owed and they have a linked user. Skip / Next advance; closing mid-flow leaves unpaid rows on the plan.
+3. **Balances hierarchy** — Hero + settle plan stay prominent. Spending breakdown starts collapsed (expand stays for the session). Settled trips keep Budget pace quiet.
+4. **Spend cumulative** — Day headers show the day total and a quieter mono figure for trip spend through that day.
+5. **Chat chips** — Empty chat (Horizon + calm) shows Check balances and Settle up (navigate; do not send chat text), plus the usual suggest chips.
+6. **Trip cards** — Calm desk grid footer shows Owed to you / You owe / Settled (formatAmount). Past cards look quieter. Spent remains in the title tooltip.
+7. **Add expense form** — Horizon + calm: amount → note → scrollable category chips → **You paid** / **Equal · N** ActionChips → live share (`₹ X each`) → keypad → Save · share. Enter saves when valid; Escape closes.
+8. **Desktop rail** — With calm desk + desktop rail on a wide window, Add and the active tab use paper + teal.
+
+### Negative checks
+- Turn `enableWebCalmDesk` OFF: settle sheet lists all payments again; trip cards show Spent/Budget; hero may use prior spacing/sign chrome; no chat money chips; no spend cumulative line; Enter/Esc calm shortcuts off.
+- Settlement amounts and simplify maths are identical flag ON vs OFF.
+
+### Pass
+- Nagaland-style open trip: step settle + spaced hero. Settled trip: quiet hierarchy. Trip list nets. Spend cumulative. Empty chat chips. Add expense sentence + live share + Enter/Esc. Flag OFF restores the previous chrome.
 

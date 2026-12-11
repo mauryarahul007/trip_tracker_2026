@@ -96,6 +96,10 @@ interface Props {
   onRequestConfirm: (request: ConfirmRequest) => void;
   onOpenLiveLocationShare?: () => void;
   onOpenExpenseFromChat?: (expenseId: string) => void;
+  /** Calm desk empty chat: navigate to Balances (does not send a message). */
+  onOpenBalances?: () => void;
+  /** Calm desk empty chat: open settle sheet on Balances. */
+  onOpenSettle?: () => void;
 }
 
 function isPlainPayload(p: TripMessage['payload']): boolean {
@@ -183,6 +187,8 @@ export function TripChatPanel({
   onRequestConfirm,
   onOpenLiveLocationShare,
   onOpenExpenseFromChat,
+  onOpenBalances,
+  onOpenSettle,
 }: Props) {
   const userId = useTripStore((s) => s.userId);
   const trip = useTripStore((s) => s.trips.find((t) => t.id === tripId));
@@ -222,6 +228,9 @@ export function TripChatPanel({
   const voiceEnabled = isFeatureEnabled('enableChatVoiceNotes', { tripId });
   const typingEnabled = isFeatureEnabled('enableChatTypingIndicators', { tripId });
   const readReceiptsEnabled = isFeatureEnabled('enableChatReadReceipts', { tripId });
+  const calmDesk = isFeatureEnabled('enableWebCalmDesk', { tripId });
+  const horizonUi = isFeatureEnabled('enableHorizonUi', { tripId });
+  const showMoneyChips = calmDesk && horizonUi && (onOpenBalances || onOpenSettle);
   const tripbotEnabled = isFeatureEnabled('enableTripbotNlExpenses', { tripId });
   const eventCardsEnabled = isFeatureEnabled('enableInChatEventCards', { tripId });
   const [hideMoneyEvents, setHideMoneyEvents] = useChatMuteEventCards(tripId);
@@ -1235,6 +1244,34 @@ export function TripChatPanel({
           <div className="trip-chat-empty">
             <p className="trip-chat-empty-title">No messages yet</p>
             <p className="trip-chat-empty-copy">Say hi to your squad.</p>
+            {showMoneyChips ? (
+              <div className="trip-chat-money-chips" role="group" aria-label="Money shortcuts">
+                {onOpenBalances ? (
+                  <button
+                    type="button"
+                    className="trip-chat-money-chip"
+                    onClick={() => {
+                      triggerHaptic('light');
+                      onOpenBalances();
+                    }}
+                  >
+                    Check balances
+                  </button>
+                ) : null}
+                {onOpenSettle ? (
+                  <button
+                    type="button"
+                    className="trip-chat-money-chip"
+                    onClick={() => {
+                      triggerHaptic('light');
+                      onOpenSettle();
+                    }}
+                  >
+                    Settle up
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
             <div className="trip-chat-suggest-chips" role="group" aria-label="Suggested messages">
               {EMPTY_CHAT_SUGGESTIONS.map((suggestion) => (
                 <button

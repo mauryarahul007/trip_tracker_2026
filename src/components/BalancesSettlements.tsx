@@ -33,6 +33,41 @@ import { getReduceMotionPref } from '../utils/reduceMotionPref';
 import { useHistoryBack } from '../utils/useHistoryBack';
 import { shareTextOrWhatsApp } from '../utils/shareText';
 
+function personFirst(label: string): string {
+  const trimmed = label.trim();
+  return trimmed.split(/\s+/)[0] || trimmed;
+}
+
+/** Up to three counterparties with amounts. Bare names never appear. */
+function calmHeroWhoAmounts(
+  transfers: Transfer[],
+  myMemberId: string,
+  balance: number,
+  currencySymbol: string,
+): string {
+  const byName = new Map<string, number>();
+  for (const t of transfers) {
+    if (balance > 0 && t.toMemberId === myMemberId && !t.from.startsWith('group:')) {
+      const name = personFirst(t.fromLabel);
+      byName.set(name, (byName.get(name) || 0) + t.amount);
+    } else if (balance < 0 && t.fromMemberId === myMemberId && !t.to.startsWith('group:')) {
+      const name = personFirst(t.toLabel);
+      byName.set(name, (byName.get(name) || 0) + t.amount);
+    }
+  }
+  const entries = [...byName.entries()];
+  if (entries.length === 0 || entries.length > 3) return '';
+  return entries.map(([name, amount]) => `${name} ${formatAmount(amount, currencySymbol)}`).join(' · ');
+}
+
+function relativeUpdatedLabel(ts: number, now = Date.now()): string {
+  if (!Number.isFinite(ts) || ts <= 0) return '';
+  const diff = Math.max(0, now - ts);
+  if (diff < 60_000) return 'Updated just now';
+  if (diff < 3_600_000) return `Updated ${Math.floor(diff / 60_000)}m ago`;
+  if (diff < 86_400_000) return `Updated ${Math.floor(diff / 3_600_000)}h ago`;
+  return `Updated ${Math.floor(diff / 86_400_000)}d ago`;
+}
 
 type Props = {
   trip: Trip;
@@ -48,6 +83,9 @@ type Props = {
   // Cross-linking: tapping a person's balance routes to the ledger,
   // pre-filtered to transactions involving them.
   onMemberClick?: (memberId: string) => void;
+  /** When true, open the settle sheet once (chat money chip). */
+  openSettleRequest?: boolean;
+  onOpenSettleRequestConsumed?: () => void;
 };
 
 
@@ -81,6 +119,8 @@ type TransferRowProps = {
   isShareCardEnabled?: boolean;
   /** Flutter settle button labels / Remind tint when enableWebVisualPolish */
   visualPolish?: boolean;
+  /** Calm desk step sheet: partial amount open, UPI only when you pay, Remind when owed. */
+  stepMode?: boolean;
 };
 
 interface MemberAuditDetails {
@@ -192,7 +232,8 @@ function TransferRow({
   isShareCardEnabled,
   horizonUi = false,
   visualPolish = false,
-}: Omit<TransferRowProps, 'isSettled'> & { isSettled?: boolean; visualPolish?: boolean }) {
+  stepMode = false,
+}: Omit<TransferRowProps, 'isSettled'> & { isSettled?: boolean; visualPolish?: boolean; stepMode?: boolean }) {
   const settleAmount = parseFloat(customValue) || t.amount;
   const [showAudit, setShowAudit] = useState(false);
   const showExplainNumber = useTripStore((s) => s.isFeatureEnabled('enableExplainThisNumber', { tripId }));
@@ -254,7 +295,8 @@ function TransferRow({
     triggerHaptic('success');
     fireCelebration();
     const parties = settlementPartiesForRecorder(t, myMemberId, groups);
-    onSettle(parties.fromMemberId, parties.toMemberId, t.amount, t.fromLabel, t.toLabel, t.amount);
+    const amount = stepMode ? settleAmount : t.amount;
+    onSettle(parties.fromMemberId, parties.toMemberId, amount, t.fromLabel, t.toLabel, t.amount);
   };
 
   const handleRemind = async () => {
@@ -355,26 +397,34 @@ function TransferRow({
         </span>
       );
 
+    const remindName = personFirst(isYouReceiver ? t.fromLabel : t.toLabel);
     const horizonRemindLabel =
       reminderStatus === 'sending' ? 'Sending…' :
       reminderStatus === 'sent' ? 'Reminded' :
       reminderStatus === 'rateLimited' ? 'Already reminded' :
-      'Remind';
+      stepMode ? `Remind ${remindName}` : 'Remind';
+    const canRemind =
+      isYouReceiver && !!members[t.fromMemberId]?.linkedUserId;
+    const showUpi =
+      stepMode &&
+      isYouPayer &&
+      canSettle &&
+      (isUpiEnabled || isGlobalRailsEnabled);
 
     return (
       <div
-        className={`traveler-settlement-card horizon-settle-card${mine ? '' : ' horizon-settle-card-dim'}${isTorn ? ' perforated-tear-active' : ''}`}
-        style={{ opacity: mine ? 1 : 0.75 }}
-        role={!mine && canSettle ? 'button' : undefined}
-        tabIndex={!mine && canSettle ? 0 : undefined}
-        onClick={!mine && canSettle ? doMarkPaid : undefined}
-        onKeyDown={!mine && canSettle ? (e) => {
+        className={`traveler-settlement-card horizon-settle-card${mine ? '' : ' horizon-settle-card-dim'}${isTorn ? ' perforated-tear-active' : ''}${stepMode ? ' horizon-settle-card--step' : ''}`}
+        style={{ opacity: mine || stepMode ? 1 : 0.75 }}
+        role={!mine && canSettle && !stepMode ? 'button' : undefined}
+        tabIndex={!mine && canSettle && !stepMode ? 0 : undefined}
+        onClick={!mine && canSettle && !stepMode ? doMarkPaid : undefined}
+        onKeyDown={!mine && canSettle && !stepMode ? (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             doMarkPaid();
           }
         } : undefined}
-        aria-label={!mine && canSettle ? `Record ${horizonTitle}` : undefined}
+        aria-label={!mine && canSettle && !stepMode ? `Record ${horizonTitle}` : undefined}
       >
         <ConfettiBurst active={celebrate && !dataSaverActive} />
         <div className="horizon-settle-card-top">
@@ -385,7 +435,7 @@ function TransferRow({
           </div>
           <div className="horizon-settle-card-copy">
             <p className="horizon-settle-card-title">{horizonTitle}</p>
-            {mine && upiId ? <p className="horizon-settle-upi">{upiId}</p> : null}
+            {mine && upiId && isYouPayer ? <p className="horizon-settle-upi">{upiId}</p> : null}
             {note ? <p className="horizon-settle-note">{note}</p> : null}
           </div>
           <span className="horizon-settle-amount amount-mono" style={{ color: horizonAmountColor }}>
@@ -408,9 +458,29 @@ function TransferRow({
             )}
           </span>
         </div>
-        {mine && canSettle ? (
+        {stepMode && canSettle ? (
+          <div className="horizon-settle-step-partial" onClick={(e) => e.stopPropagation()}>
+            <label className="horizon-settle-step-partial-label" htmlFor={`settle-step-amt-${t.from}-${t.to}`}>
+              Amount
+            </label>
+            <input
+              id={`settle-step-amt-${t.from}-${t.to}`}
+              type="text"
+              inputMode="decimal"
+              className="input-field horizon-settle-step-partial-input"
+              placeholder={t.amount.toFixed(2)}
+              value={customValue}
+              onChange={(e) => {
+                const v = e.target.value;
+                if (/^\d*\.?\d*$/.test(v)) onCustomChange(v);
+              }}
+            />
+            <p className="horizon-settle-step-partial-hint">Rest stays open.</p>
+          </div>
+        ) : null}
+        {(mine || stepMode) && canSettle ? (
           <div className="horizon-settle-actions" onClick={(e) => e.stopPropagation()}>
-            {isYouReceiver ? (
+            {canRemind ? (
               <button
                 type="button"
                 className={`horizon-settle-btn secondary${visualPolish ? ' horizon-settle-btn--remind' : ''}`}
@@ -418,6 +488,15 @@ function TransferRow({
                 onClick={() => { void handleRemind(); }}
               >
                 {horizonRemindLabel}
+              </button>
+            ) : null}
+            {showUpi ? (
+              <button
+                type="button"
+                className="horizon-settle-btn secondary"
+                onClick={() => onOpenUpi?.(t)}
+              >
+                {isGlobalRailsEnabled && baseCurrency?.toUpperCase() !== 'INR' ? 'Pay rails' : 'UPI'}
               </button>
             ) : null}
             <button
@@ -750,7 +829,7 @@ function TransferRow({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
-          {!compactSummaryOn && (isUpiEnabled || isGlobalRailsEnabled) && canSettle && (
+          {!compactSummaryOn && (isUpiEnabled || isGlobalRailsEnabled) && canSettle && isYouPayer && (
             <button
               type="button"
               className="traveler-settlement-action-chip upi"
@@ -1013,6 +1092,8 @@ export function BalancesSettlements({
   members,
   onOpenSquadBadges,
   onMemberClick,
+  openSettleRequest = false,
+  onOpenSettleRequestConsumed,
 }: Props) {
   const canSettleTransfer = (t: Transfer) => {
     if (isAdmin) return true;
@@ -1077,7 +1158,20 @@ export function BalancesSettlements({
   const [remindAllStatus, setRemindAllStatus] = useState<'idle' | 'sending' | 'done'>('idle');
   /** Flutter: Settle up opens the detailed settle sheet (portaled under polish). */
   const [settleDetailOpen, setSettleDetailOpen] = useState(false);
+  const [settleStepIndex, setSettleStepIndex] = useState(0);
+  const openSettleSheet = useCallback(() => {
+    setSettleStepIndex(0);
+    setSettleDetailOpen(true);
+  }, []);
+  useEffect(() => {
+    if (!openSettleRequest || transfers.length === 0) return;
+    openSettleSheet();
+    onOpenSettleRequestConsumed?.();
+  }, [openSettleRequest, transfers.length, openSettleSheet, onOpenSettleRequestConsumed]);
   useHistoryBack(settleDetailOpen, () => setSettleDetailOpen(false));
+  const [whyOpen, setWhyOpen] = useState(false);
+  useHistoryBack(whyOpen, () => setWhyOpen(false));
+  const [settleReceipt, setSettleReceipt] = useState<string | null>(null);
   const remindableTransfers = transfers.filter((t) => members[t.fromMemberId]?.linkedUserId);
   const remindableCount = remindableTransfers.length;
   const handleRemindAll = async () => {
@@ -1187,10 +1281,8 @@ export function BalancesSettlements({
   const horizonSign = calmDesk || !iAmIn || iAmSquare ? '' : (heroBalance > 0 ? '+' : '−');
   const formatHeroAmount = (value: number) => {
     const abs = Math.abs(value);
-    const body = calmDesk
-      ? `${currencySymbol}${formatMoneyNumber(abs, currencySymbol)}`
-      : formatAmount(abs, currencySymbol);
-    return `${horizonSign}${body}`;
+    // Calm desk keeps a small space after ₹ (formatAmount); flag OFF keeps the signed figure.
+    return `${horizonSign}${formatAmount(abs, currencySymbol)}`;
   };
   const horizonAmount = formatHeroAmount(heroBalance);
   const horizonStats: Array<{ label: string; value: string }> = [
@@ -1208,12 +1300,50 @@ export function BalancesSettlements({
     : heroBalance > 0
       ? 'owed to you'
       : 'you owe';
+  const hasWalletStory =
+    Math.abs(myWallet.paid) >= 0.01 || Math.abs(myWallet.share) >= 0.01;
   const calmDetail = !calmDesk
     ? ''
     : iAmIn
-      ? `You paid ${formatAmount(myWallet.paid, currencySymbol)}. Your share is ${formatAmount(myWallet.share, currencySymbol)}.`
-      : `Spent on this trip ${formatAmount(totalSpent, currencySymbol)}.`;
+      ? (hasWalletStory
+          ? `You paid ${formatAmount(myWallet.paid, currencySymbol)}. Your share is ${formatAmount(myWallet.share, currencySymbol)}.`
+          : '')
+      : (Math.abs(totalSpent) >= 0.01
+          ? `Spent on this trip ${formatAmount(totalSpent, currencySymbol)}.`
+          : '');
   const showFlutterSettlePlan = isHorizonUi && isWebVisualPolish;
+  const calmWho =
+    calmDesk && iAmIn && !iAmSquare && myMemberId
+      ? calmHeroWhoAmounts(orderedTransfers, myMemberId, heroBalance, currencySymbol)
+      : '';
+  const mySettleTransfers = myMemberId
+    ? orderedTransfers.filter(
+        (t) =>
+          (!t.from.startsWith('group:') && t.fromMemberId === myMemberId) ||
+          (!t.to.startsWith('group:') && t.toMemberId === myMemberId),
+      )
+    : [];
+  const showHeroSettle = calmDesk && iAmIn && !iAmSquare && mySettleTransfers.length > 0;
+  const calmSettledChrome = calmDesk && (isFullySettled || (iAmSquare && orderedTransfers.length === 0));
+
+  useEffect(() => {
+    if (!settleDetailOpen || !calmDesk) return;
+    const steps =
+      mySettleTransfers.length > 0 ? mySettleTransfers : orderedTransfers;
+    if (steps.length === 0) {
+      setSettleDetailOpen(false);
+      return;
+    }
+    if (settleStepIndex >= steps.length) {
+      setSettleStepIndex(steps.length - 1);
+    }
+  }, [
+    settleDetailOpen,
+    calmDesk,
+    mySettleTransfers,
+    orderedTransfers,
+    settleStepIndex,
+  ]);
 
   const settlePlanRows: HorizonPlanRowModel[] = showFlutterSettlePlan
     ? orderedTransfers.map((t) => {
@@ -1236,7 +1366,7 @@ export function BalancesSettlements({
           subtitle,
           amount: formatAmount(t.amount, currencySymbol),
           sign,
-          onTap: () => setSettleDetailOpen(true),
+          onTap: () => openSettleSheet(),
         };
       })
     : [];
@@ -1249,6 +1379,31 @@ export function BalancesSettlements({
     .map((b) => members[b.memberId]?.name)
     .filter((name): name is string => Boolean(name));
   const lastUpdatedAt = Math.max(trip.updatedAt, ...activeTripExpenses.map((e) => e.updatedAt));
+  const whyContributions =
+    calmDesk && myMemberId
+      ? getAuditDetailsForNode(`member:${myMemberId}`, 'You', balances, groups, activeTripExpenses)
+          .members[0]?.contributions
+          .slice()
+          .sort((a, b) => b.date.localeCompare(a.date) || b.expenseId.localeCompare(a.expenseId))
+          .slice(0, 10) ?? []
+      : [];
+  const updatedLabel = calmDesk ? relativeUpdatedLabel(lastUpdatedAt) : '';
+
+  const recordSettle: typeof onSettle = (fromMemberId, toMemberId, amount, fromLabel, toLabel, totalDebt) => {
+    onSettle(fromMemberId, toMemberId, amount, fromLabel, toLabel, totalDebt);
+    if (!calmDesk) return;
+    const other =
+      fromMemberId === myMemberId ? personFirst(toLabel) : toMemberId === myMemberId ? personFirst(fromLabel) : personFirst(toLabel);
+    const next = Math.abs(heroBalance - (fromMemberId === myMemberId ? -amount : toMemberId === myMemberId ? amount : 0));
+    const nextPhrase =
+      next < 0.01
+        ? "you're settled"
+        : fromMemberId === myMemberId
+          ? `you still owe ${formatAmount(next, currencySymbol)}`
+          : `you're still owed ${formatAmount(next, currencySymbol)}`;
+    setSettleReceipt(`Settled ${formatAmount(amount, currencySymbol)} with ${other} · ${nextPhrase}`);
+    window.setTimeout(() => setSettleReceipt(null), 3000);
+  };
 
   const handleScrollToTop = () => {
     const pane = document.querySelector('.tab-pane');
@@ -1278,8 +1433,14 @@ export function BalancesSettlements({
             countUp={heroCountUp ? { value: Math.abs(heroBalance), format: formatHeroAmount } : undefined}
             caption={horizonCaption}
             tone={horizonTone}
-            stats={calmDetail ? [] : horizonStats}
+            stats={calmDesk ? [] : horizonStats}
             detail={calmDetail}
+            who={calmWho}
+            settleLabel={showHeroSettle ? 'Settle up' : ''}
+            onSettle={showHeroSettle ? openSettleSheet : undefined}
+            onWhy={calmDesk && calmDetail && iAmIn ? () => setWhyOpen(true) : undefined}
+            updatedLabel={updatedLabel}
+            receipt={settleReceipt || ''}
             calm={calmDesk}
           />
         ) : (
@@ -1303,7 +1464,7 @@ export function BalancesSettlements({
           />
         )}
         {isHorizonUi && isWebVisualPolish && isTripBudgetEnabled ? (
-          <HorizonBudgetPace trip={trip} expenses={activeTripExpenses} />
+          <HorizonBudgetPace trip={trip} expenses={activeTripExpenses} quiet={calmSettledChrome} />
         ) : null}
       </div>
 
@@ -1402,7 +1563,7 @@ export function BalancesSettlements({
           </div>
         )}
 
-        {isSimplifyToggleActive && (
+        {isSimplifyToggleActive && !calmDesk && (
           <div
             style={{
               display: 'flex',
@@ -1564,8 +1725,8 @@ export function BalancesSettlements({
           </div>
         )}
 
-        {/* Debt Simplification & Transparency Info */}
-        {!isFullySettled && transfers.length > 0 && (
+        {/* Debt Simplification & Transparency Info (loud box; calm desk moves this into Settle plan) */}
+        {!calmDesk && !isFullySettled && transfers.length > 0 && (
           <div
             style={{
               padding: '10px 14px',
@@ -1608,14 +1769,47 @@ export function BalancesSettlements({
           <>
             <HorizonSettlePlan
               rows={settlePlanRows}
+              settleSecondary={showHeroSettle}
+              simplify={
+                calmDesk && isSimplifyToggleActive && !calmSettledChrome
+                  ? {
+                      isSimplified,
+                      onSimplified: () => {
+                        triggerHaptic('light');
+                        setTripSimplifyDebts(trip.id, true);
+                      },
+                      onDirect: () => {
+                        triggerHaptic('light');
+                        setTripSimplifyDebts(trip.id, false);
+                      },
+                      onHowItWorks: () => setShowSimplifyInfo(true),
+                    }
+                  : undefined
+              }
               onSettleUp={
                 transfers.length > 0
-                  ? () => setSettleDetailOpen(true)
+                  ? openSettleSheet
                   : undefined
               }
             />
             {settleDetailOpen && transfers.length > 0
               ? createPortal(
+                  (() => {
+                    const stepTransfers =
+                      calmDesk && mySettleTransfers.length > 0
+                        ? mySettleTransfers
+                        : orderedTransfers;
+                    const useStepFlow = calmDesk && stepTransfers.length > 0;
+                    const safeStepIndex = Math.min(
+                      Math.max(0, settleStepIndex),
+                      Math.max(0, stepTransfers.length - 1),
+                    );
+                    const stepTransfer = useStepFlow ? stepTransfers[safeStepIndex] : null;
+                    // After Pay, the paid row drops out; keep the same index so the next unpaid fills it.
+                    const settleFromStep: typeof recordSettle = (...args) => {
+                      recordSettle(...args);
+                    };
+                    return (
                   <div
                     className="horizon-settle-sheet-backdrop"
                     role="dialog"
@@ -1643,48 +1837,120 @@ export function BalancesSettlements({
                         </button>
                       </div>
                       <div className="horizon-settle-list horizon-settle-sheet-body">
-                        <p className="horizon-settle-list-intro">
-                          {transfers.length === 1
-                            ? '1 payment clears the whole trip.'
-                            : `${transfers.length} payments clear the whole trip.`}
-                        </p>
-                        {orderedTransfers.map((t) => {
-                          const rowKey = `${t.from}|${t.to}`;
-                          const isGroupInvolved = t.from.startsWith('group:') || t.to.startsWith('group:');
-                          return (
-                            <TransferRow
-                              key={rowKey}
-                              transfer={t}
-                              rowKey={rowKey}
-                              tripId={trip.id}
-                              tripName={trip.name}
-                              note={isGroupInvolved ? 'group settlement — combined balance' : undefined}
-                              currencySymbol={currencySymbol}
-                              myMemberId={myMemberId}
-                              canSettle={canSettleTransfer(t)}
-                              customValue={customAmounts[rowKey] || ''}
-                              customOpen={!!customOpenKeys[rowKey]}
-                              onToggleCustom={() => toggleCustomOpen(rowKey)}
-                              onCustomChange={(v) => setCustom(rowKey, v)}
-                              onSettle={onSettle}
-                              onOpenUpi={(tr) => setUpiTargetTransfer(tr)}
-                              isUpiEnabled={isUpiEnabled}
-                              isGlobalRailsEnabled={isGlobalRailsEnabled}
-                              baseCurrency={trip.baseCurrency}
-                              balances={balances}
-                              groups={groups}
-                              activeTripExpenses={activeTripExpenses}
-                              members={members}
-                              onMemberClick={onMemberClick}
-                              isShareCardEnabled={isShareCardEnabled}
-                              horizonUi
-                              visualPolish
-                            />
-                          );
-                        })}
+                        {useStepFlow && stepTransfer ? (
+                          <>
+                            <p className="horizon-settle-list-intro horizon-settle-step-count">
+                              {safeStepIndex + 1} of {stepTransfers.length}
+                            </p>
+                            {(() => {
+                              const t = stepTransfer;
+                              const rowKey = `${t.from}|${t.to}`;
+                              const isGroupInvolved = t.from.startsWith('group:') || t.to.startsWith('group:');
+                              return (
+                                <TransferRow
+                                  key={rowKey}
+                                  transfer={t}
+                                  rowKey={rowKey}
+                                  tripId={trip.id}
+                                  tripName={trip.name}
+                                  note={isGroupInvolved ? 'group settlement — combined balance' : undefined}
+                                  currencySymbol={currencySymbol}
+                                  myMemberId={myMemberId}
+                                  canSettle={canSettleTransfer(t)}
+                                  customValue={customAmounts[rowKey] || ''}
+                                  customOpen
+                                  onToggleCustom={() => toggleCustomOpen(rowKey)}
+                                  onCustomChange={(v) => setCustom(rowKey, v)}
+                                  onSettle={settleFromStep}
+                                  onOpenUpi={(tr) => setUpiTargetTransfer(tr)}
+                                  isUpiEnabled={isUpiEnabled}
+                                  isGlobalRailsEnabled={isGlobalRailsEnabled}
+                                  baseCurrency={trip.baseCurrency}
+                                  balances={balances}
+                                  groups={groups}
+                                  activeTripExpenses={activeTripExpenses}
+                                  members={members}
+                                  onMemberClick={onMemberClick}
+                                  isShareCardEnabled={isShareCardEnabled}
+                                  horizonUi
+                                  visualPolish
+                                  stepMode
+                                />
+                              );
+                            })()}
+                            <div className="horizon-settle-step-nav">
+                              <button
+                                type="button"
+                                className="horizon-settle-btn secondary"
+                                onClick={() => {
+                                  if (safeStepIndex >= stepTransfers.length - 1) {
+                                    setSettleDetailOpen(false);
+                                    return;
+                                  }
+                                  setSettleStepIndex(safeStepIndex + 1);
+                                }}
+                              >
+                                {safeStepIndex >= stepTransfers.length - 1 ? 'Done' : 'Skip'}
+                              </button>
+                              {safeStepIndex < stepTransfers.length - 1 ? (
+                                <button
+                                  type="button"
+                                  className="horizon-settle-btn secondary"
+                                  onClick={() => setSettleStepIndex(safeStepIndex + 1)}
+                                >
+                                  Next
+                                </button>
+                              ) : null}
+                            </div>
+                          </>
+                        ) : (
+                          <>
+                            <p className="horizon-settle-list-intro">
+                              {transfers.length === 1
+                                ? '1 payment clears the whole trip.'
+                                : `${transfers.length} payments clear the whole trip.`}
+                            </p>
+                            {orderedTransfers.map((t) => {
+                              const rowKey = `${t.from}|${t.to}`;
+                              const isGroupInvolved = t.from.startsWith('group:') || t.to.startsWith('group:');
+                              return (
+                                <TransferRow
+                                  key={rowKey}
+                                  transfer={t}
+                                  rowKey={rowKey}
+                                  tripId={trip.id}
+                                  tripName={trip.name}
+                                  note={isGroupInvolved ? 'group settlement — combined balance' : undefined}
+                                  currencySymbol={currencySymbol}
+                                  myMemberId={myMemberId}
+                                  canSettle={canSettleTransfer(t)}
+                                  customValue={customAmounts[rowKey] || ''}
+                                  customOpen={!!customOpenKeys[rowKey]}
+                                  onToggleCustom={() => toggleCustomOpen(rowKey)}
+                                  onCustomChange={(v) => setCustom(rowKey, v)}
+                                  onSettle={recordSettle}
+                                  onOpenUpi={(tr) => setUpiTargetTransfer(tr)}
+                                  isUpiEnabled={isUpiEnabled}
+                                  isGlobalRailsEnabled={isGlobalRailsEnabled}
+                                  baseCurrency={trip.baseCurrency}
+                                  balances={balances}
+                                  groups={groups}
+                                  activeTripExpenses={activeTripExpenses}
+                                  members={members}
+                                  onMemberClick={onMemberClick}
+                                  isShareCardEnabled={isShareCardEnabled}
+                                  horizonUi
+                                  visualPolish
+                                />
+                              );
+                            })}
+                          </>
+                        )}
                       </div>
                     </div>
-                  </div>,
+                  </div>
+                    );
+                  })(),
                   document.body,
                 )
               : null}
@@ -1711,7 +1977,7 @@ export function BalancesSettlements({
                   customOpen={!!customOpenKeys[rowKey]}
                   onToggleCustom={() => toggleCustomOpen(rowKey)}
                   onCustomChange={(v) => setCustom(rowKey, v)}
-                  onSettle={onSettle}
+                  onSettle={recordSettle}
                   onOpenUpi={(tr) => setUpiTargetTransfer(tr)}
                   isUpiEnabled={isUpiEnabled}
                   isGlobalRailsEnabled={isGlobalRailsEnabled}
@@ -1763,7 +2029,7 @@ export function BalancesSettlements({
                           customOpen={!!customOpenKeys[rowKey]}
                           onToggleCustom={() => toggleCustomOpen(rowKey)}
                           onCustomChange={(v) => setCustom(rowKey, v)}
-                          onSettle={onSettle}
+                          onSettle={recordSettle}
                           onOpenUpi={(t) => setUpiTargetTransfer(t)}
                           isUpiEnabled={isUpiEnabled}
                           isGlobalRailsEnabled={isGlobalRailsEnabled}
@@ -1805,7 +2071,7 @@ export function BalancesSettlements({
                           customOpen={!!customOpenKeys[rowKey]}
                           onToggleCustom={() => toggleCustomOpen(rowKey)}
                           onCustomChange={(v) => setCustom(rowKey, v)}
-                          onSettle={onSettle}
+                          onSettle={recordSettle}
                           onOpenUpi={(t) => setUpiTargetTransfer(t)}
                           isUpiEnabled={isUpiEnabled}
                           isGlobalRailsEnabled={isGlobalRailsEnabled}
@@ -1839,7 +2105,7 @@ export function BalancesSettlements({
           onConfirmSettled={() => {
             const amt = parseFloat(customAmounts[`${upiTargetTransfer.from}|${upiTargetTransfer.to}`]) || upiTargetTransfer.amount;
             const parties = settlementPartiesForRecorder(upiTargetTransfer, myMemberId, groups);
-            onSettle(
+            recordSettle(
               parties.fromMemberId,
               parties.toMemberId,
               amt,
@@ -1851,6 +2117,56 @@ export function BalancesSettlements({
           }}
         />
       )}
+
+      {whyOpen
+        ? createPortal(
+            <div
+              className="horizon-settle-sheet-backdrop"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Why this number"
+              data-testid="horizon-why-sheet"
+              onClick={() => setWhyOpen(false)}
+            >
+              <div className="horizon-settle-sheet polish-app-sheet" onClick={(e) => e.stopPropagation()}>
+                <div className="polish-app-sheet-handle" aria-hidden="true">
+                  <span className="polish-app-sheet-handle-bar" />
+                </div>
+                <div className="polish-app-sheet-header">
+                  <h3 className="polish-app-sheet-title">Why this number</h3>
+                  <button
+                    type="button"
+                    className="horizon-budget-pace-icon-btn"
+                    aria-label="Close"
+                    onClick={() => setWhyOpen(false)}
+                  >
+                    <IconClose size={18} />
+                  </button>
+                </div>
+                <div className="horizon-settle-sheet-body calm-why-list">
+                  {whyContributions.length === 0 ? (
+                    <p className="calm-why-empty">No expenses in your balance yet.</p>
+                  ) : (
+                    whyContributions.map((c) => (
+                      <div key={c.expenseId} className="calm-why-row">
+                        <div className="calm-why-copy">
+                          <span className="calm-why-title">{c.title}</span>
+                          <span className="calm-why-date">{c.date}</span>
+                        </div>
+                        <span className="calm-why-amt amount-mono">
+                          {c.net >= 0 ? '+' : '−'}
+                          {formatAmount(Math.abs(c.net), currencySymbol)}
+                        </span>
+                      </div>
+                    ))
+                  )}
+                  <p className="calm-why-more">See Spend for more.</p>
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

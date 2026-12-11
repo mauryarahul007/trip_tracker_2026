@@ -6321,3 +6321,11 @@ This document logs all meaningful technical decisions, library choices, design p
 * **Decision:** With `enableWebCalmDesk` on, every trip uses one card: status, the amount (₹0 when settled), then what you paid and your share. A group trip and a trip you are not in use that same frame. Flag OFF still hides nothing new; it keeps the previous hero.
 * **Trade-offs Accepted:** A settled card shows ₹0 instead of omitting the number. Someone not on the trip sees "Spent on this trip" in place of paid and share.
 
+---
+
+## 339. Calm desk polish wave 2 + Material chips on Add expense (v3.120.0)
+
+* **Context:** After the calm Balances hero, settle still dumped every payment at once, trip cards hid net owed, and Add expense category/paid/split chrome kept oscillating between rustic dropdowns and Splitwise sentences.
+* **Decision:** Web only, reuses `enableWebCalmDesk`. Step-through settle (one payment at a time), spaced `₹` amounts, trip-card nets, spend day cumulative, quiet chat money chips, Enter/Esc on the amount-first form. Add expense uses `@material/chips`: scrollable choice chips for category, centered action chips for **You paid** / **Equal · N**, with a live equal-share preview. No new flag; Flutter and Ops Deck unchanged.
+* **Trade-offs Accepted:** Material CSS is imported from the package dist (deprecated chip markup) rather than Sass `@use`, so theming is scoped CSS overrides under `.horizon-amount-first`. Flag OFF restores the prior settle list and Horizon chip chrome.
+

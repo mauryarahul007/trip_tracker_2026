@@ -20054,35 +20054,140 @@ body:has(.trip-budget-modal) .nav-dock-scrim {
   font-size: var(--text-md);
   box-sizing: border-box;
 }
-.horizon-form-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
+.horizon-what-for-input:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--primary-accent, #0f6f63) 45%, var(--border-color));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-accent, #0f6f63) 14%, transparent);
 }
-.horizon-form-chip {
+/* Material chips (@material/chips) on Add expense — teal theme + layout */
+.horizon-amount-first {
+  --mdc-theme-primary: var(--primary-accent, #0f6f63);
+  --mdc-theme-on-primary: #fff;
+  --mdc-theme-on-surface: var(--text-primary, #1a1a1a);
+}
+.horizon-amount-first .mdc-chip {
+  margin: 4px;
+}
+.horizon-amount-first .mdc-chip__icon--leading {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: var(--space-2) var(--space-3);
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+  margin-left: -4px;
+  margin-right: 4px;
+  color: inherit;
+}
+.horizon-amount-first .mdc-chip__icon--leading .icon,
+.horizon-amount-first .mdc-chip__icon--leading svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.horizon-amount-first .mdc-chip__primary-action {
   border: none;
-  border-radius: var(--border-radius-pill);
-  background: var(--horizon-primary-light, color-mix(in srgb, var(--primary-accent) 12%, transparent));
-  color: var(--horizon-primary-ink, var(--primary-accent));
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+.horizon-amount-first .mdc-chip-set--choice .mdc-chip.mdc-chip--selected {
+  background-color: var(--primary-accent, #0f6f63);
+  color: #fff;
+}
+.horizon-amount-first .mdc-chip-set--choice .mdc-chip.mdc-chip--selected .mdc-chip__icon--leading {
+  color: #fff;
+}
+.horizon-amount-first .horizon-form-chips.mdc-chip-set {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 10px;
+}
+.horizon-amount-first .horizon-form-chips .mdc-chip {
+  background: color-mix(in srgb, var(--primary-accent, #0f6f63) 12%, transparent);
+  color: var(--primary-accent, #0f6f63);
+}
+.horizon-amount-first .horizon-form-chips .mdc-chip:hover {
+  background: color-mix(in srgb, var(--primary-accent, #0f6f63) 18%, transparent);
+}
+.horizon-share-preview {
+  margin: 10px 0 0;
+  text-align: center;
   font-size: var(--text-sm);
   font-weight: 600;
+  color: var(--text-muted);
+}
+.horizon-cat-rail {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+}
+.horizon-cat-rail-scroll.mdc-chip-set {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 2px 2px 4px;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.horizon-cat-rail-scroll.mdc-chip-set::-webkit-scrollbar {
+  display: none;
+}
+.horizon-cat-rail-scroll .mdc-chip {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+.horizon-cat-more {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 32px;
+  border: none;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--text-primary) 6%, var(--bg-surface, #fff));
+  color: var(--text-secondary);
+  font-size: 18px;
+  font-weight: 700;
   cursor: pointer;
 }
+.horizon-cat-more:hover,
+.horizon-cat-more:focus-visible {
+  background: color-mix(in srgb, var(--text-primary) 10%, var(--bg-surface, #fff));
+  outline: none;
+}
+.horizon-meta-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+  margin-bottom: 2px;
+}
+.horizon-meta-secondary-btn,
 .horizon-more-details-link {
-  display: inline-block;
-  margin: var(--space-2) 0 var(--space-1);
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
   padding: 0;
   border: none;
   background: none;
   color: var(--primary-accent);
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
   font-weight: 600;
   cursor: pointer;
+}
+.horizon-meta-secondary-btn {
+  color: var(--text-secondary);
+}
+.horizon-meta-secondary-btn:hover,
+.horizon-more-details-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .horizon-keypad {
   margin-top: var(--space-2);
@@ -20155,28 +20260,29 @@ body:has(.trip-budget-modal) .nav-dock-scrim {
 }
 .horizon-split-modes {
   display: flex;
-  gap: 0;
+  gap: 2px;
   margin: 0 var(--space-4);
-  padding: var(--space-1);
-  border-radius: var(--border-radius-md);
-  background: var(--bg-surface-hover, rgba(0, 0, 0, 0.04));
+  padding: 3px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+  border: 1px solid var(--border-color);
 }
 .horizon-split-mode {
   flex: 1;
-  padding: 10px var(--space-1);
+  padding: 9px var(--space-1);
   border: none;
-  border-radius: var(--border-radius-sm);
+  border-radius: 9px;
   background: transparent;
   color: var(--text-secondary);
-  font-size: var(--text-md);
-  font-weight: 500;
+  font-size: var(--text-sm);
+  font-weight: 600;
   cursor: pointer;
 }
 .horizon-split-mode.active {
   background: var(--bg-surface);
-  color: var(--text-primary);
+  color: var(--primary-accent, var(--text-primary));
   font-weight: 700;
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 2px rgba(15, 40, 35, 0.08);
 }
 .horizon-left-to-assign {
   margin: var(--space-3) var(--space-4) 0;
@@ -22144,6 +22250,100 @@ button.spend-who-owes-row.is-clickable:focus-visible {
   flex-direction: column;
   gap: 10px;
 }
+.horizon-settle-step-count {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+.horizon-settle-step-partial {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 2px 4px;
+}
+.horizon-settle-step-partial-label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.horizon-settle-step-partial-input {
+  height: 40px;
+  font-family: var(--font-family-mono);
+  font-size: var(--text-md);
+}
+.horizon-settle-step-partial-hint {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+.horizon-settle-step-nav {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+}
+.horizon-spend-day-totals {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  margin-left: auto;
+}
+.horizon-spend-day-cum {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.concept2-grid-card.is-past-quiet {
+  opacity: 0.72;
+}
+.concept2-grid-card.is-past-quiet .concept2-card-footer {
+  gap: 4px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.concept2-spend-text.is-net-owed {
+  color: var(--color-success-text, #0f766e);
+}
+.concept2-spend-text.is-net-owe {
+  color: var(--color-danger-text, #b91c1c);
+}
+.concept2-spend-text.is-net-settled {
+  color: var(--text-secondary);
+}
+.trip-chat-money-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 10px;
+}
+.trip-chat-money-chip {
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border-radius: var(--border-radius-pill);
+  padding: 6px 12px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (min-width: 1000px) {
+  :root[data-calm-desk="on"] .nav-tabs.nav-rail {
+    background: var(--bg-surface, #f7f4ec);
+    border: 1px solid color-mix(in srgb, var(--primary-accent, #0f6f63) 18%, transparent);
+    box-shadow: 0 10px 28px rgba(15, 40, 35, 0.08);
+  }
+  :root[data-calm-desk="on"] .nav-tabs.nav-rail .nav-tab-item.active {
+    background: color-mix(in srgb, var(--primary-accent, #0f6f63) 14%, transparent);
+    color: var(--primary-accent, #0f6f63);
+  }
+  :root[data-calm-desk="on"] .nav-tabs.nav-rail .nav-tab-fab.horizon-raised-add,
+  :root[data-calm-desk="on"] .nav-tabs.nav-rail .nav-tab-fab {
+    background: var(--primary-accent, #0f6f63);
+    color: #fff;
+  }
+}
 body:has(.horizon-settle-sheet-backdrop) .nav-tabs {
   transform: translate(-50%, calc(100% + 40px + var(--safe-bottom, 0px))) !important;
   opacity: 0 !important;
@@ -22499,6 +22699,28 @@ body:has(.horizon-settle-sheet-backdrop) .nav-dock-scrim {
   color: var(--text-secondary);
   font-size: var(--text-md);
 }
+.calm-home-panel-money {
+  margin: 0 0 var(--space-2);
+}
+.calm-home-panel-status {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text-secondary);
+}
+.calm-home-panel-money.is-owed .calm-home-panel-status {
+  color: var(--color-success, #11733F);
+}
+.calm-home-panel-money.is-owe .calm-home-panel-status {
+  color: var(--color-danger, #B42318);
+}
+.calm-home-panel-amount {
+  margin: 2px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  color: var(--text-primary);
+}
 .calm-money-slot {
   padding: 4px var(--space-1) var(--space-3);
 }
@@ -22551,6 +22773,15 @@ body:has(.horizon-settle-sheet-backdrop) .nav-dock-scrim {
   line-height: 1.3;
   color: #F4F3EE;
 }
+:root[data-calm-desk="on"] .horizon-position-hero.is-calm .horizon-position-hero-who {
+  display: block;
+  margin-top: 4px;
+  color: rgba(244, 243, 238, 0.88);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+}
 :root[data-calm-desk="on"] .horizon-position-hero.is-calm .horizon-position-hero-detail {
   margin: 14px 0 0;
   padding-top: 12px;
@@ -22559,6 +22790,57 @@ body:has(.horizon-settle-sheet-backdrop) .nav-dock-scrim {
   font-size: 13px;
   font-weight: 550;
   line-height: 1.4;
+  text-align: center;
+}
+:root[data-calm-desk="on"] .horizon-position-hero.is-calm .horizon-position-hero-detail.is-why {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+:root[data-calm-desk="on"] .horizon-position-hero.is-calm .horizon-position-hero-why-label {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 243, 238, 0.28);
+  font-size: 11px;
+  font-weight: 650;
+  color: #F4F3EE;
+}
+:root[data-calm-desk="on"] .horizon-position-hero.is-calm .horizon-position-hero-settle {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 12px;
+  background: #F4F3EE;
+  color: #0F1F1B;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+:root[data-calm-desk="on"] .horizon-position-hero.is-calm .horizon-position-hero-updated {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 550;
+  color: rgba(244, 243, 238, 0.5);
+}
+:root[data-calm-desk="on"] .horizon-position-hero.is-calm .horizon-position-hero-receipt {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(157, 222, 188, 0.16);
+  color: #9DDEBC;
+  font-size: 12px;
+  font-weight: 600;
   text-align: center;
 }
 :root[data-calm-desk="on"] .horizon-position-hero.is-calm .horizon-position-hero-stats {
@@ -22620,7 +22902,6 @@ body:has(.horizon-settle-sheet-backdrop) .nav-dock-scrim {
 :root[data-calm-desk="on"] .horizon-spend-row {
   min-height: 64px;
 }
-:root[data-calm-desk="on"] .horizon-category-row,
 :root[data-calm-desk="on"] .badge-row {
   display: flex;
   flex-wrap: nowrap;
@@ -22628,10 +22909,6 @@ body:has(.horizon-settle-sheet-backdrop) .nav-dock-scrim {
   overflow-x: auto;
   margin-top: var(--space-3);
   padding-bottom: 2px;
-}
-:root[data-calm-desk="on"] .horizon-form-chip.is-active {
-  background: var(--primary-accent);
-  color: var(--color-on-primary, #fff);
 }
 :root[data-calm-desk="on"] .amount-hero-input {
   font-size: 36px;
@@ -22697,4 +22974,160 @@ body:has(.horizon-settle-sheet-backdrop) .nav-dock-scrim {
     align-items: flex-start;
     text-align: left;
   }
+}
+
+/* Calm polish wave: home hero, settle plan mode, quiet pace, empty trip, why sheet */
+:root[data-calm-desk="on"] .horizon-balance-hero.is-calm .horizon-balance-hero-eyebrow {
+  font-family: var(--font-family-body);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
+}
+:root[data-calm-desk="on"] .horizon-balance-hero.is-calm .horizon-balance-hero-eyebrow.is-owed {
+  color: var(--horizon-success, #22C55E);
+}
+:root[data-calm-desk="on"] .horizon-balance-hero.is-calm .horizon-balance-hero-eyebrow.is-owe {
+  color: var(--horizon-danger, #EF4444);
+}
+:root[data-calm-desk="on"] .horizon-balance-hero.is-calm .horizon-balance-hero-across {
+  margin: 2px 0 0;
+  font-size: 12px;
+  font-weight: 550;
+  color: rgba(255, 255, 255, 0.62);
+}
+:root[data-calm-desk="on"] .horizon-balance-hero.is-calm .horizon-balance-hero-amount-row {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-top: 6px;
+}
+:root[data-calm-desk="on"] .horizon-balance-hero.is-calm .horizon-balance-hero-pills {
+  opacity: 0.78;
+}
+:root[data-calm-desk="on"] .horizon-settle-plan {
+  margin-top: 4px;
+}
+:root[data-calm-desk="on"] .horizon-settle-plan-title {
+  font-size: var(--text-lg);
+  font-weight: 750;
+}
+:root[data-calm-desk="on"] .horizon-settle-plan-up.is-secondary {
+  background: transparent;
+  color: var(--primary-accent);
+  font-weight: 650;
+  padding: 4px 0;
+  box-shadow: none;
+}
+:root[data-calm-desk="on"] .horizon-settle-plan-mode {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+:root[data-calm-desk="on"] .horizon-settle-plan-mode-seg {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--bg-page);
+  gap: 2px;
+}
+:root[data-calm-desk="on"] .horizon-settle-plan-mode-seg button {
+  border: none;
+  background: transparent;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+:root[data-calm-desk="on"] .horizon-settle-plan-mode-seg button.is-active {
+  background: var(--bg-surface);
+  color: var(--primary-accent);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+:root[data-calm-desk="on"] .horizon-settle-plan-mode-how {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+:root[data-calm-desk="on"] .horizon-budget-pace.is-quiet {
+  padding: 10px 12px;
+  opacity: 0.88;
+}
+:root[data-calm-desk="on"] .horizon-budget-pace.is-quiet .horizon-budget-pace-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+:root[data-calm-desk="on"] #balances-section .summary-charts-toggle,
+:root[data-calm-desk="on"] #balances-section [data-testid="spending-breakdown"],
+:root[data-calm-desk="on"] #balances-section .compact-summary-breakdown {
+  opacity: 0.92;
+}
+.trip-start-card.is-calm {
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+.trip-start-card.is-calm .trip-start-hero {
+  margin: 0;
+}
+.trip-start-card.is-calm .trip-start-invite-text {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  border: none;
+  background: transparent;
+  color: rgba(244, 243, 238, 0.78);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.trip-start-steps.is-calm {
+  margin-top: 16px;
+  padding: 0 4px;
+  opacity: 0.9;
+}
+.calm-why-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.calm-why-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+.calm-why-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.calm-why-title {
+  font-weight: 650;
+  color: var(--text-primary);
+}
+.calm-why-date,
+.calm-why-empty,
+.calm-why-more {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.calm-why-amt {
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
 }

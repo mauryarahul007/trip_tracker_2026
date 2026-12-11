@@ -35,7 +35,12 @@ import { getPredictiveQuickChips } from '../utils/predictiveExpenses';
 import { getLatestNonSettlementExpense } from '../utils/lastExpense';
 import { loadDefaultSplit, saveDefaultSplit } from '../utils/defaultSplit';
 import { evaluateMathExpression } from '../utils/mathExpression';
-import { HorizonAmountFirst, HorizonSplitPanel, type HorizonFormNotice } from './HorizonAmountFirst';
+import {
+  HorizonAmountFirst,
+  HorizonSplitPanel,
+  shortCategoryLabel,
+  type HorizonFormNotice,
+} from './HorizonAmountFirst';
 
 
 const getTodayDateString = () => {
@@ -1361,26 +1366,31 @@ export function ExpenseForm({
       equalShare != null && splitSelectedIds.length > 1
         ? `Save · ${formatAmount(equalShare, sym)} each`
         : 'Save';
-    const catName = categories.find((c) => c.id === category)?.name || 'Category';
     const payerMember = visibleMembers.find((m) => m.id === payer);
-    const payerLabel =
+    /** Flutter-matched ActionChip labels. */
+    const payerChipLabel =
       payerMode === 'multiple'
         ? 'Multiple payers'
         : !payerMember
-          ? 'Who paid?'
+          ? 'Who paid'
           : payerMember.id === currentMemberId
             ? 'You paid'
-            : `${payerMember.name} paid`;
-    const splitChip =
+            : `${payerMember.name.split(/\s+/)[0] || payerMember.name} paid`;
+    const splitCount = splitSelectedIds.length;
+    const splitChipLabel =
       splitMode === 'equal'
-        ? `Equal · ${splitSelectedIds.length}`
+        ? `Equal · ${splitCount}`
         : splitMode === 'custom'
-          ? `Shares · ${splitSelectedIds.length}`
+          ? `Shares · ${splitCount}`
           : splitMode === 'exact'
-            ? `Exact · ${splitSelectedIds.length}`
+            ? `Exact · ${splitCount}`
             : splitMode === 'percentage'
-              ? `% · ${splitSelectedIds.length}`
+              ? `% · ${splitCount}`
               : 'Split';
+    const sharePreview =
+      equalShare != null && splitSelectedIds.length > 1
+        ? `${formatAmount(equalShare, sym)} each`
+        : null;
     const subLine = currencyConversion
       ? `≈ ${formatAmount(currencyConversion.convertedAmount, getCurrencySymbol(baseCurrency))} · ${baseCurrency}`
       : null;
@@ -1496,32 +1506,33 @@ export function ExpenseForm({
             <HorizonAmountFirst
               symbol={sym}
               amountText={amount}
+              calmDesk={calmDesk}
               title={title}
               onTitleChange={(v) => {
                 setTitle(v);
                 if (formError) setFormError('');
               }}
-              categoryChips={calmDesk ? orderedPickerCategories.map((c) => ({
+              categoryChips={categories.map((c) => ({
                 id: c.id,
-                label: c.name,
-                active: category === c.id,
+                label: shortCategoryLabel(c.name),
+                active: c.id === category,
+                icon: <CategoryIcon categoryId={c.id} size={14} />,
                 onClick: () => {
                   triggerHaptic('light');
                   setCategory(c.id);
                 },
-              })) : undefined}
+              }))}
+              onCategoryMore={() => {
+                triggerHaptic('light');
+                setHorizonPick('category');
+              }}
+              sharePreview={sharePreview}
               chips={[
-                ...(calmDesk ? [] : [{
-                  key: 'horizon-chip-category',
-                  label: catName,
-                  onClick: () => {
-                    triggerHaptic('light');
-                    setHorizonPick('category');
-                  },
-                }]),
                 {
                   key: 'horizon-chip-payer',
-                  label: payerLabel,
+                  fieldLabel: 'Paid by',
+                  label: payerChipLabel,
+                  icon: <IconUser size={16} />,
                   onClick: () => {
                     triggerHaptic('light');
                     if (payerMode === 'multiple') setHorizonDetails(true);
@@ -1530,7 +1541,19 @@ export function ExpenseForm({
                 },
                 {
                   key: 'horizon-chip-split',
-                  label: splitChip,
+                  fieldLabel: 'Split',
+                  label: splitChipLabel,
+                  icon: (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path
+                        d="M14 4l6 6m0-6l-6 6M10 20l-6-6m0 6l6-6M12 2v8.5M12 13.5V22"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  ),
                   onClick: () => {
                     triggerHaptic('light');
                     if (splitMode === 'itemized') setHorizonDetails(true);
@@ -1541,7 +1564,8 @@ export function ExpenseForm({
                   ? [
                       {
                         key: 'horizon-chip-receipt',
-                        label: receiptImage ? 'Receipt attached' : 'Receipt',
+                        label: receiptImage ? 'Receipt attached' : 'Add receipt',
+                        secondary: true,
                         onClick: () => {
                           triggerHaptic('light');
                           setHorizonDetails(true);

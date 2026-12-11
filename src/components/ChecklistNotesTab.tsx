@@ -56,6 +56,8 @@ type Props = {
   onRequestConfirm: (request: ConfirmRequest) => void;
   onOpenLiveLocationShare?: () => void;
   onOpenExpenseFromChat?: (expenseId: string) => void;
+  onOpenBalances?: () => void;
+  onOpenSettle?: () => void;
   onReviewExpense?: (expense: Expense) => void;
   onEditExpense?: (expense: Expense) => void;
   onDeleteExpense?: (expense: Expense) => void;
@@ -421,6 +423,8 @@ export function ChecklistNotesTab({
   onRequestConfirm,
   onOpenLiveLocationShare,
   onOpenExpenseFromChat,
+  onOpenBalances,
+  onOpenSettle,
   onReviewExpense,
   onEditExpense,
   onDeleteExpense,
@@ -1020,6 +1024,8 @@ export function ChecklistNotesTab({
               onRequestConfirm={onRequestConfirm}
               onOpenLiveLocationShare={onOpenLiveLocationShare}
               onOpenExpenseFromChat={onOpenExpenseFromChat}
+              onOpenBalances={onOpenBalances}
+              onOpenSettle={onOpenSettle}
             />
           </Suspense>
         </TabErrorBoundary>
