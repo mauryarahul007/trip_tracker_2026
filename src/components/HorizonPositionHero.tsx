@@ -35,15 +35,12 @@ export function HorizonPositionHero({
   const amountColor =
     tone > 0 ? 'var(--horizon-success, #22C55E)' : tone < 0 ? 'var(--horizon-danger, #EF4444)' : '#FFFFFF';
   const toneClass = tone > 0 ? ' is-owed' : tone < 0 ? ' is-owe' : '';
-  const showFigure = !(calm && tone === 0);
 
   const inner = (
     <div className="horizon-position-hero-inner">
       <span className="horizon-position-hero-glow" aria-hidden="true" />
       <p className={`horizon-position-hero-eyebrow${calm ? toneClass : ''}`}>{calm ? eyebrow : eyebrow.toUpperCase()}</p>
-      {showFigure || caption ? (
       <div className="horizon-position-hero-amount-row">
-        {showFigure ? (
         <span
           className="horizon-position-hero-amount amount-mono"
           data-testid="horizon-position-amount"
@@ -51,10 +48,8 @@ export function HorizonPositionHero({
         >
           {shownAmount}
         </span>
-        ) : null}
         {caption ? <span className={`horizon-position-hero-caption${calm ? '' : toneClass}`}>{caption}</span> : null}
       </div>
-      ) : null}
       {detail ? <p className="horizon-position-hero-detail">{detail}</p> : null}
       {!detail && stats.length > 0 ? (
         <div className="horizon-position-hero-stats">

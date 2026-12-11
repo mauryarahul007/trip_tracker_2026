@@ -6313,3 +6313,11 @@ This document logs all meaningful technical decisions, library choices, design p
 * **Decision:** Web only, behind existing Core flags. `enableWebTealTheme` is the Calm Passport profile (warm paper, teal actions, night-green heroes). `enableWebCalmDesk` (Core, default ON) covers the wide-window side panel, one filled Start on an empty home, one large money figure on Home, Balances, and Spend, even spend rows with a day total, category chips with Save pinned, and one status line. The Balances hero, when that flag is on, reads status ("Owed to you" or "You owe"), the amount with no plus or minus, then one centered line for what you paid and your share. Names stay on the settle rows. A title that starts with "Settlement:" counts as a settlement, same as the `isSettlement` flag.
 * **Trade-offs Accepted:** Flag OFF restores the old hero, palette, and home. The paid-and-share line is our own; peer apps put the person and the amount there instead. Flutter and the Ops Deck are unchanged. One budget of colour and layout ships together rather than as separate releases.
 
+---
+
+## 338. Settled trips use the same Balances hero (v3.119.1)
+
+* **Context:** A settled trip hid the figure and fell back to the three columns, so the card no longer matched an open trip.
+* **Decision:** With `enableWebCalmDesk` on, every trip uses one card: status, the amount (₹0 when settled), then what you paid and your share. A group trip and a trip you are not in use that same frame. Flag OFF still hides nothing new; it keeps the previous hero.
+* **Trade-offs Accepted:** A settled card shows ₹0 instead of omitting the number. Someone not on the trip sees "Spent on this trip" in place of paid and share.
+

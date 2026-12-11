@@ -23,7 +23,7 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 |--------|---------|-----|---------|
 | 2026-12-11 | 3.119.0 | WEB-CALM-PROFILE | [Calm Passport colour on the web app](#web-calm-profile--calm-passport-colour-on-the-web-app) |
 | 2026-12-11 | 3.119.0 | WEB-CALM-DESK | [Calm desk on the web app](#web-calm-desk--calm-desk-on-the-web-app) |
-| 2026-12-11 | 3.119.0 | WEB-BALANCE-HERO | [Balances hero card](#web-balance-hero--balances-hero-card) |
+| 2026-12-12 | 3.119.1 | WEB-BALANCE-HERO | [Balances hero card](#web-balance-hero--balances-hero-card) |
 | 2026-12-09 | 3.119.0 | SETTLEMENT-IDENTITY | [One rule for what counts as a settlement](#settlement-identity--one-rule-for-what-counts-as-a-settlement) |
 | 2026-12-07 | v3.118.1 | BUG-371 / TRIP-BUDGET-SYNC | [Trip budget is saved with the trip (web + Flutter)](#bug-371--trip-budget-is-saved-with-the-trip-web--flutter) |
 | 2026-12-07 | unreleased | MAP-PEEK-EXPAND | [Trip opens on the map, then the sheet slides up (web + Flutter)](#map-peek-expand--trip-opens-on-the-map-then-the-sheet-slides-up-web--flutter) |
@@ -6233,7 +6233,7 @@ Pass: no amount is shown without the space on those screens, and no row shows an
 
 ## WEB-BALANCE-HERO — Balances hero card
 
-**Shipped:** 3.119.0. Web only. Same numbers as before. Needs `enableHorizonUi` and `enableWebCalmDesk`.
+**Shipped:** 3.119.1. Web only. Same numbers as before. Needs `enableHorizonUi` and `enableWebCalmDesk`. Settled, open, and group trips share one card.
 
 ### Flags
 | Behavior | Flag | Default |
@@ -6243,9 +6243,9 @@ Pass: no amount is shown without the space on those screens, and no row shows an
 
 ### Steps
 1. Open a trip and go to Balances. The hero sits in the same column as Settle plan, with the same side inset as the trip sheet.
-2. The first line is the status: “Owed to you” in green, or “You owe” in red. It does not say “Your position”.
+2. The first line is the status: “Owed to you” in green, “You owe” in red, or “You’re settled” when nothing is left. It does not say “Your position”.
 3. The large figure is the amount only, in the paper colour, centered on the card, with no plus or minus and no gap after the rupee sign. No names sit under it. The “You’re owed · see who” chip above the card is gone. Who owes whom is in Settle plan.
-4. Under a hairline, one centered sentence explains the figure: “You paid ₹500. Your share is ₹166.67.” There are no three columns. When you are settled, the card says “You’re settled” and does not show a zero.
+4. Under a hairline, one centered sentence explains the figure: “You paid ₹500. Your share is ₹166.67.” There are no three columns. A settled trip uses that same card: “You’re settled”, a centered ₹0, and the same paid and share line. A group trip uses that same card too.
 5. You paid and your share match the boarding pass. The settle rows below are unchanged.
 
 ### Negative checks
@@ -6253,5 +6253,5 @@ Pass: no amount is shown without the space on those screens, and no row shows an
 - The rupee amounts do not change between flag ON and OFF.
 
 ### Pass
-- The card reads status, amount, then why. The names are only in Settle plan. Flag OFF restores the previous hero.
+- Settled, open, and group trips use the same card: status, amount, then why. The names are only in Settle plan. Flag OFF restores the previous hero.
 

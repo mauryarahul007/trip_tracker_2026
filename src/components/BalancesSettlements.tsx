@@ -1174,9 +1174,14 @@ export function BalancesSettlements({
       : myGroup
         ? (heroBalance > 0 ? `${heroName} is owed` : `${heroName} owes`)
         : (heroBalance > 0 ? 'You are owed' : 'You owe');
-  const calmPersonal = calmDesk && iAmIn && !myGroup;
-  const horizonEyebrow = calmPersonal
-    ? (iAmSquare ? (isFullySettled ? "You're settled" : "You're square") : heroBalance > 0 ? 'Owed to you' : 'You owe')
+  const horizonEyebrow = calmDesk
+    ? (!iAmIn
+        ? (isFullySettled ? 'All square' : 'Still to settle')
+        : iAmSquare
+          ? (isFullySettled ? "You're settled" : "You're square")
+          : myGroup
+            ? (heroBalance > 0 ? `${heroName} is owed` : `${heroName} owes`)
+            : (heroBalance > 0 ? 'Owed to you' : 'You owe'))
     : (iAmIn && !iAmSquare && !myGroup ? 'Your position' : heroLabel);
   const horizonTone = !iAmIn || iAmSquare ? 0 : (heroBalance > 0 ? 1 : -1);
   const horizonSign = calmDesk || !iAmIn || iAmSquare ? '' : (heroBalance > 0 ? '+' : '−');
@@ -1198,16 +1203,16 @@ export function BalancesSettlements({
     { label: 'Total spent', value: formatAmount(totalSpent, currencySymbol) },
   ];
   const orderedTransfers = isHorizonUi ? horizonSettleOrder(transfers, myMemberId) : transfers;
-  const horizonCaption = calmPersonal
-    ? (iAmSquare && !isFullySettled ? 'Others still owe' : '')
-    : !iAmIn || iAmSquare
-      ? ''
-      : heroBalance > 0
-        ? 'owed to you'
-        : 'you owe';
-  const calmDetail = calmPersonal && !iAmSquare
-    ? `You paid ${formatAmount(myWallet.paid, currencySymbol)}. Your share is ${formatAmount(myWallet.share, currencySymbol)}.`
-    : '';
+  const horizonCaption = calmDesk || !iAmIn || iAmSquare
+    ? ''
+    : heroBalance > 0
+      ? 'owed to you'
+      : 'you owe';
+  const calmDetail = !calmDesk
+    ? ''
+    : iAmIn
+      ? `You paid ${formatAmount(myWallet.paid, currencySymbol)}. Your share is ${formatAmount(myWallet.share, currencySymbol)}.`
+      : `Spent on this trip ${formatAmount(totalSpent, currencySymbol)}.`;
   const showFlutterSettlePlan = isHorizonUi && isWebVisualPolish;
 
   const settlePlanRows: HorizonPlanRowModel[] = showFlutterSettlePlan
