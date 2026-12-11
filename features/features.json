@@ -3772,5 +3772,21 @@
     "shippedAt": "2026-12-11T18:37:16.233Z",
     "shippedBy": "claude-cli",
     "shippedNote": "Shipped in 8b033b2c (v3.119.0)."
+  },
+  {
+    "id": "FEAT-237",
+    "title": "Settled trips use the same Balances hero",
+    "description": "Web only. enableWebCalmDesk. A settled trip, an open trip, and a group trip share one Balances card: status, the amount including 0 when settled, then what you paid and your share. Names stay on the settle rows. Flutter is unchanged.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "claude-cli",
+    "environment": {
+      "platform": "web"
+    },
+    "createdAt": "2026-12-11T18:52:25.548Z",
+    "updatedAt": "2026-12-11T18:52:25.548Z",
+    "shippedAt": "2026-12-11T18:52:25.548Z",
+    "shippedBy": "claude-cli",
+    "shippedNote": "Shipped in b26c8c58 (v3.119.1)."
   }
 ]
