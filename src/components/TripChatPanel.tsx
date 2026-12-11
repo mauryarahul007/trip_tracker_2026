@@ -11,6 +11,7 @@ import {
 } from '../utils/chatExpenseCards';
 import { useChatMuteEventCards } from '../hooks/useChatMuteEventCards';
 import { useTripStore } from '../store/tripStore';
+import { isSettlementExpense } from '../utils/settlement';
 import type {
   Member,
   TripMessage,
@@ -997,7 +998,7 @@ export function TripChatPanel({
     () => {
       if (!attachmentsEnabled) return [];
       return expenses
-        .filter((e) => !e.isSettlement)
+        .filter((e) => !isSettlementExpense(e))
         .slice(0, 20)
         .map((e) => ({
           id: e.id,

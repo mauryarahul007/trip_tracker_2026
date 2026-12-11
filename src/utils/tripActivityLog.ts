@@ -1,4 +1,5 @@
 import type { AppNotification, Expense, Member, TripMessage } from '../types';
+import { isSettlementExpense } from './settlement';
 
 const MAX_LOG_ITEMS = 200;
 const EDIT_GAP_MS = 60 * 1000;
@@ -74,11 +75,11 @@ export function buildTripActivityLog({
     };
     add(
       `add-${e.id}`,
-      isRefundItem ? 'expense_refunded' : (e.isSettlement ? 'settlement' : 'expense_added'),
+      isRefundItem ? 'expense_refunded' : (isSettlementExpense(e) ? 'settlement' : 'expense_added'),
       e.createdAt,
       moneyData
     );
-    if (!isRefundItem && !e.isSettlement && e.updatedAt && e.createdAt && e.updatedAt - e.createdAt > EDIT_GAP_MS) {
+    if (!isRefundItem && !isSettlementExpense(e) && e.updatedAt && e.createdAt && e.updatedAt - e.createdAt > EDIT_GAP_MS) {
       add(`edit-${e.id}`, 'expense_updated', e.updatedAt, moneyData);
     }
   }

@@ -1,4 +1,5 @@
 import type { Category, Expense } from '../types';
+import { isSettlementExpense } from './settlement';
 
 export interface PredictiveQuickChip {
   id: string;
@@ -114,7 +115,7 @@ export function getPredictiveQuickChips(
   // 1. Learn from frequent trip expenses (logged >= 2 times)
   const frequencyMap = new Map<string, { count: number; categoryId: string; icon: string }>();
   for (const exp of tripExpenses) {
-    if (!exp.title || exp.title.startsWith('Settlement:')) continue;
+    if (!exp.title || isSettlementExpense(exp)) continue;
     const cleanTitle = exp.title.trim();
     if (cleanTitle.length < 2) continue;
 

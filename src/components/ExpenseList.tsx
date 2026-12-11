@@ -11,6 +11,7 @@ import { avatarColorForName } from '../utils/avatarColor';
 import { triggerHaptic } from '../utils/haptics';
 import { tripDayNumber } from '../utils/dateRange';
 import { isRefund } from '../utils/refunds';
+import { isSettlementExpense } from '../utils/settlement';
 import { horizonRowImpactLabel, rowImpact } from '../utils/rowImpact';
 import { horizonSpendDayLabel } from '../utils/horizonSpendDay';
 import { usePullToRefresh } from '../utils/usePullToRefresh';
@@ -213,6 +214,7 @@ export function ExpenseList({
   const isHorizonUi = isFeatureEnabled('enableHorizonUi', { tripId: trip?.id });
   const visualPolish =
     isHorizonUi && isFeatureEnabled('enableWebVisualPolish', { tripId: trip?.id });
+  const calmDesk = isFeatureEnabled('enableWebCalmDesk', { tripId: trip?.id });
   const compactLedgerPref = useCompactLedgerView();
   const compactLedgerActive = isFeatureEnabled('enableCompactLedgerView', { tripId: trip?.id }) && compactLedgerPref;
   const isTimelineFeatureEnabled = isFeatureEnabled('enableVisualTravelTimeline', { tripId: trip?.id });
@@ -279,7 +281,7 @@ export function ExpenseList({
   const topCategoryChips = useMemo(() => {
     const counts = new Map<string, number>();
     for (const e of activeTripExpenses) {
-      if (!e.category || e.isSettlement) continue;
+      if (!e.category || isSettlementExpense(e)) continue;
       counts.set(e.category, (counts.get(e.category) || 0) + 1);
     }
     return [...counts.entries()]
@@ -330,7 +332,7 @@ export function ExpenseList({
   }, [filterCategory, filterMember, filterDateFrom, filterDateTo, search, filterAmountMin, filterAmountMax, filterRelation, filterLocation, filterExcludedOnly, hasActiveFilters]);
 
   // Page only real expenses: settlements are few and must stay reachable without tapping "Load More".
-  const isActualExpense = (e: Expense) => !e.isSettlement && !e.title.startsWith('Settlement:');
+  const isActualExpense = (e: Expense) => !isSettlementExpense(e);
   const filteredActualExpenses = filteredExpenses.filter(isActualExpense);
   const displayedExpenses = [
     ...filteredActualExpenses.slice(0, visibleCount),
@@ -489,7 +491,7 @@ export function ExpenseList({
         <ConditionalSwipe
           enabled={canManage}
           onDelete={() => onDelete(exp)}
-          onEdit={exp.title.startsWith('Settlement:') || exp.refundOfExpenseId ? undefined : () => onEdit(exp)}
+          onEdit={isSettlementExpense(exp) || exp.refundOfExpenseId ? undefined : () => onEdit(exp)}
         >
           <div
             style={{
@@ -740,11 +742,16 @@ export function ExpenseList({
       ? group.date
       : groupDate.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
     const dayNum = trip?.startDate ? tripDayNumber(trip.startDate, group.date) : null;
-    const groupLabel = visualPolish
-      ? horizonSpendDayLabel(group.date)
-      : dayNum
-        ? `Day ${dayNum} · ${dateLabel}`
-        : dateLabel;
+    const weekdayShort = Number.isNaN(groupDate.getTime())
+      ? ''
+      : groupDate.toLocaleDateString('en-US', { weekday: 'short' });
+    const groupLabel = calmDesk && dayNum
+      ? `Day ${dayNum} · ${weekdayShort}`
+      : visualPolish
+        ? horizonSpendDayLabel(group.date)
+        : dayNum
+          ? `Day ${dayNum} · ${dateLabel}`
+          : dateLabel;
     const activeDayExpenses = group.expenses.filter((e) => !e.excludeFromTotals);
     const groupTotal = activeDayExpenses.reduce((sum, e) => sum + e.amount, 0);
     const excludedDayExpenses = group.expenses.filter((e) => e.excludeFromTotals);
@@ -770,7 +777,11 @@ export function ExpenseList({
               style={{ transform: collapsed ? 'rotate(0deg)' : 'rotate(90deg)' }}
             />
             <span className="horizon-spend-day-label-text">{groupLabel}</span>
-            <span className="horizon-spend-day-count">{group.expenses.length}</span>
+            {calmDesk ? (
+              <span className="horizon-spend-day-total amount-mono">{formatAmount(groupTotal, currencySymbol)}</span>
+            ) : (
+              <span className="horizon-spend-day-count">{group.expenses.length}</span>
+            )}
           </button>
           {!collapsed && (
             <div className="horizon-spend-day-rows">
@@ -956,6 +967,13 @@ export function ExpenseList({
           <span className="expense-review-banner-cta">Review them →</span>
         </button>
       )}
+
+      {calmDesk ? (
+        <div className="calm-money-slot" data-testid="calm-spend-figure">
+          <p className="calm-money-figure amount-mono">{formatAmount(animatedTotalSpent, currencySymbol)}</p>
+          <p className="calm-money-caption">Spent on this trip</p>
+        </div>
+      ) : null}
 
       {/* List / Timeline — compact under polish, full labels otherwise */}
       {isTimelineFeatureEnabled && activeTripExpenseCount > 0 && (

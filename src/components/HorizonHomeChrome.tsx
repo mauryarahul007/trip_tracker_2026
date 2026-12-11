@@ -1,3 +1,4 @@
+import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
 import { formatAmount, getCurrencySymbol } from '../utils/currency';
 
 /** Flutter HorizonGreeting — time-of-day line over first name. */
@@ -30,6 +31,8 @@ export function HorizonBalanceHero({
   payAmount: string | null;
   onTap: () => void;
 }) {
+  const single = nets.length === 1 ? nets[0] : null;
+  const animatedNet = useAnimatedNumber(single?.net ?? 0, 320);
   let amount: string;
   let caption = '';
   let tone: 'owed' | 'owe' | 'neutral' = 'neutral';
@@ -37,16 +40,18 @@ export function HorizonBalanceHero({
     amount = 'All square';
   } else if (nets.length > 1) {
     amount = `${nets.length} currencies`;
-  } else if (nets[0].net > 0) {
+  } else if (animatedNet > 0) {
     const sym = getCurrencySymbol(nets[0].currency);
-    amount = `+${formatAmount(nets[0].net, sym)}`;
+    amount = `+${formatAmount(animatedNet, sym)}`;
     caption = 'owed to you';
     tone = 'owed';
-  } else {
+  } else if (animatedNet < 0) {
     const sym = getCurrencySymbol(nets[0].currency);
-    amount = `−${formatAmount(-nets[0].net, sym)}`;
+    amount = `−${formatAmount(-animatedNet, sym)}`;
     caption = 'you owe';
     tone = 'owe';
+  } else {
+    amount = 'All square';
   }
 
   const across =
@@ -118,10 +123,19 @@ export function HorizonEmptyHome({
   onStartTrip,
   onJoin,
   onDemo,
+  destinationFirst = false,
+  destination = '',
+  onDestinationChange,
+  autoFocus = false,
 }: {
   onStartTrip: () => void;
   onJoin: () => void;
   onDemo?: () => void;
+  /** Calm desk: destination on the card, one filled button, Join as text. */
+  destinationFirst?: boolean;
+  destination?: string;
+  onDestinationChange?: (value: string) => void;
+  autoFocus?: boolean;
 }) {
   return (
     <div className="horizon-empty-home" data-testid="horizon-empty">
@@ -130,10 +144,29 @@ export function HorizonEmptyHome({
       </div>
       <h2 className="horizon-empty-title">Where to first?</h2>
       <p className="horizon-empty-body">Start a trip or join one with a code from your group.</p>
+      {destinationFirst ? (
+        <label className="horizon-empty-destination">
+          <span className="sr-only">Destination</span>
+          <input
+            className="horizon-empty-destination-input"
+            placeholder="Where to?"
+            value={destination}
+            autoFocus={autoFocus}
+            onChange={(e) => onDestinationChange?.(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') onStartTrip();
+            }}
+          />
+        </label>
+      ) : null}
       <button type="button" className="horizon-empty-primary" onClick={onStartTrip}>
         Start a trip
       </button>
-      <button type="button" className="horizon-empty-secondary" onClick={onJoin}>
+      <button
+        type="button"
+        className={destinationFirst ? 'horizon-empty-text' : 'horizon-empty-secondary'}
+        onClick={onJoin}
+      >
         Join with code
       </button>
       {onDemo ? (
@@ -143,6 +176,16 @@ export function HorizonEmptyHome({
       ) : null}
     </div>
   );
+}
+
+/** One line for the desktop home panel. Same nets as the home hero. */
+export function calmDeskOweLine(byCurrency: Record<string, number>): string {
+  const nets = netsFromByCurrency(byCurrency);
+  if (nets.length === 0) return "You're settled";
+  if (nets.length > 1) return `${nets.length} currencies still open`;
+  const sym = getCurrencySymbol(nets[0].currency);
+  if (nets[0].net > 0) return `You're owed ${formatAmount(nets[0].net, sym)}`;
+  return `You owe ${formatAmount(-nets[0].net, sym)}`;
 }
 
 /** Build nets list from byCurrency (skip near-zero). */

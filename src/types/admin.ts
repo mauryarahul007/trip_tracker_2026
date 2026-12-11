@@ -102,6 +102,7 @@ export type FeatureFlagKey =
   | 'enableHorizonUi'
   | 'enableWebVisualPolish'
   | 'enableWebTealTheme'
+  | 'enableWebCalmDesk'
   | 'enableLoginRefresh'
   | 'enableHorizonHubWidgets'
   | 'enableHorizonHubPin'

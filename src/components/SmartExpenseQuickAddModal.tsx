@@ -419,7 +419,7 @@ export function SmartExpenseQuickAddModal({
                   height: 44,
                   borderRadius: 12,
                   border: 'none',
-                  background: isRecording ? 'rgba(239, 68, 68, 0.15)' : 'var(--horizon-primary-light, rgba(47, 111, 237, 0.12))',
+                  background: isRecording ? 'color-mix(in srgb, var(--color-danger) 16%, transparent)' : 'var(--horizon-primary-light, color-mix(in srgb, var(--primary-accent) 14%, transparent))',
                   color: isRecording ? 'var(--color-danger)' : 'var(--primary-accent)',
                   cursor: 'pointer',
                   flexShrink: 0,

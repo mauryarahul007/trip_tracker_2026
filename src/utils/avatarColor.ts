@@ -5,16 +5,16 @@
 // storing anything — no photo needed, and it stays stable across sessions
 // since it's derived purely from the name.
 const AVATAR_PALETTE = [
-  '#2F6FED', // skyline blue
-  '#B98A3E', // brass
-  '#5B7FBD', // slate blue
-  '#8B5FBF', // violet
-  '#C16E5C', // terracotta
-  '#4F9B6E', // sage green
-  '#B5548E', // rose
-  '#3D8FA6', // teal-blue
-  '#A6763D', // amber-brown
-  '#6B7FA0', // dusty blue
+  '#0E6B5E', // teal
+  '#F26B2A', // runway
+  '#11733F', // owed green
+  '#B23A24', // owe
+  '#1F5E4E', // mint
+  '#6E5200', // butter
+  '#8A3F1C', // peach
+  '#285A80', // sky
+  '#553A9E', // lilac
+  '#3F4D48', // ink
 ];
 
 export function avatarColorForName(name: string): string {

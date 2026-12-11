@@ -1,6 +1,7 @@
 import type { Expense, Member, Trip } from '../types';
 import type { AdminUserRow, AuditLogEntry, FeatureFlagKey } from '../types/admin';
 import { DEFAULT_FEATURE_FLAGS } from './featureFlags';
+import { isSettlementExpense } from './settlement';
 
 export const TEN_MIN_MS = 10 * 60 * 1000;
 export const DAY_MS = 24 * 60 * 60 * 1000;
@@ -106,11 +107,11 @@ function pct(part: number, whole: number): number {
 }
 
 export function isLiveExpense(expense: Expense): boolean {
-  return !expense.isSettlement && !expense.title.startsWith('Settlement:') && !expense.deletedAt;
+  return !isSettlementExpense(expense) && !expense.deletedAt;
 }
 
 export function isSettleExpense(expense: Expense): boolean {
-  return (expense.isSettlement || expense.title.startsWith('Settlement:')) && !expense.deletedAt;
+  return isSettlementExpense(expense) && !expense.deletedAt;
 }
 
 export function fleetTrips(trips: Trip[]): Trip[] {

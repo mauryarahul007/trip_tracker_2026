@@ -9,6 +9,7 @@ import { buildAutoGroupName } from '../utils/groupNaming';
 import { copyDefaultSplit } from '../utils/defaultSplit';
 import { splitConfigForSave } from '../utils/splitConfigForSave';
 import { getCurrencyDecimals } from '../utils/currency';
+import { isSettlementExpense } from '../utils/settlement';
 import { newId } from '../utils/uuid';
 import { applyLiveCollabRow, mergeTripRoster } from '../utils/tripCollabMerge';
 import { reconcileServerBudget } from '../utils/tripBudgetSync';
@@ -675,7 +676,7 @@ async function postExpenseLifecycleChatCard(
     if (kind === 'added') {
       if (expense.refundOfExpenseId) {
         await sendRefundRecordedEventMessage(tripId, memberId, payload);
-      } else if (expense.isSettlement) {
+      } else if (isSettlementExpense(expense)) {
         await sendSettlementRecordedEventMessage(tripId, memberId, payload);
       } else {
         await sendExpenseAddedEventMessage(tripId, memberId, payload);
@@ -1595,7 +1596,7 @@ export const useTripStore = create<TripStore>()(
               const approvalStatus = computeApprovalStatus(
                 get().trips.find((t) => t.id === tripId),
                 get().isFeatureEnabled('enableExpenseApprovalThreshold', { tripId, userId }),
-                expenseData.title.startsWith('Settlement:'),
+                isSettlementExpense({ title: expenseData.title }),
                 expenseData.amount
               );
               const savedExpense = await insertExpense(tripId, userId, toExpenseInput({ ...expenseData, location }, resolvedShares, { id: tempId, receiptPath, approvalStatus }));
@@ -3075,11 +3076,11 @@ export const useTripStore = create<TripStore>()(
 
       const resolvedShares = resolveShares(expenseData, participants);
       const tempId = newId();
-      const isSettlementExpense = expenseData.title.startsWith('Settlement:');
+      const recordedSettlement = isSettlementExpense({ title: expenseData.title });
       const approvalStatus = computeApprovalStatus(
         activeTrip,
         get().isFeatureEnabled('enableExpenseApprovalThreshold', { tripId, userId }),
-        isSettlementExpense,
+        recordedSettlement,
         expenseData.amount
       );
       const tempExpense: Expense = {
@@ -3088,7 +3089,7 @@ export const useTripStore = create<TripStore>()(
         createdByUserId: userId,
         createdAt: Date.now(),
         updatedAt: Date.now(),
-        isSettlement: isSettlementExpense,
+        isSettlement: recordedSettlement,
         approvalStatus,
         title: expenseData.title.trim(),
         amount: expenseData.amount,

@@ -3,7 +3,7 @@ import type { Trip, Expense, Member, Category } from '../../types';
 import type { AdminUserRow, AuditLogEntry, DevicePlatformCount, NotificationStats } from '../../types/admin';
 import type { BugRecord } from '../../services/bugApi';
 import { getCurrencySymbol } from '../../utils/currency';
-import { calculateSettlements } from '../../utils/settlement';
+import { calculateSettlements, isSettlementExpense } from '../../utils/settlement';
 import { IconRefresh } from '../Icons';
 import { useTripStore } from '../../store/tripStore';
 import {
@@ -75,7 +75,7 @@ export function AdminAnalyticsPage({ trips, expenses, members, categories, bugs,
   const [subTab, setSubTab] = useState<AnalyticsSubTab>('growth');
   const activeTrips = trips.filter((t) => !t.archived);
   const activeTripIds = new Set(activeTrips.map((t) => t.id));
-  const activeExpenses = expenses.filter((e) => activeTripIds.has(e.tripId) && !e.title.startsWith('Settlement:'));
+  const activeExpenses = expenses.filter((e) => activeTripIds.has(e.tripId) && !isSettlementExpense(e));
 
   const totalSpendVolume = activeExpenses.reduce((sum, e) => sum + e.amount, 0);
   const totalTransactionsCount = activeExpenses.length;

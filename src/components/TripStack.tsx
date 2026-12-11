@@ -12,6 +12,7 @@ import { useEscapeKey } from '../utils/useEscapeKey';
 import { sortTrips, type TripSortMode } from '../utils/tripSort';
 import { getCurrencySymbol } from '../utils/currency';
 import { useTripStore } from '../store/tripStore';
+import { isSettlementExpense } from '../utils/settlement';
 import { getItineraryRouteInfo } from '../utils/tripDestination';
 import { collectTripPhotoPlaces } from '../utils/tripPhotoPlaces';
 import {
@@ -431,7 +432,7 @@ const CardContent = memo(function CardContent({
       return tripSpending[trip.id];
     }
     return tripExpenses
-      .filter((e) => e.tripId === trip.id && !e.deletedAt && !e.isSettlement)
+      .filter((e) => e.tripId === trip.id && !e.deletedAt && !isSettlementExpense(e))
       .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
   }, [tripSpending, tripExpenses, trip.id]);
 

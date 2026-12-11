@@ -6305,3 +6305,11 @@ This document logs all meaningful technical decisions, library choices, design p
 * **Decision:** Shared budget on the trip: `trips.budget` + `set_trip_budget` (migration 0125), which any participant may call, since a direct trips update is admin-only. Web reads it from the trip row and saves through the RPC, keeping localStorage as an offline cache with a pending marker for edits that have not reached the server. Flutter adds `Trip.budget` and queues saves (`setTripBudget` outbox item). A budget that only lived on the device is uploaded once, then the server wins.
 * **Trade-offs Accepted:** One budget for the whole trip, last write wins, and any member can change it. App versions before 3.118.1 keep using their device-only budget.
 
+---
+
+## 337. Calm desk and a Balances hero that reads in one pass (v3.119.0)
+
+* **Context:** The web app mixed cobalt, navy, and teal. The Balances hero made the traveler do the maths: a "Your position" label, a plus sign, names without amounts, and three equal columns for share, paid, and total.
+* **Decision:** Web only, behind existing Core flags. `enableWebTealTheme` is the Calm Passport profile (warm paper, teal actions, night-green heroes). `enableWebCalmDesk` (Core, default ON) covers the wide-window side panel, one filled Start on an empty home, one large money figure on Home, Balances, and Spend, even spend rows with a day total, category chips with Save pinned, and one status line. The Balances hero, when that flag is on, reads status ("Owed to you" or "You owe"), the amount with no plus or minus, then one centered line for what you paid and your share. Names stay on the settle rows. A title that starts with "Settlement:" counts as a settlement, same as the `isSettlement` flag.
+* **Trade-offs Accepted:** Flag OFF restores the old hero, palette, and home. The paid-and-share line is our own; peer apps put the person and the amount there instead. Flutter and the Ops Deck are unchanged. One budget of colour and layout ships together rather than as separate releases.
+

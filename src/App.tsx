@@ -3,7 +3,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState, useMemo, useCallba
 import { flushSync } from 'react-dom';
 import { useTripStore, getTripNotificationRecipients, collectDirtyExpenseIds } from './store/tripStore';
 import { useAuthStore } from './store/authStore';
-import { calculateSettlements, summarizeSettlement, memberBalancesForDisplay } from './utils/settlement';
+import { calculateSettlements, summarizeSettlement, memberBalancesForDisplay, isSettlementExpense } from './utils/settlement';
 import type { Expense, Trip, Group, Member, TripStop, AppNotification } from './types';
 import { exportTripToCSV } from './utils/csvExport';
 import { fetchPlaceCoverImage } from './services/placeImageService';
@@ -359,6 +359,17 @@ export default function App() {
       document.documentElement.removeAttribute('data-web-visual-polish');
     };
   }, [isWebVisualPolish]);
+  const isCalmDesk = isFeatureEnabled('enableWebCalmDesk', { userId: userId || undefined });
+  useEffect(() => {
+    if (!isCalmDesk) {
+      document.documentElement.removeAttribute('data-calm-desk');
+      return;
+    }
+    document.documentElement.setAttribute('data-calm-desk', 'on');
+    return () => {
+      document.documentElement.removeAttribute('data-calm-desk');
+    };
+  }, [isCalmDesk]);
   useEffect(() => {
     void syncOfflineMapTilesFlag(isOfflineMapTilesEnabled);
   }, [isOfflineMapTilesEnabled]);
@@ -831,7 +842,7 @@ export default function App() {
     } catch { /* storage blocked */ }
     const nonSettlementCount = useTripStore
       .getState()
-      .expenses.filter((e) => e.tripId === tripId && !e.isSettlement).length;
+      .expenses.filter((e) => e.tripId === tripId && !isSettlementExpense(e)).length;
     if (nonSettlementCount === 1) setShowPwaNudge(true);
   };
 
@@ -1640,7 +1651,7 @@ export default function App() {
     // expense list itself (activeTripExpenses, unfiltered) so it can be
     // reviewed and approved, it just doesn't move any balance yet.
     // excludeFromTotals (enableExpenseExclusion) is the traveler's own "count in totals" toggle.
-    return activeTripExpenses.filter((e) => !e.title.startsWith('Settlement:') && e.approvalStatus !== 'pending_approval' && !e.excludeFromTotals);
+    return activeTripExpenses.filter((e) => !isSettlementExpense(e) && e.approvalStatus !== 'pending_approval' && !e.excludeFromTotals);
   }, [activeTripExpenses]);
 
   const totalSpent = useMemo(() => {
@@ -2706,7 +2717,7 @@ export default function App() {
   );
 
   return (
-    <div className={`app-container${isDesktopCommandCenter && activeTripId ? ' desktop-command-center' : ''}`}>
+    <div className={`app-container${isDesktopCommandCenter && activeTripId ? ' desktop-command-center' : ''}${isCalmDesk && !activeTripId ? ' calm-desk-home' : ''}`}>
       <a href="#main-content" className="skip-link">Skip to content</a>
       <OfflineTravelBanner />
       {showDataSaverSuggestion && isFeatureEnabled('enableDataSaverMode') && (
@@ -2733,7 +2744,7 @@ export default function App() {
             position: 'sticky',
             top: 0,
             zIndex: 100,
-            background: 'linear-gradient(135deg, #2F6FED, #17B6A6)',
+            background: 'var(--primary-accent)',
             color: '#FFFFFF',
             padding: '10px 16px',
             display: 'flex',

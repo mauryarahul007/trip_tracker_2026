@@ -13,6 +13,8 @@ export function HorizonPositionHero({
   stats,
   onTap,
   countUp,
+  calm = false,
+  detail = '',
 }: {
   eyebrow: string;
   amount: string;
@@ -23,23 +25,38 @@ export function HorizonPositionHero({
   onTap?: () => void;
   /** Tween the headline when the balance changes. `amount` stays the accessible value. */
   countUp?: { value: number; format: (value: number) => string };
+  /** Calm desk: status, figure, who, then one line that explains the figure. */
+  calm?: boolean;
+  /** Calm desk: "You paid ₹500. Your share is ₹167." Replaces the three columns. */
+  detail?: string;
 }) {
   const animated = useAnimatedNumber(countUp?.value ?? 0);
   const shownAmount = countUp ? countUp.format(animated) : amount;
   const amountColor =
     tone > 0 ? 'var(--horizon-success, #22C55E)' : tone < 0 ? 'var(--horizon-danger, #EF4444)' : '#FFFFFF';
+  const toneClass = tone > 0 ? ' is-owed' : tone < 0 ? ' is-owe' : '';
+  const showFigure = !(calm && tone === 0);
 
   const inner = (
     <div className="horizon-position-hero-inner">
       <span className="horizon-position-hero-glow" aria-hidden="true" />
-      <p className="horizon-position-hero-eyebrow">{eyebrow.toUpperCase()}</p>
+      <p className={`horizon-position-hero-eyebrow${calm ? toneClass : ''}`}>{calm ? eyebrow : eyebrow.toUpperCase()}</p>
+      {showFigure || caption ? (
       <div className="horizon-position-hero-amount-row">
-        <span className="horizon-position-hero-amount amount-mono" data-testid="horizon-position-amount" style={{ color: amountColor }}>
+        {showFigure ? (
+        <span
+          className="horizon-position-hero-amount amount-mono"
+          data-testid="horizon-position-amount"
+          style={calm ? undefined : { color: amountColor }}
+        >
           {shownAmount}
         </span>
-        {caption ? <span className="horizon-position-hero-caption">{caption}</span> : null}
+        ) : null}
+        {caption ? <span className={`horizon-position-hero-caption${calm ? '' : toneClass}`}>{caption}</span> : null}
       </div>
-      {stats.length > 0 ? (
+      ) : null}
+      {detail ? <p className="horizon-position-hero-detail">{detail}</p> : null}
+      {!detail && stats.length > 0 ? (
         <div className="horizon-position-hero-stats">
           {stats.map((s) => (
             <div
@@ -59,7 +76,7 @@ export function HorizonPositionHero({
     return (
       <button
         type="button"
-        className="horizon-position-hero"
+        className={`horizon-position-hero${calm ? ' is-calm' : ''}`}
         data-testid="horizon-position"
         onClick={onTap}
         aria-label={`${eyebrow}: ${amount}${caption ? ` ${caption}` : ''}`}
@@ -70,7 +87,7 @@ export function HorizonPositionHero({
   }
 
   return (
-    <div className="horizon-position-hero" data-testid="horizon-position" role="region" aria-label={`${eyebrow}: ${amount}`}>
+    <div className={`horizon-position-hero${calm ? ' is-calm' : ''}`} data-testid="horizon-position" role="region" aria-label={`${eyebrow}: ${amount}`}>
       {inner}
     </div>
   );

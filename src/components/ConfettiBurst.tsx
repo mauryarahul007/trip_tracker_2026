@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 const prefersReducedMotion =
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-const COLORS = ['#FF7A00', '#0F6F63', '#2F6FED', '#EAB308', '#EC4899'];
+const COLORS = ['#F26B2A', '#0E6B5E', '#4FD1C1', '#F2D27A', '#11733F'];
 const PIECE_COUNT = 14;
 
 type Props = {

@@ -3,6 +3,7 @@ import type { Category, ChecklistItem, Expense, Group, Member, PreviousMemberSug
 import type { Database } from '../types/database';
 import type { AdminUserRow, AppConfigKey, AuditLogEntry, DevicePlatformCount, NotificationStats } from '../types/admin';
 import { mapJoinPreviewRow, type JoinPreviewResult } from '../utils/joinPreview';
+import { isSettlementExpense } from '../utils/settlement';
 
 type TripRow = Database['public']['Tables']['trips']['Row'] & { checklist?: unknown; notes?: unknown };
 type MemberRow = Database['public']['Tables']['members']['Row'];
@@ -647,7 +648,7 @@ export async function insertExpense(tripId: string, createdByUserId: string, inp
     })(),
     resolved_shares: input.resolvedShares,
     receipt_path: input.receiptPath ?? null,
-    is_settlement: input.title.startsWith('Settlement:'),
+    is_settlement: isSettlementExpense({ title: input.title }),
     approval_status: input.approvalStatus ?? 'confirmed',
     created_by_user_id: createdByUserId,
   };
@@ -949,7 +950,7 @@ export async function insertTripGraph(ownerId: string, seed: TripGraphSeed): Pro
       split_config: e.splitConfig ? remapShares(e.splitConfig) : null,
       resolved_shares: remapShares(e.resolvedShares),
       location: coordsOnly((e as any).location),
-      is_settlement: e.title.startsWith('Settlement:'),
+      is_settlement: isSettlementExpense({ title: e.title }),
       created_by_user_id: ownerId,
     }));
     let data: any = null;

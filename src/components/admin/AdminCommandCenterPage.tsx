@@ -10,7 +10,7 @@ import { supabase, isMissingSupabaseEnv } from '../../services/supabaseClient';
 import { useTripStore } from '../../store/tripStore';
 import { CONSUMER_PACKS, getPackStatus } from '../../utils/featureFlags';
 import { convertCurrency, FALLBACK_USD_RATES } from '../../utils/currencyFx';
-import { calculateSettlements } from '../../utils/settlement';
+import { calculateSettlements, isSettlementExpense } from '../../utils/settlement';
 import { computeGhostTrips, computeLoopHealth } from '../../utils/opsGrowthMetrics';
 import { LoopHealthStrip } from './AdminGrowthPanels';
 
@@ -231,7 +231,7 @@ export function AdminCommandCenterPage({
 
   // Filter out internal settlement transfers
   const cleanExpenses = useMemo(() => {
-    return effectiveExpenses.filter((e) => !e.title?.startsWith('Settlement:') && !e.isSettlement);
+    return effectiveExpenses.filter((e) => !isSettlementExpense(e));
   }, [effectiveExpenses]);
 
   const loopHealth = useMemo(

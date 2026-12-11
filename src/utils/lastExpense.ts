@@ -1,7 +1,8 @@
 import type { Expense } from '../types';
+import { isSettlementExpense } from './settlement';
 
 export function isNonSettlementExpense(expense: Expense): boolean {
-  return !expense.isSettlement && !expense.title.startsWith('Settlement:') && !expense.deletedAt;
+  return !isSettlementExpense(expense) && !expense.deletedAt;
 }
 
 export function getLatestNonSettlementExpense(expenses: Expense[], tripId?: string | null): Expense | null {

@@ -1,4 +1,5 @@
 import type { Expense, Trip } from '../types';
+import { isSettlementExpense } from './settlement';
 
 export interface BudgetPacing {
   hasBudget: boolean;
@@ -79,7 +80,7 @@ export function calculateBudgetPacing(
 
   // Calculate net total spend (excluding excluded/settlement expenses)
   const activeExpenses = expenses.filter(
-    (e) => !e.deletedAt && !e.isSettlement && !e.excludeFromTotals
+    (e) => !e.deletedAt && !isSettlementExpense(e) && !e.excludeFromTotals
   );
 
   const totalSpent = activeExpenses.reduce((sum, e) => {

@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import type { Trip, Expense, Member } from '../../types';
 import { useTripStore } from '../../store/tripStore';
 import { getCurrencySymbol } from '../../utils/currency';
+import { isSettlementExpense } from '../../utils/settlement';
 import { logSuperadminAction } from '../../services/tripApi';
 import { IconRefresh, IconChevronDown, IconChevronUp, IconX } from '../Icons';
 import { OpsSearchField } from './OpsSearchField';
@@ -41,7 +42,7 @@ export function AdminTripsPage({ trips, expenses, members, onInspectTrip, onRefr
   useEscapeKey(inspectingTripId !== null, () => setInspectingTripId(null));
 
   const tripVolume = (tripId: string) =>
-    expenses.filter((e) => e.tripId === tripId && !e.title.startsWith('Settlement:')).reduce((sum, e) => sum + e.amount, 0);
+    expenses.filter((e) => e.tripId === tripId && !isSettlementExpense(e)).reduce((sum, e) => sum + e.amount, 0);
 
   const filteredTrips = trips.filter((t) => {
     const matchesSearch =
@@ -133,7 +134,7 @@ export function AdminTripsPage({ trips, expenses, members, onInspectTrip, onRefr
   const inspectedExpenses = activeInspectedTrip
     ? expenses.filter((e) => e.tripId === activeInspectedTrip.id)
     : [];
-  const inspectedSpendExpenses = inspectedExpenses.filter((e) => !e.title.startsWith('Settlement:'));
+  const inspectedSpendExpenses = inspectedExpenses.filter((e) => !isSettlementExpense(e));
   const inspectedTotalSpend = inspectedSpendExpenses.reduce((sum, e) => sum + e.amount, 0);
 
   const memberBalances = useMemo(() => {
@@ -291,7 +292,7 @@ export function AdminTripsPage({ trips, expenses, members, onInspectTrip, onRefr
               </thead>
               <tbody>
                 {sortedTrips.map((t) => {
-                  const tripExpenses = expenses.filter((e) => e.tripId === t.id && !e.title.startsWith('Settlement:'));
+                  const tripExpenses = expenses.filter((e) => e.tripId === t.id && !isSettlementExpense(e));
                   const tripTotal = tripExpenses.reduce((sum, e) => sum + e.amount, 0);
                   const status = t.frozen ? 'grounded' : t.archived ? 'archived' : t.closed ? 'closed' : 'active';
 

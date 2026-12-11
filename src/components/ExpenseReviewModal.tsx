@@ -6,6 +6,7 @@ import { getCurrencySymbol, formatAmount, formatMoneyNumber } from '../utils/cur
 import { convertCurrency } from '../utils/currencyConverter';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { isRefund } from '../utils/refunds';
+import { isSettlementExpense } from '../utils/settlement';
 import { SettingsToggleRow } from './common/SettingsSwitch';
 import { useTripStore } from '../store/tripStore';
 
@@ -38,7 +39,7 @@ type Props = {
 };
 
 export function ExpenseReviewModal({ expense, members, categories, trip, canManage, currentUserId, isTripAdmin, onClose, onEdit, onDelete, onDuplicate, onFlagDispute, onResolveDispute, myMemberId, onConfirmSettlement, settlementConfirmationEnabled, onApproveExpense, onRecordRefund, refunds = [], refundable = 0, onToggleExcludeFromTotals, isInspectorMode = false }: Props) {
-  const isSettlement = expense.title.startsWith('Settlement:') || isRefund(expense);
+  const isSettlement = isSettlementExpense(expense) || isRefund(expense);
   const [refundOpen, setRefundOpen] = useState(false);
   const [refundText, setRefundText] = useState('');
   const refundAmount = Number(refundText);

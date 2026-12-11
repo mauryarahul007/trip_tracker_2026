@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { Expense, Trip } from '../types';
 import { useTripStore } from '../store/tripStore';
 import { fetchAllExpensesForTrips } from '../services/tripApi';
-import { calculateSettlements } from '../utils/settlement';
+import { calculateSettlements, isSettlementExpense } from '../utils/settlement';
 
 export interface CrossTripBalances {
   // Net "you owe / you're owed" balance, summed per currency across every
@@ -27,7 +27,7 @@ function getLocalSpending(): Record<string, number> {
   const local = useTripStore.getState().expenses || [];
   const spending: Record<string, number> = {};
   local.forEach((exp) => {
-    if (!exp.isSettlement && !exp.deletedAt) {
+    if (!isSettlementExpense(exp) && !exp.deletedAt) {
       spending[exp.tripId] = (spending[exp.tripId] || 0) + (Number(exp.amount) || 0);
     }
   });
@@ -47,7 +47,7 @@ export function sumTripSpending(server: SpendRow[], local: SpendRow[]): Record<s
   for (const exp of local) if (!byId.has(exp.id)) byId.set(exp.id, exp);
   const spending: Record<string, number> = {};
   byId.forEach((exp) => {
-    if (!exp.isSettlement && !exp.deletedAt) {
+    if (!isSettlementExpense(exp) && !exp.deletedAt) {
       spending[exp.tripId] = (spending[exp.tripId] || 0) + (Number(exp.amount) || 0);
     }
   });

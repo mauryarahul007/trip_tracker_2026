@@ -2,7 +2,7 @@ import React from 'react';
 import { createPortal } from 'react-dom';
 import Fuse from 'fuse.js';
 import type { Group, Member, PreviousMemberSuggestion, MemberRole } from '../types';
-import type { MemberBalance } from '../utils/settlement';
+import { isSettlementExpense, type MemberBalance } from '../utils/settlement';
 import { initial } from '../utils/initials';
 import { avatarColorForName } from '../utils/avatarColor';
 import { fetchPreviousTripMembers, searchRemoteMemberSuggestions, lookupProfileByEmail } from '../services/tripApi';
@@ -113,7 +113,7 @@ export function MembersGroupsTab({
     const paid: Record<string, number> = {};
     const base = activeTrip?.baseCurrency;
     for (const e of tripExpenses) {
-      if (e.isSettlement) continue;
+      if (isSettlementExpense(e)) continue;
       if (base && e.currency && e.currency !== base) continue;
       const shares = e.paidByShares;
       if (shares && Object.keys(shares).length > 0) {
@@ -923,7 +923,7 @@ export function MembersGroupsTab({
                               width: '28px',
                               height: '28px',
                               borderRadius: '50%',
-                              background: 'linear-gradient(135deg, var(--color-primary), #4facfe)',
+                              background: 'var(--primary-accent)',
                               color: '#fff',
                               display: 'flex',
                               alignItems: 'center',
@@ -1003,8 +1003,8 @@ export function MembersGroupsTab({
                   marginTop: '6px',
                   padding: '6px 10px',
                   borderRadius: '8px',
-                  background: 'rgba(47, 111, 237, 0.1)',
-                  border: '1px solid rgba(47, 111, 237, 0.25)',
+                  background: 'color-mix(in srgb, var(--primary-accent) 12%, transparent)',
+                  border: '1px solid color-mix(in srgb, var(--primary-accent) 28%, transparent)',
                   color: 'var(--primary-accent)',
                   fontSize: '12px',
                   fontWeight: 500,

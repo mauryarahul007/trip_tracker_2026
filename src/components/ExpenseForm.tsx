@@ -1077,6 +1077,7 @@ export function ExpenseForm({
   // category, date, place, receipt and extra photos move under "More details".
   // Each section is built once here and placed in either layout below.
   const compactForm = isFeatureEnabled('enableCompactExpenseForm', { tripId: trip?.id });
+  const calmDesk = isFeatureEnabled('enableWebCalmDesk', { tripId: trip?.id });
   const categoryField = (
     <>
       <fieldset className="form-group">
@@ -1500,15 +1501,24 @@ export function ExpenseForm({
                 setTitle(v);
                 if (formError) setFormError('');
               }}
+              categoryChips={calmDesk ? orderedPickerCategories.map((c) => ({
+                id: c.id,
+                label: c.name,
+                active: category === c.id,
+                onClick: () => {
+                  triggerHaptic('light');
+                  setCategory(c.id);
+                },
+              })) : undefined}
               chips={[
-                {
+                ...(calmDesk ? [] : [{
                   key: 'horizon-chip-category',
                   label: catName,
                   onClick: () => {
                     triggerHaptic('light');
                     setHorizonPick('category');
                   },
-                },
+                }]),
                 {
                   key: 'horizon-chip-payer',
                   label: payerLabel,
@@ -1995,7 +2005,7 @@ export function ExpenseForm({
             <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
               <div className="u-row-6">
                 <span style={{ fontSize: 'var(--text-xs)', textTransform: 'uppercase', letterSpacing: '0.04em', opacity: 0.75, fontWeight: 600 }}>Trip Base Value</span>
-                <span style={{ fontSize: 'var(--text-xs)', padding: '1px 5px', borderRadius: '4px', background: 'rgba(47, 111, 237, 0.15)', color: 'var(--primary-accent)', fontWeight: 700 }}>
+                <span style={{ fontSize: 'var(--text-xs)', padding: '1px 5px', borderRadius: '4px', background: 'color-mix(in srgb, var(--primary-accent) 16%, transparent)', color: 'var(--primary-accent)', fontWeight: 700 }}>
                   1 {selectedCurrency} = {currencyConversion.rate} {baseCurrency}
                 </span>
               </div>
@@ -2023,7 +2033,7 @@ export function ExpenseForm({
                   fontWeight: 700,
                   fontSize: 'var(--text-xs)',
                   letterSpacing: '0.02em',
-                  boxShadow: '0 2px 8px rgba(47, 111, 237, 0.25)',
+                  boxShadow: '0 2px 8px color-mix(in srgb, var(--primary-accent) 28%, transparent)',
                   whiteSpace: 'nowrap'
                 }}
                 onClick={() => {
@@ -2390,7 +2400,7 @@ export function ExpenseForm({
                           key={m.id}
                           type="button"
                           className="member-card"
-                          style={isSelected ? { borderColor: 'var(--primary-accent)', background: 'rgba(47,111,237,0.07)' } : undefined}
+                          style={isSelected ? { borderColor: 'var(--primary-accent)', background: 'color-mix(in srgb, var(--primary-accent) 10%, transparent)' } : undefined}
                           onClick={() => setPayer(m.id)}
                           aria-pressed={isSelected}
                         >
@@ -2592,8 +2602,8 @@ export function ExpenseForm({
             marginTop: 'var(--space-2)',
             padding: 'var(--space-2) 10px',
             borderRadius: 'var(--border-radius-sm)',
-            background: 'rgba(47,111,237,0.07)',
-            border: '1px solid rgba(47,111,237,0.2)',
+            background: 'color-mix(in srgb, var(--primary-accent) 10%, transparent)',
+            border: '1px solid color-mix(in srgb, var(--primary-accent) 24%, transparent)',
             fontSize: 'var(--text-sm)',
             color: 'var(--text-primary)',
           }}
@@ -3153,6 +3163,7 @@ export function ExpenseForm({
         </div>
       </div>
 
+      {calmDesk && compactForm ? categoryField : null}
       {compactForm ? (
         <details
           className="expense-more-details"
@@ -3165,7 +3176,7 @@ export function ExpenseForm({
             <IconChevronDown size={18} className="expense-more-chevron" />
           </summary>
           <div className="expense-more-body">
-            {categoryField}
+            {calmDesk ? null : categoryField}
             {dateLocationFields}
             {receiptFields}
           </div>
@@ -3215,7 +3226,7 @@ export function ExpenseForm({
 
       <div className="expense-form-actions">
         <button type="submit" className="gradient-btn" style={{ flex: 1 }} disabled={isSubmitting}>
-          {isSubmitting ? 'Saving…' : editingExpense ? 'Update Expense' : 'Add Expense'}
+          {isSubmitting ? 'Saving…' : editingExpense ? 'Update Expense' : calmDesk ? 'Save' : 'Add Expense'}
         </button>
         <button
           type="button"

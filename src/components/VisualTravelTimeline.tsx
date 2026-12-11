@@ -13,6 +13,7 @@ import {
 } from './Icons';
 import { CategoryIcon } from './CategoryIcon';
 import { getCurrencySymbol, formatAmount } from '../utils/currency';
+import { isSettlementExpense } from '../utils/settlement';
 import { triggerHaptic } from '../utils/haptics';
 import { initial } from '../utils/initials';
 import { avatarColorForName } from '../utils/avatarColor';
@@ -143,13 +144,13 @@ export function VisualTravelTimeline({
 
   // Filter out soft-deleted expenses
   const actualExpenses = useMemo(
-    () => expenses.filter((e) => !e.deletedAt && !e.isSettlement && !e.title.startsWith('Settlement:')),
+    () => expenses.filter((e) => !e.deletedAt && !isSettlementExpense(e)),
     [expenses]
   );
   const settlementExpenses = useMemo(
     () =>
       showInlineSettlements
-        ? expenses.filter((e) => !e.deletedAt && (e.isSettlement || e.title.startsWith('Settlement:')))
+        ? expenses.filter((e) => !e.deletedAt && isSettlementExpense(e))
         : [],
     [expenses, showInlineSettlements],
   );

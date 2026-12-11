@@ -21,6 +21,10 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
+| 2026-12-11 | 3.119.0 | WEB-CALM-PROFILE | [Calm Passport colour on the web app](#web-calm-profile--calm-passport-colour-on-the-web-app) |
+| 2026-12-11 | 3.119.0 | WEB-CALM-DESK | [Calm desk on the web app](#web-calm-desk--calm-desk-on-the-web-app) |
+| 2026-12-11 | 3.119.0 | WEB-BALANCE-HERO | [Balances hero card](#web-balance-hero--balances-hero-card) |
+| 2026-12-09 | 3.119.0 | SETTLEMENT-IDENTITY | [One rule for what counts as a settlement](#settlement-identity--one-rule-for-what-counts-as-a-settlement) |
 | 2026-12-07 | v3.118.1 | BUG-371 / TRIP-BUDGET-SYNC | [Trip budget is saved with the trip (web + Flutter)](#bug-371--trip-budget-is-saved-with-the-trip-web--flutter) |
 | 2026-12-07 | unreleased | MAP-PEEK-EXPAND | [Trip opens on the map, then the sheet slides up (web + Flutter)](#map-peek-expand--trip-opens-on-the-map-then-the-sheet-slides-up-web--flutter) |
 | 2026-12-05 | v3.117.1 | WEB-SETTLEMENT-PAYMENT-ROWS | [Spend Settlements lists every payment](#web-settlement-payment-rows--spend-settlements-lists-every-payment) |
@@ -6141,4 +6145,113 @@ Pass: no amount is shown without the space on those screens, and no row shows an
 
 ### Pass
 - The budget survives reinstall and cleared browser data, and every member sees the same value.
+
+---
+
+## SETTLEMENT-IDENTITY — One rule for what counts as a settlement
+
+**Shipped:** 3.119.0. Web only. No new flag. A payment counts as a settlement when `isSettlement` is set or the title starts with `Settlement:`.
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| Record a settlement from Balances | existing settle flow | — |
+
+### Steps
+1. On a trip with two people and one shared expense, record a settlement from Balances.
+2. Home spend total does not include that payment. Spend list keeps it out of the day totals and shows it with the other payments.
+3. Trip card "spent", budget pace, CSV export, and Ops trip volume match that same total.
+4. Activity log labels the row as a settlement, not a new expense.
+
+### Negative checks
+- A normal expense whose title does not start with `Settlement:` still counts in every total above.
+- No new flag. Turning settle-related flags off hides those screens; it does not change this rule.
+
+### Pass
+- The same payment is either in every spend total or in none of them.
+
+---
+
+## WEB-CALM-PROFILE — Calm Passport colour on the web app
+
+**Shipped:** 3.119.0. Web only. Reuses `enableWebTealTheme` (needs `enableHorizonUi`). Layouts and the dock stay Horizon. The Flutter app is unchanged.
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| Warm paper, ink text, teal actions, night-green heroes | `enableWebTealTheme` | ON (Core) |
+| Horizon layouts and dock | `enableHorizonUi` | ON (Core) |
+| Press, sheet timing, save flash | `enableMotionPolish` | ON (Core) |
+
+### Steps
+1. Hard-refresh the web app in light mode. Trips home, a trip header, Balances, Spend, and Settings share warm paper (`#F4F3EE`), white cards, ink text, and teal buttons. Heroes (trip header, Still to settle, home balance) are night green, not navy.
+2. Switch the app theme to Dark. Page is night green (`#0D1311`), cards are a step lighter, text is off-white, and buttons are light teal with dark text.
+3. Press a button, a chip, and a list row: each scales down briefly and releases. Open Add expense: the sheet rises over about a third of a second.
+4. Add an expense. The new row flashes teal once, then returns to the card colour. The amount uses the same digits alignment as the rows around it.
+5. Tab to a button with the keyboard: the ring is teal.
+6. On Balances, "You owe" stays red with those words. "You are owed" stays green with those words.
+
+### Negative checks
+- Turn `enableWebTealTheme` OFF (leave Horizon on): cool grey paper, cobalt buttons, and navy heroes return. Layouts and the dock do not change.
+- Turn `enableMotionPolish` OFF: buttons do not scale on press, and a new expense row does not flash.
+- The Flutter app looks the same with `enableWebTealTheme` ON or OFF.
+
+### Pass
+- Light and dark web screens use one colour profile. No cobalt buttons, navy heroes, or sky-blue focus rings on traveler screens. Balances and settlement figures are unchanged.
+
+---
+
+## WEB-CALM-DESK — Calm desk on the web app
+
+**Shipped:** 3.119.0. Web only. Needs `enableHorizonUi`. The Flutter app and the Ops Deck are unchanged.
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| Desktop home panel, one first action, shared money figure, receipt rows, category chips, one status line | `enableWebCalmDesk` | ON (Core) |
+| Horizon layouts | `enableHorizonUi` | ON (Core) |
+| Spend day cards | `enableWebVisualPolish` | ON (Core) |
+
+### Steps
+1. On a phone-width window with no trips, the home is one column. Start a trip is the only filled button. Join with code is text. The destination field is on the card and focused. Demo trip stays a small link.
+2. Widen the window past 1100px. The page is warm paper edge to edge. The same Where to first? card sits on the right. The phone column does not show a second copy.
+3. With at least one trip, the right panel names the trip you opened last, one line of what you owe (or You're settled), and one Add expense button. Add expense opens that trip's expense sheet.
+4. On Home, Balances, and Spend, the large figure is the same size. Change a balance or add an expense: the figure counts to the new number. Spend's line under the figure reads Spent on this trip.
+5. On Spend, a day header is one line such as Day 2 · Sat with that day's total on the right. Rows share one height. Saving an expense flashes the new row teal. Deleting an expense folds the row and offers Undo.
+6. Add expense: the amount is first and largest. Categories are one horizontal row. Save stays at the bottom of the sheet. The sheet closes onto the new row. No second toast.
+7. The home header, the page, and the dock are the same paper. A trip hero stays night green. If you are offline and also see a status suggestion, only one line is on screen. Coming back online replaces it with Back online.
+
+### Negative checks
+- Turn `enableWebCalmDesk` OFF: the wide window is the narrow column again, with no right-hand panel. Join with code is a bordered button. The destination field is not on the empty card. Spend day headers show a count, not the day's total. Categories go back to the category sheet (Horizon add) or wrap inside More details. Offline, data-saver, and Back online can stack again.
+- Balances and settlement figures match the flag-on numbers.
+- The Ops Deck and the Flutter app look the same with the flag ON or OFF.
+
+### Pass
+- Phone home stays one column. A wide window fills with paper and one side panel. One money figure, one status line, and Save landing on a teal row. Flag OFF restores the previous home, day headers, and status stacking.
+
+---
+
+## WEB-BALANCE-HERO — Balances hero card
+
+**Shipped:** 3.119.0. Web only. Same numbers as before. Needs `enableHorizonUi` and `enableWebCalmDesk`.
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| Status, figure, then one explanation line. Names stay in Settle plan | `enableWebCalmDesk` | ON (Core) |
+| Night-green hero | `enableWebTealTheme` | ON (Core) |
+
+### Steps
+1. Open a trip and go to Balances. The hero sits in the same column as Settle plan, with the same side inset as the trip sheet.
+2. The first line is the status: “Owed to you” in green, or “You owe” in red. It does not say “Your position”.
+3. The large figure is the amount only, in the paper colour, centered on the card, with no plus or minus and no gap after the rupee sign. No names sit under it. The “You’re owed · see who” chip above the card is gone. Who owes whom is in Settle plan.
+4. Under a hairline, one centered sentence explains the figure: “You paid ₹500. Your share is ₹166.67.” There are no three columns. When you are settled, the card says “You’re settled” and does not show a zero.
+5. You paid and your share match the boarding pass. The settle rows below are unchanged.
+
+### Negative checks
+- Turn `enableWebCalmDesk` OFF: the hero returns to the uppercase label, the caption beside the figure, and the softer Total spent column. The “You’re owed · see who” chip comes back.
+- The rupee amounts do not change between flag ON and OFF.
+
+### Pass
+- The card reads status, amount, then why. The names are only in Settle plan. Flag OFF restores the previous hero.
 

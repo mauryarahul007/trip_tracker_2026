@@ -11,6 +11,11 @@ export interface Transfer {
   amount: number;
 }
 
+/** A recorded settlement payment: the flag, or the title the recorder writes. */
+export function isSettlementExpense(expense: { isSettlement?: boolean; title?: string | null }): boolean {
+  return Boolean(expense.isSettlement) || Boolean(expense.title?.startsWith('Settlement:'));
+}
+
 export interface PairSettlementGroup {
   fromMemberId: string; // debtor -- expense.paidBy on each payment
   toMemberId: string; // creditor -- expense.splitMemberIds[0] on each payment
@@ -214,7 +219,7 @@ export function calculateDirectSettlements(
   };
 
   activeTripExpenses.forEach((exp) => {
-    if (exp.isSettlement) {
+    if (isSettlementExpense(exp)) {
       // Settlement: debtor exp.paidBy pays creditor exp.splitMemberIds[0]
       const debtor = exp.paidBy;
       const creditor = exp.splitMemberIds[0];

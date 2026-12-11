@@ -45,6 +45,7 @@ export const CONSUMER_PACKS: ConsumerPackDef[] = [
       'enableHorizonUi',
       'enableWebVisualPolish',
       'enableWebTealTheme',
+      'enableWebCalmDesk',
       'enableLoginRefresh',
       'enableHorizonHubWidgets',
       'enableHorizonHubPin',
@@ -1138,7 +1139,16 @@ export const FEATURE_FLAGS_META: Record<FeatureFlagKey, FeatureFlagMeta> = {
     key: 'enableWebTealTheme',
     label: 'Web Teal Colour',
     description:
-      'Web only (needs Horizon Blue Look). ON: travelers keep the Horizon layouts, but buttons, links, selected tabs, the centre Add button, trip headers and Settle Up use Calm Passport teal. OFF: Horizon cobalt blue, night-navy headers and the orange Settle Up button return. Does not change layouts, the dock, balances, settlement maths, or the Flutter app.',
+      'Web only (needs Horizon Blue Look). ON: the traveler web app uses one Calm Passport colour profile — warm paper, ink text, teal buttons, links, selected tabs, the centre Add button, trip headers and Settle Up, night-green heroes, and the signed owe/owed colours. OFF: cool grey paper, cobalt buttons, navy heroes and the orange Settle Up button return. Does not change layouts, the dock, balances, settlement maths, or the Flutter app.',
+    category: 'core',
+    pack: 'core',
+    defaultEnabledForUsers: true,
+  },
+  enableWebCalmDesk: {
+    key: 'enableWebCalmDesk',
+    label: 'Calm desk',
+    description:
+      'Web only (needs Horizon Blue Look). ON: a wide window puts a quiet panel beside the trip list (last trip, what you owe, Add expense); the empty home has one filled Start a trip button, a text Join with code, and a destination field that is already focused; Home, Balances, and Spend share one large money figure that counts to the new number; the Balances hero leads with Owed to you or You owe, then the amount, then one line for what you paid and your share, and leaves the names to the settle rows; the “You’re owed · see who” chip above that card is hidden; spend days show that day’s total on even rows; Add expense keeps categories in one scrolling row with Save pinned; the home header, page, and dock share the paper colour and only one status line shows at a time. OFF: the narrow column, the bordered Join button, a count instead of the day total, and stacked status lines return. Does not change balances, settlement maths, night-green trip heroes, the Ops Deck, or the Flutter app.',
     category: 'core',
     pack: 'core',
     defaultEnabledForUsers: true,
@@ -2331,6 +2341,7 @@ export const DEFAULT_FEATURE_FLAGS: Record<FeatureFlagKey, boolean> = {
   enableHorizonUi: true,
   enableWebVisualPolish: true,
   enableWebTealTheme: true,
+  enableWebCalmDesk: true,
   enableHorizonHubWidgets: true,
   enableHorizonHubPin: true,
   enableJoinCodePreview: true,

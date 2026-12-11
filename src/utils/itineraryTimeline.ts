@@ -1,4 +1,5 @@
 import type { Expense, ItineraryItem, TravelPass } from '../types';
+import { isSettlementExpense } from './settlement';
 import { tripDayNumber } from './dateRange';
 
 export type ItineraryTimelineItem =
@@ -172,7 +173,7 @@ export function buildItineraryTimeline({
 
   // 4. Add dates from expenses (excluding settlements or deleted)
   expenses.forEach((exp) => {
-    if (!exp.date || exp.deletedAt || exp.isSettlement) return;
+    if (!exp.date || exp.deletedAt || isSettlementExpense(exp)) return;
     ensureDate(exp.date);
     dateMap.get(exp.date)!.expenses.push(exp);
   });

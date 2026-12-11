@@ -133,8 +133,8 @@ One trip navigation: the Calm dock (Balances, Spend, Activity, Plans, Hub) with 
 
 # Web app (React)
 
-> **Current web default:** Horizon layouts with the Calm Passport teal action colour (`enableWebTealTheme`).
-> Settle Up is teal; amounts you owe use the danger colour with the words "You owe". The orange rules below
+> **Current web default:** Horizon layouts with the full Calm Passport colour profile (`enableWebTealTheme`).
+> Paper, ink, teal actions, night-green heroes, and signed owe/owed colours. Settle Up is teal; amounts you owe use the danger colour with the words "You owe". The orange rules below
 > describe the look with that flag and Horizon off.
 
 > **Web scales (`src/index.css`):** type `--text-xs|sm|md|lg|xl|2xl` (11, 13, 15, 17, 22, 28px); spacing

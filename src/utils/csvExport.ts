@@ -1,5 +1,5 @@
 import type { Trip, Member, Expense, Group } from '../types';
-import { calculateSettlements } from './settlement';
+import { calculateSettlements, isSettlementExpense } from './settlement';
 import { formatDateRange } from './dateRange';
 
 // Dashed rule between sections — the same perforation motif as the
@@ -35,7 +35,7 @@ export function exportFleetSummaryToCSV(trips: Trip[], expenses: Expense[]): str
   lines.push(['Trip', 'Status', 'Start', 'End', 'Currency', 'Members', 'Transactions', 'Total Spend'].map(safeCell).join(','));
 
   trips.forEach((t) => {
-    const tripExpenses = expenses.filter((e) => e.tripId === t.id && !e.title.startsWith('Settlement:'));
+    const tripExpenses = expenses.filter((e) => e.tripId === t.id && !isSettlementExpense(e));
     const total = tripExpenses.reduce((sum, e) => sum + e.amount, 0);
     const status = t.frozen ? 'Grounded' : t.archived ? 'Archived' : 'Active';
     lines.push(
@@ -64,7 +64,7 @@ export function exportTripToCSV(
   groups: Group[] = []
 ): string {
   const activeTripExpenses = expenses.filter((e) => e.tripId === trip.id);
-  const nonSettlementExpenses = activeTripExpenses.filter((e) => !e.title.startsWith('Settlement:'));
+  const nonSettlementExpenses = activeTripExpenses.filter((e) => !isSettlementExpense(e));
   
   const csvLines: string[] = [];
 

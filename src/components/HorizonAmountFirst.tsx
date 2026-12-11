@@ -4,6 +4,13 @@ export type HorizonFormChip = {
   onClick: () => void;
 };
 
+export type HorizonCategoryChip = {
+  id: string;
+  label: string;
+  active: boolean;
+  onClick: () => void;
+};
+
 function groupAmount(raw: string): string {
   if (!raw) return raw;
   const parts = raw.split('.');
@@ -24,6 +31,8 @@ type Props = {
   title: string;
   onTitleChange: (v: string) => void;
   chips: HorizonFormChip[];
+  /** Calm desk: one scrolling row of categories, instead of a category sheet. */
+  categoryChips?: HorizonCategoryChip[];
   onKey: (key: string) => void;
   saveLabel: string;
   onSave: () => void;
@@ -43,6 +52,7 @@ export function HorizonAmountFirst({
   title,
   onTitleChange,
   chips,
+  categoryChips,
   onKey,
   saveLabel,
   onSave,
@@ -106,6 +116,22 @@ export function HorizonAmountFirst({
             autoComplete="off"
           />
         </label>
+
+        {categoryChips && categoryChips.length > 0 ? (
+          <div className="horizon-category-row" role="group" aria-label="Category">
+            {categoryChips.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                className={`horizon-form-chip${c.active ? ' is-active' : ''}`}
+                aria-pressed={c.active}
+                onClick={c.onClick}
+              >
+                {c.label}
+              </button>
+            ))}
+          </div>
+        ) : null}
 
         <div className="horizon-form-chips">
           {chips.map((c) => (

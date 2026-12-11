@@ -1,4 +1,5 @@
 import type { Trip, Expense, Member, Category } from '../types';
+import { isSettlementExpense } from './settlement';
 
 export interface AchievementBadge {
   id: string;
@@ -17,7 +18,7 @@ export function calculateTripAchievements(
   categories: Category[],
   isFullySettled: boolean
 ): AchievementBadge[] {
-  const activeExpenses = expenses.filter((e) => !e.isSettlement && !e.deletedAt);
+  const activeExpenses = expenses.filter((e) => !isSettlementExpense(e) && !e.deletedAt);
 
   // 1. Caffeine Logistics (3+ Cafe/Coffee/Breakfast)
   const coffeeCount = activeExpenses.filter((e) => {

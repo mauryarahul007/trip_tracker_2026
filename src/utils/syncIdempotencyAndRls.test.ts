@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import { isSettlementExpense } from './settlement';
 
 /**
  * Domain entity types matching database definitions
@@ -90,7 +91,7 @@ class MockDatabaseState {
         split_member_ids: input.split_member_ids || [],
         resolved_shares: input.resolved_shares || {},
         created_by_user_id: callerId,
-        is_settlement: input.title.startsWith('Settlement:'),
+        is_settlement: isSettlementExpense({ title: input.title }),
         approval_status: input.approval_status || 'confirmed',
         settlement_confirmed_at: null,
         settlement_confirmed_by_user_id: null,

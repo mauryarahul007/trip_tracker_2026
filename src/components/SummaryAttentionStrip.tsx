@@ -53,7 +53,8 @@ export function SummaryAttentionStrip({
 
   const chips = useMemo(() => {
     const next: NeedsChip[] = [];
-    if (myMemberId) {
+    const calmDesk = isFeatureEnabled('enableWebCalmDesk', { tripId: trip.id });
+    if (myMemberId && !calmDesk) {
       const mine = balances.find((b) => b.memberId === myMemberId);
       if (mine && mine.balance < -0.009) {
         next.push({

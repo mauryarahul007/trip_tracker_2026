@@ -62,22 +62,22 @@
 }
 
 .tt-pl__ring--a {
-  stroke: #f42f25;
+  stroke: var(--color-danger, #B23A24);
 }
 
 .tt-pl__ring--b {
   animation-name: tt-pl-ringB;
-  stroke: #f49725;
+  stroke: var(--accent-orange, #F26B2A);
 }
 
 .tt-pl__ring--c {
   animation-name: tt-pl-ringC;
-  stroke: #255ff4;
+  stroke: var(--primary-accent, #0E6B5E);
 }
 
 .tt-pl__ring--d {
   animation-name: tt-pl-ringD;
-  stroke: #f42582;
+  stroke: var(--color-success, #11733F);
 }
 
 @keyframes tt-pl-ringA {

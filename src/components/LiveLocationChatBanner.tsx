@@ -76,7 +76,7 @@ export function LiveLocationChatBanner({ tripId, members, onShareMyLocation }: P
           zoom: 13,
           attributionControl: { compact: true },
         });
-        new maplibre.Marker({ color: '#2F6FED' }).setLngLat([lng, lat]).addTo(map);
+        new maplibre.Marker({ color: '#0E6B5E' }).setLngLat([lng, lat]).addTo(map);
         mapRef.current = map;
       } catch (err) {
         console.warn('[LiveLocationChatBanner] map init failed:', err);
@@ -110,7 +110,7 @@ export function LiveLocationChatBanner({ tripId, members, onShareMyLocation }: P
           aria-label="Share my live location"
         >
           <span className="live-location-chat-cta-label">
-            <IconMapPin size={14} className="icon-sm" style={{ color: '#2F6FED' }} />
+            <IconMapPin size={14} className="icon-sm" style={{ color: 'var(--primary-accent)' }} />
             Let the squad see where you are
           </span>
           <span className="live-location-chat-cta-action">Share my location</span>
@@ -140,8 +140,8 @@ export function LiveLocationChatBanner({ tripId, members, onShareMyLocation }: P
                 flexShrink: 0,
                 padding: '5px 10px',
                 borderRadius: 'var(--border-radius-pill, 999px)',
-                border: isExpanded ? '1px solid #2F6FED' : '1px solid var(--border-color)',
-                background: isExpanded ? 'rgba(47,111,237,0.08)' : 'transparent',
+                border: isExpanded ? '1px solid var(--primary-accent)' : '1px solid var(--border-color)',
+                background: isExpanded ? 'color-mix(in srgb, var(--primary-accent) 12%, transparent)' : 'transparent',
                 fontSize: '11.5px',
                 fontWeight: 600,
                 color: 'var(--text-primary)',
@@ -149,7 +149,7 @@ export function LiveLocationChatBanner({ tripId, members, onShareMyLocation }: P
                 whiteSpace: 'nowrap',
               }}
             >
-              <IconMapPin size={12} className="icon-sm" style={{ color: '#2F6FED' }} />
+              <IconMapPin size={12} className="icon-sm" style={{ color: 'var(--primary-accent)' }} />
               {name} · {formatRelativeTime(share.updatedAt)}
             </button>
           );

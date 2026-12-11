@@ -1192,7 +1192,7 @@ export function SettingsView({
             background: 'var(--primary-accent)',
             color: '#FFFFFF',
             cursor: 'pointer',
-            boxShadow: '0 6px 20px -4px rgba(47, 111, 237, 0.35)',
+            boxShadow: '0 6px 20px -4px color-mix(in srgb, var(--primary-accent) 35%, transparent)',
             marginBottom: '14px',
           }}
         >

@@ -152,7 +152,7 @@ export function SettingsCategoriesScreen({
                     alignItems: 'center',
                     padding: '12px 16px',
                     cursor: 'pointer',
-                    background: isExpanded ? 'rgba(47,111,237,0.04)' : 'transparent',
+                    background: isExpanded ? 'color-mix(in srgb, var(--primary-accent) 8%, transparent)' : 'transparent',
                     transition: 'background 0.15s ease',
                   }}
                   onClick={() => setExpandedCategoryId(isExpanded ? null : cat.id)}
@@ -399,7 +399,7 @@ export function SettingsCategoriesScreen({
                           cursor: 'pointer',
                           transition: 'var(--transition-smooth)',
                           border: newCategoryIcon === icon ? '2px solid var(--primary-accent)' : '1.5px solid transparent',
-                          background: newCategoryIcon === icon ? 'rgba(47,111,237,0.10)' : 'var(--bg-surface-hover)',
+                          background: newCategoryIcon === icon ? 'color-mix(in srgb, var(--primary-accent) 12%, transparent)' : 'var(--bg-surface-hover)',
                         }}
                       >
                         {icon}

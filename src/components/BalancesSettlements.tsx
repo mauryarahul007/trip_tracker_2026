@@ -3,7 +3,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import type { Expense, Group, Member, Trip } from '../types';
 import type { MemberBalance, Transfer } from '../utils/settlement';
-import { settlementPartiesForRecorder } from '../utils/settlement';
+import { isSettlementExpense, settlementPartiesForRecorder } from '../utils/settlement';
 import { IconEdit, IconShare, IconClose, IconSparkles, IconMembers, IconCheck, IconBell, IconZap } from './Icons';
 import { formatAmount, getCurrencySymbol, formatMoneyNumber } from '../utils/currency';
 import { sendPushNotification } from '../services/pushApi';
@@ -129,7 +129,7 @@ function getAuditDetailsForNode(
     const netBalance = balances.find((b) => b.memberId === mid)?.balance || 0;
 
     const contributions = activeTripExpenses
-      .filter((exp) => !exp.isSettlement && !exp.deletedAt)
+      .filter((exp) => !isSettlementExpense(exp) && !exp.deletedAt)
       .map((exp) => {
         const paid = exp.paidBy === mid ? exp.amount : 0;
         const owed = exp.resolvedShares[mid] || 0;
@@ -809,7 +809,7 @@ function TransferRow({
                 borderRadius: 'var(--border-radius-pill)',
                 fontSize: 'var(--text-xs)',
                 fontWeight: 600,
-                background: moreOpen ? 'rgba(47, 111, 237, 0.08)' : 'transparent',
+                background: moreOpen ? 'color-mix(in srgb, var(--primary-accent) 12%, transparent)' : 'transparent',
                 border: '1px solid var(--border-color)',
                 color: 'var(--text-secondary)',
                 display: 'inline-flex',
@@ -1053,6 +1053,7 @@ export function BalancesSettlements({
   const isMotionPolishOn = useTripStore((s) => s.isFeatureEnabled('enableMotionPolish', { tripId: trip.id }));
   const heroCountUp = isMotionPolishOn && !getReduceMotionPref();
   const isWebVisualPolish = useTripStore((s) => s.isFeatureEnabled('enableWebVisualPolish', { tripId: trip.id }));
+  const calmDesk = useTripStore((s) => s.isFeatureEnabled('enableWebCalmDesk', { tripId: trip.id }));
   const isTripBudgetEnabled = useTripStore((s) => s.isFeatureEnabled('enableTripBudget', { tripId: trip.id }));
   const isGlobalRailsEnabled = useTripStore((s) => s.isFeatureEnabled('enableGlobalPaymentRails', { tripId: trip.id }));
   const isShareCardEnabled = useTripStore((s) => s.isFeatureEnabled('enableWhatsAppSettlementShare', { tripId: trip.id }));
@@ -1155,9 +1156,9 @@ export function BalancesSettlements({
     : { paid: 0, share: 0 };
 
   const totalSpent = activeTripExpenses
-    .filter((e) => !e.isSettlement && !e.title.startsWith('Settlement:') && e.approvalStatus !== 'pending_approval')
+    .filter((e) => !isSettlementExpense(e) && e.approvalStatus !== 'pending_approval')
     .reduce((sum, e) => sum + netAmount(e), 0);
-  const settledSoFar = activeTripExpenses.filter((e) => e.isSettlement).reduce((sum, e) => sum + e.amount, 0);
+  const settledSoFar = activeTripExpenses.filter((e) => isSettlementExpense(e)).reduce((sum, e) => sum + e.amount, 0);
 
   // Horizon position hero — same numbers as boarding pass; layout matches Flutter HorizonPositionHero.
   const iAmIn = Boolean(myMemberId);
@@ -1173,12 +1174,20 @@ export function BalancesSettlements({
       : myGroup
         ? (heroBalance > 0 ? `${heroName} is owed` : `${heroName} owes`)
         : (heroBalance > 0 ? 'You are owed' : 'You owe');
-  const horizonEyebrow = iAmIn && !iAmSquare && !myGroup ? 'Your position' : heroLabel;
+  const calmPersonal = calmDesk && iAmIn && !myGroup;
+  const horizonEyebrow = calmPersonal
+    ? (iAmSquare ? (isFullySettled ? "You're settled" : "You're square") : heroBalance > 0 ? 'Owed to you' : 'You owe')
+    : (iAmIn && !iAmSquare && !myGroup ? 'Your position' : heroLabel);
   const horizonTone = !iAmIn || iAmSquare ? 0 : (heroBalance > 0 ? 1 : -1);
-  const horizonSign = !iAmIn || iAmSquare ? '' : (heroBalance > 0 ? '+' : '−');
-  const formatHeroAmount = (value: number) => `${horizonSign}${formatAmount(Math.abs(value), currencySymbol)}`;
+  const horizonSign = calmDesk || !iAmIn || iAmSquare ? '' : (heroBalance > 0 ? '+' : '−');
+  const formatHeroAmount = (value: number) => {
+    const abs = Math.abs(value);
+    const body = calmDesk
+      ? `${currencySymbol}${formatMoneyNumber(abs, currencySymbol)}`
+      : formatAmount(abs, currencySymbol);
+    return `${horizonSign}${body}`;
+  };
   const horizonAmount = formatHeroAmount(heroBalance);
-  const horizonCaption = !iAmIn || iAmSquare ? '' : (heroBalance > 0 ? 'owed to you' : 'you owe');
   const horizonStats: Array<{ label: string; value: string }> = [
     ...(iAmIn
       ? [
@@ -1189,6 +1198,16 @@ export function BalancesSettlements({
     { label: 'Total spent', value: formatAmount(totalSpent, currencySymbol) },
   ];
   const orderedTransfers = isHorizonUi ? horizonSettleOrder(transfers, myMemberId) : transfers;
+  const horizonCaption = calmPersonal
+    ? (iAmSquare && !isFullySettled ? 'Others still owe' : '')
+    : !iAmIn || iAmSquare
+      ? ''
+      : heroBalance > 0
+        ? 'owed to you'
+        : 'you owe';
+  const calmDetail = calmPersonal && !iAmSquare
+    ? `You paid ${formatAmount(myWallet.paid, currencySymbol)}. Your share is ${formatAmount(myWallet.share, currencySymbol)}.`
+    : '';
   const showFlutterSettlePlan = isHorizonUi && isWebVisualPolish;
 
   const settlePlanRows: HorizonPlanRowModel[] = showFlutterSettlePlan
@@ -1254,7 +1273,9 @@ export function BalancesSettlements({
             countUp={heroCountUp ? { value: Math.abs(heroBalance), format: formatHeroAmount } : undefined}
             caption={horizonCaption}
             tone={horizonTone}
-            stats={horizonStats}
+            stats={calmDetail ? [] : horizonStats}
+            detail={calmDetail}
+            calm={calmDesk}
           />
         ) : (
           <BoardingPassHeroCard

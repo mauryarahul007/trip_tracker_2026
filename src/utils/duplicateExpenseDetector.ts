@@ -1,4 +1,5 @@
 import type { Expense, Category, Member } from '../types';
+import { isSettlementExpense } from './settlement';
 
 export interface DuplicateMatchResult {
   isDuplicate: boolean;
@@ -84,7 +85,7 @@ export function detectDuplicateExpense(
   // Active (non-deleted, non-settlement) expenses, excluding self if editing
   const eligibleExpenses = existingExpenses.filter((e) => {
     if (e.deletedAt) return false;
-    if (e.isSettlement) return false;
+    if (isSettlementExpense(e)) return false;
     if (candidate.id && e.id === candidate.id) return false;
     return true;
   });

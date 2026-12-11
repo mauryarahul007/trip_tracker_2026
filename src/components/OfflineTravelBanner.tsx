@@ -23,6 +23,7 @@ export const OfflineTravelBanner: React.FC = () => {
   const processQueue = useTripStore((s) => s.processQueue);
   const inspectorOn = useTripStore((s) => s.isFeatureEnabled('enableSyncQueueInspector'));
   const isHorizonUi = useTripStore((s) => s.isFeatureEnabled('enableHorizonUi'));
+  const calmDesk = useTripStore((s) => s.isFeatureEnabled('enableWebCalmDesk'));
   const retrySyncItem = useTripStore((s) => s.retrySyncItem);
   const discardSyncItem = useTripStore((s) => s.discardSyncItem);
   const [confirmDiscardId, setConfirmDiscardId] = useState<string | null>(null);
@@ -61,6 +62,10 @@ export const OfflineTravelBanner: React.FC = () => {
     : !isOnline
       ? (syncQueue.length > 0 ? `Waiting · ${syncQueue.length}` : 'Saved on this device')
       : (syncQueue.length > 0 ? 'Waiting' : 'Saved');
+  const calmStatus = syncQueue.length > 0
+    ? `Saved on this phone · ${syncQueue.length} to sync`
+    : 'Saved on this phone';
+  const statusLine = calmDesk && failedCount === 0 ? calmStatus : pillLabel;
 
   const handleManualSync = async () => {
     if (!navigator.onLine) {
@@ -96,7 +101,7 @@ export const OfflineTravelBanner: React.FC = () => {
             }}
           >
             <span aria-hidden="true">☁</span>
-            <span>You are offline. Changes will sync when reconnected.</span>
+            <span>{calmDesk ? statusLine : 'You are offline. Changes will sync when reconnected.'}</span>
           </button>
         </aside>
       ) : (
@@ -141,7 +146,7 @@ export const OfflineTravelBanner: React.FC = () => {
         >
           <span style={{ fontSize: '13px' }}>{!isOnline ? '✈️' : '☁️'}</span>
           <span>
-            {pillLabel}
+            {statusLine}
           </span>
           <span
             style={{

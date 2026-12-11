@@ -3,6 +3,7 @@ import type { Expense, Group, Member, Trip } from '../types';
 import {
   calculateSettlements,
   groupSettlementsByPair,
+  isSettlementExpense,
   type Transfer,
 } from '../utils/settlement';
 import { formatAmount } from '../utils/currency';
@@ -32,10 +33,6 @@ type Props = {
 };
 
 const PAID_PREVIEW_ROWS = 5;
-
-function isSettlementExpense(e: Expense): boolean {
-  return Boolean(e.isSettlement) || e.title.startsWith('Settlement:');
-}
 
 function partyLabel(transfer: Transfer): {
   from: string;

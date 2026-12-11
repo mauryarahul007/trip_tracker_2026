@@ -100,8 +100,8 @@ export function TripJourneyMap({ expenses, categories, baseCurrency }: Props) {
           width: 32px;
           height: 32px;
           border-radius: 50%;
-          background: #2F6FED;
-          border: 2px solid #17B6A6;
+          background: var(--primary-accent);
+          border: 2px solid #0A1512;
           box-shadow: 0 4px 10px rgba(0,0,0,0.3);
           color: #fff;
           font-size: 15px;
@@ -120,7 +120,7 @@ export function TripJourneyMap({ expenses, categories, baseCurrency }: Props) {
             <div style="font-weight: 700; color: #0F172A; margin-bottom: 2px;">#${idx + 1} ${safeTitle}</div>
             ${safePlaceName ? `<div style="font-size: 11px; color: #64748B; margin-bottom: 4px;">📍 ${safePlaceName}</div>` : ''}
             <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #E2E8F0; padding-top: 4px; margin-top: 4px;">
-              <span style="font-weight: 600; color: #2F6FED;">${safeCurrency} ${formatMoneyNumber(exp.amount, safeCurrency)}</span>
+              <span style="font-weight: 600; color: #0E6B5E;">${safeCurrency} ${formatMoneyNumber(exp.amount, safeCurrency)}</span>
               <span style="font-size: 10px; color: #94A3B8;">${safeDate}</span>
             </div>
           </div>

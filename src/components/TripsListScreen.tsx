@@ -11,6 +11,7 @@ import { currencyForCountry, didYouMean, splitDestination } from '../services/pl
 import { DestinationInput } from './DestinationInput';
 import { newId } from '../utils/uuid';
 import { useTripStore } from '../store/tripStore';
+import { isSettlementExpense } from '../utils/settlement';
 import { TripStack, CrossfadePhoto, useCyclingTripPhoto, useDestinationWeather, getFallbackTravelPhoto, PEEK_COVER_WIDTH } from './TripStack';
 import { QuietStatus } from './QuietStatus';
 import { sortTrips, type TripSortMode } from '../utils/tripSort';
@@ -29,6 +30,7 @@ import {
   HorizonEmptyHome,
   HorizonGreeting,
   HorizonQuickActions,
+  calmDeskOweLine,
   netsFromByCurrency,
 } from './HorizonHomeChrome';
 import { formatAmount, getCurrencySymbol } from '../utils/currency';
@@ -98,7 +100,7 @@ function LuxuryGridTripCard({
       return tripSpending[trip.id];
     }
     return tripExpenses
-      .filter((e) => e.tripId === trip.id && !e.deletedAt && !e.isSettlement)
+      .filter((e) => e.tripId === trip.id && !e.deletedAt && !isSettlementExpense(e))
       .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
   }, [tripSpending, tripExpenses, trip.id]);
 
@@ -362,6 +364,21 @@ export function TripsListScreen({
   const refreshTrips = useTripStore((s) => s.refreshTrips);
   const isFeatureEnabled = useTripStore((s) => s.isFeatureEnabled);
   const isHorizonUi = isFeatureEnabled('enableHorizonUi', { userId: userId || undefined });
+  const calmDesk = isFeatureEnabled('enableWebCalmDesk', { userId: userId || undefined });
+  const [deskWide, setDeskWide] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1100px)').matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1100px)');
+    const onChange = () => setDeskWide(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  const calmLastTrip = useMemo(() => {
+    const open = trips.filter((t) => !t.archived);
+    if (open.length === 0) return null;
+    return open.reduce((best, t) => ((t.updatedAt || 0) >= (best.updatedAt || 0) ? t : best));
+  }, [trips]);
   const tripsOverviewOn = isFeatureEnabled('enableTripsOverview', { userId: userId || undefined });
   const enableCrossTripSearch = isFeatureEnabled('enableCrossTripSearch', { userId: userId || undefined });
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -1192,7 +1209,18 @@ export function TripsListScreen({
         {trips.length === 0 ? (
           isHorizonUi ? (
             <HorizonEmptyHome
-              onStartTrip={() => setShowAddTrip(true)}
+              destinationFirst={calmDesk}
+              destination={newTripDestination}
+              onDestinationChange={(value) => {
+                setNewTripDestination(value);
+                if (!nameTouched && value.trim()) setNewTripName(suggestTripName(value));
+              }}
+              autoFocus={calmDesk && !deskWide}
+              onStartTrip={() => {
+                const dest = newTripDestination.trim();
+                if (dest && !nameTouched) setNewTripName(suggestTripName(dest));
+                setShowAddTrip(true);
+              }}
               onJoin={() => setShowJoinTrip(true)}
               onDemo={onLoadDemoTrip && isFeatureEnabled('enableDemoSeeding') ? onLoadDemoTrip : undefined}
             />
@@ -1388,6 +1416,46 @@ export function TripsListScreen({
           </>
         )}
       </main>
+
+      {calmDesk && isHorizonUi && !showAddTrip && !showJoinTrip ? (
+        <aside className="calm-home-side" data-testid="calm-home-side">
+          {trips.length === 0 ? (
+            <HorizonEmptyHome
+              destinationFirst
+              destination={newTripDestination}
+              onDestinationChange={(value) => {
+                setNewTripDestination(value);
+                if (!nameTouched && value.trim()) setNewTripName(suggestTripName(value));
+              }}
+              autoFocus={deskWide}
+              onStartTrip={() => {
+                const dest = newTripDestination.trim();
+                if (dest && !nameTouched) setNewTripName(suggestTripName(dest));
+                setShowAddTrip(true);
+              }}
+              onJoin={() => setShowJoinTrip(true)}
+              onDemo={onLoadDemoTrip && isFeatureEnabled('enableDemoSeeding') ? onLoadDemoTrip : undefined}
+            />
+          ) : calmLastTrip ? (
+            <div className="calm-home-panel">
+              <p className="calm-home-panel-kicker">Last trip</p>
+              <p className="calm-home-panel-title">{calmLastTrip.name}</p>
+              <p className="calm-home-panel-line">{calmDeskOweLine(crossTripByCurrency)}</p>
+              <button
+                type="button"
+                className="horizon-empty-primary"
+                onClick={() => {
+                  triggerHaptic('medium');
+                  if (onQuickAddExpense) onQuickAddExpense(calmLastTrip);
+                  else onSelectTrip(calmLastTrip.id);
+                }}
+              >
+                Add expense
+              </button>
+            </div>
+          ) : null}
+        </aside>
+      ) : null}
 
       {actionSheetTrip && (
         <ActionSheet
