@@ -3788,5 +3788,21 @@
     "shippedAt": "2026-12-11T18:52:25.548Z",
     "shippedBy": "claude-cli",
     "shippedNote": "Shipped in b26c8c58 (v3.119.1)."
+  },
+  {
+    "id": "FEAT-238",
+    "title": "Calm desk polish wave 2 and Material chips on Add expense",
+    "description": "Calm desk polish wave 2 and Material chips on Add expense",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "claude-cli",
+    "environment": {
+      "platform": "web"
+    },
+    "createdAt": "2026-12-11T19:44:58.454Z",
+    "updatedAt": "2026-12-11T19:44:58.780Z",
+    "shippedAt": "2026-12-11T19:44:58.780Z",
+    "shippedBy": "claude-cli",
+    "shippedNote": "Shipped in 47d2259f (v3.120.0)."
   }
 ]
