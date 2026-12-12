@@ -3804,5 +3804,21 @@
     "shippedAt": "2026-12-11T19:44:58.780Z",
     "shippedBy": "claude-cli",
     "shippedNote": "Shipped in 47d2259f (v3.120.0)."
+  },
+  {
+    "id": "FEAT-239",
+    "title": "Flutter Calm parity, web-style Create New Trip, and back to trips list",
+    "description": "Flutter Calm parity, web-style Create New Trip, and back to trips list",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "claude-cli",
+    "environment": {
+      "platform": "web"
+    },
+    "createdAt": "2026-12-12T15:03:36.144Z",
+    "updatedAt": "2026-12-12T15:03:41.424Z",
+    "shippedBy": "claude-cli",
+    "shippedAt": "2026-12-12T15:03:41.423Z",
+    "shippedNote": "Shipped in fcb33fe5 (v3.121.0)."
   }
 ]
