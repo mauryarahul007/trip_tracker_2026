@@ -423,8 +423,9 @@ List<AchievementBadge> calculateTripAchievements(
 ) {
   final activeExpenses = expenses.where((e) {
     final isSet = (e is Map ? e['isSettlement'] : e.isSettlement) as bool? ?? false;
+    final title = (e is Map ? e['title'] : e.title) as String? ?? '';
     final del = (e is Map ? e['deletedAt'] : e.deletedAt);
-    return !isSet && del == null;
+    return !isSet && !title.startsWith('Settlement:') && del == null;
   }).toList();
 
   final coffeeCount = activeExpenses.where((e) {

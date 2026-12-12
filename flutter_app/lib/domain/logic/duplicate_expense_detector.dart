@@ -112,7 +112,7 @@ DuplicateMatchResult? detectDuplicateExpense(
 
   final eligibleExpenses = existingExpenses.where((e) {
     if (e.deletedAt != null) return false;
-    if (e.isSettlement) return false;
+    if (e.isSettlementEntry) return false;
     if (candidate.id != null && e.id == candidate.id) return false;
     return true;
   }).toList();

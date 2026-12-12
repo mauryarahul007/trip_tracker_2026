@@ -17,7 +17,7 @@ class CategorySpend {
 
 /// Settlements and deleted rows are not spending.
 Iterable<Expense> _spending(Iterable<Expense> all) =>
-    applyRefunds(all.where((e) => !e.isSettlement && e.deletedAt == null && !e.excludeFromTotals).toList());
+    applyRefunds(all.where((e) => !e.isSettlementEntry && e.deletedAt == null && !e.excludeFromTotals).toList());
 
 /// Daily totals, oldest first. Days without spending are omitted.
 List<DaySpend> spendByDay(Iterable<Expense> all) {

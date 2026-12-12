@@ -87,6 +87,13 @@ class TripActionsSheet extends ConsumerWidget {
         ),
         Divider(height: 1, color: t.borderColor),
         row(
+          const Key('trip-action-all-trips'),
+          Icons.home_outlined,
+          'All trips',
+          'Back to your trips list',
+          () => act(() => root.go('/')),
+        ),
+        row(
           const Key('trip-action-share'),
           Icons.share_outlined,
           'Share Trip & QR Code',
@@ -136,9 +143,9 @@ class TripActionsSheet extends ConsumerWidget {
         if (onSwitch != null)
           row(
             const Key('trip-action-switch'),
-            Icons.chevron_left_rounded,
+            Icons.swap_horiz_rounded,
             'Switch to Another Trip',
-            'Return to your passport trips list',
+            'Jump straight into another trip',
             () => act(onSwitch!),
           ),
       ],

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../../app/auth_state.dart';
+import '../../../../core/flags/compass_flags.dart' show calmDeskProvider;
 import '../../../../data/providers.dart';
 import '../../../../domain/logic/currency.dart' show defaultExchangeRates;
 import '../../../../domain/logic/trip_templates.dart';
@@ -39,10 +40,13 @@ String _iso(DateTime d) =>
 
 /// Create-trip form. Pops the new trip id.
 class CreateTripSheet extends ConsumerStatefulWidget {
-  const CreateTripSheet({this.today, super.key});
+  const CreateTripSheet({this.today, this.initialDestination, super.key});
 
   /// Injectable for tests.
   final DateTime? today;
+
+  /// Optional destination/name prefilled from Calm Desk empty home card.
+  final String? initialDestination;
 
   @override
   ConsumerState<CreateTripSheet> createState() => _CreateTripSheetState();
@@ -72,6 +76,11 @@ class _CreateTripSheetState extends ConsumerState<CreateTripSheet> {
     if (preferred != null && defaultExchangeRates.containsKey(preferred)) {
       _currency = preferred;
       _currencyTouched = true;
+    }
+    final seed = widget.initialDestination?.trim() ?? '';
+    if (seed.isNotEmpty) {
+      _destination.text = seed;
+      _name.text = seed;
     }
   }
 
@@ -330,10 +339,300 @@ class _CreateTripSheetState extends ConsumerState<CreateTripSheet> {
     );
   }
 
+  void _applyQuickStart(String id) {
+    final p = templatePrefill(id, _today);
+    if (p == null) return;
+    setState(() {
+      _template = id;
+      _nameTouched = true;
+      _name.text = p.name;
+      _destination.text = p.destination;
+      _range = DateTimeRange(start: p.start, end: p.end);
+      _dateError = null;
+      _nameError = null;
+      if (p.currency != null) _currency = p.currency!;
+    });
+  }
+
+  static const _quickStart = {
+    'weekend': ('Weekend Getaway', Icons.wb_sunny_outlined),
+    'roadtrip': ('Road Trip', Icons.directions_car_outlined),
+    'groupstay': ('Shared Flat', Icons.home_outlined),
+    'international': ('International', Icons.flight_outlined),
+  };
+
+  Widget _monoLabel(String text) {
+    final t = context.tokens;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontFamily: AppTypography.fontMono,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 1.4,
+          color: t.textSecondary,
+        ),
+      ),
+    );
+  }
+
+  Widget _perforation() {
+    final t = context.tokens;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      child: LayoutBuilder(
+        builder: (_, c) => Row(
+          children: [
+            for (var i = 0; i < (c.maxWidth / 6).floor(); i++)
+              Container(width: 3, height: 1, margin: const EdgeInsets.only(right: 3), color: t.borderColor),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Web "Dates *" ticket: Depart ○ ─ ─ ✈ ─ ─ ○ Return, tap anywhere to pick the range.
+  Widget _dateTicket() {
+    final t = context.tokens;
+    final mono = TextStyle(fontFamily: AppTypography.fontMono, fontSize: 13, color: t.textSecondary);
+    final picked = mono.copyWith(color: t.textPrimary, fontWeight: FontWeight.w700);
+    Widget end(String label, DateTime? d, CrossAxisAlignment align) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: align,
+      children: [
+        Icon(d == null ? Icons.circle_outlined : Icons.circle, size: 12, color: t.textSecondary),
+        const SizedBox(height: 4),
+        Text(d == null ? label : _short(d), style: d == null ? mono : picked),
+      ],
+    );
+    return InkWell(
+      key: const Key('create-trip-dates'),
+      borderRadius: BorderRadius.circular(14),
+      onTap: _pickDates,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+        decoration: BoxDecoration(
+          color: t.bgSurface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: _dateError != null ? Theme.of(context).colorScheme.error : t.borderColor),
+        ),
+        child: Row(
+          children: [
+            end('Depart', _range?.start, CrossAxisAlignment.start),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Row(
+                  children: [
+                    Expanded(child: Divider(color: t.borderColor)),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Icon(Icons.flight_rounded, size: 18, color: t.primaryAccent),
+                    ),
+                    Expanded(child: Divider(color: t.borderColor)),
+                  ],
+                ),
+              ),
+            ),
+            end('Return', _range?.end, CrossAxisAlignment.end),
+            const SizedBox(width: 10),
+            Icon(Icons.calendar_today_outlined, size: 18, color: t.textSecondary),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Calm Desk (flag `enableWebCalmDesk`): the web "Create New Trip" card, field for field.
+  Widget _calmDesk(BuildContext context, bool templatesOn) {
+    final l10n = context.l10n;
+    final t = context.tokens;
+    final body = TextStyle(fontFamily: AppTypography.fontBody, fontSize: 16, color: t.textPrimary);
+    return DiscardGuard(
+      controllers: [_name, _destination],
+      initial: const ['', ''],
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+        child: SingleChildScrollView(
+          key: const Key('calm-create-trip'),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'TRIP TRACKER · ${_today.year}',
+                          style: TextStyle(
+                            fontFamily: AppTypography.fontMono,
+                            fontSize: 12,
+                            letterSpacing: 1.4,
+                            color: t.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Create New Trip',
+                          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: t.textPrimary),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(color: t.primaryAccent, borderRadius: BorderRadius.circular(14)),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.flight_rounded, size: 13, color: Theme.of(context).colorScheme.onPrimary),
+                        const SizedBox(width: 4),
+                        Text(
+                          'NEW',
+                          style: TextStyle(
+                            fontFamily: AppTypography.fontMono,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1,
+                            color: Theme.of(context).colorScheme.onPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              if (templatesOn) ...[
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Icon(Icons.bolt_outlined, size: 14, color: t.textSecondary),
+                    const SizedBox(width: 4),
+                    _monoLabel('QUICK START TEMPLATES'),
+                  ],
+                ),
+                SizedBox(
+                  key: const Key('quick-start-templates'),
+                  height: 44,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      for (final id in quickStartTemplateIds)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            key: Key('template-$id'),
+                            showCheckmark: false,
+                            shape: const StadiumBorder(),
+                            avatar: Icon(_quickStart[id]!.$2, size: 16),
+                            label: Text(_quickStart[id]!.$1),
+                            selected: _template == id,
+                            onSelected: (_) => _applyQuickStart(id),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              DestinationField(
+                key: const Key('create-trip-destination'),
+                controller: _destination,
+                label: 'WHERE TO?',
+                hint: 'e.g. Manali, Himachal or Kyoto, Japan',
+                enabled: ref.watch(flagProvider(('enableDestinationAutocomplete', null))).value ?? true,
+                pastDestinations: [
+                  for (final t in ref.watch(tripsProvider).value ?? const <Trip>[])
+                    if ((t.destination ?? '').trim().isNotEmpty) t.destination!.trim(),
+                ],
+                onChanged: _onDestinationChanged,
+                onPicked: _onPlacePicked,
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  'Auto-fetches tourism photography & route maps',
+                  style: TextStyle(fontSize: 12, color: t.textSecondary),
+                ),
+              ),
+              const SizedBox(height: 16),
+              AppTextField(
+                key: const Key('create-trip-name'),
+                controller: _name,
+                label: 'TRIP NAME *',
+                hint: 'e.g. Goa Trip 2026',
+                errorText: _nameError,
+                onChanged: (v) => _nameTouched = v.trim().isNotEmpty,
+                textInputAction: TextInputAction.next,
+              ),
+              _perforation(),
+              _monoLabel('DATES *'),
+              _dateTicket(),
+              if (_dateError != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6, left: 4),
+                  child: Text(_dateError!, style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 12)),
+                ),
+              const SizedBox(height: 16),
+              _monoLabel('BASE CURRENCY'),
+              DropdownButtonFormField<String>(
+                key: const Key('create-trip-currency'),
+                isExpanded: true,
+                initialValue: _currency,
+                style: body,
+                borderRadius: BorderRadius.circular(14),
+                decoration: appFieldDecoration(t),
+                items: [
+                  for (final c in defaultExchangeRates.keys)
+                    DropdownMenuItem(value: c, child: Text('$c (${getCurrencySymbol(c)})')),
+                ],
+                onChanged: (v) => setState(() {
+                  _currency = v ?? _currency;
+                  _currencyTouched = true;
+                }),
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: AppButton(
+                      key: const Key('create-trip-submit'),
+                      label: _busy ? 'Saving…' : 'Save Trip',
+                      isLoading: _busy,
+                      isFullWidth: true,
+                      onPressed: _busy ? null : _submit,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: AppButton(
+                      key: const Key('create-trip-cancel'),
+                      label: l10n.actionCancel,
+                      variant: AppButtonVariant.secondary,
+                      isFullWidth: true,
+                      onPressed: _busy ? null : () => Navigator.of(context).maybePop(),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final templatesOn = ref.watch(flagProvider(('enableTripTemplates', null))).value ?? true;
+    if (context.tokens.horizon && ref.watch(calmDeskProvider(null))) return _calmDesk(context, templatesOn);
     if (context.tokens.horizon) return _horizon(context, templatesOn);
     return DiscardGuard(
       controllers: [_name, _destination],

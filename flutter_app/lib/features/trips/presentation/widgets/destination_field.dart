@@ -20,11 +20,13 @@ class DestinationField extends StatefulWidget {
     this.pastDestinations = const [],
     this.onPicked,
     this.online = onlineSuggestions,
+    this.hint,
     super.key,
   });
 
   final TextEditingController controller;
   final String label;
+  final String? hint;
   final bool enabled;
   final List<String> pastDestinations;
   final ValueChanged<String> onChanged;
@@ -117,9 +119,10 @@ class _DestinationFieldState extends State<DestinationField> {
         AppTextField(
           controller: widget.controller,
           label: widget.label,
+          hint: widget.hint,
           onChanged: _changed,
           textInputAction: TextInputAction.next,
-          prefixIcon: const Icon(Icons.place_outlined),
+          prefixIcon: widget.hint == null ? const Icon(Icons.place_outlined) : null,
         ),
         if (_fixes.isNotEmpty)
           Padding(

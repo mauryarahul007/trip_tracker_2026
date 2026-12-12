@@ -96,6 +96,10 @@ class Expense {
   final String? disputeNote;
   final bool isSettlement;
 
+  /// Canonical settlement identity (matches web `isSettlementExpense`): either the explicit flag is set
+  /// or the expense title begins with `Settlement:`.
+  bool get isSettlementEntry => isSettlement || title.startsWith('Settlement:');
+
   /// Set on a refund row: money returned to the payer for this expense (rides in itemized_config, no column).
   final String? refundOfExpenseId;
 

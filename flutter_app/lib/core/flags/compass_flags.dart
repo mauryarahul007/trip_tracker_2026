@@ -14,6 +14,8 @@ const compassMeFlag = 'enableCompassMe';
 const compassWebFlag = 'enableCompassWeb';
 const calmPassportFlag = 'enableCalmPassportUi';
 const horizonUiFlag = 'enableHorizonUi';
+const webTealThemeFlag = 'enableWebTealTheme';
+const webCalmDeskFlag = 'enableWebCalmDesk';
 const navPolishFlag = 'enableNavPolish';
 const notchNavFlag = 'enableNotchNav';
 
@@ -42,3 +44,11 @@ final calmPassportProvider = Provider<bool>((ref) => ref.watch(compassFlagProvid
 
 /// Horizon look (flag `enableHorizonUi`): blue action, sunset accent, navy hero, new shapes. OFF keeps Calm Passport.
 final horizonUiProvider = Provider<bool>((ref) => ref.watch(compassFlagProvider((horizonUiFlag, null))));
+
+/// Calm Passport colour overlay on Horizon layouts (flag `enableWebTealTheme`). OFF keeps Horizon cobalt & navy.
+final tealThemeProvider = Provider<bool>((ref) => ref.watch(compassFlagProvider((webTealThemeFlag, null))));
+
+/// Calm Desk & unified Balances hero (flag `enableWebCalmDesk`). Per-trip overrides use the trip id.
+final calmDeskProvider = Provider.family<bool, String?>(
+  (ref, tripId) => ref.watch(compassFlagProvider((webCalmDeskFlag, tripId))),
+);

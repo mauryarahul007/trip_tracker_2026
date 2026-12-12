@@ -58,6 +58,7 @@ class HorizonBalanceHero extends StatelessWidget {
     required this.onTap,
     this.getText,
     this.payText,
+    this.calm = false,
   });
   final List<CrossTripNet> nets;
   final int tripCount;
@@ -69,8 +70,128 @@ class HorizonBalanceHero extends StatelessWidget {
   /// "₹0": what you owe across trips, shown as "↑ Pay ₹0".
   final String? payText;
 
+  /// Calm desk (`enableWebCalmDesk`): status-first eyebrow + unsigned paper amount on night-green surface.
+  final bool calm;
+
+  static const _paper = Color(0xFFF4F3EE);
+  static const _night = Color(0xFF0F1F1B);
+  static const _calmOwed = Color(0xFF63D99B);
+  static const _calmOwe = Color(0xFFF5A39B);
+
   @override
   Widget build(BuildContext context) {
+    if (calm) return RepaintBoundary(child: _buildCalm(context));
+    return RepaintBoundary(child: _buildLegacy(context));
+  }
+
+  Widget _buildCalm(BuildContext context) {
+    final l10n = context.l10n;
+    final String eyebrow;
+    final Color eyebrowColor;
+    final String amount;
+    if (nets.isEmpty) {
+      eyebrow = "You're settled";
+      eyebrowColor = _paper.withValues(alpha: 0.76);
+      amount = formatMoney(context, 0, 'INR');
+    } else if (nets.length > 1) {
+      eyebrow = l10n.horizonAcrossTrips(tripCount);
+      eyebrowColor = _paper.withValues(alpha: 0.76);
+      amount = l10n.horizonCurrencies(nets.length);
+    } else if (nets.first.net > 0) {
+      eyebrow = 'Owed to you';
+      eyebrowColor = _calmOwed;
+      amount = formatMoney(context, nets.first.net, nets.first.currency);
+    } else {
+      eyebrow = 'You owe';
+      eyebrowColor = _calmOwe;
+      amount = formatMoney(context, -nets.first.net, nets.first.currency);
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Material(
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        color: _night,
+        child: InkWell(
+          key: const Key('horizon-balance-hero'),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      eyebrow,
+                      key: const Key('horizon-home-eyebrow'),
+                      style: TextStyle(
+                        fontFamily: AppTypography.fontBody,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: eyebrowColor,
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      l10n.horizonAcrossTrips(tripCount),
+                      style: TextStyle(
+                        fontFamily: AppTypography.fontBody,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: _paper.withValues(alpha: 0.56),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      amount,
+                      key: const Key('horizon-hero-amount'),
+                      maxLines: 1,
+                      style: const TextStyle(
+                        fontFamily: AppTypography.fontMono,
+                        fontFeatures: AppTypography.tabularFigures,
+                        fontSize: 34,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.6,
+                        color: _paper,
+                      ),
+                    ),
+                  ),
+                ),
+                if (getText != null && payText != null && nets.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      _HeroPill(
+                        key: const Key('horizon-hero-get'),
+                        icon: Icons.arrow_downward_rounded,
+                        label: l10n.horizonGet(getText!),
+                      ),
+                      _HeroPill(
+                        key: const Key('horizon-hero-pay'),
+                        icon: Icons.arrow_upward_rounded,
+                        label: l10n.horizonPay(payText!),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLegacy(BuildContext context) {
     final l10n = context.l10n;
     final t = context.tokens;
     final String amount;

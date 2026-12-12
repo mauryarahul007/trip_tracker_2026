@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trip_tracker/app/router.dart';
+import 'package:trip_tracker/domain/logic/trip_templates.dart';
 import 'package:trip_tracker/features/trips/presentation/widgets/create_trip_sheet.dart';
 import 'package:trip_tracker/features/trips/presentation/widgets/join_code_sheet.dart';
 import 'package:trip_tracker/shared/widgets/app_sheet.dart';
@@ -41,6 +42,50 @@ void main() {
       expect(find.byKey(const Key('create-trip-currency')), findsOneWidget);
       expect(find.byKey(const Key('create-trip-budget')), findsOneWidget);
       expect(find.text('Create and invite'), findsOneWidget);
+    });
+
+    testApp('Calm Desk create trip matches the web card; Weekend Getaway fills name, place and dates', (tester) async {
+      await pumpApp(tester, user: asha, flagsOn: {'enableHorizonUi', 'enableWebCalmDesk'});
+      await openSheet(tester, CreateTripSheet(today: DateTime(2026, 12, 9))); // a Wednesday
+      expect(find.byKey(const Key('calm-create-trip')), findsOneWidget);
+      expect(find.text('Create New Trip'), findsOneWidget);
+      expect(find.text('NEW'), findsOneWidget);
+      expect(find.byKey(const Key('quick-start-templates')), findsOneWidget);
+      for (final id in ['weekend', 'roadtrip', 'groupstay', 'international']) {
+        expect(find.byKey(Key('template-$id'), skipOffstage: false), findsOneWidget, reason: id);
+      }
+      expect(find.text('WHERE TO?'), findsOneWidget);
+      expect(find.text('Auto-fetches tourism photography & route maps'), findsOneWidget);
+      expect(find.text('TRIP NAME *'), findsOneWidget);
+      expect(find.byKey(const Key('create-trip-dates')), findsOneWidget);
+      expect(find.text('Save Trip'), findsOneWidget);
+      expect(find.byKey(const Key('create-trip-cancel')), findsOneWidget);
+      expect(find.byKey(const Key('create-trip-budget')), findsNothing);
+      expect(find.byKey(const Key('cover-picker')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('template-weekend')));
+      await settle(tester);
+      expect(find.text('Weekend Getaway'), findsWidgets);
+      expect(find.text('Goa or Coorg'), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const Key('create-trip-dates')), matching: find.text('11 Dec')), findsOne);
+      expect(find.descendant(of: find.byKey(const Key('create-trip-dates')), matching: find.text('13 Dec')), findsOne);
+    });
+
+    test('Quick Start prefill follows the web rules', () {
+      final wed = DateTime(2026, 12, 9);
+      final weekend = templatePrefill('weekend', wed)!;
+      expect(weekend.start, DateTime(2026, 12, 11));
+      expect(weekend.end, DateTime(2026, 12, 13));
+      expect(templatePrefill('weekend', DateTime(2026, 12, 11))!.start, DateTime(2026, 12, 18)); // Friday: next week
+      final flat = templatePrefill('groupstay', wed)!;
+      expect(flat.name, 'Apartment · Dec');
+      expect(flat.start, DateTime(2026, 12, 1));
+      expect(flat.end, DateTime(2026, 12, 31));
+      final intl = templatePrefill('international', wed)!;
+      expect(intl.currency, 'USD');
+      expect(intl.start, DateTime(2026, 12, 23));
+      expect(intl.end, DateTime(2027, 1, 2));
+      expect(templatePrefill('roadtrip', wed)!.end, DateTime(2026, 12, 18));
     });
 
     testApp('Join with code fills in a code found on the clipboard', (tester) async {

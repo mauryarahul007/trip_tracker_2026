@@ -234,6 +234,7 @@ const Map<String, bool> defaultFeatureFlags = {
   'enableVisualTravelTimeline': true,
   'enableVoiceInput': true,
   'enableWeatherItineraryNudges': false,
+  'enableWebCalmDesk': true,
   'enableWebTealTheme': true,
   'enableWebVisualPolish': true,
   'enableWhatsAppSettlementShare': true,
@@ -1411,10 +1412,15 @@ const Map<String, ({String label, String pack, String description})> flagMeta = 
     pack: 'labs',
     description: 'Daily server check of each upcoming route-stop destination; pushes a nudge when bad weather is forecast for the next day.',
   ),
-  'enableWebTealTheme': (
-    label: 'Web Teal Colour',
+  'enableWebCalmDesk': (
+    label: 'Calm desk & Balances hero',
     pack: 'core',
-    description: 'Web only (needs Horizon Blue Look). ON: travelers keep the Horizon layouts, but buttons, links, selected tabs, the centre Add button, trip headers and Settle Up use Calm Passport teal. OFF: Horizon cobalt blue, night-navy headers and the orange Settle Up button return. Does not change layouts, the dock, balances, settlement maths, or the Flutter app.',
+    description: 'Web + Flutter (needs Horizon Blue Look). ON: unified Balances hero card for open, settled (₹ 0.00), group, and empty trips (status → unsigned figure → counterparty amounts → 2-column You paid / Your share + Why → Settle up → Updated + settle receipt); on web also enables wide home panel, step-through settle, spend cumulative headers, trip-card nets, empty chat chips, and Add expense chips. OFF: legacy Horizon hero with 3-column stats, signed figure, list settle sheet, Spent/Budget on cards, and stacked status. Does not change settlement maths or the Ops Deck.',
+  ),
+  'enableWebTealTheme': (
+    label: 'Calm Teal Colour (Web + Flutter)',
+    pack: 'core',
+    description: 'Web + Flutter (needs Horizon Blue Look). ON: travelers keep Horizon layouts and dock, with the Calm Passport colour profile — warm paper, ink text, teal buttons, links, selected tabs, the centre Add button, trip headers and Settle Up, night-green heroes, and signed owe/owed colours. OFF: cool grey paper, cobalt buttons, navy heroes, and sunset orange accents return. Does not change layouts, the dock, balances, or settlement maths.',
   ),
   'enableWebVisualPolish': (
     label: 'Web Horizon visual parity',
@@ -1516,6 +1522,7 @@ const Map<String, List<String>> consumerPacks = {
     'enableHorizonUi',
     'enableWebVisualPolish',
     'enableWebTealTheme',
+    'enableWebCalmDesk',
     'enableLoginRefresh',
     'enableHorizonHubWidgets',
     'enableHorizonHubPin',

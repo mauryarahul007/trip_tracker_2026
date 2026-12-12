@@ -21,6 +21,11 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
+| 2026-12-12 | unreleased | FLUTTER-SPEND-EXPAND-ALL | [Flutter Horizon Spend: visible Expand / Collapse all](#flutter-spend-expand-all--flutter-horizon-spend-visible-expand--collapse-all) |
+| 2026-12-12 | unreleased | FLUTTER-CREATE-TRIP-NAV | [Flutter: web-style Create New Trip + way back to the trips list](#flutter-create-trip-nav--flutter-web-style-create-new-trip--way-back-to-the-trips-list) |
+| 2026-12-12 | unreleased | FLUTTER-CALM-P3-P4 | [Flutter Calm Desk Phases 3 & 4: Home Refresh, Cumulative Spend, Settlement Identity, Add Expense Chips, Empty Chat Chips & Single Status Line](#flutter-calm-p3-p4--flutter-calm-desk-phases-3--4) |
+| 2026-12-12 | unreleased | FLUTTER-CALM-P2 | [Flutter Calm Desk Phase 2: Step-Through Settle Sheet & Quieter Balances Hierarchy](#flutter-calm-p2--flutter-calm-desk-phase-2-step-through-settle-sheet--quieter-balances-hierarchy) |
+| 2026-12-12 | unreleased | HERO-BIG-AMOUNTS-FLUTTER-P1 | [Balances hero big amounts (web) + Flutter Calm Teal & Hero Phase 1](#hero-big-amounts-flutter-p1--balances-hero-big-amounts-web--flutter-calm-teal--hero-phase-1) |
 | 2026-12-11 | 3.119.0 | WEB-CALM-PROFILE | [Calm Passport colour on the web app](#web-calm-profile--calm-passport-colour-on-the-web-app) |
 | 2026-12-11 | 3.119.0 | WEB-CALM-DESK | [Calm desk on the web app](#web-calm-desk--calm-desk-on-the-web-app) |
 | 2026-12-12 | 3.120.0 | WEB-CALM-POLISH-2 | [Calm desk polish wave 2](#web-calm-polish-2--calm-desk-polish-wave-2) |
@@ -6289,3 +6294,175 @@ Pass: no amount is shown without the space on those screens, and no row shows an
 ### Pass
 - Nagaland-style open trip: step settle + spaced hero. Settled trip: quiet hierarchy. Trip list nets. Spend cumulative. Empty chat chips. Add expense sentence + live share + Enter/Esc. Flag OFF restores the previous chrome.
 
+---
+
+## HERO-BIG-AMOUNTS-FLUTTER-P1 — Balances hero big amounts (web) + Flutter Calm Teal & Hero Phase 1
+
+**Shipped:** unreleased. Web + Flutter. Reuses existing Core flags (`enableWebTealTheme`, `enableWebCalmDesk`, both requiring `enableHorizonUi`). No settlement math changes.
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| Calm Passport paper / teal / night-green palette over Horizon layouts (web + Flutter) | `enableWebTealTheme` | ON (Core) |
+| Unified Calm Balances hero with 2-column You paid / Your share + Why pill & empty trip frame (web + Flutter) | `enableWebCalmDesk` | ON (Core) |
+| Horizon layouts and dock | `enableHorizonUi` | ON (Core) |
+
+### Steps (Web — 360px mobile viewport)
+1. Open a settled trip with 6+ digit totals (e.g. `You paid ₹ 179,790.15`, `Your share ₹ 143,724.11`).
+2. Confirm a subtle top hairline separates the hero figure from the breakdown row.
+3. Confirm **You paid** and **Your share** render in two clean aligned columns with `₹` and digits staying together (no orphaned `₹` on a line break) and the **Why** pill anchored on the right.
+4. Tap the breakdown row / **Why** pill: the balance contribution sheet opens.
+5. Open an unsettled trip with 7–8 digit balance (`You owe` / `Owed to you`) and 2–3 counterparties: confirm the headline figure scales without horizontal clipping and each `Name ₹ amount` pair wraps only between people, never between `₹` and digits.
+
+### Steps (Flutter — Android/iOS)
+1. Build/run with `--dart-define-from-file=env/dev.json`.
+2. With `enableHorizonUi` + `enableWebTealTheme` ON, confirm light mode uses warm paper (`#F4F3EE`), teal primary buttons/FAB, and night-green heroes; dark mode uses `#0D1311` ground with `#4FD1C1` accents; AMOLED uses pure black ground.
+3. Open a trip with expenses on **Balances**: confirm the night-green hero shows status eyebrow (`Owed to you` / `You owe` / `You're settled`), unsigned centered figure (scales cleanly for 7–8 digit amounts), counterparty `Name ₹ amount` line, subtle top hairline + 2-column **You paid** / **Your share** + **Why** pill, full-width **Settle up** CTA when open, and `Updated …` caption.
+4. Tap **Why** to open the balance explainer sheet; record a settlement and confirm the transient settle receipt appears briefly under the hero.
+5. Open a brand-new trip with zero expenses: confirm the night-green `Nothing logged yet` / `₹ 0.00` hero frame with `Add expense` primary button and `Invite your group` text link.
+
+### Negative checks
+- Turn `enableWebTealTheme` OFF (web + Flutter): Horizon cool grey ground, cobalt buttons, and night-navy heroes return.
+- Turn `enableWebCalmDesk` OFF (web + Flutter): legacy Horizon hero (uppercase `YOUR POSITION`, signed `+/−` figure, 3-column stats) and classic `TripGetStarted` cards return.
+
+### Pass
+- Web and Flutter show crisp, non-breaking big amounts on 360px screens with zero overflow, restored hairline divider, and full flag-OFF fallback.
+
+---
+
+## FLUTTER-CALM-P2 — Flutter Calm Desk Phase 2: Step-Through Settle Sheet & Quieter Balances Hierarchy
+
+**Shipped:** unreleased. Flutter only (`flutter_app/`). Reuses existing Core flag `enableWebCalmDesk` (with `enableHorizonUi`). No settlement math changes.
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| Step-through Settle sheet (`1 of N`), inline `Simplified`/`Direct` header pill, collapsed Trip numbers default, quiet `HorizonBudgetPace` on settled trips | `enableWebCalmDesk` | ON (Core) |
+| Horizon layouts and Settle plan | `enableHorizonUi` | ON (Core) |
+| UPI / Pay rails inside step sheet (only when you owe) | `enableUpiPayments` / `enableGlobalPaymentRails` | ON (Core) |
+
+### Steps (Flutter — Android/iOS)
+1. Build/run from `flutter_app/` with `--dart-define-from-file=env/dev.json`.
+2. Open a trip with 2+ open payments on **Balances**:
+   - Confirm **You paid** and **Your share** in the night-green hero are center-aligned above their amounts, with the **Why** pill on the right.
+   - Confirm **Trip numbers** starts collapsed by default; tapping its header expands it and stays open for the session.
+   - Confirm **Settle plan** header shows the compact `Simplified` / `Direct` pill (for trip owner / editors) and tapping it switches between simplified and direct transfers without any loud segment or "How it works" box.
+3. Tap **Settle up** on the hero (or Settle plan):
+   - Confirm the sheet displays one transfer at a time (`1 of N`) with an editable amount field.
+   - When someone owes you: confirm **Remind {firstName}** appears and **UPI / Pay rails** is **hidden**.
+   - When you owe someone: confirm **UPI** (or **Pay rails** for non-INR) appears, **Remind** is hidden, and the primary button says **Pay**.
+   - Tap **Skip** to advance to `2 of N` without recording a payment; close the sheet and verify all unpaid rows remain intact on the Settle plan.
+   - Edit the amount to a smaller partial amount: confirm helper text reads **Rest stays open.**; tap **Pay** / **Mark paid** and confirm the sheet stays open showing the updated remaining balance while the 3s settle receipt appears under the hero.
+4. Open a settled trip with a budget: confirm **Budget pace** renders as a quiet single-line row without the progress bar or remaining-caption text.
+
+### Negative checks
+- Turn `enableWebCalmDesk` OFF: **Settle up** opens the legacy full-list `HorizonSettleList`, the inline `Simplified`/`Direct` pill on the Settle plan header disappears, and `HorizonBudgetPace` shows its full progress bar and caption on settled trips.
+- Settlement totals and transfer math are identical with the flag ON vs OFF.
+
+### Pass
+- Step-through settle sheet walks 1-by-1 with partial amounts, strict UPI-only-when-you-owe guard, quiet Balances hierarchy, and clean flag-OFF fallback.
+
+---
+
+## FLUTTER-CALM-P3-P4 — Flutter Calm Desk Phases 3 & 4
+
+**Shipped:** unreleased. Flutter only (`flutter_app/`). Reuses existing Core flag `enableWebCalmDesk` (with `enableHorizonUi`). Settlement identity parity (`isSettlement || title.startsWith('Settlement:')`) applies unconditionally across domain math, totals, budget, CSV, and activity.
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| Calm Home hero + dimmed past trips + inline destination empty card + wide side panel, cumulative Spend day headers, Add Expense category strip & live equal-share caption + single notice, empty Chat `Check balances`/`Settle up` chips, single status-line banner | `enableWebCalmDesk` | ON (Core) |
+| Horizon layouts and dock | `enableHorizonUi` | ON (Core) |
+
+### Steps (Flutter — Android/iOS)
+1. Build/run from `flutter_app/` with `--dart-define-from-file=env/dev.json`.
+2. **Home (empty account):** With zero trips, confirm the night-green empty card shows an inline destination field, one filled **Start a trip** CTA (which opens Create Trip prefilled with the typed destination), and a quiet **Join with code** text link.
+3. **Home (with trips):**
+   - Confirm the across-trips night-green hero shows a status-first eyebrow (`Owed to you` / `You owe` / `You're settled`) and an unsigned centered amount that scales without overflow.
+   - Confirm the active trip card footer shows personal net (`Owed to you` / `You owe` / `Settled`), past trip rows appear dimmed, and on tablet/wide screens (`>= 840px`) the calm side panel surfaces the active trip status and 1-tap **Add expense**.
+4. **Spend cumulative day headers & settlement identity:**
+   - Open a trip with expenses across 2+ days: confirm each day header displays the day's spend plus a quieter mono cumulative trip total through that day.
+   - Confirm settlement rows (including any legacy rows whose title starts with `Settlement:` even if `is_settlement` is false) are excluded from spend totals/budget/day spend and appear individually under **Settlements**.
+5. **Add expense chips & single notice:**
+   - Tap **Add** from a trip: confirm the horizontal scrollable category chip strip (with trailing `⋯` picker) appears above centered **You paid** and **Equal · N** chips.
+   - Type an amount (e.g. `60` split equally across 2): confirm the live caption below reads `₹ 30.00 each` (and updates as you type or change participants).
+   - Trigger both a restored draft and a duplicate expense match: confirm only one notice shows at a time (duplicate warning takes precedence over restored draft).
+6. **Empty chat money chips:**
+   - Open **Notes → Chat** on a trip with no chat messages: confirm quiet **Check balances** and **Settle up** chips appear; tapping either switches directly to **Balances** without posting a chat message.
+7. **Single status-line rule:**
+   - Toggle airplane mode OFF → ON → OFF while inside an ended trip with an open balance: confirm offline suppresses the settle nudge banner so only one banner renders at a time, and reconnecting shows a brief `Back online · syncing` pill before returning to normal.
+
+### Negative checks
+- Turn `enableWebCalmDesk` OFF: Home returns to legacy signed balance hero and classic empty state; Spend day headers omit cumulative spend; Add Expense hides the category strip and equal-share caption; empty Chat hides the `Check balances`/`Settle up` chips; settlement identity parity remains active across domain calculations.
+
+### Pass
+- All Phase 3 & Phase 4 Calm Desk surfaces render cleanly on phone and tablet widths with zero overflow, full flag-OFF fallback, and identical settlement/spend math.
+
+---
+
+## FLUTTER-SPEND-EXPAND-ALL — Flutter Horizon Spend: visible Expand / Collapse all
+
+**Shipped:** unreleased. Flutter only. UX fix on the existing Horizon Spend surface (`enableHorizonUi`, Core, default ON); no new flag. Parity with web `spend-expand-collapse-all`.
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| Horizon Spend layout with the inline toolbar | `enableHorizonUi` | ON (Core) |
+
+### Steps (Flutter — Android phone)
+1. Open a trip with expenses on 2+ days and at least one settlement, then open **Spend**.
+2. Below the category chips, confirm a toolbar row shows `N days` on the left and a **Collapse all** button on the right (all days and settlements are open on arrival).
+3. Tap **Collapse all**: every expense day and every settlement group folds; the button now reads **Expand all**.
+4. Tap **Expand all**: everything opens again; the button reads **Collapse all**.
+5. Tap a single day header: only that day folds (chevron flips) and the button reads **Expand all**. Tap **Expand all** to reopen everything.
+6. Switch to another trip and back: the list opens expanded again with **Collapse all**.
+
+### Negative checks
+- Turn `enableHorizonUi` OFF: the toolbar row is gone; the legacy **⋮ → Expand all days / Collapse all days** menu item still works.
+
+### Pass
+- The button label always matches what is on screen, and one tap folds or unfolds both expenses and settlements.
+
+
+
+
+---
+
+## FLUTTER-CREATE-TRIP-NAV — Flutter: web-style Create New Trip + way back to the trips list
+
+**Shipped:** unreleased. Flutter only. Two fixes on existing surfaces, no new flag:
+- The Create New Trip form matches the web Calm Desk card. It reuses `enableWebCalmDesk` (Core, needs `enableHorizonUi`).
+- The trip header back arrow and "All trips" rows let you get back to the trips list. These use the existing trip shell and are always on.
+
+### Flags
+| Behavior | Flag | Default |
+|----------|------|---------|
+| Web-style Create New Trip card | `enableHorizonUi` + `enableWebCalmDesk` | ON (Core) |
+| Quick Start chip row on that card | `enableTripTemplates` | as configured |
+| Back arrow / All trips rows | none | always |
+
+### Steps (Flutter, Android phone)
+1. On **My Trips**, tap **New trip**. Confirm the sheet shows these, from top to bottom:
+   - the `TRIP TRACKER · 2026` eyebrow, the **Create New Trip** title and a teal **✈ NEW** stamp
+   - the **⚡ QUICK START TEMPLATES** chip row (Weekend Getaway, Road Trip, Shared Flat, International)
+   - **WHERE TO?** with the hint *"Auto-fetches tourism photography & route maps"*
+   - **TRIP NAME \***
+   - a dashed line
+   - the **DATES \*** ticket (Depart ✈ Return)
+   - **BASE CURRENCY** set to `INR (₹)`
+   - **Save Trip** and **Cancel** side by side
+2. Tap **Weekend Getaway**. The name, destination ("Goa or Coorg") and dates (next Friday to Sunday) fill in.
+3. Tap **International**. The dates move to 2 weeks out for 11 days, and the currency switches to `USD ($)`.
+4. Tap the date ticket, pick a range, enter a name, then tap **Save Trip**. The trip appears on My Trips.
+5. Open any trip and switch through 2–3 tabs. Tap the header **←** arrow. You land on **My Trips** straight away, without stepping back through the tabs.
+6. Open a trip and tap the trip name. The first row is **All trips**. Tap it to land on **My Trips**.
+7. Open a trip and tap the trip switcher. **All trips** appears at the top. Tap it to land on **My Trips**.
+8. Android system back inside a trip still steps back through the tabs first, then leaves the trip.
+
+### Negative checks
+- Turn `enableWebCalmDesk` OFF. **New trip** shows the previous Horizon form (budget and cover picker), not the web card.
+- Turn `enableTripTemplates` OFF. The web card shows no Quick Start row.
+
+### Pass
+- The create sheet visually matches the web Create New Trip card, and templates prefill correctly.
+- From any trip tab, one tap (header arrow or All trips) returns to the trips list.

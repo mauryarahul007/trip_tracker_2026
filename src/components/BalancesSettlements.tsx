@@ -39,12 +39,12 @@ function personFirst(label: string): string {
 }
 
 /** Up to three counterparties with amounts. Bare names never appear. */
-function calmHeroWhoAmounts(
+function calmHeroWhoItems(
   transfers: Transfer[],
   myMemberId: string,
   balance: number,
   currencySymbol: string,
-): string {
+): Array<{ name: string; amount: string }> {
   const byName = new Map<string, number>();
   for (const t of transfers) {
     if (balance > 0 && t.toMemberId === myMemberId && !t.from.startsWith('group:')) {
@@ -56,8 +56,8 @@ function calmHeroWhoAmounts(
     }
   }
   const entries = [...byName.entries()];
-  if (entries.length === 0 || entries.length > 3) return '';
-  return entries.map(([name, amount]) => `${name} ${formatAmount(amount, currencySymbol)}`).join(' · ');
+  if (entries.length === 0 || entries.length > 3) return [];
+  return entries.map(([name, amount]) => ({ name, amount: formatAmount(amount, currencySymbol) }));
 }
 
 function relativeUpdatedLabel(ts: number, now = Date.now()): string {
@@ -1302,20 +1302,22 @@ export function BalancesSettlements({
       : 'you owe';
   const hasWalletStory =
     Math.abs(myWallet.paid) >= 0.01 || Math.abs(myWallet.share) >= 0.01;
-  const calmDetail = !calmDesk
-    ? ''
-    : iAmIn
-      ? (hasWalletStory
-          ? `You paid ${formatAmount(myWallet.paid, currencySymbol)}. Your share is ${formatAmount(myWallet.share, currencySymbol)}.`
-          : '')
-      : (Math.abs(totalSpent) >= 0.01
-          ? `Spent on this trip ${formatAmount(totalSpent, currencySymbol)}.`
-          : '');
-  const showFlutterSettlePlan = isHorizonUi && isWebVisualPolish;
-  const calmWho =
-    calmDesk && iAmIn && !iAmSquare && myMemberId
-      ? calmHeroWhoAmounts(orderedTransfers, myMemberId, heroBalance, currencySymbol)
+  const calmDetailItems =
+    calmDesk && iAmIn && hasWalletStory
+      ? [
+          { label: 'You paid', value: formatAmount(myWallet.paid, currencySymbol) },
+          { label: 'Your share', value: formatAmount(myWallet.share, currencySymbol) },
+        ]
+      : [];
+  const calmDetail =
+    calmDesk && !iAmIn && Math.abs(totalSpent) >= 0.01
+      ? `Spent on this trip ${formatAmount(totalSpent, currencySymbol)}.`
       : '';
+  const showFlutterSettlePlan = isHorizonUi && isWebVisualPolish;
+  const calmWhoItems =
+    calmDesk && iAmIn && !iAmSquare && myMemberId
+      ? calmHeroWhoItems(orderedTransfers, myMemberId, heroBalance, currencySymbol)
+      : [];
   const mySettleTransfers = myMemberId
     ? orderedTransfers.filter(
         (t) =>
@@ -1435,10 +1437,11 @@ export function BalancesSettlements({
             tone={horizonTone}
             stats={calmDesk ? [] : horizonStats}
             detail={calmDetail}
-            who={calmWho}
+            detailItems={calmDetailItems}
+            whoItems={calmWhoItems}
             settleLabel={showHeroSettle ? 'Settle up' : ''}
             onSettle={showHeroSettle ? openSettleSheet : undefined}
-            onWhy={calmDesk && calmDetail && iAmIn ? () => setWhyOpen(true) : undefined}
+            onWhy={calmDesk && (calmDetailItems.length > 0 || Boolean(calmDetail)) && iAmIn ? () => setWhyOpen(true) : undefined}
             updatedLabel={updatedLabel}
             receipt={settleReceipt || ''}
             calm={calmDesk}

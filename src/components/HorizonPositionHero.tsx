@@ -15,7 +15,9 @@ export function HorizonPositionHero({
   countUp,
   calm = false,
   detail = '',
+  detailItems,
   who = '',
+  whoItems,
   settleLabel = '',
   onSettle,
   onWhy,
@@ -31,16 +33,20 @@ export function HorizonPositionHero({
   onTap?: () => void;
   /** Tween the headline when the balance changes. `amount` stays the accessible value. */
   countUp?: { value: number; format: (value: number) => string };
-  /** Calm desk: status, figure, who, then one line that explains the figure. */
+  /** Calm desk: status, figure, who, then a clean breakdown that explains the figure. */
   calm?: boolean;
-  /** Calm desk: "You paid ₹500. Your share is ₹167." Replaces the three columns. */
+  /** Calm desk fallback single-line detail (e.g. "Spent on this trip ₹ 500.00."). */
   detail?: string;
-  /** Calm desk: "Upama ₹166.67 · Suyog ₹166.66" — names only with amounts. */
+  /** Calm desk structured paid/share metric cells shown above a subtle hairline with the Why pill. */
+  detailItems?: Array<{ label: string; value: string }>;
+  /** Calm desk fallback string: "Upama ₹ 166.67 · Suyog ₹ 166.66". */
   who?: string;
+  /** Calm desk structured counterparty items so wrapping only happens between people, never mid-amount. */
+  whoItems?: Array<{ name: string; amount: string }>;
   /** Calm desk primary settle CTA label. */
   settleLabel?: string;
   onSettle?: () => void;
-  /** Opens the why-this-number sheet from the detail line. */
+  /** Opens the why-this-number sheet from the detail row. */
   onWhy?: () => void;
   /** Quiet "Updated …" under the card body. */
   updatedLabel?: string;
@@ -52,7 +58,25 @@ export function HorizonPositionHero({
   const amountColor =
     tone > 0 ? 'var(--horizon-success, #22C55E)' : tone < 0 ? 'var(--horizon-danger, #EF4444)' : '#FFFFFF';
   const toneClass = tone > 0 ? ' is-owed' : tone < 0 ? ' is-owe' : '';
+  const amountSizeClass =
+    shownAmount.length >= 15 ? ' is-very-long' : shownAmount.length >= 12 ? ' is-long' : '';
+  const hasDetailItems = Boolean(detailItems && detailItems.length > 0);
+  const hasDetail = hasDetailItems || Boolean(detail);
+  const hasWhoItems = Boolean(whoItems && whoItems.length > 0);
   const hasNestedActions = Boolean(onSettle || onWhy);
+
+  const detailContent = hasDetailItems ? (
+    <span className="horizon-position-hero-detail-grid">
+      {detailItems!.map((item) => (
+        <span key={item.label} className="horizon-position-hero-detail-cell">
+          <span className="horizon-position-hero-detail-label">{item.label}</span>
+          <span className="horizon-position-hero-detail-value amount-mono">{item.value}</span>
+        </span>
+      ))}
+    </span>
+  ) : (
+    <span className="horizon-position-hero-detail-text">{detail}</span>
+  );
 
   const inner = (
     <div className="horizon-position-hero-inner">
@@ -60,34 +84,50 @@ export function HorizonPositionHero({
       <p className={`horizon-position-hero-eyebrow${calm ? toneClass : ''}`}>{calm ? eyebrow : eyebrow.toUpperCase()}</p>
       <div className="horizon-position-hero-amount-row">
         <span
-          className="horizon-position-hero-amount amount-mono"
+          className={`horizon-position-hero-amount amount-mono${amountSizeClass}`}
           data-testid="horizon-position-amount"
           style={calm ? undefined : { color: amountColor }}
         >
           {shownAmount}
         </span>
         {caption ? <span className={`horizon-position-hero-caption${calm ? '' : toneClass}`}>{caption}</span> : null}
-        {who ? <span className="horizon-position-hero-who" data-testid="horizon-position-who">{who}</span> : null}
+        {hasWhoItems ? (
+          <span className="horizon-position-hero-who" data-testid="horizon-position-who">
+            {whoItems!.map((item, idx) => (
+              <span key={`${item.name}-${idx}`} className="horizon-position-hero-who-item">
+                {idx > 0 ? <span className="horizon-position-hero-who-sep" aria-hidden="true">·</span> : null}
+                <span className="horizon-position-hero-who-pair">
+                  <span className="horizon-position-hero-who-name">{item.name}</span>{' '}
+                  <span className="horizon-position-hero-who-amount amount-mono">{item.amount}</span>
+                </span>
+              </span>
+            ))}
+          </span>
+        ) : who ? (
+          <span className="horizon-position-hero-who" data-testid="horizon-position-who">{who}</span>
+        ) : null}
       </div>
-      {detail ? (
+      {hasDetail ? (
         onWhy ? (
           <button
             type="button"
-            className="horizon-position-hero-detail is-why"
+            className={`horizon-position-hero-detail is-why${hasDetailItems ? ' is-structured' : ''}`}
             data-testid="horizon-position-why"
             onClick={(e) => {
               e.stopPropagation();
               onWhy();
             }}
           >
-            {detail}
+            {detailContent}
             <span className="horizon-position-hero-why-label">Why</span>
           </button>
         ) : (
-          <p className="horizon-position-hero-detail">{detail}</p>
+          <div className={`horizon-position-hero-detail${hasDetailItems ? ' is-structured' : ''}`}>
+            {detailContent}
+          </div>
         )
       ) : null}
-      {!detail && stats.length > 0 ? (
+      {!hasDetail && stats.length > 0 ? (
         <div className="horizon-position-hero-stats">
           {stats.map((s) => (
             <div

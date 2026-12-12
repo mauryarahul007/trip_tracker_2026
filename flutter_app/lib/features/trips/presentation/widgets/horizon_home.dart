@@ -271,6 +271,7 @@ class HorizonTripListRow extends StatelessWidget {
     this.total,
     this.pill,
     this.pillColor,
+    this.dimmed = false,
   });
 
   final String tripId;
@@ -283,12 +284,15 @@ class HorizonTripListRow extends StatelessWidget {
   final String? pill;
   final Color? pillColor;
 
+  /// Calm desk (`enableWebCalmDesk`): quiet muted appearance for past trips.
+  final bool dimmed;
+
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
     final tint = t.tones[tone];
     final pc = pillColor ?? t.colorSuccess;
-    return Padding(
+    final card = Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
         color: t.bgSurface,
@@ -369,6 +373,148 @@ class HorizonTripListRow extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+    return dimmed ? Opacity(opacity: 0.76, child: card) : card;
+  }
+}
+
+/// Calm desk (`enableWebCalmDesk` + `enableHorizonUi`) empty home card:
+/// night-green hero with an inline destination input, one filled Start a trip CTA, and quiet Join with code link.
+class HorizonEmptyHome extends StatefulWidget {
+  const HorizonEmptyHome({
+    super.key,
+    required this.onStartTrip,
+    required this.onJoinCode,
+    this.onTrySample,
+    this.sampleLabel,
+  });
+
+  final ValueChanged<String> onStartTrip;
+  final VoidCallback onJoinCode;
+  final VoidCallback? onTrySample;
+  final String? sampleLabel;
+
+  @override
+  State<HorizonEmptyHome> createState() => _HorizonEmptyHomeState();
+}
+
+class _HorizonEmptyHomeState extends State<HorizonEmptyHome> {
+  final _dest = TextEditingController();
+
+  static const _night = Color(0xFF0F1F1B);
+  static const _paper = Color(0xFFF4F3EE);
+
+  @override
+  void dispose() {
+    _dest.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Padding(
+      key: const Key('horizon-empty-home'),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Material(
+            color: _night,
+            borderRadius: BorderRadius.circular(20),
+            clipBehavior: Clip.antiAlias,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    'Where are you headed?',
+                    style: TextStyle(
+                      fontFamily: AppTypography.fontTitle,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      color: _paper,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Track shared expenses and settle up cleanly.',
+                    style: TextStyle(
+                      fontFamily: AppTypography.fontBody,
+                      fontSize: 13.5,
+                      color: _paper.withValues(alpha: 0.72),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    key: const Key('empty-home-destination'),
+                    controller: _dest,
+                    textCapitalization: TextCapitalization.words,
+                    style: const TextStyle(color: _paper, fontSize: 15, fontWeight: FontWeight.w600),
+                    decoration: InputDecoration(
+                      hintText: 'Goa, Coorg, Tokyo…',
+                      hintStyle: TextStyle(color: _paper.withValues(alpha: 0.48)),
+                      filled: true,
+                      fillColor: _paper.withValues(alpha: 0.1),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: _paper.withValues(alpha: 0.2)),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: _paper.withValues(alpha: 0.2)),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: _paper.withValues(alpha: 0.65)),
+                      ),
+                    ),
+                    onSubmitted: (v) => widget.onStartTrip(v.trim()),
+                  ),
+                  const SizedBox(height: 14),
+                  FilledButton(
+                    key: const Key('empty-home-start'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: _paper,
+                      foregroundColor: _night,
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      textStyle: const TextStyle(
+                        fontFamily: AppTypography.fontBody,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    onPressed: () => widget.onStartTrip(_dest.text.trim()),
+                    child: const Text('Start a trip'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Center(
+            child: TextButton(
+              key: const Key('empty-home-join'),
+              onPressed: widget.onJoinCode,
+              child: Text(
+                'Join with code',
+                style: TextStyle(fontWeight: FontWeight.w600, color: t.primaryAccent),
+              ),
+            ),
+          ),
+          if (widget.onTrySample != null && widget.sampleLabel != null)
+            Center(
+              child: TextButton(
+                key: const Key('try-sample-trip'),
+                onPressed: widget.onTrySample,
+                child: Text(widget.sampleLabel!, style: TextStyle(color: t.textSecondary)),
+              ),
+            ),
+        ],
       ),
     );
   }

@@ -373,7 +373,7 @@ bool mealLogged(MealSlot slot, List<Expense> expenses, DateTime now, bool Functi
       '${now.day.toString().padLeft(2, '0')}';
   final (from, to) = _mealHours[slot]!;
   for (final e in expenses) {
-    if (e.deletedAt != null || e.isSettlement || e.date != day) continue;
+    if (e.deletedAt != null || e.isSettlementEntry || e.date != day) continue;
     final title = e.title.toLowerCase();
     if (_mealWords[slot]!.any(title.contains)) return true;
     final made = DateTime.fromMillisecondsSinceEpoch(e.createdAt);

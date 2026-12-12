@@ -83,7 +83,7 @@ BudgetPacingResult calculateBudgetPacing({
   final totalBudget = hasBudget ? budget : 0.0;
 
   final activeExpenses = applyRefunds(
-    expenses.where((e) => !e.isSettlement && e.deletedAt == null && !e.excludeFromTotals).toList(),
+    expenses.where((e) => !e.isSettlementEntry && e.deletedAt == null && !e.excludeFromTotals).toList(),
   );
 
   var totalSpent = 0.0;

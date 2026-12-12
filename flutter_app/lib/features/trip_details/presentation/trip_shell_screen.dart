@@ -22,6 +22,7 @@ import '../../../domain/models/trip.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../shared/theme/app_icons.dart';
 import '../../../shared/theme/app_tokens.dart';
+import '../../../shared/theme/app_typography.dart';
 import '../../../shared/widgets/app_bottom_nav.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/offline_banner.dart';
@@ -153,6 +154,9 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
   bool _peekPending = false;
   Timer? _peekTimer;
   bool _sheetFull = false;
+  bool _wasOffline = false;
+  bool _reconnected = false;
+  Timer? _reconnectTimer;
 
   void _startPeek() {
     if (_peekStarted) return;
@@ -199,6 +203,7 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
   @override
   void dispose() {
     _peekTimer?.cancel();
+    _reconnectTimer?.cancel();
     _sheetProgressNotifier.dispose();
     unawaited(_realtime?.closeTrip());
     tripShellClosed.add(null);
@@ -257,6 +262,12 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
   /// Leave the trip: back to the page we came from, or Trips when the trip was the first page.
   void _leave() => context.canPop() ? context.pop() : context.go('/');
 
+  /// Header arrow: always the trips list. System back walks the tab trail first ([_onBack]).
+  void _goTrips() {
+    unawaited(AppHaptics.selection());
+    context.go('/');
+  }
+
   /// Back: previous tab from the trail, else leave the trip.
   void _onBack() {
     final popped = popTab(_trail);
@@ -291,6 +302,17 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
         builder: (sheetCtx) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            ListTile(
+              key: const Key('switch-all-trips'),
+              leading: const Icon(Icons.home_outlined),
+              title: const Text('All trips'),
+              subtitle: const Text('Back to your trips list'),
+              onTap: () {
+                Navigator.of(sheetCtx).pop();
+                _goTrips();
+              },
+            ),
+            const Divider(height: 1),
             for (final x in others)
               ListTile(
                 key: Key('switch-to-${x.id}'),
@@ -467,8 +489,62 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
             collapsedFraction: wide ? 0.0 : 0.50,
             child: Column(
               children: [
-                const OfflineBanner(),
-                SettleNudgeBanner(tripId: widget.tripId),
+                ...() {
+                  final tokens = context.tokens;
+                  final calmDesk = tokens.horizon && ref.watch(calmDeskProvider(widget.tripId));
+                  final online = ref.watch(isOnlineProvider).value ?? true;
+                  if (calmDesk) {
+                    if (!online) {
+                      _wasOffline = true;
+                      if (_reconnected) {
+                        _reconnected = false;
+                        _reconnectTimer?.cancel();
+                      }
+                      return <Widget>[const OfflineBanner()];
+                    }
+                    if (_wasOffline) {
+                      _wasOffline = false;
+                      _reconnected = true;
+                      _reconnectTimer?.cancel();
+                      _reconnectTimer = Timer(const Duration(milliseconds: 2500), () {
+                        if (mounted) setState(() => _reconnected = false);
+                      });
+                    }
+                    if (_reconnected) {
+                      return <Widget>[
+                        Container(
+                          key: const Key('reconnect-banner'),
+                          width: double.infinity,
+                          margin: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                          decoration: BoxDecoration(
+                            color: tokens.colorSuccess.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(Icons.cloud_done_outlined, size: 16, color: tokens.colorSuccess),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  'Back online · syncing',
+                                  style: TextStyle(
+                                    fontFamily: AppTypography.fontBody,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: tokens.colorSuccess,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ];
+                    }
+                    return <Widget>[SettleNudgeBanner(tripId: widget.tripId)];
+                  }
+                  return <Widget>[const OfflineBanner(), SettleNudgeBanner(tripId: widget.tripId)];
+                }(),
                 if (trip != null) _TripStrip(tripId: widget.tripId, tab: currentTab.name),
                 AnimatedSize(
                   duration: AppMotion.of(context, AppMotion.fast),
@@ -502,7 +578,7 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
           child: TripDashboardHeader(
             trip: trip,
             progressNotifier: _sheetProgressNotifier,
-            onBack: _onBack,
+            onBack: _goTrips,
             actions: headerActions,
             tab: currentTab.name,
             onTitleTap: _openTripActions,

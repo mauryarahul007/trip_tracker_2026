@@ -11,6 +11,7 @@ import '../../../core/clock.dart';
 import '../../../core/env/app_env.dart';
 import '../../../core/storage/prefs.dart' show sharedPreferencesProvider;
 import '../../../core/settings/app_settings.dart' show defaultCurrencyPrefProvider;
+import '../../../core/flags/compass_flags.dart';
 import '../../../core/format/money.dart';
 import '../../../data/providers.dart';
 import '../../../domain/logic/back_exit.dart';
@@ -393,12 +394,14 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
         getText = formatMoney(context, get, nets.first.currency);
         payText = formatMoney(context, pay, nets.first.currency);
       }
+      final calmDesk = ref.watch(calmDeskProvider(null));
       return HorizonBalanceHero(
         nets: nets,
         tripCount: live.length,
         onTap: () => context.go('/balances'),
         getText: getText,
         payText: payText,
+        calm: calmDesk,
       );
     }
     final String text;
@@ -485,6 +488,28 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
     final net = _horizonNet(t);
     final n = net.net;
     final synced = ref.watch(lastSyncedProvider);
+    final calmDesk = ref.watch(calmDeskProvider(t.id));
+    final String? moneyText;
+    final Color? moneyColor;
+    if (calmDesk) {
+      if (n == null || n.abs() < 0.01) {
+        moneyText = l10n.horizonSettled;
+        moneyColor = tokens.textMuted;
+      } else if (n > 0) {
+        moneyText = 'Owed to you ${formatMoney(context, n, net.currency)}';
+        moneyColor = tokens.colorSuccess;
+      } else {
+        moneyText = 'You owe ${formatMoney(context, -n, net.currency)}';
+        moneyColor = tokens.colorDanger;
+      }
+    } else {
+      moneyText = n == null || n.abs() < 0.01
+          ? null
+          : n > 0
+          ? '+${formatMoney(context, n, net.currency)}'
+          : '−${formatMoney(context, -n, net.currency)}';
+      moneyColor = n != null && n > 0 ? tokens.colorSuccess : tokens.colorDanger;
+    }
     return HorizonLiveTripCard(
       tripId: t.id,
       name: t.name,
@@ -500,12 +525,8 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
       tone: _horizonTone(t),
       onTap: () => _open(t),
       onLongPress: () => _tripMenu(t, isOwner),
-      moneyText: n == null || n.abs() < 0.01
-          ? null
-          : n > 0
-          ? '+${formatMoney(context, n, net.currency)}'
-          : '−${formatMoney(context, -n, net.currency)}',
-      moneyColor: n != null && n > 0 ? tokens.colorSuccess : tokens.colorDanger,
+      moneyText: moneyText,
+      moneyColor: moneyColor,
       names: _horizonNames(t),
       footer: synced == null ? null : l10n.horizonSynced(formatRelativeTime(synced.millisecondsSinceEpoch)),
     );
@@ -534,17 +555,20 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
       if (people > 0) l10n.horizonPeople(people),
       if (past && settled) l10n.horizonSettledLower,
     ];
+    final calmDesk = ref.watch(calmDeskProvider(t.id));
     String? pill;
     Color? pillColor;
     if (past && n != null) {
       if (settled) {
         pill = l10n.horizonSettled;
-        pillColor = tokens.colorSuccess;
+        pillColor = calmDesk ? tokens.textMuted : tokens.colorSuccess;
       } else if (n > 0) {
-        pill = '+${formatMoney(context, n, net.currency)}';
+        pill = calmDesk ? 'Owed ${formatMoney(context, n, net.currency)}' : '+${formatMoney(context, n, net.currency)}';
         pillColor = tokens.colorSuccess;
       } else {
-        pill = '−${formatMoney(context, -n, net.currency)}';
+        pill = calmDesk
+            ? 'Owe ${formatMoney(context, -n, net.currency)}'
+            : '−${formatMoney(context, -n, net.currency)}';
         pillColor = tokens.colorDanger;
       }
     }
@@ -558,6 +582,7 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
       total: spent > 0 ? formatMoney(context, spent, cur) : null,
       pill: pill,
       pillColor: pillColor,
+      dimmed: calmDesk && status.phase == TripPhase.ended,
     );
   }
 
@@ -585,7 +610,9 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
     ];
     final heroId = live.firstOrNull?.id;
     final shownLive = _liveExpanded ? live : live.take(1).toList();
-    return CustomScrollView(
+    final calmDesk = ref.watch(calmDeskProvider(null));
+    final focusTrip = live.firstOrNull ?? upcoming.firstOrNull ?? past.firstOrNull;
+    final list = CustomScrollView(
       key: const Key('horizon-home'),
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
@@ -679,6 +706,99 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                   children: [for (final t in archived) _horizonRow(t, owner(t))],
                 ),
             ],
+          ),
+        ),
+      ],
+    );
+    if (!calmDesk || focusTrip == null || MediaQuery.sizeOf(context).width < 840) {
+      return list;
+    }
+    final focusNet = _horizonNet(focusTrip);
+    final fn = focusNet.net;
+    final focusStatus = fn == null || fn.abs() < 0.01
+        ? l10n.horizonSettled
+        : fn > 0
+        ? 'Owed to you ${formatMoney(context, fn, focusNet.currency)}'
+        : 'You owe ${formatMoney(context, -fn, focusNet.currency)}';
+    final focusColor = fn == null || fn.abs() < 0.01
+        ? tokens.textSecondary
+        : fn > 0
+        ? tokens.colorSuccess
+        : tokens.colorDanger;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(flex: 3, child: list),
+        VerticalDivider(width: 1, color: tokens.borderColor),
+        SizedBox(
+          width: 300,
+          child: Padding(
+            key: const Key('horizon-wide-side-panel'),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+            child: Material(
+              color: tokens.bgSurface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+                side: BorderSide(color: tokens.borderColor),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      'ACTIVE TRIP',
+                      style: TextStyle(
+                        fontFamily: AppTypography.fontMono,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 1.2,
+                        color: tokens.textMuted,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      focusTrip.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: AppTypography.fontTitle,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: tokens.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      focusStatus,
+                      style: TextStyle(
+                        fontFamily: AppTypography.fontMono,
+                        fontFeatures: AppTypography.tabularFigures,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: focusColor,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    FilledButton.icon(
+                      key: const Key('wide-side-add-expense'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: tokens.primaryAccent,
+                        foregroundColor: tokens.ctaFg,
+                        minimumSize: const Size(0, 44),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      onPressed: () => context.push('/trip/${focusTrip.id}/expenses/new'),
+                      icon: const Icon(Icons.add_rounded, size: 18),
+                      label: Text(l10n.expAdd),
+                    ),
+                    const SizedBox(height: 6),
+                    TextButton(onPressed: () => _open(focusTrip), child: const Text('Open trip')),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ],
@@ -1238,6 +1358,22 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                                 );
                               }
                               if (data.total == 0 && tokens.horizon) {
+                                if (ref.watch(calmDeskProvider(null))) {
+                                  return ListView(
+                                    physics: const AlwaysScrollableScrollPhysics(),
+                                    children: [
+                                      HorizonEmptyHome(
+                                        onStartTrip: (dest) =>
+                                            createTripFlow(context, initialDestination: dest.isEmpty ? null : dest),
+                                        onJoinCode: () => showJoinCodeSheet(context),
+                                        onTrySample: _flagOn('enableFirstRunTour') && auth.isAuthenticated
+                                            ? _trySample
+                                            : null,
+                                        sampleLabel: l10n.trySampleTrip,
+                                      ),
+                                    ],
+                                  );
+                                }
                                 return _horizonEmpty(_flagOn('enableFirstRunTour') && auth.isAuthenticated);
                               }
                               if (data.total == 0) {

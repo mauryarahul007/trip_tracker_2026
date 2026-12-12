@@ -12,7 +12,7 @@ import 'core/platform/haptics.dart';
 import 'core/platform/motion.dart';
 import 'core/settings/app_settings.dart';
 import 'core/version/version_gate.dart';
-import 'core/flags/compass_flags.dart' show calmPassportProvider, horizonUiProvider;
+import 'core/flags/compass_flags.dart' show calmPassportProvider, horizonUiProvider, tealThemeProvider;
 import 'data/providers.dart';
 import 'app/router.dart';
 import 'core/storage/prefs.dart';
@@ -108,6 +108,7 @@ class TripTrackerApp extends ConsumerWidget {
     // Calm Passport colours are the one theme; the flag only picks the Calm layout (dock, 5-tab bar).
     final calm = ref.watch(calmPassportProvider);
     final horizon = ref.watch(horizonUiProvider);
+    final teal = ref.watch(tealThemeProvider);
     final accent = ref.watch(dynamicAccentProvider);
     AppMotion.reduce =
         ref.watch(reduceMotionPrefProvider) && (ref.watch(flagProvider(('enableReduceMotion', null))).value ?? true);
@@ -117,13 +118,13 @@ class TripTrackerApp extends ConsumerWidget {
       title: 'Trip Tracker',
       debugShowCheckedModeBanner: false,
       theme: contrast
-          ? AppTheme.highContrastLight(calm: calm, horizon: horizon)
-          : AppTheme.light(calm: calm, accent: accent, horizon: horizon),
+          ? AppTheme.highContrastLight(calm: calm, horizon: horizon, teal: teal)
+          : AppTheme.light(calm: calm, accent: accent, horizon: horizon, teal: teal),
       darkTheme: contrast
-          ? AppTheme.highContrastDark(calm: calm, horizon: horizon)
+          ? AppTheme.highContrastDark(calm: calm, horizon: horizon, teal: teal)
           : (amoled
-                ? AppTheme.amoled(calm: calm, accent: accent, horizon: horizon)
-                : AppTheme.dark(calm: calm, accent: accent, horizon: horizon)),
+                ? AppTheme.amoled(calm: calm, accent: accent, horizon: horizon, teal: teal)
+                : AppTheme.dark(calm: calm, accent: accent, horizon: horizon, teal: teal)),
       themeMode: themeMode,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

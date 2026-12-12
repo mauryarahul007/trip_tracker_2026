@@ -167,7 +167,7 @@ List<DayItineraryGroup> buildItineraryTimeline({
 
   // 4. Expenses
   for (final exp in expenses) {
-    if (exp.date.isEmpty || exp.isSettlement) continue;
+    if (exp.date.isEmpty || exp.isSettlementEntry) continue;
     ensureDate(exp.date);
     dateMap[exp.date]!.expenses.add(exp);
   }

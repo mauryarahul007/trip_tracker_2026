@@ -16,6 +16,7 @@ class HorizonBudgetPace extends StatelessWidget {
     required this.caption,
     required this.warn,
     required this.onTap,
+    this.quiet = false,
   });
 
   /// False shows the "Set a budget" prompt instead of the bar.
@@ -33,6 +34,9 @@ class HorizonBudgetPace extends StatelessWidget {
   /// Spending ahead of the days (or over budget): amber pill and bar.
   final bool warn;
   final VoidCallback onTap;
+
+  /// Calm desk settled trip (`enableWebCalmDesk`): single quiet row without progress bar or caption.
+  final bool quiet;
 
   @override
   Widget build(BuildContext context) {
@@ -97,22 +101,24 @@ class HorizonBudgetPace extends StatelessWidget {
                     if (!budget) Icon(Icons.chevron_right_rounded, color: t.textMuted),
                   ],
                 ),
-                if (budget) ...[
-                  const SizedBox(height: 12),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(99),
-                    child: LinearProgressIndicator(
-                      key: const Key('horizon-budget-bar'),
-                      value: fraction.clamp(0.0, 1.0),
-                      minHeight: 8,
-                      color: barColor,
-                      backgroundColor: t.bgSurfaceHover,
+                if (!quiet) ...[
+                  if (budget) ...[
+                    const SizedBox(height: 12),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(99),
+                      child: LinearProgressIndicator(
+                        key: const Key('horizon-budget-bar'),
+                        value: fraction.clamp(0.0, 1.0),
+                        minHeight: 8,
+                        color: barColor,
+                        backgroundColor: t.bgSurfaceHover,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                ] else
-                  const SizedBox(height: 4),
-                Text(caption, style: TextStyle(fontSize: 13, color: t.textSecondary)),
+                    const SizedBox(height: 10),
+                  ] else
+                    const SizedBox(height: 4),
+                  Text(caption, style: TextStyle(fontSize: 13, color: t.textSecondary)),
+                ],
               ],
             ),
           ),
@@ -148,12 +154,23 @@ class HorizonPlanRow {
 
 /// Horizon trip Balances: "Settle plan · N payments" with a Settle up link, then one row per payment.
 class HorizonSettlePlan extends StatelessWidget {
-  const HorizonSettlePlan({super.key, required this.rows, required this.onSettleUp, this.empty});
+  const HorizonSettlePlan({
+    super.key,
+    required this.rows,
+    required this.onSettleUp,
+    this.empty,
+    this.simplifyDebts,
+    this.onToggleSimplify,
+  });
   final List<HorizonPlanRow> rows;
   final VoidCallback? onSettleUp;
 
   /// Shown instead of the rows when everyone is square.
   final Widget? empty;
+
+  /// Calm desk (`enableWebCalmDesk`): quiet inline Simplified / Direct toggle in the Settle plan header.
+  final bool? simplifyDebts;
+  final ValueChanged<bool>? onToggleSimplify;
 
   @override
   Widget build(BuildContext context) {
@@ -173,6 +190,26 @@ class HorizonSettlePlan extends StatelessWidget {
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: t.textPrimary),
                 ),
               ),
+              if (rows.isNotEmpty && simplifyDebts != null && onToggleSimplify != null)
+                Padding(
+                  padding: const EdgeInsets.only(right: 4),
+                  child: ActionChip(
+                    key: const Key('horizon-simplify-toggle'),
+                    visualDensity: VisualDensity.compact,
+                    materialTapTargetSize: MaterialTapTargetSize.padded,
+                    backgroundColor: t.bgSurface,
+                    side: BorderSide(color: t.borderColor),
+                    shape: const StadiumBorder(),
+                    labelStyle: TextStyle(
+                      fontFamily: AppTypography.fontBody,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: t.textSecondary,
+                    ),
+                    label: Text(simplifyDebts! ? 'Simplified' : 'Direct'),
+                    onPressed: () => onToggleSimplify!(!simplifyDebts!),
+                  ),
+                ),
               if (rows.isNotEmpty && onSettleUp != null)
                 TextButton(
                   key: const Key('horizon-settle-up'),

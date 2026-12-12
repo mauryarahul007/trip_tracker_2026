@@ -344,7 +344,7 @@ List<Transfer> calculateDirectSettlements(
   }
 
   for (final exp in activeTripExpenses) {
-    if (exp.isSettlement) {
+    if (exp.isSettlementEntry) {
       final debtor = exp.paidBy;
       if (exp.splitMemberIds.isNotEmpty) {
         final creditor = exp.splitMemberIds[0];

@@ -63,3 +63,68 @@ List<String> newCategoryNames(TripTemplate t, Iterable<String> existing) {
       if (!have.contains(c.trim().toLowerCase())) c,
   ];
 }
+
+/// What a Quick Start template fills into the create-trip form (port of `handleApplyTemplate` in
+/// TripsListScreen.tsx). [currency] is null when the template leaves the currency alone.
+class TemplatePrefill {
+  const TemplatePrefill({
+    required this.name,
+    required this.destination,
+    required this.start,
+    required this.end,
+    this.currency,
+  });
+
+  final String name;
+  final String destination;
+  final DateTime start;
+  final DateTime end;
+  final String? currency;
+}
+
+/// Quick Start chips in web order. `groupstay` is the web's "Shared Flat"; `international` has no starter kit.
+const quickStartTemplateIds = ['weekend', 'roadtrip', 'groupstay', 'international'];
+
+const _monthsShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+TemplatePrefill? templatePrefill(String id, DateTime today) {
+  final day = DateTime(today.year, today.month, today.day);
+  switch (id) {
+    case 'weekend':
+      // Next Friday (a week ahead when today is Friday), for three days.
+      final jsDay = day.weekday % 7;
+      final toFriday = (5 - jsDay + 7) % 7;
+      final start = day.add(Duration(days: toFriday == 0 ? 7 : toFriday));
+      return TemplatePrefill(
+        name: 'Weekend Getaway',
+        destination: 'Goa or Coorg',
+        start: start,
+        end: start.add(const Duration(days: 2)),
+      );
+    case 'roadtrip':
+      final start = day.add(const Duration(days: 1));
+      return TemplatePrefill(
+        name: 'Mountain Road Trip',
+        destination: 'Manali, Himachal',
+        start: start,
+        end: start.add(const Duration(days: 8)),
+      );
+    case 'groupstay':
+      return TemplatePrefill(
+        name: 'Apartment · ${_monthsShort[day.month - 1]}',
+        destination: 'Home Apartment',
+        start: DateTime(day.year, day.month),
+        end: DateTime(day.year, day.month + 1, 0),
+      );
+    case 'international':
+      final start = day.add(const Duration(days: 14));
+      return TemplatePrefill(
+        name: 'International Holiday',
+        destination: 'Kyoto, Japan',
+        start: start,
+        end: start.add(const Duration(days: 10)),
+        currency: 'USD',
+      );
+  }
+  return null;
+}

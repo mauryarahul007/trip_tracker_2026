@@ -1137,18 +1137,18 @@ export const FEATURE_FLAGS_META: Record<FeatureFlagKey, FeatureFlagMeta> = {
   },
   enableWebTealTheme: {
     key: 'enableWebTealTheme',
-    label: 'Web Teal Colour',
+    label: 'Calm Teal Colour (Web + Flutter)',
     description:
-      'Web only (needs Horizon Blue Look). ON: the traveler web app uses one Calm Passport colour profile — warm paper, ink text, teal buttons, links, selected tabs, the centre Add button, trip headers and Settle Up, night-green heroes, and the signed owe/owed colours. OFF: cool grey paper, cobalt buttons, navy heroes and the orange Settle Up button return. Does not change layouts, the dock, balances, settlement maths, or the Flutter app.',
+      'Web + Flutter (needs Horizon Blue Look). ON: travelers keep Horizon layouts and dock, with the Calm Passport colour profile — warm paper, ink text, teal buttons, links, selected tabs, the centre Add button, trip headers and Settle Up, night-green heroes, and signed owe/owed colours. OFF: cool grey paper, cobalt buttons, navy heroes, and sunset orange accents return. Does not change layouts, the dock, balances, or settlement maths.',
     category: 'core',
     pack: 'core',
     defaultEnabledForUsers: true,
   },
   enableWebCalmDesk: {
     key: 'enableWebCalmDesk',
-    label: 'Calm desk',
+    label: 'Calm desk & Balances hero',
     description:
-      'Web only (needs Horizon Blue Look). ON: wide home panel; empty home Start a trip + text Join; shared money figures with a space after ₹ (₹ 333.33); Balances hero status → amount → who·amount → paid/share Why → Settle up → Updated; Settle up opens one payment at a time (partial amount, UPI only when you pay, Remind when you are owed); Spending breakdown starts collapsed; Spend day headers show day total plus trip spend through that day; empty chat offers Check balances / Settle up chips; trip cards show personal net (Owed to you / You owe / Settled) with quieter Past cards; desktop rail uses paper + teal; Add expense keeps compact Category / payer / split chips (picker sheets) and Enter saves / Escape closes. OFF: list settle sheet, Spent/Budget on cards, tight or signed hero amounts, stacked status. Does not change settlement maths, Ops Deck, or Flutter.',
+      'Web + Flutter (needs Horizon Blue Look). ON: unified Balances hero card for open, settled (₹ 0.00), group, and empty trips (status → unsigned figure → counterparty amounts → 2-column You paid / Your share + Why → Settle up → Updated + settle receipt); on web also enables wide home panel, step-through settle, spend cumulative headers, trip-card nets, empty chat chips, and Add expense chips. OFF: legacy Horizon hero with 3-column stats, signed figure, list settle sheet, Spent/Budget on cards, and stacked status. Does not change settlement maths or the Ops Deck.',
     category: 'core',
     pack: 'core',
     defaultEnabledForUsers: true,

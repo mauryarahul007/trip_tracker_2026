@@ -139,6 +139,9 @@ class AppTokens extends ThemeExtension<AppTokens> {
   /// shape and layout; colours come from the token values themselves.
   final bool horizon;
 
+  /// Calm Passport colour overlay over Horizon layouts (flag `enableWebTealTheme`).
+  final bool calmTeal;
+
   // Curves
   final Curve easeSpring;
   final Curve easeDecel;
@@ -179,26 +182,32 @@ class AppTokens extends ThemeExtension<AppTokens> {
     this.easeBounce = const Cubic(0.34, 1.4, 0.64, 1.0),
     this.calm = true,
     this.horizon = false,
+    this.calmTeal = false,
   });
 
-  // Dark hero surfaces (trip headers, ticket cards, login sheet) and the colours that sit on them. These stay dark in
-  // every theme; Horizon swaps the night-green set for night navy and the teal for Horizon blue.
-  Color get heroDeep => horizon ? const Color(0xFF0B1230) : AppColors.calmNightDeep;
-  Color get heroMid => horizon ? AppColors.horizonHero : AppColors.calmNight;
-  Color get heroEnd => horizon ? AppColors.horizonHero2 : AppColors.calmTeal;
-  List<Color> get heroColors => [heroDeep, heroMid, heroEnd];
-  Color get accentOnDark => horizon ? AppColors.horizonDarkBlue : AppColors.calmDarkTeal;
-  Color get accentOnDarkLight => horizon ? AppColors.horizonDarkBlueInk : AppColors.calmDarkTealLight;
-  Color get mutedOnDark => horizon ? AppColors.horizonDarkMute : AppColors.calmDarkMute;
-  Color get oweOnDark => horizon ? AppColors.horizonDarkOwe : AppColors.calmDarkOwe;
-  Color get owedOnDark => horizon ? AppColors.horizonDarkOwed : AppColors.calmDarkOwed;
-  Color get inkOnLight => horizon ? AppColors.horizonInk : AppColors.calmInk;
+  bool get _horizonPalette => horizon && !calmTeal;
 
-  /// Action colour for text and icons on tinted chips and links (Horizon uses the deeper blue ink).
-  Color get actionInk => horizon ? (_isDark ? AppColors.horizonDarkBlueInk : AppColors.horizonBlueInk) : primaryAccent;
+  // Dark hero surfaces (trip headers, ticket cards, login sheet) and the colours that sit on them. These stay dark in
+  // every theme; Horizon without Calm Teal swaps the night-green set for night navy and the teal for Horizon blue.
+  Color get heroDeep => _horizonPalette ? const Color(0xFF0B1230) : AppColors.calmNightDeep;
+  Color get heroMid => _horizonPalette ? AppColors.horizonHero : AppColors.calmNight;
+  Color get heroEnd => _horizonPalette ? AppColors.horizonHero2 : AppColors.calmTeal;
+  List<Color> get heroColors => [heroDeep, heroMid, heroEnd];
+  Color get accentOnDark => _horizonPalette ? AppColors.horizonDarkBlue : AppColors.calmDarkTeal;
+  Color get accentOnDarkLight => _horizonPalette ? AppColors.horizonDarkBlueInk : AppColors.calmDarkTealLight;
+  Color get mutedOnDark => _horizonPalette ? AppColors.horizonDarkMute : AppColors.calmDarkMute;
+  Color get oweOnDark => _horizonPalette ? AppColors.horizonDarkOwe : AppColors.calmDarkOwe;
+  Color get owedOnDark => _horizonPalette ? AppColors.horizonDarkOwed : AppColors.calmDarkOwed;
+  Color get inkOnLight => _horizonPalette ? AppColors.horizonInk : AppColors.calmInk;
+
+  /// Action colour for text and icons on tinted chips and links (Horizon blue uses the deeper blue ink).
+  Color get actionInk =>
+      _horizonPalette ? (_isDark ? AppColors.horizonDarkBlueInk : AppColors.horizonBlueInk) : primaryAccent;
 
   /// Action colour on an inverse (ink) surface such as a snackbar.
-  Color get actionOnInverse => _isDark ? AppColors.horizonBlue : AppColors.horizonDarkBlue;
+  Color get actionOnInverse => _horizonPalette
+      ? (_isDark ? AppColors.horizonBlue : AppColors.horizonDarkBlue)
+      : (_isDark ? AppColors.calmTeal : AppColors.calmDarkTeal);
 
   /// Horizon: one consistent card edge (1px line). Calm keeps its softer 60% line.
   Color get cardEdge => horizon ? borderColor : borderColor.withValues(alpha: 0.6);
@@ -432,6 +441,39 @@ class AppTokens extends ThemeExtension<AppTokens> {
     headerEnd: const Color(0xFF000000),
   );
 
+  /// Horizon layouts with Calm Passport teal colour profile (`enableHorizonUi` + `enableWebTealTheme`).
+  static final AppTokens horizonTealLight = light.copyWith(
+    primaryAccentLight: const Color(0xFFD6F0E6),
+    ctaBg: AppColors.calmTeal,
+    ctaFg: const Color(0xFFFFFFFF),
+    radiusSm: 12,
+    radiusMd: 16,
+    radiusLg: 20,
+    horizon: true,
+    calmTeal: true,
+  );
+
+  /// Horizon dark layouts with Calm Passport night-green / bright-teal colour profile.
+  static final AppTokens horizonTealDark = dark.copyWith(
+    primaryAccentLight: const Color(0xFF17332C),
+    radiusSm: 12,
+    radiusMd: 16,
+    radiusLg: 20,
+    horizon: true,
+    calmTeal: true,
+  );
+
+  /// Horizon AMOLED layouts with Calm Passport pure-black / teal colour profile.
+  static final AppTokens horizonTealAmoled = horizonTealDark.copyWith(
+    bgPage: AppColors.amoledBgPage,
+    bgApp: AppColors.amoledBgApp,
+    bgSurface: AppColors.amoledBgSurface,
+    bgSurfaceHover: AppColors.amoledBgSurfaceHover,
+    borderColor: AppColors.amoledBorder,
+    tones: BentoTones.amoled,
+    headerEnd: const Color(0xFF000000),
+  );
+
   @override
   AppTokens copyWith({
     Color? bgPage,
@@ -468,6 +510,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     Curve? easeBounce,
     bool? calm,
     bool? horizon,
+    bool? calmTeal,
   }) {
     return AppTokens(
       bgPage: bgPage ?? this.bgPage,
@@ -504,6 +547,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
       easeBounce: easeBounce ?? this.easeBounce,
       calm: calm ?? this.calm,
       horizon: horizon ?? this.horizon,
+      calmTeal: calmTeal ?? this.calmTeal,
     );
   }
 
@@ -545,6 +589,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
       easeBounce: easeBounce,
       calm: t < 0.5 ? calm : other.calm,
       horizon: t < 0.5 ? horizon : other.horizon,
+      calmTeal: t < 0.5 ? calmTeal : other.calmTeal,
     );
   }
 }

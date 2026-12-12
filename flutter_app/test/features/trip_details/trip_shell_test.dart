@@ -153,6 +153,30 @@ void main() {
     expect(find.text('My Trips'), findsOneWidget);
   });
 
+  testApp('header back arrow skips the tab trail and goes straight to the trips list', (tester) async {
+    await pumpApp(tester, user: asha);
+    await openTrip(tester);
+    await tester.tap(navItem('Members'));
+    await settle(tester, rounds: 12);
+    await tester.tap(navItem('Expenses'));
+    await settle(tester, rounds: 12);
+    await tester.tap(find.byTooltip('Back'));
+    await settle(tester, rounds: 10);
+    expect(location(tester), '/');
+    expect(find.text('My Trips'), findsOneWidget);
+  });
+
+  testApp('tapping the trip name offers All trips, which returns to the list', (tester) async {
+    await pumpApp(tester, user: asha);
+    await openTrip(tester);
+    await tester.tap(find.byKey(const Key('trip-title-actions')));
+    await settle(tester, rounds: 8);
+    await tester.tap(find.byKey(const Key('trip-action-all-trips')));
+    await settle(tester, rounds: 10);
+    expect(location(tester), '/');
+    expect(find.text('My Trips'), findsOneWidget);
+  });
+
   testApp('settings opens from the header and returns', (tester) async {
     await pumpApp(tester, user: asha);
     final id = await openTrip(tester);

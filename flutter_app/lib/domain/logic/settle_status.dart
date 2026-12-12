@@ -69,7 +69,7 @@ SettleStatus settleStatus(
 }) {
   final rows = [
     for (final e in all)
-      if (e.isSettlement && e.deletedAt == null && e.splitMemberIds.isNotEmpty) e,
+      if (e.isSettlementEntry && e.deletedAt == null && e.splitMemberIds.isNotEmpty) e,
   ];
   var settled = 0.0;
   var confirmed = 0, waitingOnMe = 0, waitingOnOthers = 0;

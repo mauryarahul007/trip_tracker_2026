@@ -6329,3 +6329,11 @@ This document logs all meaningful technical decisions, library choices, design p
 * **Decision:** Web only, reuses `enableWebCalmDesk`. Step-through settle (one payment at a time), spaced `₹` amounts, trip-card nets, spend day cumulative, quiet chat money chips, Enter/Esc on the amount-first form. Add expense uses `@material/chips`: scrollable choice chips for category, centered action chips for **You paid** / **Equal · N**, with a live equal-share preview. No new flag; Flutter and Ops Deck unchanged.
 * **Trade-offs Accepted:** Material CSS is imported from the package dist (deprecated chip markup) rather than Sass `@use`, so theming is scoped CSS overrides under `.horizon-amount-first`. Flag OFF restores the prior settle list and Horizon chip chrome.
 
+---
+
+## 340. Flutter Calm parity, web-style Create New Trip, and a way back to the trips list (v3.121.0)
+
+* **Context:** The Flutter app lagged the web Calm Passport work (v3.114.6 → v3.120.0): teal palette, the unified Balances hero, settle and spend polish. Flutter Spend had no visible Expand / Collapse all, the Create New Trip sheet did not match the web card, and the trip header back arrow walked the tab trail, so travelers felt stuck inside a trip.
+* **Decision:** Flutter reuses the shared Core flags `enableWebTealTheme` and `enableWebCalmDesk` (both need `enableHorizonUi`); their Ops Deck copy now says Web + Flutter. Web gets the matching Balances hero fix for settled and empty trips. Flutter adds a Spend toolbar with Collapse all / Expand all covering expenses and settlements; a Calm Desk Create New Trip card (Quick Start templates ported from web `handleApplyTemplate`, Where to?, Trip name, Depart ✈ Return ticket, Base currency, Save Trip / Cancel); a header back arrow that goes straight to My Trips; and **All trips** rows in the trip-name sheet and the trip switcher. No new flag.
+* **Trade-offs Accepted:** The header arrow no longer replays the tab trail; Android system back still does. With `enableWebCalmDesk` OFF, Flutter keeps the previous Horizon create form and hero.
+

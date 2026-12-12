@@ -7,11 +7,14 @@ import 'package:trip_tracker/app/router.dart';
 import 'package:trip_tracker/data/local/app_database.dart';
 import 'package:trip_tracker/domain/logic/cross_trip_balances.dart';
 import 'package:trip_tracker/domain/logic/expense_list_logic.dart';
+import 'package:trip_tracker/domain/logic/settlement.dart';
 import 'package:trip_tracker/domain/models/expense.dart';
 import 'package:trip_tracker/domain/models/member.dart';
 import 'package:trip_tracker/domain/models/trip.dart';
 import 'package:trip_tracker/features/trips/application/trips_providers.dart';
 import 'package:trip_tracker/features/auth/presentation/splash_screen.dart';
+import 'package:trip_tracker/features/expenses/presentation/widgets/horizon_ledger.dart';
+import 'package:trip_tracker/features/expenses/presentation/widgets/horizon_position_hero.dart';
 import 'package:trip_tracker/features/settings/presentation/settings_widgets.dart';
 import 'package:trip_tracker/features/trips/presentation/widgets/horizon_home_hero.dart';
 import 'package:trip_tracker/features/trips/presentation/widgets/trip_card.dart' show tripTone;
@@ -133,6 +136,336 @@ void main() {
       expect(find.byKey(const Key('sticky-balance')), findsNothing);
       expect(tester.widget<Text>(find.byKey(const Key('horizon-position-amount'))).data, '+₹ 60.00');
       expect(find.text('₹ 90.00'), findsWidgets); // you paid and the trip total
+    });
+
+    testApp('Calm desk Balances hero: status eyebrow, unsigned figure, 2-col paid/share + Why, Settle CTA', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        user: asha,
+        flagsOn: {'enableHorizonUi', 'enableWebTealTheme', 'enableWebCalmDesk', 'enableBalanceExplainer'},
+      );
+      final s = await seedTrip(tester);
+      await addExpense(tester, s, amount: 90);
+      await go(tester, '/trip/${s.tripId}/ledger');
+      await settle(tester);
+      expect(tester.widget<Text>(find.byKey(const Key('horizon-position-eyebrow'))).data, 'Owed to you');
+      expect(tester.widget<Text>(find.byKey(const Key('horizon-position-amount'))).data, '₹ 60.00');
+      expect(find.byKey(const Key('horizon-position-who')), findsOneWidget);
+      expect(find.byKey(const Key('horizon-position-why')), findsOneWidget);
+      expect(find.byKey(const Key('horizon-position-settle')), findsOneWidget);
+      expect(find.text('You paid'), findsOneWidget);
+      expect(find.text('Your share'), findsOneWidget);
+      expect(find.text('Why'), findsOneWidget);
+    });
+
+    testWidgets('Calm desk Balances hero handles large 7-8 digit amounts at 360px phone width without overflow', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      var whyTapped = false;
+      await tester.pumpWidget(
+        _host(
+          HorizonPositionHero(
+            eyebrow: "You're settled",
+            amount: '₹ 12,34,567.89',
+            caption: '',
+            tone: 0,
+            stats: const [],
+            calm: true,
+            whoItems: const [(name: 'Upama', amount: '₹ 179,790.15'), (name: 'Suyog', amount: '₹ 143,724.11')],
+            detailItems: const [
+              (label: 'You paid', value: '₹ 179,790.15'),
+              (label: 'Your share', value: '₹ 143,724.11'),
+            ],
+            onWhy: () => whyTapped = true,
+            updatedLabel: 'Updated 17d ago',
+          ),
+          horizon: true,
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('₹ 179,790.15'), findsNWidgets(2));
+      expect(find.text('₹ 143,724.11'), findsNWidgets(2));
+      await tester.tap(find.byKey(const Key('horizon-position-why')));
+      expect(whyTapped, isTrue);
+    });
+
+    testApp('Calm desk empty trip uses unified night-green hero frame', (tester) async {
+      await pumpApp(
+        tester,
+        user: asha,
+        flagsOn: {'enableHorizonUi', 'enableWebTealTheme', 'enableWebCalmDesk', 'enableTripGetStarted'},
+      );
+      final s = await seedTrip(tester);
+      await go(tester, '/trip/${s.tripId}/ledger');
+      await settle(tester);
+      expect(find.byKey(const Key('trip-start-calm')), findsOneWidget);
+      expect(find.text('Nothing logged yet'), findsOneWidget);
+      expect(find.byKey(const Key('started-add-expense')), findsOneWidget);
+    });
+
+    testApp('Calm desk Phase 2: step-through Settle sheet walks 1 of N, hides UPI when owed, handles partial + Skip', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        user: asha,
+        flagsOn: {'enableHorizonUi', 'enableWebTealTheme', 'enableWebCalmDesk', 'enableUpiPayments'},
+      );
+      final s = await seedTrip(tester);
+      await addExpense(tester, s, amount: 90); // Asha paid 90 -> Ben owes 30, Cara owes 30 (2 steps)
+      await go(tester, '/trip/${s.tripId}/ledger');
+      await settle(tester);
+
+      // Quieter hierarchy: quiet Simplified/Direct toggle in Settle plan header, Trip numbers collapsed by default.
+      expect(find.byKey(const Key('horizon-simplify-toggle')), findsOneWidget);
+      expect(find.text('Simplified'), findsOneWidget);
+      expect(find.byKey(const Key('spend-donut')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('horizon-simplify-toggle')));
+      await settle(tester);
+      expect(find.text('Direct'), findsOneWidget);
+
+      // Open step-through settle sheet from hero CTA.
+      await tester.tap(find.byKey(const Key('horizon-position-settle')));
+      await settle(tester);
+      expect(find.byKey(const Key('horizon-settle-step-sheet')), findsOneWidget);
+      expect(find.byKey(const Key('horizon-settle-list')), findsNothing);
+      expect(tester.widget<Text>(find.byKey(const Key('settle-step-count'))).data, '1 of 2');
+      // Owed to Asha -> Remind shown, UPI strictly hidden.
+      expect(find.byKey(const Key('settle-step-remind')), findsOneWidget);
+      expect(find.byKey(const Key('settle-step-upi')), findsNothing);
+
+      // Skip moves to step 2 without recording.
+      await tester.tap(find.byKey(const Key('settle-step-skip')));
+      await settle(tester);
+      expect(tester.widget<Text>(find.byKey(const Key('settle-step-count'))).data, '2 of 2');
+
+      // Partial amount shows "Rest stays open." and leaves the unpaid remainder open.
+      await tester.enterText(find.byKey(const Key('settle-step-amount')), '10');
+      await tester.pump();
+      expect(tester.widget<Text>(find.byKey(const Key('settle-step-partial-hint'))).data, 'Rest stays open.');
+
+      await tester.tap(find.byKey(const Key('settle-step-pay')));
+      await settle(tester);
+      // Step sheet stays open with remaining 20.00 and hero shows transient receipt.
+      expect(find.byKey(const Key('horizon-settle-step-sheet')), findsOneWidget);
+      expect(find.byKey(const Key('horizon-position-receipt')), findsOneWidget);
+      expect(tester.widget<TextField>(find.byKey(const Key('settle-step-amount'))).controller?.text, '20.00');
+    });
+
+    testApp('Calm desk Phase 2: step-through Settle sheet shows UPI only when you owe', (tester) async {
+      await pumpApp(
+        tester,
+        user: asha,
+        flagsOn: {'enableHorizonUi', 'enableWebTealTheme', 'enableWebCalmDesk', 'enableUpiPayments'},
+      );
+      final s = await seedTrip(tester);
+      // Ben paid 90 -> Asha owes Ben 30 (fromMe == true).
+      await addExpense(tester, s, amount: 90, paidBy: s.ben);
+      await go(tester, '/trip/${s.tripId}/ledger');
+      await settle(tester);
+
+      await tester.tap(find.byKey(const Key('horizon-position-settle')));
+      await settle(tester);
+      expect(find.byKey(const Key('horizon-settle-step-sheet')), findsOneWidget);
+      expect(find.byKey(const Key('settle-step-upi')), findsOneWidget);
+      expect(find.byKey(const Key('settle-step-remind')), findsNothing);
+      expect(find.text('Pay'), findsOneWidget);
+    });
+
+    testApp('Calm desk flag OFF preserves legacy full-list Settle sheet and hides inline Simplify chip', (
+      tester,
+    ) async {
+      await pumpApp(tester, user: asha, flagsOn: {'enableHorizonUi'});
+      final s = await seedTrip(tester);
+      await addExpense(tester, s, amount: 90);
+      await go(tester, '/trip/${s.tripId}/ledger');
+      await settle(tester);
+      expect(find.byKey(const Key('horizon-simplify-toggle')), findsNothing);
+      await tester.tap(find.byKey(const Key('horizon-settle-up')));
+      await settle(tester);
+      expect(find.byKey(const Key('horizon-settle-list')), findsOneWidget);
+      expect(find.byKey(const Key('horizon-settle-step-sheet')), findsNothing);
+    });
+
+    testWidgets('HorizonBudgetPace quiet mode renders single-line row without progress bar or caption', (tester) async {
+      await tester.pumpWidget(
+        _host(
+          HorizonBudgetPace(
+            budget: true,
+            fraction: 0.65,
+            pill: '65% used',
+            caption: '₹ 3,500 left',
+            warn: false,
+            quiet: true,
+            onTap: () {},
+          ),
+          horizon: true,
+        ),
+      );
+      expect(find.byKey(const Key('horizon-budget-pace')), findsOneWidget);
+      expect(find.byKey(const Key('horizon-budget-pill')), findsOneWidget);
+      expect(find.byKey(const Key('horizon-budget-bar')), findsNothing);
+      expect(find.text('₹ 3,500 left'), findsNothing);
+    });
+
+    test('Phase 3: settlement identity rule matches Settlement: prefix even when isSettlement is false', () {
+      const trip = Trip(
+        id: 't1',
+        name: 'Goa',
+        startDate: '2026-10-06',
+        endDate: '2026-10-08',
+        baseCurrency: 'INR',
+        ownerId: 'u1',
+        joinCode: 'GOA',
+        memberIds: ['a', 'b'],
+        createdAt: 1,
+        updatedAt: 1,
+      );
+      final members = {'a': const Member(id: 'a', name: 'Asha'), 'b': const Member(id: 'b', name: 'Ben')};
+      const meal = Expense(
+        id: 'e1',
+        tripId: 't1',
+        title: 'Dinner',
+        amount: 100,
+        currency: 'INR',
+        category: 'cat-food',
+        date: '2026-10-06',
+        paidBy: 'a',
+        splitMode: 'equal',
+        splitMemberIds: ['a', 'b'],
+        resolvedShares: {'a': 50, 'b': 50},
+        createdAt: 1,
+        updatedAt: 1,
+      );
+      const titleOnlySettle = Expense(
+        id: 'e2',
+        tripId: 't1',
+        title: 'Settlement: Ben → Asha',
+        amount: 50,
+        currency: 'INR',
+        category: 'settlement',
+        date: '2026-10-07',
+        paidBy: 'b',
+        splitMode: 'exact',
+        splitMemberIds: ['a'],
+        resolvedShares: {'a': 50},
+        isSettlement: false,
+        createdAt: 2,
+        updatedAt: 2,
+      );
+      expect(titleOnlySettle.isSettlementEntry, isTrue);
+      final res = calculateSettlements(trip, members, const [meal, titleOnlySettle]);
+      expect(res.transfers, isEmpty);
+    });
+
+    testWidgets('Phase 3: Calm home hero uses status eyebrow and unsigned paper amount', (tester) async {
+      await tester.pumpWidget(
+        _host(
+          HorizonBalanceHero(nets: const [CrossTripNet('INR', 120)], tripCount: 2, onTap: () {}, calm: true),
+          horizon: true,
+        ),
+      );
+      expect(tester.widget<Text>(find.byKey(const Key('horizon-home-eyebrow'))).data, 'Owed to you');
+      expect(tester.widget<Text>(find.byKey(const Key('horizon-hero-amount'))).data, '₹ 120.00');
+    });
+
+    testApp('Phase 3: Calm empty home shows inline destination field and Start a trip CTA', (tester) async {
+      await pumpApp(tester, user: asha, flagsOn: {'enableHorizonUi', 'enableWebTealTheme', 'enableWebCalmDesk'});
+      expect(find.byKey(const Key('horizon-empty-home')), findsOneWidget);
+      expect(find.byKey(const Key('empty-home-destination')), findsOneWidget);
+      expect(find.byKey(const Key('empty-home-start')), findsOneWidget);
+      expect(find.byKey(const Key('empty-home-join')), findsOneWidget);
+    });
+
+    testApp('Phase 3: Spend day headers show cumulative mono spend under Calm Desk', (tester) async {
+      await pumpApp(tester, user: asha, flagsOn: {'enableHorizonUi', 'enableWebTealTheme', 'enableWebCalmDesk'});
+      final s = await seedTrip(tester);
+      await addExpense(tester, s, title: 'Day 1 lunch', amount: 100, date: '2026-10-06');
+      await addExpense(tester, s, title: 'Day 2 dinner', amount: 50, date: '2026-10-07');
+      containerOf(tester).read(routerProvider).go('/trip/${s.tripId}/expenses');
+      await settle(tester, rounds: 14);
+      expect(tester.widget<Text>(find.byKey(const Key('day-cumulative-2026-10-06'))).data, '· ₹ 100.00');
+      expect(tester.widget<Text>(find.byKey(const Key('day-cumulative-2026-10-07'))).data, '· ₹ 150.00');
+    });
+
+    testApp('Spend opens expanded with Collapse all; the button folds and unfolds expenses and settlements', (
+      tester,
+    ) async {
+      await pumpApp(tester, user: asha, flagsOn: {'enableHorizonUi', 'enableWebTealTheme', 'enableWebCalmDesk'});
+      final s = await seedTrip(tester);
+      await addExpense(tester, s, title: 'Beach lunch', date: '2026-10-06');
+      await addExpense(tester, s, title: 'Settlement: Ben → Asha', amount: 50, split: [s.me], date: '2026-10-06');
+      containerOf(tester).read(routerProvider).go('/trip/${s.tripId}/expenses');
+      await settle(tester, rounds: 14);
+
+      final btn = find.byKey(const Key('spend-expand-collapse-all'));
+      expect(btn, findsOneWidget);
+      expect(find.descendant(of: btn, matching: find.text('Collapse all')), findsOneWidget);
+      expect(find.text('Beach lunch'), findsOneWidget);
+      expect(find.text('Settlement: Ben → Asha'), findsOneWidget);
+
+      await tester.tap(btn);
+      await settle(tester);
+      expect(find.descendant(of: btn, matching: find.text('Expand all')), findsOneWidget);
+      expect(find.text('Beach lunch'), findsNothing);
+      expect(find.text('Settlement: Ben → Asha'), findsNothing);
+
+      await tester.tap(btn);
+      await settle(tester);
+      expect(find.descendant(of: btn, matching: find.text('Collapse all')), findsOneWidget);
+      expect(find.text('Beach lunch'), findsOneWidget);
+      expect(find.text('Settlement: Ben → Asha'), findsOneWidget);
+
+      // Folding one day by its header leaves the list partly open, so the button offers Expand all.
+      await tester.tap(find.byKey(const Key('day-2026-10-06')));
+      await settle(tester);
+      expect(find.text('Beach lunch'), findsNothing);
+      expect(find.descendant(of: btn, matching: find.text('Expand all')), findsOneWidget);
+      await tester.tap(btn);
+      await settle(tester);
+      expect(find.text('Beach lunch'), findsOneWidget);
+      expect(find.descendant(of: btn, matching: find.text('Collapse all')), findsOneWidget);
+    });
+
+    testApp('Phase 4: Add expense shows scrollable category strip and live per-person share preview', (tester) async {
+      await pumpApp(tester, user: asha, flagsOn: {'enableHorizonUi', 'enableWebTealTheme', 'enableWebCalmDesk'});
+      final s = await seedTrip(tester);
+      await go(tester, '/trip/${s.tripId}/expenses/new');
+      await settle(tester);
+      expect(find.byKey(const Key('horizon-category-strip')), findsOneWidget);
+      expect(find.byKey(const Key('horizon-chip-payer')), findsOneWidget);
+      expect(find.byKey(const Key('horizon-chip-split')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('pad-9')));
+      await tester.tap(find.byKey(const Key('pad-0')));
+      await tester.pump();
+      expect(tester.widget<Text>(find.byKey(const Key('horizon-share-preview'))).data, '₹ 30.00 each');
+    });
+
+    testApp('Phase 4: Empty chat shows Check balances and Settle up navigation chips under Calm Desk', (tester) async {
+      await pumpApp(
+        tester,
+        user: asha,
+        flagsOn: {'enableHorizonUi', 'enableWebTealTheme', 'enableWebCalmDesk', 'enableTripGetStarted'},
+      );
+      final s = await seedTrip(tester);
+      containerOf(tester).read(routerProvider).go('/trip/${s.tripId}/notes');
+      await settle(tester, rounds: 14);
+      await tester.tap(find.descendant(of: find.byKey(const Key('notes-panes')), matching: find.text('Chat')));
+      await settle(tester, rounds: 6);
+      expect(find.byKey(const Key('chat-money-chips')), findsOneWidget);
+      expect(find.byKey(const Key('chat-chip-balances')), findsOneWidget);
+      expect(find.byKey(const Key('chat-chip-settle')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('chat-chip-balances')));
+      await settle(tester);
+      // Navigates to Balances without posting any chat message.
+      expect(find.byKey(const Key('trip-start-calm')), findsOneWidget);
     });
 
     test('rowImpact: lent, owe, even and not involved', () {

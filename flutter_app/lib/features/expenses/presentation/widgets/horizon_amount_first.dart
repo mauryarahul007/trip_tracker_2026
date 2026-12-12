@@ -17,6 +17,25 @@ class HorizonFormChip {
   final BentoTone? tone;
 }
 
+/// One category chip in the Calm Desk scrollable category strip (`enableWebCalmDesk`).
+class HorizonCategoryChip {
+  const HorizonCategoryChip({
+    required this.id,
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+    this.tone,
+  });
+
+  final String id;
+  final String label;
+  final Widget icon;
+  final bool selected;
+  final VoidCallback onTap;
+  final BentoTone? tone;
+}
+
 /// Horizon add expense (flag `enableHorizonUi`): opens on the amount. Big amount, "What for?", chips that open
 /// the payer / category / split choices, a number pad and one sticky "Save · ₹480 each" button.
 class HorizonAmountFirst extends StatelessWidget {
@@ -34,6 +53,10 @@ class HorizonAmountFirst extends StatelessWidget {
     this.subLine,
     this.error,
     this.hint = '0',
+    this.categoryChips,
+    this.onMoreCategories,
+    this.sharePreview,
+    this.notice,
   });
 
   /// What was typed so far ("2400"), empty for none.
@@ -47,6 +70,16 @@ class HorizonAmountFirst extends StatelessWidget {
   final TextEditingController titleController;
   final ValueChanged<String> onTitleChanged;
   final List<HorizonFormChip> chips;
+
+  /// Calm desk (`enableWebCalmDesk`): scrollable category strip (`⋯` opens full picker).
+  final List<HorizonCategoryChip>? categoryChips;
+  final VoidCallback? onMoreCategories;
+
+  /// Calm desk: live per-person equal share ("₹ 480.00 each") shown beneath the payer/split chips.
+  final String? sharePreview;
+
+  /// Calm desk: single prioritized notice banner (duplicate takes precedence over restored draft).
+  final Widget? notice;
 
   /// A digit, "." or "back".
   final ValueChanged<String> onKey;
@@ -188,7 +221,54 @@ class HorizonAmountFirst extends StatelessWidget {
                   onChanged: onTitleChanged,
                 ),
                 const SizedBox(height: 12),
+                if (categoryChips != null && categoryChips!.isNotEmpty) ...[
+                  SingleChildScrollView(
+                    key: const Key('horizon-category-strip'),
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (final cat in categoryChips!)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 6),
+                            child: ChoiceChip(
+                              key: Key('horizon-cat-${cat.id}'),
+                              avatar: cat.icon,
+                              label: Text(cat.label),
+                              selected: cat.selected,
+                              showCheckmark: false,
+                              selectedColor: cat.tone == null ? t.primaryAccentLight : t.tones[cat.tone!].bg,
+                              backgroundColor: t.bgSurface,
+                              side: BorderSide(
+                                color: cat.selected
+                                    ? (cat.tone == null ? t.primaryAccent : t.tones[cat.tone!].accent)
+                                    : t.borderColor,
+                              ),
+                              labelStyle: TextStyle(
+                                fontFamily: AppTypography.fontBody,
+                                fontSize: 13,
+                                fontWeight: cat.selected ? FontWeight.w700 : FontWeight.w500,
+                                color: cat.selected
+                                    ? (cat.tone == null ? t.primaryAccent : t.tones[cat.tone!].accent)
+                                    : t.textSecondary,
+                              ),
+                              onSelected: (_) => cat.onTap(),
+                            ),
+                          ),
+                        if (onMoreCategories != null)
+                          ActionChip(
+                            key: const Key('horizon-category-more'),
+                            label: const Text('⋯'),
+                            backgroundColor: t.bgSurface,
+                            side: BorderSide(color: t.borderColor),
+                            onPressed: onMoreCategories,
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
                 Wrap(
+                  alignment: categoryChips != null ? WrapAlignment.center : WrapAlignment.start,
                   spacing: 8,
                   runSpacing: 8,
                   children: [
@@ -209,6 +289,25 @@ class HorizonAmountFirst extends StatelessWidget {
                       ),
                   ],
                 ),
+                if (sharePreview != null && sharePreview!.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    sharePreview!,
+                    key: const Key('horizon-share-preview'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: AppTypography.fontMono,
+                      fontFeatures: AppTypography.tabularFigures,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: t.textSecondary,
+                    ),
+                  ),
+                ],
+                if (notice != null) ...[
+                  const SizedBox(height: 8),
+                  KeyedSubtree(key: const Key('horizon-single-notice'), child: notice!),
+                ],
                 Align(
                   alignment: Alignment.centerLeft,
                   child: TextButton(

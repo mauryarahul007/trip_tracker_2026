@@ -27,16 +27,18 @@ const _paths = {
 final horizonNavProvider = Provider<bool>((ref) => ref.watch(flagProvider(('enableHorizonNav', null))).value ?? false);
 
 /// Opens the create-trip sheet from any top-level screen, then jumps into the new trip.
-Future<void> createTripFlow(BuildContext context) async {
+Future<void> createTripFlow(BuildContext context, {String? initialDestination}) async {
+  // The Calm Desk form draws its own "Create New Trip" header and says "Save Trip", so no sheet title or invite.
+  final calmForm = context.tokens.horizon && ProviderScope.containerOf(context).read(calmDeskProvider(null));
   final id = await AppSheet.show<String>(
     context: context,
-    title: context.l10n.createTripTitle,
-    builder: (_) => const CreateTripSheet(),
+    title: calmForm ? null : context.l10n.createTripTitle,
+    builder: (_) => CreateTripSheet(initialDestination: initialDestination),
   );
   if (id == null || !context.mounted) return;
   unawaited(context.push('/trip/$id/ledger'));
   // Horizon: the button reads "Create and invite", so the invite sheet opens on the new trip.
-  if (context.tokens.horizon) {
+  if (context.tokens.horizon && !calmForm) {
     unawaited(
       AppSheet.show<void>(
         context: context,

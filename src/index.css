@@ -22727,11 +22727,17 @@ body:has(.horizon-settle-sheet-backdrop) .nav-dock-scrim {
 .calm-money-figure,
 :root[data-calm-desk="on"] .horizon-balance-hero-amount,
 :root[data-calm-desk="on"] .horizon-position-hero-amount {
-  font-size: 36px;
+  font-size: clamp(26px, 8.2vw, 36px);
   font-weight: 700;
   letter-spacing: -0.6px;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;
+}
+:root[data-calm-desk="on"] .horizon-position-hero-amount.is-long {
+  font-size: clamp(22px, 7vw, 32px);
+}
+:root[data-calm-desk="on"] .horizon-position-hero-amount.is-very-long {
+  font-size: clamp(19px, 5.8vw, 28px);
 }
 :root[data-calm-desk="on"] .horizon-position-hero.is-calm .horizon-position-hero-inner {
   padding: 16px 16px 14px;
@@ -22765,6 +22771,7 @@ body:has(.horizon-settle-sheet-backdrop) .nav-dock-scrim {
 :root[data-calm-desk="on"] .horizon-position-hero.is-calm .horizon-position-hero-amount {
   color: #F4F3EE;
   white-space: nowrap;
+  max-width: 100%;
 }
 :root[data-calm-desk="on"] .horizon-position-hero.is-calm .horizon-position-hero-caption {
   padding: 0;
@@ -22774,7 +22781,12 @@ body:has(.horizon-settle-sheet-backdrop) .nav-dock-scrim {
   color: #F4F3EE;
 }
 :root[data-calm-desk="on"] .horizon-position-hero.is-calm .horizon-position-hero-who {
-  display: block;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  column-gap: 6px;
+  row-gap: 2px;
   margin-top: 4px;
   color: rgba(244, 243, 238, 0.88);
   font-size: 14px;
@@ -22782,9 +22794,24 @@ body:has(.horizon-settle-sheet-backdrop) .nav-dock-scrim {
   line-height: 1.35;
   text-align: center;
 }
+:root[data-calm-desk="on"] .horizon-position-hero.is-calm .horizon-position-hero-who-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+:root[data-calm-desk="on"] .horizon-position-hero.is-calm .horizon-position-hero-who-sep {
+  color: rgba(244, 243, 238, 0.45);
+}
+:root[data-calm-desk="on"] .horizon-position-hero.is-calm .horizon-position-hero-who-pair {
+  white-space: nowrap;
+}
+:root[data-calm-desk="on"] .horizon-position-hero.is-calm .horizon-position-hero-who-amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 :root[data-calm-desk="on"] .horizon-position-hero.is-calm .horizon-position-hero-detail {
   margin: 14px 0 0;
-  padding-top: 12px;
+  padding: 12px 0 0;
   border-top: 1px solid rgba(244, 243, 238, 0.16);
   color: rgba(244, 243, 238, 0.72);
   font-size: 13px;
@@ -22796,22 +22823,77 @@ body:has(.horizon-settle-sheet-backdrop) .nav-dock-scrim {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
   width: 100%;
-  border: none;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  border-top: 1px solid rgba(244, 243, 238, 0.16);
   background: transparent;
   cursor: pointer;
-  font: inherit;
-  color: inherit;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.4;
+  color: rgba(244, 243, 238, 0.72);
+}
+:root[data-calm-desk="on"] .horizon-position-hero.is-calm .horizon-position-hero-detail.is-structured {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+}
+:root[data-calm-desk="on"] .horizon-position-hero.is-calm .horizon-position-hero-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+:root[data-calm-desk="on"] .horizon-position-hero.is-calm .horizon-position-hero-detail-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  min-width: 0;
+}
+:root[data-calm-desk="on"] .horizon-position-hero.is-calm .horizon-position-hero-detail-label {
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 1.25;
+  color: rgba(244, 243, 238, 0.62);
+}
+:root[data-calm-desk="on"] .horizon-position-hero.is-calm .horizon-position-hero-detail-value {
+  font-size: clamp(12px, 3.5vw, 14px);
+  font-weight: 650;
+  line-height: 1.25;
+  color: rgba(244, 243, 238, 0.94);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+:root[data-calm-desk="on"] .horizon-position-hero.is-calm .horizon-position-hero-detail-text {
+  min-width: 0;
 }
 :root[data-calm-desk="on"] .horizon-position-hero.is-calm .horizon-position-hero-why-label {
   flex-shrink: 0;
-  padding: 2px 8px;
+  padding: 3px 9px;
   border-radius: 999px;
   border: 1px solid rgba(244, 243, 238, 0.28);
   font-size: 11px;
   font-weight: 650;
   color: #F4F3EE;
+}
+@media (max-width: 340px) {
+  :root[data-calm-desk="on"] .horizon-position-hero.is-calm .horizon-position-hero-detail-grid {
+    gap: 8px;
+  }
+  :root[data-calm-desk="on"] .horizon-position-hero.is-calm .horizon-position-hero-detail-value {
+    font-size: 11.5px;
+  }
 }
 :root[data-calm-desk="on"] .horizon-position-hero.is-calm .horizon-position-hero-settle {
   display: block;

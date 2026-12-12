@@ -46,7 +46,7 @@ String exportTripLedgerCsv({
       e.currency,
       payer,
       split,
-      e.isSettlement ? 'yes' : 'no',
+      e.isSettlementEntry ? 'yes' : 'no',
     ].map(_cell).toList()..insert(4, amount);
     lines.add(cells.join(','));
   }

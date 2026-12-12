@@ -113,6 +113,8 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
   final _scroll = ScrollController();
   var _showMini = false;
   var _flipped = false; // settlement pass shows its reverse (your share)
+  String _settleReceipt = '';
+  Timer? _receiptTimer;
   static const _miniAfter = 360.0;
 
   @override
@@ -126,13 +128,31 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
 
   @override
   void dispose() {
+    _receiptTimer?.cancel();
     _scroll.dispose();
     super.dispose();
+  }
+
+  void _showSettleReceipt(BuildContext context, Transfer t, double amount, String cur) {
+    if (!ref.read(calmDeskProvider(widget.tripId))) return;
+    final me = ref.read(myMemberIdProvider(widget.tripId));
+    final otherFull = t.fromMemberId == me ? t.toLabel : t.fromLabel;
+    final other = otherFull.trim().split(RegExp(r'\s+')).firstOrNull ?? otherFull.trim();
+    _receiptTimer?.cancel();
+    setState(() {
+      _settleReceipt = 'Settled ${formatMoney(context, amount, cur)} with $other';
+    });
+    _receiptTimer = Timer(const Duration(seconds: 3), () {
+      if (mounted) setState(() => _settleReceipt = '');
+    });
   }
 
   Future<void> _settle(BuildContext context, Transfer t, {bool focusAmount = false}) async {
     final trip = ref.read(tripProvider(widget.tripId)).value;
     if (trip == null) return;
+    final beforeCount = (ref.read(tripExpensesProvider(widget.tripId)).value ?? const <Expense>[])
+        .where((e) => e.deletedAt == null && e.isSettlement)
+        .length;
     await showSettleSheet(
       context: context,
       tripId: widget.tripId,
@@ -140,6 +160,14 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
       currency: trip.baseCurrency,
       focusAmount: focusAmount,
     );
+    if (!context.mounted) return;
+    final afterSettlements = (ref.read(tripExpensesProvider(widget.tripId)).value ?? const <Expense>[])
+        .where((e) => e.deletedAt == null && e.isSettlement)
+        .toList();
+    if (afterSettlements.length > beforeCount) {
+      afterSettlements.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      _showSettleReceipt(context, t, afterSettlements.first.amount, trip.baseCurrency);
+    }
   }
 
   Future<void> _settleAll(BuildContext context, List<Transfer> mine, String cur) async {
@@ -227,13 +255,14 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
       final collapseFlag = ref.watch(flagProvider(('enableSummaryCollapse', null))).value;
       final focusFlag = ref.watch(flagProvider(('enableSummaryFocus', id))).value;
       final compactSummary = ref.watch(flagProvider(('enableCompactSummary', id))).value;
+      final calmDeskFlag = ref.watch(flagProvider((webCalmDeskFlag, id))).value;
       // While flags load, keep charts folded (calm first paint) without locking the traveler's real preference.
-      if (collapseFlag == null || focusFlag == null || compactSummary == null) {
+      if (collapseFlag == null || focusFlag == null || compactSummary == null || calmDeskFlag == null) {
         _open.remove('analytics');
       } else {
         _collapseChecked = true;
-        // Hero + who-owes first; Trip numbers stay folded until tapped (focus / compact / prefs).
-        if (focusFlag || compactSummary || (collapseFlag && ref.read(summaryCollapsePrefProvider))) {
+        // Hero + who-owes first; Trip numbers stay folded until tapped (calm desk / focus / compact / prefs).
+        if (calmDeskFlag || focusFlag || compactSummary || (collapseFlag && ref.read(summaryCollapsePrefProvider))) {
           _open.remove('analytics');
         } else {
           _open.add('analytics');
@@ -1037,6 +1066,8 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
         : null;
     // The Summary in two lists so a wide screen can show them side by side (flag `enableSummaryTwoPane`).
     // Horizon (enableHorizonUi): Budget pace and the settle plan sit right under the position hero.
+    final calmDesk = tokens.horizon && ref.watch(calmDeskProvider(id));
+    Future<void> Function()? openHorizonSettle;
     final List<Widget> horizonBelowHero;
     if (tokens.horizon) {
       final hs = tripStatus(trip.startDate, trip.endDate, nowDt);
@@ -1059,22 +1090,31 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
               subject: 'Settle up: ${trip.name}',
             ),
       );
-      // Horizon Settle up: every payment as a card, Remind on money owed to me, Mark paid opens the record sheet.
-      Future<void> settleSheet() => AppSheet.show<void>(
+      // Horizon Settle up: Calm Desk walks one payment at a time; flag OFF keeps the full list of cards.
+      Future<void> settleSheet({Transfer? initialTransfer}) => AppSheet.show<void>(
         context: context,
         title: l10n.horizonSettleUp,
-        builder: (sheetCtx) => HorizonSettleList(
-          transfers: transfers,
-          members: memberMap,
-          me: mine,
-          currency: cur,
-          onRemind: remind,
-          onMarkPaid: (t) {
-            Navigator.of(sheetCtx).pop();
-            unawaited(_settle(context, t));
-          },
-        ),
+        builder: (sheetCtx) => calmDesk
+            ? HorizonSettleStepSheet(
+                tripId: id,
+                currency: cur,
+                initialTransfer: initialTransfer,
+                onRemind: remind,
+                onRecorded: (t, amount) => _showSettleReceipt(context, t, amount, cur),
+              )
+            : HorizonSettleList(
+                transfers: transfers,
+                members: memberMap,
+                me: mine,
+                currency: cur,
+                onRemind: remind,
+                onMarkPaid: (t) {
+                  Navigator.of(sheetCtx).pop();
+                  unawaited(_settle(context, t));
+                },
+              ),
       );
+      openHorizonSettle = settleSheet;
       final ordered = horizonSettleOrder(transfers, mine);
       horizonBelowHero = [
         if (budgetOn)
@@ -1097,10 +1137,15 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
                   )
                 : l10n.horizonBudgetLeftOnly(formatMoney(context, budget - totals.totalSpent, cur)),
             warn: over || ahead,
+            quiet: calmDesk && tripSettled,
             onTap: () => _editBudget(context, budget),
           ),
         HorizonSettlePlan(
           onSettleUp: transfers.isEmpty ? null : () => unawaited(settleSheet()),
+          simplifyDebts: calmDesk && canToggle ? trip.simplifyDebts : null,
+          onToggleSimplify: calmDesk && canToggle
+              ? (v) => ref.read(tripRepositoryProvider).setSimplifyDebts(id, v)
+              : null,
           empty: EmptyState(
             plain: true,
             key: const Key('all-settled'),
@@ -1127,7 +1172,7 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
                     : isMe(t.from)
                     ? -1
                     : 0,
-                onTap: () => unawaited(_settle(context, t)),
+                onTap: () => calmDesk ? unawaited(settleSheet(initialTransfer: t)) : unawaited(_settle(context, t)),
               ),
           ],
         ),
@@ -1313,29 +1358,111 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
       // 1. Hero boarding pass: what is owed, stamped SETTLED or NOT SETTLED (flips to You paid / Your share,
       // or to the settle-up status with enableSettleStatusPass).
       if (tokens.horizon)
-        HorizonPositionHero(
-          eyebrow: iAmIn && !iAmSquare && myGroup == null ? l10n.horizonYourPosition : heroLabel,
-          amount:
-              '${!iAmIn || iAmSquare ? '' : (heroBalance > 0 ? '+' : '−')}'
-              '${formatMoney(context, heroBalance.abs(), cur)}',
-          caption: !iAmIn || iAmSquare ? '' : (heroBalance > 0 ? l10n.horizonOwedToYou : l10n.horizonYouOwe),
-          tone: !iAmIn || iAmSquare ? 0 : (heroBalance > 0 ? 1 : -1),
-          stats: [
-            if (iAmIn) ...[
-              (l10n.ledYouPaid, formatMoney(context, spend.paid[mine] ?? 0.0, cur)),
-              (l10n.ledYourShare, formatMoney(context, spend.share[mine] ?? 0.0, cur)),
-            ],
-            (l10n.expTotalSpent, formatMoney(context, totals.totalSpent, cur)),
-          ],
-          onTap: iAmIn && _flag(ref, 'enableBalanceExplainer', id)
+        () {
+          final myPaid = spend.paid[mine] ?? 0.0;
+          final myShare = spend.share[mine] ?? 0.0;
+          final hasWalletStory = myPaid.abs() >= 0.01 || myShare.abs() >= 0.01;
+          final calmEyebrow = !iAmIn
+              ? (tripSettled ? 'All square' : 'Still to settle')
+              : iAmSquare
+              ? (tripSettled ? "You're settled" : "You're square")
+              : myGroup != null
+              ? (heroBalance > 0 ? '${myGroup.name} is owed' : '${myGroup.name} owes')
+              : (heroBalance > 0 ? 'Owed to you' : 'You owe');
+          final calmWhoItems = <({String name, String amount})>[];
+          if (calmDesk && iAmIn && !iAmSquare) {
+            final byName = <String, double>{};
+            for (final t in horizonSettleOrder(transfers, mine)) {
+              if (heroBalance > 0 && t.toMemberId == mine && !t.from.startsWith('group:')) {
+                final first = t.fromLabel.trim().split(RegExp(r'\s+')).firstOrNull ?? t.fromLabel.trim();
+                byName[first] = (byName[first] ?? 0) + t.amount;
+              } else if (heroBalance < 0 && t.fromMemberId == mine && !t.to.startsWith('group:')) {
+                final first = t.toLabel.trim().split(RegExp(r'\s+')).firstOrNull ?? t.toLabel.trim();
+                byName[first] = (byName[first] ?? 0) + t.amount;
+              }
+            }
+            if (byName.isNotEmpty && byName.length <= 3) {
+              for (final e in byName.entries) {
+                calmWhoItems.add((name: e.key, amount: formatMoney(context, e.value, cur)));
+              }
+            }
+          }
+          final calmDetailItems = calmDesk && iAmIn && hasWalletStory
+              ? [
+                  (label: l10n.ledYouPaid, value: formatMoney(context, myPaid, cur)),
+                  (label: l10n.ledYourShare, value: formatMoney(context, myShare, cur)),
+                ]
+              : const <({String label, String value})>[];
+          final calmDetail = calmDesk && !iAmIn && totals.totalSpent.abs() >= 0.01
+              ? 'Spent on this trip ${formatMoney(context, totals.totalSpent, cur)}.'
+              : '';
+          final mySettleTransfers = !iAmIn
+              ? const <Transfer>[]
+              : transfers
+                    .where(
+                      (t) =>
+                          (!t.from.startsWith('group:') && t.fromMemberId == mine) ||
+                          (!t.to.startsWith('group:') && t.toMemberId == mine),
+                    )
+                    .toList();
+          final showHeroSettle = calmDesk && iAmIn && !iAmSquare && mySettleTransfers.isNotEmpty;
+          final allExpenses = ref.watch(tripExpensesProvider(id)).value ?? const <Expense>[];
+          final latestTs = allExpenses.fold<int>(
+            trip.updatedAt,
+            (best, e) => e.deletedAt == null && e.updatedAt > best ? e.updatedAt : best,
+          );
+          String relativeUpdated(int ts) {
+            if (ts <= 0) return '';
+            final diffMs = nowDt.millisecondsSinceEpoch - ts;
+            final diff = diffMs < 0 ? 0 : diffMs;
+            if (diff < 60000) return 'Updated just now';
+            if (diff < 3600000) return 'Updated ${diff ~/ 60000}m ago';
+            if (diff < 86400000) return 'Updated ${diff ~/ 3600000}h ago';
+            return 'Updated ${diff ~/ 86400000}d ago';
+          }
+
+          VoidCallback? explainTap() => iAmIn && _flag(ref, 'enableBalanceExplainer', id)
               ? () => _showBalanceExplainer(
                   context,
                   l10n,
                   cur,
                   myBalanceLines(ref.read(tripExpensesProvider(id)).value ?? const <Expense>[], mine),
                 )
-              : null,
-        )
+              : null;
+
+          return HorizonPositionHero(
+            eyebrow: calmDesk
+                ? calmEyebrow
+                : (iAmIn && !iAmSquare && myGroup == null ? l10n.horizonYourPosition : heroLabel),
+            amount: calmDesk
+                ? formatMoney(context, heroBalance.abs(), cur)
+                : '${!iAmIn || iAmSquare ? '' : (heroBalance > 0 ? '+' : '−')}'
+                      '${formatMoney(context, heroBalance.abs(), cur)}',
+            caption: calmDesk || !iAmIn || iAmSquare
+                ? ''
+                : (heroBalance > 0 ? l10n.horizonOwedToYou : l10n.horizonYouOwe),
+            tone: !iAmIn || iAmSquare ? 0 : (heroBalance > 0 ? 1 : -1),
+            stats: calmDesk
+                ? const []
+                : [
+                    if (iAmIn) ...[
+                      (l10n.ledYouPaid, formatMoney(context, myPaid, cur)),
+                      (l10n.ledYourShare, formatMoney(context, myShare, cur)),
+                    ],
+                    (l10n.expTotalSpent, formatMoney(context, totals.totalSpent, cur)),
+                  ],
+            calm: calmDesk,
+            detail: calmDetail,
+            detailItems: calmDetailItems,
+            whoItems: calmWhoItems,
+            settleLabel: showHeroSettle ? l10n.horizonSettleUp : '',
+            onSettle: showHeroSettle && openHorizonSettle != null ? () => unawaited(openHorizonSettle!()) : null,
+            onWhy: calmDesk && (calmDetailItems.isNotEmpty || calmDetail.isNotEmpty) ? explainTap() : null,
+            updatedLabel: calmDesk ? relativeUpdated(latestTs) : '',
+            receipt: calmDesk ? _settleReceipt : '',
+            onTap: calmDesk ? null : explainTap(),
+          );
+        }()
       else
         Padding(
           key: const Key('sticky-balance'),

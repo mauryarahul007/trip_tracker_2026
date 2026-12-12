@@ -212,14 +212,42 @@ class _ChatPaneState extends ConsumerState<ChatPane> {
                         title: l10n.chatEmpty,
                         subtitle: l10n.chatEmptyHint,
                         // One tap sends a friendly first message; typing your own works just the same.
-                        action: AppButton(
-                          key: const Key('chat-say-hi'),
-                          label: l10n.chatSayHi,
-                          icon: Icons.waving_hand_outlined,
-                          onPressed: () {
-                            _input.text = l10n.chatSayHiMessage;
-                            unawaited(_send());
-                          },
+                        action: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            AppButton(
+                              key: const Key('chat-say-hi'),
+                              label: l10n.chatSayHi,
+                              icon: Icons.waving_hand_outlined,
+                              onPressed: () {
+                                _input.text = l10n.chatSayHiMessage;
+                                unawaited(_send());
+                              },
+                            ),
+                            if (context.tokens.horizon && ref.watch(calmDeskProvider(widget.tripId))) ...[
+                              const SizedBox(height: 12),
+                              Wrap(
+                                key: const Key('chat-money-chips'),
+                                alignment: WrapAlignment.center,
+                                spacing: 8,
+                                runSpacing: 6,
+                                children: [
+                                  ActionChip(
+                                    key: const Key('chat-chip-balances'),
+                                    avatar: const Icon(Icons.balance_rounded, size: 16),
+                                    label: const Text('Check balances'),
+                                    onPressed: () => context.go('/trip/${widget.tripId}/ledger'),
+                                  ),
+                                  ActionChip(
+                                    key: const Key('chat-chip-settle'),
+                                    avatar: const Icon(Icons.currency_rupee_rounded, size: 16),
+                                    label: const Text('Settle up'),
+                                    onPressed: () => context.go('/trip/${widget.tripId}/ledger'),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ],
                         ),
                       )
                     : EmptyState(title: l10n.chatEmpty, subtitle: '', plain: true))

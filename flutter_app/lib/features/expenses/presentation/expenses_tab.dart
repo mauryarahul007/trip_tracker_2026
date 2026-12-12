@@ -426,13 +426,6 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
     final expenseKeys = [for (final g in dayGroups) dayKey(g, settlement: false)];
     final settlementKeys = [for (final g in settlementGroups) dayKey(g, settlement: true)];
     final allKeys = [...expenseKeys, ...settlementKeys];
-    bool dayOpen(String key, {required bool settlement}) =>
-        _isDayExpanded(key, settlement: settlement, compassOn: compassDaysOpen);
-    final allExpanded =
-        allKeys.isNotEmpty &&
-        expenseKeys.every((k) => dayOpen(k, settlement: false)) &&
-        settlementKeys.every((k) => dayOpen(k, settlement: true));
-    final expandedCount = allKeys.where((k) => dayOpen(k, settlement: k.startsWith('settlement:'))).length;
 
     final settlement = ref.watch(tripSettlementProvider(id));
     final chips = attentionChips(
@@ -488,6 +481,19 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
     final settleFromSpendOn = _flag(ref, 'enableSettleFromSpend', id);
     // Horizon (enableHorizonUi): plain day labels and one card per day, as in the Spend mockup.
     final horizonSpend = tokens.horizon && tidyOn && !wide;
+    bool dayOpen(String key, {required bool settlement}) =>
+        _isDayExpanded(key, settlement: settlement, compassOn: compassDaysOpen || horizonSpend);
+    final allExpanded =
+        allKeys.isNotEmpty &&
+        expenseKeys.every((k) => dayOpen(k, settlement: false)) &&
+        settlementKeys.every((k) => dayOpen(k, settlement: true));
+    final expandedCount = allKeys.where((k) => dayOpen(k, settlement: k.startsWith('settlement:'))).length;
+    void toggleAllDays() => setState(() {
+      final next = !allExpanded;
+      for (final k in allKeys) {
+        _dayExpanded[k] = next;
+      }
+    });
     final justSaved = _flag(ref, 'enableSaveConfirmation', id) ? ref.watch(justSavedExpenseProvider) : null;
     Widget rowFor(Expense e, {required bool lastInGroup, bool firstInGroup = false}) {
       if (wide) {
@@ -611,8 +617,19 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
     }
 
     List<Widget> section(List<DayGroup> groups, {required bool collapsible, bool isSettlement = false}) {
+      final calmDesk = tokens.horizon && ref.watch(calmDeskProvider(id));
+      final Map<String, double> cumulativeByDate = {};
+      if (calmDesk && !isSettlement && groups.isNotEmpty) {
+        final chronological = [...groups]..sort((a, b) => a.date.compareTo(b.date));
+        var running = 0.0;
+        for (final g in chronological) {
+          running += g.total;
+          cumulativeByDate[g.date] = running;
+        }
+      }
       SliverPersistentHeader headerFor(DayGroup g, {required bool expanded}) {
         final key = dayKey(g, settlement: isSettlement);
+        final cum = cumulativeByDate[g.date];
         return SliverPersistentHeader(
           pinned: sticky && expanded && expandedCount <= 1,
           delegate: _DayHeader(
@@ -627,6 +644,7 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
             total: isSettlement
                 ? '${formatMoney(context, g.total, trip.baseCurrency)} settled'
                 : formatMoney(context, g.total, trip.baseCurrency),
+            cumulative: cum == null ? null : formatMoney(context, cum, trip.baseCurrency),
             count: g.expenses.length,
             expanded: expanded,
             collapsible: collapsible,
@@ -825,6 +843,35 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
                 child: Text(l10n.expClearFilters),
               ),
             ),
+          if (allKeys.isNotEmpty)
+            Padding(
+              key: const Key('spend-day-toolbar'),
+              padding: const EdgeInsets.fromLTRB(20, 2, 8, 0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      dayGroups.isNotEmpty
+                          ? '${dayGroups.length} ${dayGroups.length == 1 ? 'day' : 'days'}'
+                          : l10n.expSettlements,
+                      style: TextStyle(fontSize: 12, color: tokens.textMuted),
+                    ),
+                  ),
+                  TextButton.icon(
+                    key: const Key('spend-expand-collapse-all'),
+                    onPressed: toggleAllDays,
+                    style: TextButton.styleFrom(minimumSize: const Size(48, 40)),
+                    icon: AnimatedRotation(
+                      turns: allExpanded ? 0.5 : 0,
+                      duration: AppMotion.base,
+                      child: const Icon(Icons.expand_more_rounded, size: 18),
+                    ),
+                    // ponytail: English-only labels until the ARB files are regenerated.
+                    label: Text(allExpanded ? 'Collapse all' : 'Expand all'),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );
@@ -924,17 +971,7 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
                             );
                           }
                           if (v == 'compact') _toggleCompact();
-                          if (v == 'expand') {
-                            setState(() {
-                              final next = !allExpanded;
-                              for (final k in expenseKeys) {
-                                _dayExpanded[k] = next;
-                              }
-                              for (final k in settlementKeys) {
-                                _dayExpanded[k] = next;
-                              }
-                            });
-                          }
+                          if (v == 'expand') toggleAllDays();
                         },
                         itemBuilder: (_) => [
                           PopupMenuItem(
@@ -1167,7 +1204,7 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
               if (shown.isEmpty)
                 SliverToBoxAdapter(child: empty)
               else ...[
-                ...section(dayGroups, collapsible: !horizonSpend),
+                ...section(dayGroups, collapsible: true),
                 if (settlementGroups.isNotEmpty) ...[
                   SliverToBoxAdapter(
                     child: Padding(
@@ -1431,12 +1468,15 @@ class _DayHeader extends SliverPersistentHeaderDelegate {
     this.countText = '',
     this.tidy = false,
     this.horizon = false,
+    this.cumulative,
   });
 
   final bool tidy;
 
   /// Horizon: a plain mono label ("TODAY · THU 21 NOV") over the day's card, no total, no folding.
+  /// When [cumulative] is set (Calm Desk `enableWebCalmDesk`), shows day total and quieter cumulative spend.
   final bool horizon;
+  final String? cumulative;
   final double textScale; // the header has a fixed height, so it grows with the user's text size
   final Color surface;
   final Color border;
@@ -1534,23 +1574,61 @@ class _DayHeader extends SliverPersistentHeaderDelegate {
   Widget _horizonHeader() => Material(
     color: background,
     child: Semantics(
+      button: collapsible,
       label: semantics,
-      child: Padding(
+      child: InkWell(
         key: Key('day-$date'),
-        padding: const EdgeInsets.fromLTRB(20, 14, 16, 8),
-        child: Align(
-          alignment: Alignment.bottomLeft,
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontFamily: AppTypography.fontMono,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 1.2,
-              color: mutedColor,
-            ),
+        onTap: collapsible ? onTap : null,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 16, 8),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: AppTypography.fontMono,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 1.2,
+                    color: mutedColor,
+                  ),
+                ),
+              ),
+              if (cumulative != null) ...[
+                const SizedBox(width: 8),
+                Text(
+                  total,
+                  key: Key('day-total-$date'),
+                  style: TextStyle(
+                    fontFamily: AppTypography.fontMono,
+                    fontFeatures: AppTypography.tabularFigures,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: textColor,
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  '· $cumulative',
+                  key: Key('day-cumulative-$date'),
+                  style: TextStyle(
+                    fontFamily: AppTypography.fontMono,
+                    fontFeatures: AppTypography.tabularFigures,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w500,
+                    color: mutedColor,
+                  ),
+                ),
+              ],
+              if (collapsible) ...[
+                const SizedBox(width: 4),
+                Icon(expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 18, color: mutedColor),
+              ],
+            ],
           ),
         ),
       ),
@@ -1603,6 +1681,7 @@ class _DayHeader extends SliverPersistentHeaderDelegate {
       old.date != date ||
       old.label != label ||
       old.total != total ||
+      old.cumulative != cumulative ||
       old.count != count ||
       old.expanded != expanded ||
       old.tidy != tidy ||

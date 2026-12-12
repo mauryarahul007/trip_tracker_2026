@@ -33,7 +33,7 @@ List<AchievementBadge> calculateTripAchievements(
   List<Category> categories,
   bool isFullySettled,
 ) {
-  final activeExpenses = expenses.where((e) => !e.isSettlement && e.deletedAt == null).toList();
+  final activeExpenses = expenses.where((e) => !e.isSettlementEntry && e.deletedAt == null).toList();
 
   // 1. Caffeine Logistics (3+ Cafe/Coffee/Breakfast)
   final coffeeCount = activeExpenses.where((e) {

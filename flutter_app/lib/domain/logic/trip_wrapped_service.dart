@@ -38,7 +38,7 @@ class MemberSpendEntry {
 
 /// Computes the overarching trip vibe persona archetype based on highest category spend.
 TripArchetype getTripArchetype(List<Category> categories, List<Expense> expenses) {
-  final activeExpenses = expenses.where((e) => !e.isSettlement && e.deletedAt == null).toList();
+  final activeExpenses = expenses.where((e) => !e.isSettlementEntry && e.deletedAt == null).toList();
   if (activeExpenses.isEmpty) {
     return const TripArchetype(
       title: 'The Clean Slate Odyssey',
@@ -137,7 +137,7 @@ TripArchetype getTripArchetype(List<Category> categories, List<Expense> expenses
 List<MemberSuperlative> getMemberSuperlatives(List<Member> members, List<Expense> expenses, List<Category> categories) {
   if (members.isEmpty) return const [];
 
-  final activeExpenses = expenses.where((e) => !e.isSettlement && e.deletedAt == null).toList();
+  final activeExpenses = expenses.where((e) => !e.isSettlementEntry && e.deletedAt == null).toList();
   final memberSpendMap = <String, double>{};
   final memberCountMap = <String, int>{};
   final memberFoodSpendMap = <String, double>{};
@@ -272,7 +272,7 @@ List<MemberSuperlative> getMemberSuperlatives(List<Member> members, List<Expense
 
 /// Evaluates the weekly rhythm, peak adventure day, and pace of the expedition.
 TripRhythm getTripRhythm(List<Expense> expenses, Trip trip) {
-  final activeExpenses = expenses.where((e) => !e.isSettlement && e.deletedAt == null).toList();
+  final activeExpenses = expenses.where((e) => !e.isSettlementEntry && e.deletedAt == null).toList();
   final dest = trip.destination?.trim();
   final destUpper = (dest != null && dest.isNotEmpty) ? dest.toUpperCase() : null;
 
@@ -335,7 +335,7 @@ TripRhythm getTripRhythm(List<Expense> expenses, Trip trip) {
 
 /// Computes the top 5 squad spenders sorted by contribution descending.
 List<MemberSpendEntry> getMemberSpendLeaderboard(List<Member> members, List<Expense> expenses) {
-  final activeExpenses = expenses.where((e) => !e.isSettlement && e.deletedAt == null).toList();
+  final activeExpenses = expenses.where((e) => !e.isSettlementEntry && e.deletedAt == null).toList();
   final spendMap = <String, double>{};
   for (final e in activeExpenses) {
     spendMap[e.paidBy] = (spendMap[e.paidBy] ?? 0.0) + e.amount;

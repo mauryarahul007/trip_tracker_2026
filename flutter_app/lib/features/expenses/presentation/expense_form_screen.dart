@@ -18,6 +18,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/flags/compass_flags.dart';
 import '../../../core/platform/haptics.dart';
 import '../../../core/format/money.dart';
 import '../../../data/platform/receipt_picker.dart';
@@ -362,6 +363,7 @@ class _FormBodyState extends ConsumerState<_FormBody> {
       ],
     ];
 
+    final calmDesk = tokens.horizon && ref.watch(calmDeskProvider(id));
     if (tokens.horizon && !c.editing && !_horizonDetails) {
       return _horizonAmountFirst(
         s: s,
@@ -371,6 +373,9 @@ class _FormBodyState extends ConsumerState<_FormBody> {
         equalShare: equalShareAmount,
         splitCount: selectedSplitCount,
         converted: conversion == null ? null : '≈ ${_fmt(context, conversion.convertedAmount, base)}',
+        calmDesk: calmDesk,
+        dupReason: dupShown ? dup.reason : null,
+        dupMatchedId: dupShown ? dup.matchedExpense.id : null,
       );
     }
 
@@ -508,7 +513,7 @@ class _FormBodyState extends ConsumerState<_FormBody> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (s.draftRestored)
+                  if (s.draftRestored && !(calmDesk && dupShown))
                     Container(
                       key: const Key('draft-banner'),
                       margin: const EdgeInsets.only(top: 8),
@@ -1277,24 +1282,47 @@ class _FormBodyState extends ConsumerState<_FormBody> {
     required double? equalShare,
     required int splitCount,
     String? converted,
+    bool calmDesk = false,
+    String? dupReason,
+    String? dupMatchedId,
   }) {
     final l10n = context.l10n;
+    final tokens = context.tokens;
     final c = _c;
     final uid = ref.read(authStateProvider).userId;
     final cat = categories.where((x) => x.id == s.category).firstOrNull;
     final payer = members.where((m) => m.id == s.payer).firstOrNull;
     final payerIsMe = payer != null && uid != null && payer.linkedUserId == uid;
     final tone = cat == null ? null : toneFor(cat.id);
-    final accent = tone == null ? context.tokens.primaryAccent : context.tokens.tones[tone].accent;
+    final accent = tone == null ? tokens.primaryAccent : tokens.tones[tone].accent;
     final multi = s.payerMode == PayerMode.multiple;
+    final categoryChips = calmDesk
+        ? [
+            for (final item in categories.take(5))
+              HorizonCategoryChip(
+                id: item.id,
+                label: item.name,
+                icon: categoryGlyph(
+                  item,
+                  15,
+                  item.id == s.category ? tokens.tones[toneFor(item.id)].accent : tokens.textSecondary,
+                  vector: true,
+                ),
+                selected: item.id == s.category,
+                tone: toneFor(item.id),
+                onTap: () => c.setCategory(item.id),
+              ),
+          ]
+        : null;
     final chips = [
-      HorizonFormChip(
-        'horizon-chip-category',
-        categoryGlyph(cat, 16, accent, vector: true),
-        cat?.name ?? l10n.horizonPickCategory,
-        () => _horizonPickCategory(categories),
-        tone: tone,
-      ),
+      if (!calmDesk)
+        HorizonFormChip(
+          'horizon-chip-category',
+          categoryGlyph(cat, 16, accent, vector: true),
+          cat?.name ?? l10n.horizonPickCategory,
+          () => _horizonPickCategory(categories),
+          tone: tone,
+        ),
       HorizonFormChip(
         'horizon-chip-payer',
         const Icon(Icons.person_outline_rounded, size: 16),
@@ -1336,6 +1364,60 @@ class _FormBodyState extends ConsumerState<_FormBody> {
           () => c.pickReceipt(ReceiptSource.camera),
         ),
     ];
+    Widget? singleNotice;
+    if (calmDesk) {
+      if (dupReason != null && dupMatchedId != null) {
+        singleNotice = Container(
+          key: const Key('horizon-notice-duplicate'),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: tokens.colorWarning.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: tokens.colorWarning.withValues(alpha: 0.35)),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  dupReason,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: tokens.colorWarning),
+                ),
+              ),
+              TextButton(
+                key: const Key('duplicate-ignore'),
+                style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                onPressed: () => c.ignoreDuplicate(dupMatchedId),
+                child: Text(l10n.formDuplicateIgnore),
+              ),
+            ],
+          ),
+        );
+      } else if (s.draftRestored) {
+        singleNotice = Container(
+          key: const Key('horizon-notice-draft'),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(color: tokens.primaryAccentLight, borderRadius: BorderRadius.circular(10)),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.formDraftRestored,
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: tokens.primaryAccent),
+                ),
+              ),
+              TextButton(
+                key: const Key('draft-discard'),
+                style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                onPressed: c.discardDraft,
+                child: Text(l10n.formDiscardDraft),
+              ),
+            ],
+          ),
+        );
+      }
+    }
     return HorizonAmountFirst(
       amountText: s.amount,
       symbol: getCurrencySymbol(s.currency),
@@ -1343,7 +1425,13 @@ class _FormBodyState extends ConsumerState<_FormBody> {
       error: s.error,
       titleController: _title,
       onTitleChanged: c.setTitle,
+      categoryChips: categoryChips,
+      onMoreCategories: calmDesk && categories.length > 5 ? () => _horizonPickCategory(categories) : null,
       chips: chips,
+      sharePreview: calmDesk && equalShare != null && splitCount > 1
+          ? '${_fmt(context, equalShare, s.currency)} each'
+          : null,
+      notice: singleNotice,
       onKey: _horizonKey,
       saveLabel: s.submitting
           ? l10n.formSaving

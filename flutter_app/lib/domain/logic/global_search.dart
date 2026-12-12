@@ -43,8 +43,9 @@ List<SearchHit> searchHits(
   if (q.isEmpty) return const [];
   final byId = {for (final t in trips) t.id: t};
   final hits = <SearchHit>[];
-  final sorted = expenses.where((e) => !e.isSettlement && e.deletedAt == null && byId.containsKey(e.tripId)).toList()
-    ..sort((a, b) => b.date.compareTo(a.date));
+  final sorted =
+      expenses.where((e) => !e.isSettlementEntry && e.deletedAt == null && byId.containsKey(e.tripId)).toList()
+        ..sort((a, b) => b.date.compareTo(a.date));
   final number = rich ? double.tryParse(q.replaceAll(',', '')) : null;
   for (final e in sorted) {
     final place = e.location?.placeName ?? e.location?.pendingName;

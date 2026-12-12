@@ -158,6 +158,9 @@ Future<TestApp> pumpApp(
       if (!flagsOn.contains('enableSummaryFocus')) 'enableSummaryFocus',
       // Map peek opens trips at half height; older tests expect the sheet full, so peek tests opt in with flagsOn.
       if (!flagsOn.contains('enableMapPeekThenExpand')) 'enableMapPeekThenExpand',
+      // Calm teal & calm desk default ON in the registry; legacy Horizon tests opt in explicitly via flagsOn.
+      if (!flagsOn.contains('enableWebTealTheme')) 'enableWebTealTheme',
+      if (!flagsOn.contains('enableWebCalmDesk')) 'enableWebCalmDesk',
       for (final k in _compassFlags)
         if (!flagsOn.contains(k)) k,
     }),

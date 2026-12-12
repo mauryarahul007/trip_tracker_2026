@@ -59,7 +59,7 @@ List<NotificationItem> buildTripActivityLog({
     if (e.tripId != tripId) continue;
     final refund = e.refundOfExpenseId != null;
     add('add-${e.id}', refund ? 'expense_refunded' : 'expense_added', e.createdAt, money(e));
-    if (!refund && !e.isSettlement && e.updatedAt - e.createdAt > _editGapMs) {
+    if (!refund && !e.isSettlementEntry && e.updatedAt - e.createdAt > _editGapMs) {
       // Who edited is not stored, so edits carry no actor.
       add(
         'edit-${e.id}',

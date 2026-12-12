@@ -13,7 +13,9 @@ Expense? settlementToConfirm({
   if (tripId == null || expenseTitle == null || userId == null) return null;
   final byId = {for (final m in members) m.id: m};
   final matches = expenses.where((e) {
-    if (e.tripId != tripId || !e.isSettlement || e.deletedAt != null || e.settlementConfirmedAt != null) return false;
+    if (e.tripId != tripId || !e.isSettlementEntry || e.deletedAt != null || e.settlementConfirmedAt != null) {
+      return false;
+    }
     if (e.title != expenseTitle || e.splitMemberIds.isEmpty) return false;
     return byId[e.splitMemberIds.first]?.linkedUserId == userId;
   }).toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt));

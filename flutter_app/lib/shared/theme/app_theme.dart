@@ -246,27 +246,36 @@ ThemeData _build(AppTokens t, Brightness brightness) {
 }
 
 class AppTheme {
-  /// [horizon] (flag `enableHorizonUi`) swaps in the Horizon colours and shapes; false keeps Calm Passport.
-  /// All other looks share the Calm Passport colours. [calm] only picks the layout: false keeps the pre-Calm dock and
-  /// tab bar (Ops Deck flag `enableCalmPassportUi` OFF).
+  static AppTokens _baseLight({required bool horizon, required bool teal}) =>
+      horizon ? (teal ? AppTokens.horizonTealLight : AppTokens.horizonLight) : AppTokens.light;
+
+  static AppTokens _baseDark({required bool horizon, required bool teal}) =>
+      horizon ? (teal ? AppTokens.horizonTealDark : AppTokens.horizonDark) : AppTokens.dark;
+
+  static AppTokens _baseAmoled({required bool horizon, required bool teal}) =>
+      horizon ? (teal ? AppTokens.horizonTealAmoled : AppTokens.horizonAmoled) : AppTokens.amoled;
+
+  /// [horizon] (flag `enableHorizonUi`) swaps in the Horizon shapes and dock; [teal] (flag `enableWebTealTheme`)
+  /// overlays Calm Passport paper/teal/night-green colours over Horizon layouts.
+  /// [calm] only picks the pre-Calm vs Calm layout when Horizon is off.
   ///
-  /// [accent] (Material You, flag `enableDynamicColor`) recolours only the accent tokens; null keeps the Calm teal.
-  static ThemeData light({bool calm = true, Color? accent, bool horizon = false}) => _build(
-    tintTokens((horizon ? AppTokens.horizonLight : AppTokens.light).copyWith(calm: calm), accent, Brightness.light),
+  /// [accent] (Material You, flag `enableDynamicColor`) recolours only the accent tokens; null keeps the theme accent.
+  static ThemeData light({bool calm = true, Color? accent, bool horizon = false, bool teal = false}) => _build(
+    tintTokens(_baseLight(horizon: horizon, teal: teal).copyWith(calm: calm), accent, Brightness.light),
     Brightness.light,
   );
-  static ThemeData dark({bool calm = true, Color? accent, bool horizon = false}) => _build(
-    tintTokens((horizon ? AppTokens.horizonDark : AppTokens.dark).copyWith(calm: calm), accent, Brightness.dark),
+  static ThemeData dark({bool calm = true, Color? accent, bool horizon = false, bool teal = false}) => _build(
+    tintTokens(_baseDark(horizon: horizon, teal: teal).copyWith(calm: calm), accent, Brightness.dark),
     Brightness.dark,
   );
-  static ThemeData amoled({bool calm = true, Color? accent, bool horizon = false}) => _build(
-    tintTokens((horizon ? AppTokens.horizonAmoled : AppTokens.amoled).copyWith(calm: calm), accent, Brightness.dark),
+  static ThemeData amoled({bool calm = true, Color? accent, bool horizon = false, bool teal = false}) => _build(
+    tintTokens(_baseAmoled(horizon: horizon, teal: teal).copyWith(calm: calm), accent, Brightness.dark),
     Brightness.dark,
   );
 
   /// Darker text and stronger borders on the same surfaces (Settings > Appearance > High contrast).
-  static ThemeData highContrastLight({bool calm = true, bool horizon = false}) => _build(
-    (horizon ? AppTokens.horizonLight : AppTokens.light).copyWith(
+  static ThemeData highContrastLight({bool calm = true, bool horizon = false, bool teal = false}) => _build(
+    _baseLight(horizon: horizon, teal: teal).copyWith(
       calm: calm,
       textPrimary: const Color(0xFF000000),
       textSecondary: const Color(0xFF1F2933),
@@ -275,8 +284,8 @@ class AppTheme {
     ),
     Brightness.light,
   );
-  static ThemeData highContrastDark({bool calm = true, bool horizon = false}) => _build(
-    (horizon ? AppTokens.horizonDark : AppTokens.dark).copyWith(
+  static ThemeData highContrastDark({bool calm = true, bool horizon = false, bool teal = false}) => _build(
+    _baseDark(horizon: horizon, teal: teal).copyWith(
       calm: calm,
       textPrimary: const Color(0xFFFFFFFF),
       textSecondary: const Color(0xFFE5E7EB),
