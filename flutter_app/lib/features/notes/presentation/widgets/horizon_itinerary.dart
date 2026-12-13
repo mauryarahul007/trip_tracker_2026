@@ -14,8 +14,10 @@ import '../../../../shared/theme/app_tokens.dart';
 import '../../../../shared/theme/app_typography.dart';
 import '../../../../shared/widgets/app_sheet.dart';
 import '../../../../shared/widgets/confirm_dialog.dart';
+import '../../../expenses/application/expenses_providers.dart';
 import '../../application/itinerary_providers.dart';
 import 'itinerary_activity_sheet.dart';
+import 'itinerary_expense_sync.dart';
 
 const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -116,6 +118,12 @@ class _HorizonItineraryDaysState extends ConsumerState<HorizonItineraryDays> {
     tripEndDate: widget.tripEndDate,
   );
 
+  Future<void> _syncFromExpenses() => syncItineraryFromTripExpenses(
+    ref: ref,
+    context: context,
+    tripId: widget.tripId,
+  );
+
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
@@ -135,6 +143,11 @@ class _HorizonItineraryDaysState extends ConsumerState<HorizonItineraryDays> {
           .firstOrNull
           ?.id;
     }
+
+    final activities = ref.watch(tripItineraryProvider(widget.tripId));
+    final expenses = ref.watch(tripExpensesProvider(widget.tripId)).value ?? const <Expense>[];
+    final hasLinked = itineraryHasLinkedStops(activities);
+    final hasEligible = itineraryHasEligibleExpenses(expenses);
 
     return Column(
       key: const Key('horizon-itinerary'),
@@ -191,6 +204,19 @@ class _HorizonItineraryDaysState extends ConsumerState<HorizonItineraryDays> {
                       ],
                     ),
                   ),
+                  if (hasLinked)
+                    IconButton(
+                      key: const Key('itin-refresh-from-expenses'),
+                      tooltip: 'Refresh from expenses',
+                      onPressed: _syncFromExpenses,
+                      icon: Icon(Icons.refresh_rounded, color: t.primaryAccent),
+                    )
+                  else if (hasEligible)
+                    TextButton(
+                      key: const Key('itin-build-from-expenses'),
+                      onPressed: _syncFromExpenses,
+                      child: const Text('Build from expenses'),
+                    ),
                   FilledButton.tonalIcon(
                     key: const Key('itin-add'),
                     style: FilledButton.styleFrom(
@@ -207,7 +233,11 @@ class _HorizonItineraryDaysState extends ConsumerState<HorizonItineraryDays> {
               ),
               const SizedBox(height: 14),
               if (stops.isEmpty)
-                _EmptyDay(label: shortLabel, onAdd: () => _add(day.date))
+                _EmptyDay(
+                  label: shortLabel,
+                  onAdd: () => _add(day.date),
+                  onBuildFromExpenses: hasEligible && !hasLinked ? _syncFromExpenses : null,
+                )
               else ...[
                 if (anytime.isNotEmpty) ...[
                   const _Eyebrow('ANYTIME'),
@@ -577,9 +607,10 @@ class _StopCard extends StatelessWidget {
 }
 
 class _EmptyDay extends StatelessWidget {
-  const _EmptyDay({required this.label, required this.onAdd});
+  const _EmptyDay({required this.label, required this.onAdd, this.onBuildFromExpenses});
   final String label;
   final VoidCallback onAdd;
+  final VoidCallback? onBuildFromExpenses;
 
   @override
   Widget build(BuildContext context) {
@@ -612,11 +643,22 @@ class _EmptyDay extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            'Add a stop, a meal or a ride to plan the day.',
+            onBuildFromExpenses != null
+                ? 'Build a plan from trip expenses, or add a stop by hand.'
+                : 'Add a stop, a meal or a ride to plan the day.',
             textAlign: TextAlign.center,
             style: TextStyle(fontFamily: AppTypography.fontBody, fontSize: 12, color: t.textSecondary),
           ),
           const SizedBox(height: 12),
+          if (onBuildFromExpenses != null) ...[
+            FilledButton.tonalIcon(
+              key: const Key('itin-empty-build-from-expenses'),
+              onPressed: onBuildFromExpenses,
+              icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+              label: const Text('Build from expenses'),
+            ),
+            const SizedBox(height: 4),
+          ],
           TextButton.icon(
             key: const Key('itin-empty-add'),
             onPressed: onAdd,

@@ -19,6 +19,7 @@ import '../../../trip_details/application/trip_nav.dart';
 import '../../application/itinerary_providers.dart';
 import 'horizon_itinerary.dart';
 import 'itinerary_activity_sheet.dart';
+import 'itinerary_expense_sync.dart';
 
 const _categoryEmojis = {
   'activity': '🎟️',
@@ -65,22 +66,49 @@ class _DayItineraryViewState extends ConsumerState<DayItineraryView> {
       expenses: expenses,
     );
 
+    final hasLinked = itineraryHasLinkedStops(activities);
+    final hasEligible = itineraryHasEligibleExpenses(expenses);
+
+    void openAddActivity() {
+      ItineraryActivitySheet.show(
+        context,
+        tripId: widget.tripId,
+        initialDate: trip?.startDate ?? DateTime.now().toIso8601String().substring(0, 10),
+        tripStartDate: trip?.startDate,
+        tripEndDate: trip?.endDate,
+      );
+    }
+
+    Future<void> syncFromExpenses() => syncItineraryFromTripExpenses(
+      ref: ref,
+      context: context,
+      tripId: widget.tripId,
+    );
+
     if (days.isEmpty) {
       return EmptyState(
         icon: Icons.map_outlined,
         title: 'No itinerary scheduled',
-        subtitle: 'Add scheduled activities, flights, or sightseeing stops to build your day-by-day plan.',
-        action: AppButton(
-          label: '+ Add Activity',
-          onPressed: () {
-            ItineraryActivitySheet.show(
-              context,
-              tripId: widget.tripId,
-              initialDate: trip?.startDate ?? DateTime.now().toIso8601String().substring(0, 10),
-              tripStartDate: trip?.startDate,
-              tripEndDate: trip?.endDate,
-            );
-          },
+        subtitle: hasEligible
+            ? 'Build a day-by-day plan from logged expenses, or add stops by hand.'
+            : 'Add scheduled activities, flights, or sightseeing stops to build your day-by-day plan.',
+        action: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (hasEligible) ...[
+              AppButton(
+                key: const Key('itin-build-from-expenses'),
+                label: 'Build from expenses',
+                onPressed: syncFromExpenses,
+              ),
+              const SizedBox(height: 10),
+            ],
+            AppButton(
+              label: '+ Add Activity',
+              variant: hasEligible ? AppButtonVariant.secondary : AppButtonVariant.primary,
+              onPressed: openAddActivity,
+            ),
+          ],
         ),
       );
     }
@@ -99,6 +127,28 @@ class _DayItineraryViewState extends ConsumerState<DayItineraryView> {
 
     return Column(
       children: [
+        if (hasEligible || hasLinked)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Row(
+              children: [
+                if (hasLinked)
+                  TextButton.icon(
+                    key: const Key('itin-refresh-from-expenses'),
+                    onPressed: syncFromExpenses,
+                    icon: const Icon(Icons.refresh_rounded, size: 18),
+                    label: const Text('Refresh'),
+                  )
+                else
+                  TextButton.icon(
+                    key: const Key('itin-build-from-expenses'),
+                    onPressed: syncFromExpenses,
+                    icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+                    label: const Text('Build from expenses'),
+                  ),
+              ],
+            ),
+          ),
         // Day selector chip row
         if (days.length > 1)
           Container(

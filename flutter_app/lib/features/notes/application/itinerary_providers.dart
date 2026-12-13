@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/storage/prefs.dart';
+import '../../../domain/logic/itinerary_from_expenses.dart';
+import '../../../domain/models/expense.dart';
 import '../../../domain/models/itinerary_item.dart';
 
 class TripItineraryNotifier extends Notifier<List<ItineraryItem>> {
@@ -44,6 +46,7 @@ class TripItineraryNotifier extends Notifier<List<ItineraryItem>> {
     String? location,
     String? notes,
     double? costEstimate,
+    String? linkedExpenseId,
   }) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     final item = ItineraryItem(
@@ -56,11 +59,27 @@ class TripItineraryNotifier extends Notifier<List<ItineraryItem>> {
       location: location,
       notes: notes,
       costEstimate: costEstimate,
+      linkedExpenseId: linkedExpenseId,
       createdAt: now,
       updatedAt: now,
     );
     await _persist([...state, item]);
     return item;
+  }
+
+  /// Build or refresh expense-linked activities. Manual (unlinked) stops are preserved.
+  Future<ItineraryExpenseSyncResult> syncFromExpenses(List<Expense> expenses) async {
+    final result = syncItineraryFromExpenses(
+      expenses: expenses,
+      existing: state,
+      tripId: tripId,
+      nowMs: DateTime.now().millisecondsSinceEpoch,
+      newId: const Uuid().v4,
+    );
+    if (result.changed || result.activities.length != state.length) {
+      await _persist(result.activities);
+    }
+    return result;
   }
 
   Future<void> update(
