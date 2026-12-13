@@ -17,7 +17,7 @@ class PlaceSuggestion {
 }
 
 const _photonUrl =
-    'https://photon.komoot.io/api/?limit=6&lang=en&layer=city&layer=state&layer=country&layer=district&layer=county&q=';
+    'https://photon.komoot.io/api/?limit=8&lang=en&layer=city&layer=state&layer=country&layer=district&layer=county&layer=locality&q=';
 
 final _marks = RegExp('[̀-ͯ]');
 final _spaces = RegExp(r'\s+');

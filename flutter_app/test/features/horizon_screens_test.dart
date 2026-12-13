@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trip_tracker/app/router.dart';
 import 'package:trip_tracker/data/local/app_database.dart';
+import 'package:trip_tracker/data/providers.dart';
 import 'package:trip_tracker/domain/logic/cross_trip_balances.dart';
 import 'package:trip_tracker/domain/logic/expense_list_logic.dart';
 import 'package:trip_tracker/domain/logic/settlement.dart';
@@ -195,6 +196,27 @@ void main() {
       expect(whyTapped, isTrue);
     });
 
+    testWidgets('settled hero shows You are settled, not 0.00', (tester) async {
+      await tester.pumpWidget(
+        _host(
+          const HorizonPositionHero(
+            eyebrow: '',
+            amount: '₹ 0.00',
+            caption: '',
+            tone: 0,
+            stats: [],
+            calm: true,
+            settledMessage: 'You are settled',
+          ),
+          horizon: true,
+        ),
+      );
+      expect(find.byKey(const Key('horizon-position-amount')), findsNothing);
+      expect(find.byKey(const Key('horizon-position-settled')), findsOneWidget);
+      expect(find.text('You are settled'), findsOneWidget);
+      expect(find.text('₹ 0.00'), findsNothing);
+    });
+
     testApp('Calm desk empty trip uses unified night-green hero frame', (tester) async {
       await pumpApp(
         tester,
@@ -204,8 +226,9 @@ void main() {
       final s = await seedTrip(tester);
       await go(tester, '/trip/${s.tripId}/ledger');
       await settle(tester);
-      expect(find.byKey(const Key('trip-start-calm')), findsOneWidget);
-      expect(find.text('Nothing logged yet'), findsOneWidget);
+      expect(find.byKey(const Key('trip-get-started')), findsOneWidget);
+      expect(find.text('Get this trip rolling'), findsOneWidget);
+      expect(find.text('Nothing logged yet'), findsNothing);
       expect(find.byKey(const Key('started-add-expense')), findsOneWidget);
     });
 
@@ -223,6 +246,11 @@ void main() {
       await settle(tester);
 
       // Quieter hierarchy: quiet Simplified/Direct toggle in Settle plan header, Trip numbers collapsed by default.
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('horizon-simplify-toggle')),
+        200,
+        scrollable: find.descendant(of: find.byKey(const Key('ledger-list')), matching: find.byType(Scrollable)),
+      );
       expect(find.byKey(const Key('horizon-simplify-toggle')), findsOneWidget);
       expect(find.text('Simplified'), findsOneWidget);
       expect(find.byKey(const Key('spend-donut')), findsNothing);
@@ -384,6 +412,43 @@ void main() {
       expect(find.byKey(const Key('empty-home-join')), findsOneWidget);
     });
 
+    testApp('Trip numbers tile opens analytics; settlement history fold is gone from Home', (tester) async {
+      await pumpApp(tester, user: asha, flagsOn: {'enableHorizonUi', 'enableWebTealTheme', 'enableWebCalmDesk'});
+      final s = await seedTrip(tester);
+      await addExpense(tester, s, amount: 90);
+      await go(tester, '/trip/${s.tripId}/ledger');
+      await settle(tester);
+      expect(find.byKey(const Key('open-trip-numbers')), findsOneWidget);
+      expect(find.byKey(const Key('open-trip-settlements')), findsOneWidget);
+      expect(find.byKey(const Key('section-history')), findsNothing);
+      expect(find.byKey(const Key('trip_content_sheet_drag_handle')), findsNothing);
+      await tester.tap(find.byKey(const Key('open-trip-numbers')));
+      await settle(tester);
+      expect(find.byKey(const Key('trip-numbers-back')), findsOneWidget);
+      expect(find.byKey(const Key('section-analytics')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('trip-numbers-back')));
+      await settle(tester);
+      expect(find.byKey(const Key('trip-home')), findsOneWidget);
+      expect(find.byKey(const Key('open-trip-numbers')), findsOneWidget);
+    });
+
+    testApp('Home truncates spend and View more reveals the rest', (tester) async {
+      await pumpApp(tester, user: asha, flagsOn: {'enableHorizonUi', 'enableWebTealTheme', 'enableWebCalmDesk'});
+      final s = await seedTrip(tester);
+      for (var i = 1; i <= 6; i++) {
+        await addExpense(tester, s, title: 'Meal $i', amount: 10.0 * i, date: '2026-10-0$i');
+      }
+      containerOf(tester).read(routerProvider).go('/trip/${s.tripId}/ledger');
+      await settle(tester, rounds: 14);
+      expect(find.byKey(const Key('trip-home')), findsOneWidget);
+      expect(find.byKey(const Key('home-spend-view-more')), findsOneWidget);
+      expect(find.text('Meal 1'), findsNothing);
+      tester.widget<TextButton>(find.byKey(const Key('home-spend-view-more'))).onPressed!();
+      await settle(tester);
+      expect(find.byKey(const Key('home-spend-collapse')), findsOneWidget);
+      expect(find.text('Meal 1', skipOffstage: false), findsOneWidget);
+    });
+
     testApp('Phase 3: Spend day headers show cumulative mono spend under Calm Desk', (tester) async {
       await pumpApp(tester, user: asha, flagsOn: {'enableHorizonUi', 'enableWebTealTheme', 'enableWebCalmDesk'});
       final s = await seedTrip(tester);
@@ -407,19 +472,19 @@ void main() {
 
       final btn = find.byKey(const Key('spend-expand-collapse-all'));
       expect(btn, findsOneWidget);
-      expect(find.descendant(of: btn, matching: find.text('Collapse all')), findsOneWidget);
+      expect(find.byTooltip('Collapse all'), findsOneWidget);
       expect(find.text('Beach lunch'), findsOneWidget);
       expect(find.text('Settlement: Ben → Asha'), findsOneWidget);
 
       await tester.tap(btn);
       await settle(tester);
-      expect(find.descendant(of: btn, matching: find.text('Expand all')), findsOneWidget);
+      expect(find.byTooltip('Expand all'), findsOneWidget);
       expect(find.text('Beach lunch'), findsNothing);
       expect(find.text('Settlement: Ben → Asha'), findsNothing);
 
       await tester.tap(btn);
       await settle(tester);
-      expect(find.descendant(of: btn, matching: find.text('Collapse all')), findsOneWidget);
+      expect(find.byTooltip('Collapse all'), findsOneWidget);
       expect(find.text('Beach lunch'), findsOneWidget);
       expect(find.text('Settlement: Ben → Asha'), findsOneWidget);
 
@@ -427,11 +492,11 @@ void main() {
       await tester.tap(find.byKey(const Key('day-2026-10-06')));
       await settle(tester);
       expect(find.text('Beach lunch'), findsNothing);
-      expect(find.descendant(of: btn, matching: find.text('Expand all')), findsOneWidget);
+      expect(find.byTooltip('Expand all'), findsOneWidget);
       await tester.tap(btn);
       await settle(tester);
       expect(find.text('Beach lunch'), findsOneWidget);
-      expect(find.descendant(of: btn, matching: find.text('Collapse all')), findsOneWidget);
+      expect(find.byTooltip('Collapse all'), findsOneWidget);
     });
 
     testApp('Phase 4: Add expense shows scrollable category strip and live per-person share preview', (tester) async {
@@ -452,20 +517,25 @@ void main() {
       await pumpApp(
         tester,
         user: asha,
-        flagsOn: {'enableHorizonUi', 'enableWebTealTheme', 'enableWebCalmDesk', 'enableTripGetStarted'},
+        legacyNav: false,
+        flagsOn: {
+          'enableHorizonUi',
+          'enableWebTealTheme',
+          'enableWebCalmDesk',
+          'enableTripGetStarted',
+          'enableTripChat',
+        },
       );
       final s = await seedTrip(tester);
-      containerOf(tester).read(routerProvider).go('/trip/${s.tripId}/notes');
+      containerOf(tester).read(routerProvider).go('/trip/${s.tripId}/chat');
       await settle(tester, rounds: 14);
-      await tester.tap(find.descendant(of: find.byKey(const Key('notes-panes')), matching: find.text('Chat')));
-      await settle(tester, rounds: 6);
       expect(find.byKey(const Key('chat-money-chips')), findsOneWidget);
       expect(find.byKey(const Key('chat-chip-balances')), findsOneWidget);
       expect(find.byKey(const Key('chat-chip-settle')), findsOneWidget);
       await tester.tap(find.byKey(const Key('chat-chip-balances')));
       await settle(tester);
       // Navigates to Balances without posting any chat message.
-      expect(find.byKey(const Key('trip-start-calm')), findsOneWidget);
+      expect(find.byKey(const Key('trip-get-started')), findsOneWidget);
     });
 
     test('rowImpact: lent, owe, even and not involved', () {
@@ -492,13 +562,20 @@ void main() {
     });
 
     testApp('Spend rows say what each expense means for you', (tester) async {
-      await pumpApp(tester, user: asha, flagsOn: {'enableHorizonUi', 'enableTidyExpenses'});
+      await pumpApp(
+        tester,
+        user: asha,
+        flagsOn: {'enableHorizonUi', 'enableTidyExpenses', 'enableWebTealTheme', 'enableWebCalmDesk'},
+      );
       final s = await seedTrip(tester);
       await addExpense(tester, s, amount: 90);
-      containerOf(tester).read(routerProvider).go('/trip/${s.tripId}/expenses');
+      containerOf(tester).read(routerProvider).go('/trip/${s.tripId}/ledger');
       await settle(tester, rounds: 14);
-      // Horizon Spend keeps every day open, so there is nothing to expand.
-      expect(tester.widget<Text>(find.byKey(const Key('row-impact')).first).data, 'you lent ₹ 60.00');
+      expect(find.byKey(const Key('row-impact'), skipOffstage: false), findsWidgets);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('row-impact'), skipOffstage: false).first).data,
+        'you lent ₹ 60.00',
+      );
     });
 
     testApp('Add expense opens amount-first: pad, chips, Save each', (tester) async {
@@ -543,18 +620,36 @@ void main() {
       expect(tester.widget<Text>(find.byKey(const Key('form-trip-name'))).data, 'to Goa Weekend');
     });
 
-    testApp('Quick add with no live trip asks which trip', (tester) async {
+    testApp('Quick add always asks which trip and lists only open trips', (tester) async {
       await pumpApp(tester, user: asha, flagsOn: {'enableHorizonUi'});
-      final s = await seedTrip(tester); // Oct 2026 trip: past, not live
-      containerOf(tester).read(routerProvider).go('/');
+      final c = containerOf(tester);
+      final s = await seedTrip(tester); // past, no spend → settled, must stay off the list
+      final now = DateTime.now();
+      String ymd(DateTime d) => d.toIso8601String().substring(0, 10);
+      final liveId = await real(
+        tester,
+        () => c
+            .read(tripRepositoryProvider)
+            .createTrip(
+              name: 'Live Add',
+              startDate: ymd(now.subtract(const Duration(days: 1))),
+              endDate: ymd(now.add(const Duration(days: 3))),
+              baseCurrency: 'INR',
+              ownerId: 'u1',
+              creatorName: 'Asha',
+            ),
+      );
+      c.read(routerProvider).go('/');
       await settle(tester, rounds: 10);
       await tester.tap(find.byKey(const Key('horizon-action-quick-add')));
       await settle(tester);
       expect(find.text('Add to which trip?'), findsOneWidget);
-      await tester.tap(find.byKey(Key('quick-add-trip-${s.tripId}')));
+      expect(find.byKey(Key('quick-add-trip-$liveId')), findsOneWidget);
+      expect(find.byKey(Key('quick-add-trip-${s.tripId}')), findsNothing);
+      await tester.tap(find.byKey(Key('quick-add-trip-$liveId')));
       await settle(tester, rounds: 10);
       expect(find.byKey(const Key('horizon-amount-first')), findsOneWidget);
-      expect(find.text('to Goa Weekend'), findsOneWidget);
+      expect(find.text('to Live Add'), findsOneWidget);
     });
 
     testApp('More details opens the full form; flag off keeps the old form', (tester) async {

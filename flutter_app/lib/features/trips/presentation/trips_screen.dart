@@ -13,6 +13,7 @@ import '../../../core/storage/prefs.dart' show sharedPreferencesProvider;
 import '../../../core/settings/app_settings.dart' show defaultCurrencyPrefProvider;
 import '../../../core/flags/compass_flags.dart';
 import '../../../core/format/money.dart';
+import '../../../core/platform/share_service.dart';
 import '../../../data/providers.dart';
 import '../../../domain/logic/back_exit.dart';
 import '../../../domain/logic/flag_defaults.g.dart';
@@ -50,6 +51,7 @@ import '../../../shared/widgets/skeleton_loader.dart';
 import '../../../shared/widgets/swipeable_row.dart';
 import '../../../shared/widgets/undo_snackbar.dart';
 import '../../expenses/application/expenses_providers.dart';
+import '../../expenses/presentation/widgets/summary_extras.dart' show reminderMessage;
 import '../../expenses/application/money_providers.dart' show allTripsProvider;
 import '../../trip_details/application/prefetch_trip.dart';
 import '../../trip_details/application/trip_nav.dart' show openSearchHit;
@@ -58,8 +60,6 @@ import 'widgets/horizon_home.dart';
 import 'widgets/horizon_home_hero.dart';
 import 'widgets/trip_card.dart' show tripTone;
 import '../../../domain/logic/expense_list_logic.dart' show computeTotals;
-import '../../../domain/logic/trip_utilities.dart' show formatRelativeTime;
-import '../../expenses/application/trip_budget.dart' show tripBudgetProvider;
 import '../../notifications/presentation/notification_bell.dart';
 
 import 'package:intl/intl.dart' show DateFormat;
@@ -109,11 +109,47 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
   /// The trip on top of the card stack, whose photo is blurred into the background.
   Trip? _stackTop;
   bool _searchOpen = false;
+  final _searchCtrl = TextEditingController();
 
   /// Dock shrinks slightly while scrolling down (`enableScrollCompressDock`).
-  bool _dockCompressed = false;
+  /// A notifier so scroll compress does not rebuild the trip list (that felt choppy).
+  final _dockCompressed = ValueNotifier(false);
 
   DateTime get _now => widget.now?.call() ?? ref.read(nowProvider)();
+
+  @override
+  void initState() {
+    super.initState();
+    _searchCtrl.addListener(() {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    _dockCompressed.dispose();
+    super.dispose();
+  }
+
+  void _setSearchOpen(bool open) {
+    setState(() {
+      _searchOpen = open;
+      if (!open) {
+        _searchCtrl.clear();
+        ref.read(tripSearchProvider.notifier).set('');
+      }
+    });
+  }
+
+  void _clearHomeSearch() {
+    _searchCtrl.clear();
+    ref.read(tripSearchProvider.notifier).set('');
+    setState(() {});
+  }
+
+  Key _hitKey(SearchHit h, int index) =>
+      Key('hit-${h.kind.name}-${h.itemId ?? '${h.tripId}-$index'}');
 
   /// `enableSearchDeepLink` (and global search) is ON; set in build() so tap handlers never watch.
   var _deepLinkOn = false;
@@ -473,62 +509,33 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
 
   String _currencyOf(Trip t) => t.baseCurrency.isEmpty ? 'INR' : t.baseCurrency;
 
-  /// The trip happening now: day of trip, spent of budget, my position, crew and last sync.
   Widget _horizonLive(Trip t, bool isOwner) {
     final l10n = context.l10n;
-    final tokens = context.tokens;
     final status = tripStatus(t.startDate, t.endDate, _now);
     final cur = _currencyOf(t);
-    final spent = computeTotals(
-      _expensesByTrip[t.id] ?? const <Expense>[],
-      visibleMemberCount: _horizonNames(t).length,
-      categories: ref.watch(tripCategoriesProvider(t.id)),
-    ).totalSpent;
-    final budget = ref.watch(tripBudgetProvider(t.id));
-    final net = _horizonNet(t);
-    final n = net.net;
-    final synced = ref.watch(lastSyncedProvider);
-    final calmDesk = ref.watch(calmDeskProvider(t.id));
-    final String? moneyText;
-    final Color? moneyColor;
-    if (calmDesk) {
-      if (n == null || n.abs() < 0.01) {
-        moneyText = l10n.horizonSettled;
-        moneyColor = tokens.textMuted;
-      } else if (n > 0) {
-        moneyText = 'Owed to you ${formatMoney(context, n, net.currency)}';
-        moneyColor = tokens.colorSuccess;
-      } else {
-        moneyText = 'You owe ${formatMoney(context, -n, net.currency)}';
-        moneyColor = tokens.colorDanger;
-      }
-    } else {
-      moneyText = n == null || n.abs() < 0.01
-          ? null
-          : n > 0
-          ? '+${formatMoney(context, n, net.currency)}'
-          : '−${formatMoney(context, -n, net.currency)}';
-      moneyColor = n != null && n > 0 ? tokens.colorSuccess : tokens.colorDanger;
+    final today =
+        '${_now.year.toString().padLeft(4, '0')}-${_now.month.toString().padLeft(2, '0')}-${_now.day.toString().padLeft(2, '0')}';
+    var spentToday = 0.0;
+    for (final e in _expensesByTrip[t.id] ?? const <Expense>[]) {
+      if (e.deletedAt == null && !e.isSettlement && e.date == today) spentToday += e.amount;
     }
+    final net = _horizonNet(t);
+    final n = net.net ?? 0;
+    final youGet = n > 0 ? formatMoney(context, n, net.currency) : formatMoney(context, 0, cur);
+    final stops = t.stops;
+    final route = stops.length >= 2 ? '${stops.first.name} → ${stops.last.name}' : '';
+    final liveDay = status.totalDays > 0 ? l10n.horizonDayOf(status.dayNumber, status.totalDays) : '';
     return HorizonLiveTripCard(
       tripId: t.id,
       name: t.name,
-      dayLabel: status.totalDays > 0 ? l10n.horizonDayOf(status.dayNumber, status.totalDays) : '',
-      spentLabel: budget > 0
-          ? l10n.horizonSpentOf(formatMoney(context, spent, cur), formatMoney(context, budget, cur))
-          : l10n.horizonSpent(formatMoney(context, spent, cur)),
-      progress: budget > 0
-          ? spent / budget
-          : status.totalDays <= 0
-          ? 0
-          : status.dayNumber / status.totalDays,
-      tone: _horizonTone(t),
+      liveLabel: liveDay.isEmpty ? 'Live' : 'Live · $liveDay',
+      spentToday: formatMoney(context, spentToday, cur),
+      youGet: youGet,
+      peopleCount: _horizonNames(t).length,
+      route: route,
       onTap: () => _open(t),
+      onAddExpense: () => context.push('/trip/${t.id}/expenses/new'),
       onLongPress: () => _tripMenu(t, isOwner),
-      moneyText: moneyText,
-      moneyColor: moneyColor,
-      names: _horizonNames(t),
-      footer: synced == null ? null : l10n.horizonSynced(formatRelativeTime(synced.millisecondsSinceEpoch)),
     );
   }
 
@@ -592,7 +599,6 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
     required List<Trip> archived,
     required List<SearchHit> hits,
     required bool Function(Trip) owner,
-    required Widget? overview,
   }) {
     final l10n = context.l10n;
     final tokens = context.tokens;
@@ -608,73 +614,178 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
       for (final t in active)
         if (_sectionOf(t) == TripSection.past) t,
     ];
-    final heroId = live.firstOrNull?.id;
     final shownLive = _liveExpanded ? live : live.take(1).toList();
+    final stillOpen = [
+      for (final t in past)
+        if (tripHasOpenSettle(
+          t,
+          _membersByTrip[t.id] ?? const <Member>[],
+          _expensesByTrip[t.id] ?? const <Expense>[],
+          _groupsByTrip[t.id] ?? const <Group>[],
+        ))
+          t,
+    ];
+    final stillIds = {for (final t in stillOpen) t.id};
+    final pastSettled = [
+      for (final t in past)
+        if (!stillIds.contains(t.id)) t,
+    ];
+    final owedPeople = personNets(
+      userId: ref.read(authStateProvider).userId,
+      trips: [...live, ...stillOpen],
+      membersByTrip: _membersByTrip,
+      expensesByTrip: _expensesByTrip,
+      groupsByTrip: _groupsByTrip,
+    ).where((p) => p.net > 0.009).toList();
+    final meName = ref.read(authStateProvider).user?.displayName ?? 'me';
+    void remindPerson(PersonNet p) {
+      unawaited(
+        ref
+            .read(shareServiceProvider)
+            .share(
+              reminderMessage(
+                from: p.name,
+                to: meName,
+                amount: formatMoney(context, p.net, p.currency),
+                trip: p.trips.join(', '),
+              ),
+              subject: 'Settle up',
+            ),
+      );
+    }
+
+    void remindAll() {
+      if (owedPeople.isEmpty) return;
+      final lines = [for (final p in owedPeople) '${p.name}: ${formatMoney(context, p.net, p.currency)}'].join('\n');
+      unawaited(
+        ref
+            .read(shareServiceProvider)
+            .share(
+              'A gentle reminder of what is still owed to $meName:\n$lines\nSent from Trip Tracker.',
+              subject: 'Settle up',
+            ),
+      );
+    }
+
+    final quickAddTrips = [
+      for (final t in live)
+        if (_canQuickAdd(t)) t,
+      for (final t in upcoming)
+        if (_canQuickAdd(t)) t,
+      for (final t in past)
+        if (_canQuickAdd(t) && stillIds.contains(t.id)) t,
+    ];
+    final actions = [
+      HorizonQuickAction('new', BentoTone.sky, AppIcons.add, l10n.horizonActionNewTrip, _create),
+      HorizonQuickAction(
+        'join',
+        BentoTone.peach,
+        Icons.confirmation_number_outlined,
+        l10n.horizonActionJoin,
+        () => showJoinCodeSheet(context),
+      ),
+      HorizonQuickAction('quick-add', BentoTone.mint, Icons.bolt_rounded, l10n.horizonActionQuickAdd, () {
+        if (quickAddTrips.isNotEmpty) {
+          unawaited(_pickQuickAddTrip(quickAddTrips));
+        } else {
+          _create();
+        }
+      }),
+      HorizonQuickAction(
+        'settle',
+        BentoTone.lilac,
+        Icons.balance_rounded,
+        l10n.horizonActionSettle,
+        () => context.go('/balances'),
+      ),
+    ];
+    final owedTripNames = <String>{
+      for (final p in owedPeople)
+        for (final n in p.trips) n,
+    };
+    final sameCurrency = {for (final p in owedPeople) p.currency}.length <= 1;
+    final whoSummary = owedPeople.isEmpty
+        ? ''
+        : sameCurrency
+        ? '${formatMoney(context, owedPeople.fold<double>(0, (a, p) => a + p.net), owedPeople.first.currency)} from ${owedPeople.length} people across ${owedTripNames.length} trips'
+        : '${owedPeople.length} people across ${owedTripNames.length} trips';
     final calmDesk = ref.watch(calmDeskProvider(null));
     final focusTrip = live.firstOrNull ?? upcoming.firstOrNull ?? past.firstOrNull;
     final list = CustomScrollView(
       key: const Key('horizon-home'),
-      physics: const AlwaysScrollableScrollPhysics(),
+      cacheExtent: 320,
+      physics: const AlwaysScrollableScrollPhysics(parent: ClampingScrollPhysics()),
       slivers: [
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
           sliver: SliverList.list(
             children: [
-              ?overview,
-              HorizonQuickActions(
-                actions: [
-                  HorizonQuickAction('new', BentoTone.sky, AppIcons.add, l10n.horizonActionNewTrip, _create),
-                  HorizonQuickAction(
-                    'join',
-                    BentoTone.peach,
-                    Icons.confirmation_number_outlined,
-                    l10n.horizonActionJoin,
-                    () => showJoinCodeSheet(context),
-                  ),
-                  HorizonQuickAction(
-                    'quick-add',
-                    BentoTone.mint,
-                    Icons.bolt_rounded,
-                    l10n.horizonActionQuickAdd,
-                    () => heroId != null
-                        ? context.push('/trip/$heroId/expenses/new')
-                        : active.isNotEmpty
-                        ? _pickQuickAddTrip([...upcoming, ...past])
-                        : _create(),
-                  ),
-                  HorizonQuickAction(
-                    'settle',
-                    BentoTone.lilac,
-                    Icons.balance_rounded,
-                    l10n.horizonActionSettle,
-                    () => context.go('/balances'),
-                  ),
-                ],
-              ),
               if (live.isNotEmpty) ...[
-                HorizonSectionTitle(
-                  l10n.horizonLiveNow,
-                  action: live.length > 1 ? (_liveExpanded ? l10n.horizonShowLess : l10n.horizonSeeAll) : null,
-                  onAction: () => setState(() => _liveExpanded = !_liveExpanded),
-                ),
+                if (live.length > 1)
+                  HorizonSectionTitle(
+                    l10n.horizonLiveNow,
+                    action: _liveExpanded ? l10n.horizonShowLess : l10n.horizonSeeAll,
+                    onAction: () => setState(() => _liveExpanded = !_liveExpanded),
+                  ),
                 for (final t in shownLive) _horizonLive(t, owner(t)),
               ],
+              if (stillOpen.isNotEmpty) ...[
+                const HorizonSectionTitle('Still open'),
+                for (final t in stillOpen) _horizonRow(t, owner(t)),
+              ],
+              HorizonWhoOwesBlock(
+                people: [
+                  for (final p in owedPeople)
+                    HorizonOwedPerson(
+                      id: p.key,
+                      name: p.name,
+                      amount: formatMoney(context, p.net, p.currency),
+                      onRemind: () => remindPerson(p),
+                    ),
+                ],
+                summary: whoSummary,
+                onRemindAll: remindAll,
+              ),
+              HorizonQuickActions(actions: actions),
               if (upcoming.isNotEmpty) ...[
-                HorizonSectionTitle(l10n.horizonUpcoming),
+                HorizonSectionTitle('Coming up'),
                 for (final t in upcoming) _horizonRow(t, owner(t)),
               ],
-              if (past.isNotEmpty) ...[
-                HorizonSectionTitle(l10n.horizonPastTrips),
-                for (final t in past) _horizonRow(t, owner(t)),
-              ],
+              if (pastSettled.isNotEmpty)
+                Theme(
+                  data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                  child: ExpansionTile(
+                    key: const Key('horizon-past-folded'),
+                    initiallyExpanded: false,
+                    tilePadding: EdgeInsets.zero,
+                    childrenPadding: EdgeInsets.zero,
+                    shape: const Border(),
+                    collapsedShape: const Border(),
+                    backgroundColor: Colors.transparent,
+                    collapsedBackgroundColor: Colors.transparent,
+                    iconColor: tokens.textMuted,
+                    collapsedIconColor: tokens.textMuted,
+                    title: Text(
+                      'Past trips · ${pastSettled.length} settled',
+                      style: TextStyle(fontWeight: FontWeight.w700, color: tokens.textPrimary),
+                    ),
+                    subtitle: Text(
+                      pastSettled.map((t) => t.name).join(', '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: tokens.textMuted),
+                    ),
+                    children: [for (final t in pastSettled) _horizonRow(t, owner(t))],
+                  ),
+                ),
               if (hits.isNotEmpty) ...[
                 SectionLabel(l10n.searchHitsTitle(hits.length)),
                 Column(
                   key: const Key('search-hits'),
                   children: [
-                    for (final h in hits)
+                    for (final (i, h) in hits.indexed)
                       ListTile(
-                        key: Key('hit-${h.kind.name}-${h.tripId}-${h.title}'),
+                        key: _hitKey(h, i),
                         contentPadding: EdgeInsets.zero,
                         leading: Icon(
                           h.kind == HitKind.expense ? Icons.receipt_long_outlined : Icons.sticky_note_2_outlined,
@@ -697,13 +808,21 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                 ),
               ],
               if (archived.isNotEmpty)
-                ExpansionTile(
-                  tilePadding: EdgeInsets.zero,
-                  title: Text(
-                    l10n.tripsArchivedSection(archived.length),
-                    style: TextStyle(color: tokens.textSecondary),
+                Theme(
+                  data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                  child: ExpansionTile(
+                    tilePadding: EdgeInsets.zero,
+                    childrenPadding: EdgeInsets.zero,
+                    shape: const Border(),
+                    collapsedShape: const Border(),
+                    backgroundColor: Colors.transparent,
+                    collapsedBackgroundColor: Colors.transparent,
+                    title: Text(
+                      l10n.tripsArchivedSection(archived.length),
+                      style: TextStyle(color: tokens.textSecondary),
+                    ),
+                    children: [for (final t in archived) _horizonRow(t, owner(t))],
                   ),
-                  children: [for (final t in archived) _horizonRow(t, owner(t))],
                 ),
             ],
           ),
@@ -888,7 +1007,20 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
     );
   }
 
-  /// Quick add with no trip happening today: ask which trip the expense goes to (upcoming first, then past).
+  /// Live and upcoming trips, plus past trips that still have money to settle. Closed or fully settled trips stay out.
+  bool _canQuickAdd(Trip t) {
+    if (t.archived || t.closed) return false;
+    final phase = tripStatus(t.startDate, t.endDate, _now).phase;
+    if (phase == TripPhase.active || phase == TripPhase.upcoming) return true;
+    return tripHasOpenSettle(
+      t,
+      _membersByTrip[t.id] ?? const <Member>[],
+      _expensesByTrip[t.id] ?? const <Expense>[],
+      _groupsByTrip[t.id] ?? const <Group>[],
+    );
+  }
+
+  /// Quick add: always ask which trip. The list is live, upcoming, then still-open past.
   Future<void> _pickQuickAddTrip(List<Trip> trips) async {
     final l10n = context.l10n;
     final picked = await AppSheet.show<String>(
@@ -1049,10 +1181,7 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                           key: const Key('trips-search-toggle'),
                           tooltip: l10n.tripsSearchHint,
                           icon: Icon(_searchOpen ? Icons.search_off_rounded : AppIcons.search, size: 22),
-                          onPressed: () => setState(() {
-                            _searchOpen = !_searchOpen;
-                            if (!_searchOpen) ref.read(tripSearchProvider.notifier).set('');
-                          }),
+                          onPressed: () => _setSearchOpen(!_searchOpen),
                         ),
                       ),
                     const SizedBox(width: 8),
@@ -1070,10 +1199,7 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                         key: const Key('trips-search-toggle'),
                         tooltip: l10n.tripsSearchHint,
                         icon: Icon(_searchOpen ? Icons.search_off_rounded : AppIcons.search),
-                        onPressed: () => setState(() {
-                          _searchOpen = !_searchOpen;
-                          if (!_searchOpen) ref.read(tripSearchProvider.notifier).set('');
-                        }),
+                        onPressed: () => _setSearchOpen(!_searchOpen),
                       ),
                       PopupMenuButton<String>(
                         key: const Key('trips-view-menu'),
@@ -1128,10 +1254,7 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                           key: const Key('trips-search-toggle'),
                           tooltip: l10n.tripsSearchHint,
                           icon: Icon(_searchOpen ? Icons.search_off_rounded : AppIcons.search),
-                          onPressed: () => setState(() {
-                            _searchOpen = !_searchOpen;
-                            if (!_searchOpen) ref.read(tripSearchProvider.notifier).set('');
-                          }),
+                          onPressed: () => _setSearchOpen(!_searchOpen),
                         ),
                       if (stackOn)
                         IconButton(
@@ -1195,10 +1318,7 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                         name: auth.user?.displayName ?? auth.user?.email ?? '',
                         searchOpen: _searchOpen,
                         onProfile: () => context.go('/settings'),
-                        onSearch: () => setState(() {
-                          _searchOpen = !_searchOpen;
-                          if (!_searchOpen) ref.read(tripSearchProvider.notifier).set('');
-                        }),
+                        onSearch: () => _setSearchOpen(!_searchOpen),
                         onList: () => ref.read(tripsViewProvider.notifier).set(TripsView.list),
                       ),
                     const OfflineBanner(),
@@ -1209,9 +1329,20 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                         child: AppTextField(
+                          controller: _searchCtrl,
                           hint: l10n.tripsSearchHint,
                           autofocus: !cards,
                           prefixIcon: const Icon(AppIcons.search),
+                          suffixIcon: IconButton(
+                            key: const Key('clear-home-search'),
+                            tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+                            visualDensity: VisualDensity.compact,
+                            constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+                            icon: Icon(Icons.close_rounded, size: 20, color: tokens.textSecondary),
+                            onPressed: _searchCtrl.text.isEmpty
+                                ? () => _setSearchOpen(false)
+                                : _clearHomeSearch,
+                          ),
                           onChanged: ref.read(tripSearchProvider.notifier).set,
                         ),
                       ),
@@ -1259,8 +1390,8 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                           if (!compressOn) return false;
                           updateDockCompress(
                             n: n,
-                            compressed: _dockCompressed,
-                            setCompressed: (v) => setState(() => _dockCompressed = v),
+                            compressed: _dockCompressed.value,
+                            setCompressed: (v) => _dockCompressed.value = v,
                           );
                           return false;
                         },
@@ -1436,9 +1567,6 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                                   archived: archived,
                                   hits: hits,
                                   owner: owner,
-                                  overview: overviewOn
-                                      ? _overviewLine(data.active.where((t) => !_hidden.contains(t.id)).toList())
-                                      : null,
                                 );
                               }
                               if (cards) {
@@ -1630,9 +1758,9 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                                         key: const Key('search-hits'),
                                         children: [
                                           SectionLabel(l10n.searchHitsTitle(hits.length)),
-                                          for (final h in hits)
+                                          for (final (i, h) in hits.indexed)
                                             ListTile(
-                                              key: Key('hit-${h.kind.name}-${h.tripId}-${h.title}'),
+                                              key: _hitKey(h, i),
                                               contentPadding: EdgeInsets.zero,
                                               leading: Icon(
                                                 h.kind == HitKind.expense
@@ -1701,7 +1829,13 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
             ],
           ),
           // Card view carries its own floating "New Trip | Join" pill, so the dock and the button step aside.
-          bottomNavigationBar: cards ? null : buildHomeDock(context, ref, HomeTab.trips, compressed: _dockCompressed),
+          bottomNavigationBar: cards
+              ? null
+              : ValueListenableBuilder<bool>(
+                  valueListenable: _dockCompressed,
+                  builder: (context, compressed, _) =>
+                      buildHomeDock(context, ref, HomeTab.trips, compressed: compressed) ?? const SizedBox.shrink(),
+                ),
           // The dock's centre button replaces the FAB on iOS / web; Material 3 keeps it.
           // Horizon (enableHorizonUi): New trip is the dock's centre button, so no floating button.
           floatingActionButton: tokens.calm && !tokens.horizon && !cards

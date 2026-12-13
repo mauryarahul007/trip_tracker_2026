@@ -32,6 +32,12 @@ void main() {
       expect(res.first.source, SuggestionSource.local);
     });
 
+    test('suggests Northeast states', () {
+      expect(localSuggestions('Nagaland').map((s) => s.name), contains('Nagaland'));
+      expect(localSuggestions('Tripura').map((s) => s.name), contains('Tripura'));
+      expect(localSuggestions('Mizoram').map((s) => s.name), contains('Mizoram'));
+    });
+
     test('recovers from typos via edit distance (Swtizerland -> Switzerland)', () {
       final res = localSuggestions('Swtizerland');
       expect(res.any((s) => s.name == 'Switzerland'), isTrue);

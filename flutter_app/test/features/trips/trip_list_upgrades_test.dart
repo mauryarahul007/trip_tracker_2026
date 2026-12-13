@@ -93,7 +93,8 @@ void main() {
     await addExpense(tester, s, amount: 90);
     await home(tester);
     expect(key('trips-overview'), findsNothing);
-    expect(tester.widget<Text>(key('horizon-hero-amount')).data, '+₹ 60.00');
+    expect(key('horizon-hero-amount'), findsNothing);
+    expect(key('horizon-who-owes'), findsOneWidget);
     expect(key('horizon-quick-actions'), findsOneWidget);
   });
 

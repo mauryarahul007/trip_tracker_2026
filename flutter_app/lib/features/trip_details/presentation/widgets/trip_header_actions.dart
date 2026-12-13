@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../data/providers.dart';
 import '../../../../l10n/l10n_ext.dart';
 import '../../../../shared/theme/app_icons.dart';
-import '../../../../shared/theme/app_tokens.dart';
 import '../../../expenses/application/expenses_providers.dart';
 import '../../../notifications/presentation/notification_bell.dart';
 import '../../../trips/presentation/widgets/sync_chip.dart';
@@ -31,7 +30,9 @@ List<Widget> tripHeaderActions(
   final trip = ref.watch(tripProvider(tripId)).value;
   final mapExpanded = ref.watch(tripMapOpenProvider(tripId));
   final sync = SyncButton(tripId: tripId);
-  final bell = NotificationBell(tripId: tripId);
+  final bell = variant == TripHeaderVariant.horizon
+      ? const SizedBox.shrink()
+      : NotificationBell(tripId: tripId);
   const locationItem = PopupMenuItem<String>(
     key: Key('action-live-location'),
     value: 'location',
@@ -40,17 +41,42 @@ List<Widget> tripHeaderActions(
 
   switch (variant) {
     case TripHeaderVariant.horizon:
+      Widget compactBtn({required Key key, required String tooltip, required IconData icon, required VoidCallback onPressed}) {
+        return IconButton(
+          key: key,
+          tooltip: tooltip,
+          visualDensity: VisualDensity.compact,
+          padding: const EdgeInsets.all(6),
+          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+          iconSize: 20,
+          icon: Icon(icon, size: 20),
+          onPressed: onPressed,
+        );
+      }
+
       return [
-        Padding(
-          padding: const EdgeInsets.only(left: 4, right: 4),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: context.tokens.bgSurface,
-              border: Border.all(color: context.tokens.borderColor),
+        compactBtn(
+          key: const Key('action-add-members-icon'),
+          tooltip: 'Add members',
+          icon: Icons.person_add_alt_1_outlined,
+          onPressed: () => context.go('/trip/$tripId/members'),
+        ),
+        IconButtonTheme(
+          data: IconButtonThemeData(
+            style: IconButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              padding: const EdgeInsets.all(6),
+              minimumSize: const Size(36, 36),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
-            child: bell,
           ),
+          child: NotificationBell(tripId: tripId, compact: true),
+        ),
+        compactBtn(
+          key: const Key('action-trip-more'),
+          tooltip: l10n.tripMoreMenu,
+          icon: Icons.more_vert_rounded,
+          onPressed: () => context.go('/trip/$tripId/hub'),
         ),
       ];
     case TripHeaderVariant.compass:

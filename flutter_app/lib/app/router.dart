@@ -29,6 +29,8 @@ import '../features/chat/presentation/chat_pane.dart';
 import '../features/expenses/presentation/expense_form_screen.dart';
 import '../features/expenses/presentation/expenses_tab.dart';
 import '../features/expenses/presentation/ledger_tab.dart';
+import '../features/expenses/presentation/trip_numbers_screen.dart';
+import '../features/trip_details/presentation/trip_home_tab.dart';
 import '../features/expenses/presentation/category_screen.dart';
 import '../features/expenses/presentation/recycle_bin_screen.dart';
 import '../features/expenses/presentation/spend_insights_screen.dart';
@@ -172,16 +174,39 @@ final routerProvider = Provider<GoRouter>((ref) {
                     GoRoute(
                       path: tab.name,
                       name: 'trip-${tab.name}',
-                      builder: (context, state) => switch (tab) {
-                        TripNavTab.chat => ChatPane(tripId: state.pathParameters['id']!),
-                        TripNavTab.expenses => ExpensesTab(tripId: state.pathParameters['id']!),
-                        TripNavTab.ledger => LedgerTab(tripId: state.pathParameters['id']!),
-                        TripNavTab.members => MembersTab(tripId: state.pathParameters['id']!),
-                        TripNavTab.notes => NotesTab(tripId: state.pathParameters['id']!),
-                        TripNavTab.hub => TripHubScreen(tripId: state.pathParameters['id']!),
-                        TripNavTab.activity => TripActivityPane(tripId: state.pathParameters['id']!),
+                      redirect: (context, state) {
+                        if (tab != TripNavTab.expenses) return null;
+                        final id = state.pathParameters['id']!;
+                        if (state.uri.path != '/trip/$id/expenses') return null;
+                        if (ref.read(compassFlagProvider((horizonUiFlag, id)))) {
+                          return '/trip/$id/ledger';
+                        }
+                        return null;
+                      },
+                      builder: (context, state) {
+                        final id = state.pathParameters['id']!;
+                        final horizon = ref.read(compassFlagProvider((horizonUiFlag, id)));
+                        return switch (tab) {
+                          TripNavTab.chat => ChatPane(tripId: id),
+                          TripNavTab.expenses => ExpensesTab(tripId: id),
+                          TripNavTab.ledger => horizon ? TripHomeTab(tripId: id) : LedgerTab(tripId: id),
+                          TripNavTab.members => MembersTab(tripId: id),
+                          TripNavTab.notes => NotesTab(
+                            tripId: id,
+                            mode: horizon ? NotesTabMode.checklistNotes : NotesTabMode.all,
+                          ),
+                          TripNavTab.hub => TripHubScreen(tripId: id),
+                          TripNavTab.activity => TripActivityPane(tripId: id),
+                          TripNavTab.itinerary => NotesTab(tripId: id, mode: NotesTabMode.itineraryPasses),
+                        };
                       },
                       routes: [
+                        if (tab == TripNavTab.ledger)
+                          GoRoute(
+                            path: 'numbers',
+                            parentNavigatorKey: routerKey,
+                            builder: (context, state) => TripNumbersScreen(tripId: state.pathParameters['id']!),
+                          ),
                         if (tab == TripNavTab.expenses) ...[
                           // Full-screen: must cover the tab bar, so they live on the root navigator.
                           GoRoute(

@@ -341,7 +341,7 @@ class _HeroPill extends StatelessWidget {
   }
 }
 
-/// One Horizon quick action: a tinted rounded square with an icon, and a label under it.
+/// One Horizon home chip: New trip, Join, Quick add, Settle.
 class HorizonQuickAction {
   const HorizonQuickAction(this.key, this.tone, this.icon, this.label, this.onTap);
   final String key;
@@ -360,41 +360,28 @@ class HorizonQuickActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
+      padding: const EdgeInsets.only(top: 4, bottom: 14),
+      child: Wrap(
         key: const Key('horizon-quick-actions'),
+        alignment: WrapAlignment.center,
+        runAlignment: WrapAlignment.center,
+        spacing: 8,
+        runSpacing: 8,
         children: [
           for (final a in actions)
-            Expanded(
-              child: Semantics(
-                button: true,
-                label: a.label,
-                excludeSemantics: true,
-                child: InkWell(
-                  key: Key('horizon-action-${a.key}'),
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: a.onTap,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Column(
-                      children: [
-                        Container(
-                          width: 56,
-                          height: 56,
-                          decoration: BoxDecoration(color: t.tones[a.tone].bg, borderRadius: BorderRadius.circular(16)),
-                          child: Icon(a.icon, size: 24, color: t.tones[a.tone].accent),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          a.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: t.textPrimary),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+            OutlinedButton.icon(
+              key: Key('horizon-action-${a.key}'),
+              onPressed: a.onTap,
+              icon: Icon(a.icon, size: 16),
+              label: Text(a.label),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: t.textPrimary,
+                backgroundColor: t.bgSurface,
+                side: BorderSide(color: t.borderColor),
+                shape: const StadiumBorder(),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                visualDensity: VisualDensity.compact,
+                textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
               ),
             ),
         ],

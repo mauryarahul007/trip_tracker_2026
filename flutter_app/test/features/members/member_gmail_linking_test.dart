@@ -67,56 +67,26 @@ void main() {
     });
   });
 
-  group('Member Add with Mandatory Gmail UI', () {
-    testApp('validates mandatory @gmail.com and displays linked email on member card', (tester) async {
+  group('Member Add is name-only', () {
+    testApp('adds a person from a name; email is not asked', (tester) async {
       await pumpApp(tester, user: asha);
       final s = await seedTrip(tester);
       await openTab(tester, s, 'members');
 
-      // Tap Add Person
       await tester.tap(key('member-add'));
       await settle(tester, rounds: 4);
 
-      // Verify Add Person sheet opened with Name and Gmail fields
       expect(find.byKey(const Key('ask-field')), findsOneWidget);
-      expect(find.byKey(const Key('member-email-field')), findsOneWidget);
+      expect(find.byKey(const Key('member-email-field')), findsNothing);
 
-      // Enter name
       await tester.enterText(key('ask-field'), 'Vikram');
-      await settle(tester, rounds: 2);
-
-      // Clear the email field completely to test mandatory validation
-      await tester.enterText(key('member-email-field'), '');
-      await settle(tester, rounds: 2);
-
-      // Try to save with empty email
-      await tester.tap(key('ask-ok'));
-      await settle(tester, rounds: 4);
-      expect(find.text('Gmail ID is required'), findsOneWidget);
-
-      // Try entering a non-gmail address (e.g. yahoo.com)
-      await tester.enterText(key('member-email-field'), 'vikram@yahoo.com');
-      await settle(tester, rounds: 2);
-      await tester.tap(key('ask-ok'));
-      await settle(tester, rounds: 4);
-      expect(find.text('Only @gmail.com addresses are supported right now'), findsOneWidget);
-
-      // Enter valid @gmail.com address
-      await tester.enterText(key('member-email-field'), 'vikram@gmail.com');
-      await settle(tester, rounds: 4);
-
-      // Save member
       await tester.tap(key('ask-ok'));
       await settle(tester, rounds: 10);
 
-      // Member should now be visible in list with name and email subtitle
       expect(find.text('Vikram'), findsOneWidget);
-      expect(find.text('vikram@gmail.com'), findsOneWidget);
-
-      // Verify the member in the database repository has the email saved
       final members = containerOf(tester).read(tripMembersProvider(s.tripId)).value ?? [];
       final vikram = members.firstWhere((m) => m.name == 'Vikram');
-      expect(vikram.email, 'vikram@gmail.com');
+      expect(vikram.email, isNull);
     });
   });
 }

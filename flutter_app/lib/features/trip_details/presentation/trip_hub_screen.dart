@@ -190,6 +190,16 @@ class TripHubScreen extends ConsumerWidget {
         hapticType: _HubHaptic.light,
       ),
       _HubTile(
+        'hub-map-photos',
+        Icons.map_outlined,
+        'Map and photos',
+        'Destination cover and route',
+        () => ref.read(tripMapOpenProvider(tripId).notifier).toggle(),
+        tone: BentoTone.sky,
+        eyebrow: 'Place',
+        hapticType: _HubHaptic.selection,
+      ),
+      _HubTile(
         'hub-live',
         AppIcons.location,
         'Live location',
@@ -299,7 +309,6 @@ class TripHubScreen extends ConsumerWidget {
       }
 
       final grid = <(_HubTile, BentoTone?)>[
-        if (hasNotes) (byKey(t.calm ? 'hub-plans' : 'hub-notes'), BentoTone.sky),
         (byKey('hub-people'), BentoTone.lilac),
         (byKey('hub-receipts'), BentoTone.peach),
         (
@@ -315,7 +324,13 @@ class TripHubScreen extends ConsumerWidget {
         (byKey('hub-invite'), BentoTone.butter),
         (byKey('hub-tools'), null),
       ];
-      final rows = [byKey('hub-live'), byKey('hub-settings'), byKey('hub-edit'), byKey('hub-app-settings')];
+      final rows = [
+        byKey('hub-map-photos'),
+        byKey('hub-live'),
+        byKey('hub-settings'),
+        byKey('hub-edit'),
+        byKey('hub-app-settings'),
+      ];
       return ListView(
         key: const Key('trip-hub'),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),

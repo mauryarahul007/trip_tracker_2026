@@ -49,31 +49,33 @@ void main() {
       expect(key('trip-filters'), findsNothing);
     });
 
-    testApp('hero shows Get and Pay pills', (tester) async {
+    testApp('who-owes tiles replace the balance hero; unpaid past trips sit in Still open', (tester) async {
       await pumpApp(tester, user: asha, flagsOn: {'enableHorizonUi'});
       final s = await seedTrip(tester);
       await addExpense(tester, s, amount: 90);
       await home(tester);
-      expect(find.text('Get ₹ 60.00'), findsOneWidget);
-      expect(find.text('Pay ₹ 0.00'), findsOneWidget);
+      expect(key('horizon-hero-amount'), findsNothing);
+      expect(key('horizon-who-owes'), findsOneWidget);
+      expect(find.text('Still open'), findsOneWidget);
+      expect(find.text('Ben'), findsWidgets);
+      expect(find.text('Cara'), findsWidgets);
     });
 
-    testApp('Live now card with day label and spent; Upcoming and Past trips as rows', (tester) async {
+    testApp('live trip hero, Coming up, and folded settled past', (tester) async {
       await pumpApp(tester, user: asha, flagsOn: {'enableHorizonUi'});
       final now = await tripOn(tester, 'Now Trip', -1, 3);
       final later = await tripOn(tester, 'Later Trip', 10, 14);
       final old = await tripOn(tester, 'Old Trip', -30, -25);
       await home(tester);
-      expect(find.text('Live now'), findsOneWidget);
       expect(key('horizon-live-trip'), findsOneWidget);
-      expect(find.text('Day 2/5'), findsOneWidget);
-      expect(tester.widget<Text>(key('horizon-live-spent')).data, '₹ 0.00 spent');
-      expect(find.text('Upcoming'), findsOneWidget);
-      expect(find.text('Past trips'), findsOneWidget);
-      for (final id in [now, later, old]) {
-        expect(key('trip-row-$id'), findsOneWidget);
-      }
-      expect(key('trip-progress'), findsOneWidget);
+      expect(find.textContaining('Live · Day 2/5'), findsOneWidget);
+      expect(tester.widget<Text>(key('horizon-live-spent')).data, '₹ 0.00');
+      expect(find.text('Coming up'), findsOneWidget);
+      expect(find.textContaining('Past trips'), findsOneWidget);
+      expect(key('trip-row-$now'), findsOneWidget);
+      expect(key('trip-row-$later'), findsOneWidget);
+      expect(key('horizon-past-folded'), findsOneWidget);
+      expect(key('trip-row-$old'), findsNothing);
     });
 
     testApp('See all shows every live trip', (tester) async {

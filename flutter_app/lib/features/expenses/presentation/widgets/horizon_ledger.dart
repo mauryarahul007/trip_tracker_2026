@@ -291,3 +291,289 @@ class HorizonSettlePlan extends StatelessWidget {
     );
   }
 }
+
+/// Option 5 glance tiles: Total Spend → analytics, Settlements → scroll to list.
+class HorizonHomeGlanceTiles extends StatelessWidget {
+  const HorizonHomeGlanceTiles({
+    super.key,
+    required this.numbersValue,
+    required this.expenseCount,
+    required this.sharePercent,
+    required this.categoryFractions,
+    required this.categoryColors,
+    required this.settlementsValue,
+    required this.settledCount,
+    required this.settled,
+    required this.crewNames,
+    required this.crewAvatars,
+    required this.onNumbers,
+    required this.onSettlements,
+  });
+
+  final String numbersValue;
+  final int expenseCount;
+  /// Your share of total spend, 0–100. Null hides the share fragment.
+  final double? sharePercent;
+  final List<double> categoryFractions;
+  final List<Color> categoryColors;
+  final String settlementsValue;
+  final int settledCount;
+  final bool settled;
+  final List<String> crewNames;
+  final List<String?> crewAvatars;
+  final VoidCallback onNumbers;
+  final VoidCallback onSettlements;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    final mint = t.tones[BentoTone.mint];
+    final ink = mint.accent;
+    final tileBg = Color.alphaBlend(mint.bg.withValues(alpha: 0.72), t.bgSurface);
+
+    Widget iconBadge(IconData icon) => Container(
+      width: 28,
+      height: 28,
+      decoration: BoxDecoration(color: ink.withValues(alpha: 0.14), shape: BoxShape.circle),
+      child: Icon(icon, size: 15, color: ink),
+    );
+
+    Widget amount(String value) => FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Text(
+        value,
+        maxLines: 1,
+        style: TextStyle(
+          fontFamily: AppTypography.fontMono,
+          fontFeatures: AppTypography.tabularFigures,
+          fontSize: 20,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.5,
+          color: t.textPrimary,
+        ),
+      ),
+    );
+
+    Widget categoryBar() {
+      final segments = <(double, Color)>[
+        for (var i = 0; i < categoryFractions.length; i++)
+          if (categoryFractions[i] > 0.001)
+            (categoryFractions[i], i < categoryColors.length ? categoryColors[i] : ink),
+      ];
+      return Container(
+        height: 8,
+        decoration: BoxDecoration(
+          color: ink.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(99),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: segments.isEmpty
+            ? null
+            : Row(
+                children: [
+                  for (final (frac, color) in segments)
+                    Flexible(
+                      flex: (frac * 1000).round().clamp(1, 1000),
+                      child: ColoredBox(color: color, child: const SizedBox.expand()),
+                    ),
+                ],
+              ),
+      );
+    }
+
+    Widget avatarStack() {
+      final names = crewNames.take(3).toList();
+      if (names.isEmpty) return const SizedBox.shrink();
+      const size = 22.0;
+      const overlap = 14.0;
+      return SizedBox(
+        width: size + (names.length - 1) * overlap,
+        height: size,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            for (final (i, name) in names.indexed)
+              Positioned(
+                left: i * overlap,
+                child: Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: tileBg, width: 1.5),
+                  ),
+                  child: AppAvatar(
+                    name: name,
+                    avatarUrl: i < crewAvatars.length ? crewAvatars[i] : null,
+                    size: size,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
+    }
+
+    final spendMeta = StringBuffer(expenseCount == 1 ? '1 expense' : '$expenseCount expenses');
+    if (sharePercent != null) {
+      spendMeta.write(' • Your share: ${sharePercent!.toStringAsFixed(1)}%');
+    }
+
+    final settlePill = settledCount <= 0
+        ? (settled ? 'All settled • View list ↓' : 'Settle now ↓')
+        : settledCount == 1
+        ? '1 settled up • View list ↓'
+        : '$settledCount settled up • View list ↓';
+
+    Widget card({required Key key, required VoidCallback onTap, required Widget child}) {
+      return Material(
+        color: tileBg,
+        elevation: 0,
+        shadowColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(color: ink.withValues(alpha: 0.18)),
+        ),
+        child: InkWell(
+          key: key,
+          onTap: onTap,
+          child: Padding(padding: const EdgeInsets.fromLTRB(14, 13, 12, 13), child: child),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 2, bottom: 16),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: card(
+                    key: const Key('open-trip-numbers'),
+                    onTap: onNumbers,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            iconBadge(Icons.trending_up_rounded),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Total Spend',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: t.textPrimary),
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.fromLTRB(9, 4, 6, 4),
+                              decoration: BoxDecoration(
+                                color: t.bgSurface.withValues(alpha: 0.72),
+                                borderRadius: BorderRadius.circular(99),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'Analytics',
+                                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: t.textSecondary),
+                                  ),
+                                  Icon(Icons.chevron_right_rounded, size: 14, color: t.textSecondary),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        amount(numbersValue),
+                        const SizedBox(height: 12),
+                        categoryBar(),
+                        const SizedBox(height: 8),
+                        Text(
+                          spendMeta.toString(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: t.textMuted),
+                        ),
+                        const Spacer(),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: card(
+                    key: const Key('open-trip-settlements'),
+                    onTap: onSettlements,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            iconBadge(Icons.handshake_outlined),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Settlements',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: t.textPrimary),
+                              ),
+                            ),
+                            Icon(Icons.chevron_right_rounded, size: 18, color: t.textMuted),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        amount(settlementsValue),
+                        const Spacer(),
+                        Row(
+                          children: [
+                            if (crewNames.isNotEmpty) ...[avatarStack(), const SizedBox(width: 8)],
+                            Flexible(
+                              child: Container(
+                                padding: const EdgeInsets.fromLTRB(8, 5, 9, 5),
+                                decoration: BoxDecoration(
+                                  color: t.colorSuccess.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.check_circle_rounded, size: 13, color: t.colorSuccess),
+                                    const SizedBox(width: 4),
+                                    Flexible(
+                                      child: Text(
+                                        settlePill,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          color: t.colorSuccess,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

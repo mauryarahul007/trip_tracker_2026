@@ -460,21 +460,22 @@ class _PolishRow extends StatelessWidget {
         final left = currentIndex * slot + afterCenter + slot / 2 - _pillWidth / 2;
         return Stack(
           children: [
-            AnimatedPositioned(
-              key: const Key('dock-pill'),
-              duration: reduce ? Duration.zero : t.durationNormal,
-              curve: t.easeSpring,
-              top: _pillTop,
-              left: left,
-              width: _pillWidth,
-              height: _pillHeight,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: t.primaryAccent.withValues(alpha: dark ? 0.24 : 0.14),
-                  borderRadius: BorderRadius.circular(_pillHeight),
+            if (currentIndex >= 0)
+              AnimatedPositioned(
+                key: const Key('dock-pill'),
+                duration: reduce ? Duration.zero : t.durationNormal,
+                curve: t.easeSpring,
+                top: _pillTop,
+                left: left,
+                width: _pillWidth,
+                height: _pillHeight,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: t.primaryAccent.withValues(alpha: dark ? 0.24 : 0.14),
+                    borderRadius: BorderRadius.circular(_pillHeight),
+                  ),
                 ),
               ),
-            ),
             Row(
               children: [
                 for (var i = 0; i < items.length; i++) ...[
@@ -722,7 +723,7 @@ class AppSideNav extends StatelessWidget {
         backgroundColor: Colors.transparent,
         extended: extended,
         minExtendedWidth: 220,
-        selectedIndex: currentIndex,
+        selectedIndex: currentIndex < 0 ? null : currentIndex,
         onDestinationSelected: onTap,
         labelType: extended ? NavigationRailLabelType.none : NavigationRailLabelType.all,
         leading: header,

@@ -201,7 +201,7 @@ class _ItineraryActivitySheetState extends ConsumerState<ItineraryActivitySheet>
   Widget build(BuildContext context) {
     final tokens = context.tokens;
 
-    return Padding(
+    return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(16, 8, 16, MediaQuery.viewInsetsOf(context).bottom + 24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -223,11 +223,7 @@ class _ItineraryActivitySheetState extends ConsumerState<ItineraryActivitySheet>
             const SizedBox(height: 12),
           ],
 
-          AppTextField(
-            controller: _titleController,
-            label: 'Activity title',
-            hint: 'e.g. Colosseum Tour, Dinner at Trastevere',
-          ),
+          AppTextField(controller: _titleController, label: 'Activity title', hint: 'e.g. Colosseum tour'),
           const SizedBox(height: 12),
 
           Row(
@@ -247,7 +243,7 @@ class _ItineraryActivitySheetState extends ConsumerState<ItineraryActivitySheet>
                   onTap: _busy ? null : _pickTime,
                   borderRadius: BorderRadius.circular(tokens.radiusSm),
                   child: IgnorePointer(
-                    child: AppTextField(controller: _timeController, label: 'Time (optional)'),
+                    child: AppTextField(controller: _timeController, label: 'Time'),
                   ),
                 ),
               ),
@@ -266,7 +262,12 @@ class _ItineraryActivitySheetState extends ConsumerState<ItineraryActivitySheet>
             children: [
               for (final cat in _categories)
                 ChoiceChip(
-                  label: Text(cat.$2, style: const TextStyle(fontSize: 12)),
+                  label: Text(
+                    cat.$2,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12),
+                  ),
                   selected: _selectedCategory == cat.$1,
                   onSelected: (selected) {
                     if (selected) setState(() => _selectedCategory = cat.$1);

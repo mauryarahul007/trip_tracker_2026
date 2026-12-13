@@ -106,6 +106,8 @@ class AppFieldLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text.toUpperCase(),
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
     style: TextStyle(
       fontFamily: AppTypography.fontMono,
       fontSize: 11,
@@ -130,7 +132,7 @@ InputDecoration appFieldDecoration(
   );
   return InputDecoration(
     hintText: hint,
-    hintStyle: TextStyle(color: tokens.textMuted, fontSize: 16),
+    hintStyle: TextStyle(color: tokens.textMuted, fontSize: 16, overflow: TextOverflow.ellipsis),
     errorText: errorText,
     errorStyle: TextStyle(color: tokens.colorDanger, fontSize: 12),
     prefixIcon: prefixIcon,

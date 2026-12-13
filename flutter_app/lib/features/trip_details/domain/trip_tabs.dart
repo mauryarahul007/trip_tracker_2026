@@ -1,6 +1,6 @@
 /// Navigation tabs available within a trip context.
 /// [hub] is the Compass "Trip" tab (People, Notes, Receipts, Insights, Settings); legacy nav never lists it.
-enum TripNavTab { chat, expenses, ledger, members, notes, hub, activity }
+enum TripNavTab { chat, expenses, ledger, members, notes, hub, activity, itinerary }
 
 /// Evaluates whether the Notes navigation tab should appear on the bottom bar.
 /// Mirrors `showNotesNavTab` in `src/utils/tripTabs.ts`.
@@ -60,24 +60,24 @@ List<TripNavTab> calmPagerTabs({required bool chatEnabled, required bool showNot
   TripNavTab.members,
 ]);
 
-/// Horizon trip dock (flag `enableHorizonUi`): Balances, Spend, the centre Add button, Chat, Hub. Activity opens
-/// from the header bell, Plans from the Hub and People from the header; Chat drops out when trip chat is off.
-List<TripNavTab> horizonDockTabs({required bool chatEnabled}) =>
-    List.unmodifiable([TripNavTab.ledger, TripNavTab.expenses, if (chatEnabled) TripNavTab.chat, TripNavTab.hub]);
-
-/// Every Horizon pager page: the dock, then Plans, People and Activity so their links keep working.
-List<TripNavTab> horizonPagerTabs({required bool chatEnabled, required bool showNotesTab}) => List.unmodifiable([
-  ...horizonDockTabs(chatEnabled: chatEnabled),
+/// Horizon trip dock: Home, Itinerary, Checklist, Chat. Hub/settings is the header 3-dots; Spend lives on Home.
+List<TripNavTab> horizonDockTabs({required bool chatEnabled, bool showNotesTab = true}) => List.unmodifiable([
+  TripNavTab.ledger,
+  TripNavTab.itinerary,
   if (showNotesTab) TripNavTab.notes,
+  if (chatEnabled) TripNavTab.chat,
+]);
+
+/// Every Horizon pager page: the dock, then People, Hub and Activity so their links keep working.
+List<TripNavTab> horizonPagerTabs({required bool chatEnabled, required bool showNotesTab}) => List.unmodifiable([
+  ...horizonDockTabs(chatEnabled: chatEnabled, showNotesTab: showNotesTab),
   TripNavTab.members,
+  TripNavTab.hub,
   TripNavTab.activity,
 ]);
 
-/// Horizon dock item for [current]: Plans, People and Activity light up Hub.
-TripNavTab horizonDockTabFor(TripNavTab current) =>
-    current == TripNavTab.members || current == TripNavTab.notes || current == TripNavTab.activity
-    ? TripNavTab.hub
-    : current;
+/// Horizon dock item for [current]: Spend is Home; Hub/People/Activity are not dock tabs.
+TripNavTab horizonDockTabFor(TripNavTab current) => current == TripNavTab.expenses ? TripNavTab.ledger : current;
 
 /// Calm Passport dock item for [current]: Plans and People light up Hub.
 TripNavTab calmDockTabFor(TripNavTab current) =>

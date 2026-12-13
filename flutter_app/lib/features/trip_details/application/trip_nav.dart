@@ -45,7 +45,10 @@ final dockTabsProvider = Provider.family<List<TripNavTab>, String>((ref, tripId)
     return compassDockTabs();
   }
   if (ref.watch(compassFlagProvider((horizonUiFlag, tripId)))) {
-    return horizonDockTabs(chatEnabled: flag('enableTripChat'));
+    return horizonDockTabs(
+      chatEnabled: flag('enableTripChat'),
+      showNotesTab: flag('enableNotesAndChecklist') || flag('enableTravelPasses'),
+    );
   }
   return calmDockTabs(chatEnabled: flag('enableTripChat'));
 });
@@ -146,3 +149,18 @@ class TripMapOpen extends Notifier<bool> {
 }
 
 final tripMapOpenProvider = NotifierProvider.family<TripMapOpen, bool, String>(TripMapOpen.new);
+
+/// Horizon trip Home: jump between the glance tiles and the Spend settlements block.
+enum TripHomeJump { none, settlements, top }
+
+class TripHomeJumpCtl extends Notifier<TripHomeJump> {
+  TripHomeJumpCtl(this.tripId);
+  final String tripId;
+  @override
+  TripHomeJump build() => TripHomeJump.none;
+  void settlements() => state = TripHomeJump.settlements;
+  void top() => state = TripHomeJump.top;
+  void clear() => state = TripHomeJump.none;
+}
+
+final tripHomeJumpProvider = NotifierProvider.family<TripHomeJumpCtl, TripHomeJump, String>(TripHomeJumpCtl.new);

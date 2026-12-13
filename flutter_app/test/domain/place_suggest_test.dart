@@ -16,6 +16,12 @@ void main() {
       expect(localSuggestions('g'), isEmpty);
     });
 
+    test('suggests Northeast states by name', () {
+      expect(localSuggestions('Nagaland').map((s) => s.name), contains('Nagaland'));
+      expect(localSuggestions('Tripura').map((s) => s.name), contains('Tripura'));
+      expect(localSuggestions('Mizoram').map((s) => s.name), contains('Mizoram'));
+    });
+
     test('past destinations are offered as used before', () {
       final r = localSuggestions('zzlandia', pastDestinations: ['Zzlandia']);
       expect(r.single.detail, 'Used before');

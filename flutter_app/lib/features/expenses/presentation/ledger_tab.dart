@@ -90,8 +90,12 @@ bool _flag(WidgetRef ref, String key, String tripId) => ref.watch(flagProvider((
 
 /// Balances tab: who is owed what, who pays whom, settle up, settlement history.
 class LedgerTab extends ConsumerStatefulWidget {
-  const LedgerTab({required this.tripId, super.key});
+  const LedgerTab({required this.tripId, this.embedded = false, this.numbersOnly = false, super.key});
   final String tripId;
+  final bool embedded;
+
+  /// Full-screen Trip numbers analytics (Horizon Home tile).
+  final bool numbersOnly;
 
   @override
   ConsumerState<LedgerTab> createState() => _LedgerTabState();
@@ -274,9 +278,12 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
     if (trip == null || result == null) return const SkeletonPage(shape: SkeletonShape.balances);
     // A trip with no expenses has nothing to settle: show the start card, not an empty pass and settlement.
     final loaded = ref.watch(tripExpensesProvider(id)).value;
-    if (loaded != null &&
+    final hasSpend = loaded != null && loaded.any((e) => e.deletedAt == null && !e.isSettlement);
+    if (!widget.embedded &&
+        !widget.numbersOnly &&
+        loaded != null &&
         ref.watch(compassFlagProvider((tripGetStartedFlag, id))) &&
-        !loaded.any((e) => e.deletedAt == null && !e.isSettlement)) {
+        !hasSpend) {
       return TripGetStarted(tripId: id);
     }
     final cur = trip.baseCurrency;
@@ -303,56 +310,74 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
       bool bare = false,
       String? subtitle,
       List<Widget> actions = const [],
+      bool alwaysOpen = false,
     }) {
-      final open = _open.contains(key);
+      final open = alwaysOpen || _open.contains(key);
+      final header = InkWell(
+        key: Key('section-$key'),
+        onTap: alwaysOpen ? null : () => _toggle(key),
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: tokens.horizon ? 14 : 8, horizontal: tokens.horizon ? 16 : 0),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                    if (subtitle != null) Text(subtitle, style: TextStyle(fontSize: 12, color: tokens.textSecondary)),
+                  ],
+                ),
+              ),
+              if (open) ...actions,
+              if (!alwaysOpen)
+                AnimatedRotation(
+                  turns: open ? 0.5 : 0,
+                  duration: AppMotion.of(context, AppMotion.fast),
+                  child: Icon(Icons.expand_more, color: tokens.textMuted),
+                ),
+            ],
+          ),
+        ),
+      );
+      final body = AnimatedSize(
+        duration: AppMotion.of(context, AppMotion.fast),
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.topCenter,
+        child: !open
+            ? const SizedBox(width: double.infinity)
+            : Padding(
+                padding: EdgeInsets.fromLTRB(
+                  tokens.horizon ? 16 : 0,
+                  0,
+                  tokens.horizon ? 16 : 0,
+                  tokens.horizon ? 12 : 0,
+                ),
+                child: bare
+                    ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children)
+                    : AppCard(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+                      ),
+              ),
+      );
+      if (tokens.horizon) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Material(
+            color: tokens.bgSurface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+              side: BorderSide(color: tokens.borderColor),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [header, body]),
+          ),
+        );
+      }
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          InkWell(
-            key: Key('section-$key'),
-            onTap: () => _toggle(key),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-                        ),
-                        if (subtitle != null)
-                          Text(subtitle, style: TextStyle(fontSize: 12, color: tokens.textSecondary)),
-                      ],
-                    ),
-                  ),
-                  if (open) ...actions,
-                  AnimatedRotation(
-                    turns: open ? 0.5 : 0,
-                    duration: AppMotion.of(context, AppMotion.fast),
-                    child: Icon(Icons.expand_more, color: tokens.textMuted),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          AnimatedSize(
-            duration: AppMotion.of(context, AppMotion.fast),
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
-            child: !open
-                ? const SizedBox(width: double.infinity)
-                : bare
-                ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children)
-                : AppCard(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
-                  ),
-          ),
-          const SizedBox(height: 12),
-        ],
+        children: [header, body, const SizedBox(height: 12)],
       );
     }
 
@@ -380,7 +405,8 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
     // Compass pages: say "settled" once (the pass stamp) and drop blocks that only repeat it.
     final calm = ref.watch(compassFlagProvider((compassTripPagesFlag, id)));
     final balanceBarsOn = _flag(ref, 'enableBalanceBars', id) || ref.watch(compassFlagProvider((compassMoneyFlag, id)));
-    final celebrateOn = _flag(ref, 'enableSettledCelebration', id) && tripSettled && result.balances.isNotEmpty;
+    final celebrateOn =
+        _flag(ref, 'enableSettledCelebration', id) && tripSettled && hasSpend && result.balances.isNotEmpty;
     final becameSettled = _wasSettled == false && tripSettled;
     _wasSettled = tripSettled;
     if (becameSettled && celebrateOn) {
@@ -1116,8 +1142,11 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
       );
       openHorizonSettle = settleSheet;
       final ordered = horizonSettleOrder(transfers, mine);
+      final hideBudget = tripSettled && (hs.phase == TripPhase.ended || trip.closed);
+      // Option 5 Dynamic Progress Flow (embedded Home): hero + glance tiles only — stamp / settle plan live elsewhere.
+      final progressHome = calmDesk && widget.embedded;
       horizonBelowHero = [
-        if (budgetOn)
+        if (budgetOn && !hideBudget && !progressHome)
           HorizonBudgetPace(
             budget: budget > 0,
             fraction: budget > 0 ? totals.totalSpent / budget : 0,
@@ -1140,48 +1169,56 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
             quiet: calmDesk && tripSettled,
             onTap: () => _editBudget(context, budget),
           ),
-        HorizonSettlePlan(
-          onSettleUp: transfers.isEmpty ? null : () => unawaited(settleSheet()),
-          simplifyDebts: calmDesk && canToggle ? trip.simplifyDebts : null,
-          onToggleSimplify: calmDesk && canToggle
-              ? (v) => ref.read(tripRepositoryProvider).setSimplifyDebts(id, v)
-              : null,
-          empty: EmptyState(
-            plain: true,
-            key: const Key('all-settled'),
-            icon: Icons.check_circle_outline,
-            title: l10n.ledAllSettled,
-            subtitle: l10n.ledAllSettledHint,
+        if (!progressHome && tripSettled && hasSpend)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: Center(
+              child: StatusStamp(key: const Key('home-settled-stamp'), settled: true, text: 'Settled up'),
+            ),
           ),
-          rows: [
-            for (final t in ordered)
-              HorizonPlanRow(
-                fromName: t.fromLabel,
-                title: '${who(t.from, t.fromLabel)} → ${who(t.to, t.toLabel)}',
-                // "UPI ready" when the person being paid has a UPI id, so the payment is one tap away.
-                subtitle: (isMe(t.to) || isMe(t.from)) && horizonUpiReady(t, memberMap)
-                    ? l10n.horizonUpiReady
-                    : isMe(t.to)
-                    ? l10n.horizonPlanOwesYou
-                    : isMe(t.from)
-                    ? l10n.horizonPlanYouPay
-                    : l10n.horizonPlanNotYou,
-                amount: formatMoney(context, t.amount, cur),
-                sign: isMe(t.to)
-                    ? 1
-                    : isMe(t.from)
-                    ? -1
-                    : 0,
-                onTap: () => calmDesk ? unawaited(settleSheet(initialTransfer: t)) : unawaited(_settle(context, t)),
-              ),
-          ],
-        ),
+        if (!progressHome && ordered.isNotEmpty)
+          HorizonSettlePlan(
+            onSettleUp: transfers.isEmpty ? null : () => unawaited(settleSheet()),
+            simplifyDebts: calmDesk && canToggle ? trip.simplifyDebts : null,
+            onToggleSimplify: calmDesk && canToggle
+                ? (v) => ref.read(tripRepositoryProvider).setSimplifyDebts(id, v)
+                : null,
+            empty: EmptyState(
+              plain: true,
+              key: const Key('all-settled'),
+              icon: Icons.check_circle_outline,
+              title: l10n.ledAllSettled,
+              subtitle: l10n.ledAllSettledHint,
+            ),
+            rows: [
+              for (final t in ordered)
+                HorizonPlanRow(
+                  fromName: t.fromLabel,
+                  title: '${who(t.from, t.fromLabel)} → ${who(t.to, t.toLabel)}',
+                  // "UPI ready" when the person being paid has a UPI id, so the payment is one tap away.
+                  subtitle: (isMe(t.to) || isMe(t.from)) && horizonUpiReady(t, memberMap)
+                      ? l10n.horizonUpiReady
+                      : isMe(t.to)
+                      ? l10n.horizonPlanOwesYou
+                      : isMe(t.from)
+                      ? l10n.horizonPlanYouPay
+                      : l10n.horizonPlanNotYou,
+                  amount: formatMoney(context, t.amount, cur),
+                  sign: isMe(t.to)
+                      ? 1
+                      : isMe(t.from)
+                      ? -1
+                      : 0,
+                  onTap: () => calmDesk ? unawaited(settleSheet(initialTransfer: t)) : unawaited(_settle(context, t)),
+                ),
+            ],
+          ),
       ];
     } else {
       horizonBelowHero = const [];
     }
     final topChildren = <Widget>[
-      const LastSyncedCaption(),
+      if (!widget.numbersOnly && !(tokens.horizon && widget.embedded)) const LastSyncedCaption(),
       if (upgradesOn && !(calm && tripSettled) && !tokens.horizon)
         SummaryAttentionBar(tripId: id, onTransfers: () => setState(() => _open.add('transfers'))),
       if (todayOn && !tokens.horizon)
@@ -1430,14 +1467,27 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
                 )
               : null;
 
+          final progressFlow = calmDesk && widget.embedded;
+          final progressFraction = tripSettled
+              ? 1.0
+              : progressTotal > 0.005
+              ? (settledSoFar / progressTotal).clamp(0.0, 1.0)
+              : 0.0;
+          final progressDetailItems = iAmIn && hasWalletStory
+              ? [
+                  (label: l10n.ledYouPaid, value: formatMoney(context, myPaid, cur)),
+                  (label: l10n.ledYourShare, value: formatMoney(context, myShare, cur)),
+                ]
+              : calmDetailItems;
           return HorizonPositionHero(
             eyebrow: calmDesk
-                ? calmEyebrow
+                ? (tripSettled && iAmIn ? '' : calmEyebrow)
                 : (iAmIn && !iAmSquare && myGroup == null ? l10n.horizonYourPosition : heroLabel),
             amount: calmDesk
                 ? formatMoney(context, heroBalance.abs(), cur)
                 : '${!iAmIn || iAmSquare ? '' : (heroBalance > 0 ? '+' : '−')}'
                       '${formatMoney(context, heroBalance.abs(), cur)}',
+            settledMessage: tripSettled && iAmIn && hasSpend ? 'You are settled' : null,
             caption: calmDesk || !iAmIn || iAmSquare
                 ? ''
                 : (heroBalance > 0 ? l10n.horizonOwedToYou : l10n.horizonYouOwe),
@@ -1453,14 +1503,28 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
                   ],
             calm: calmDesk,
             detail: calmDetail,
-            detailItems: calmDetailItems,
+            detailItems: progressFlow ? progressDetailItems : calmDetailItems,
             whoItems: calmWhoItems,
-            settleLabel: showHeroSettle ? l10n.horizonSettleUp : '',
-            onSettle: showHeroSettle && openHorizonSettle != null ? () => unawaited(openHorizonSettle!()) : null,
-            onWhy: calmDesk && (calmDetailItems.isNotEmpty || calmDetail.isNotEmpty) ? explainTap() : null,
-            updatedLabel: calmDesk ? relativeUpdated(latestTs) : '',
-            receipt: calmDesk ? _settleReceipt : '',
+            settleLabel: showHeroSettle && !progressFlow ? l10n.horizonSettleUp : '',
+            onSettle: showHeroSettle && !progressFlow && openHorizonSettle != null
+                ? () => unawaited(openHorizonSettle!())
+                : null,
+            onWhy: calmDesk && !progressFlow && (calmDetailItems.isNotEmpty || calmDetail.isNotEmpty)
+                ? explainTap()
+                : null,
+            updatedLabel: calmDesk && !progressFlow ? relativeUpdated(latestTs) : '',
+            receipt: calmDesk && !progressFlow ? _settleReceipt : '',
             onTap: calmDesk ? null : explainTap(),
+            progressFlow: progressFlow,
+            progressFraction: progressFraction,
+            crewNames: [
+              for (final m in ref.watch(visibleMembersProvider(id)))
+                if (m.name.trim().isNotEmpty) m.name.trim(),
+            ],
+            crewAvatars: [
+              for (final m in ref.watch(visibleMembersProvider(id)))
+                if (m.name.trim().isNotEmpty) m.avatarUrl,
+            ],
           );
         }()
       else
@@ -1715,8 +1779,39 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
           ),
         ),
     ];
+    final hideFolds = tokens.horizon && widget.embedded && !widget.numbersOnly;
+    if (widget.numbersOnly) _open.add('analytics');
     final restChildren = <Widget>[
-      if (conflicts.isNotEmpty)
+      if (hideFolds)
+        HorizonHomeGlanceTiles(
+          numbersValue: formatMoney(context, totals.totalSpent, cur),
+          expenseCount: (loaded ?? const <Expense>[])
+              .where((e) => e.deletedAt == null && !e.isSettlement)
+              .length,
+          sharePercent: mine != null && totals.totalSpent > 0.005
+              ? ((spend.share[mine] ?? 0.0) / totals.totalSpent * 100).clamp(0.0, 100.0)
+              : null,
+          categoryFractions: [
+            for (final c in totals.categories.take(5)) c.percentage / 100.0,
+          ],
+          categoryColors: [
+            for (final c in totals.categories.take(5)) Color(categoryColorArgb(c.id)),
+          ],
+          settlementsValue: settlements.isEmpty ? '—' : formatMoney(context, settledSoFar, cur),
+          settledCount: settlements.length,
+          settled: tripSettled,
+          crewNames: [
+            for (final m in ref.watch(visibleMembersProvider(id)))
+              if (m.name.trim().isNotEmpty) m.name.trim(),
+          ],
+          crewAvatars: [
+            for (final m in ref.watch(visibleMembersProvider(id)))
+              if (m.name.trim().isNotEmpty) m.avatarUrl,
+          ],
+          onNumbers: () => context.push('/trip/$id/ledger/numbers'),
+          onSettlements: () => ref.read(tripHomeJumpProvider(id).notifier).settlements(),
+        ),
+      if (conflicts.isNotEmpty && !widget.numbersOnly)
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: AppButton(
@@ -1851,12 +1946,14 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
           ],
           bare: true,
         ),
-      if (celebration != null && compactSummaryOn) celebration,
+      if (celebration != null && compactSummaryOn && !widget.numbersOnly) celebration,
       // 3. Trip analytics: totals, where the money went, who paid, and each person's balance.
+      if (!hideFolds)
       section(
         'analytics',
         l10n.ledNumbers,
         actions: numbersActions,
+        alwaysOpen: widget.numbersOnly,
         subtitle: formatMoney(context, totals.totalSpent, cur),
         [
           if (upgradesOn)
@@ -2112,7 +2209,7 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
           ),
         ],
       ),
-      if (history)
+      if (history && !hideFolds && !widget.numbersOnly)
         section('history', l10n.ledHistory, [
           if (settlements.isEmpty)
             Text(
@@ -2155,51 +2252,67 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
             ),
         ]),
     ];
-    final twoPaneOn = _flag(ref, 'enableSummaryTwoPane', id);
+    final twoPaneOn = !widget.embedded && !widget.numbersOnly && _flag(ref, 'enableSummaryTwoPane', id);
+    final padding = EdgeInsets.fromLTRB(pad, 8, pad, widget.embedded ? 8 : 120);
+    if (widget.embedded) {
+      return Padding(
+        padding: padding,
+        child: Column(
+          key: const Key('ledger-list'),
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [...topChildren, ...restChildren],
+        ),
+      );
+    }
+    final scrollPhysics = widget.embedded
+        ? const NeverScrollableScrollPhysics()
+        : const AlwaysScrollableScrollPhysics();
+    Widget list = LayoutBuilder(
+      builder: (context, box) {
+        if (twoPaneOn && box.maxWidth >= 840) {
+          return Row(
+            key: const Key('ledger-two-pane'),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: ListView(
+                  key: const Key('ledger-list-left'),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: padding,
+                  children: topChildren,
+                ),
+              ),
+              VerticalDivider(width: 1, color: tokens.borderColor),
+              Expanded(
+                child: ListView(
+                  key: const Key('ledger-list'),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: padding,
+                  children: restChildren,
+                ),
+              ),
+            ],
+          );
+        }
+        return ListView(
+          key: const Key('ledger-list'),
+          controller: widget.embedded ? null : _scroll,
+          shrinkWrap: widget.embedded,
+          physics: scrollPhysics,
+          padding: padding,
+          children: widget.numbersOnly ? restChildren : [...topChildren, ...restChildren],
+        );
+      },
+    );
+    if (!widget.embedded) {
+      list = AppPullToRefresh(onRefresh: ref.read(refreshTripsProvider), child: list);
+    }
 
     return Stack(
       children: [
-        AppPullToRefresh(
-          onRefresh: ref.read(refreshTripsProvider),
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final padding = EdgeInsets.fromLTRB(pad, 12, pad, 120);
-              if (twoPaneOn && box.maxWidth >= 840) {
-                return Row(
-                  key: const Key('ledger-two-pane'),
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: ListView(
-                        key: const Key('ledger-list-left'),
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: padding,
-                        children: topChildren,
-                      ),
-                    ),
-                    VerticalDivider(width: 1, color: tokens.borderColor),
-                    Expanded(
-                      child: ListView(
-                        key: const Key('ledger-list'),
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: padding,
-                        children: restChildren,
-                      ),
-                    ),
-                  ],
-                );
-              }
-              return ListView(
-                key: const Key('ledger-list'),
-                controller: _scroll,
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: padding,
-                children: [...topChildren, ...restChildren],
-              );
-            },
-          ),
-        ),
-        if (upgradesOn)
+        list,
+        if (upgradesOn && !widget.embedded)
           Positioned(
             top: 8,
             left: 12,
@@ -2269,7 +2382,7 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
               ),
             ),
           ),
-        AddExpenseFab(tripId: id),
+        if (!widget.embedded && !widget.numbersOnly) AddExpenseFab(tripId: id),
       ],
     );
   }

@@ -66,6 +66,7 @@ String tripTabLabel(BuildContext context, TripNavTab tab) {
     TripNavTab.notes => l10n.navNotes,
     TripNavTab.hub => 'Trip',
     TripNavTab.activity => 'Activity',
+    TripNavTab.itinerary => 'Itinerary',
   };
 }
 
@@ -83,7 +84,15 @@ String calmTabLabel(BuildContext context, TripNavTab tab) => switch (tab) {
   TripNavTab.activity => 'Activity',
   TripNavTab.notes => 'Plans',
   TripNavTab.hub => 'Hub',
+  TripNavTab.itinerary => 'Itinerary',
   _ => tripTabLabel(context, tab),
+};
+
+String horizonTabLabel(BuildContext context, TripNavTab tab) => switch (tab) {
+  TripNavTab.ledger => 'Home',
+  TripNavTab.itinerary => 'Itinerary',
+  TripNavTab.notes => 'Checklist',
+  _ => calmTabLabel(context, tab),
 };
 
 IconData calmTabIcon(TripNavTab tab) => switch (tab) {
@@ -99,7 +108,9 @@ IconData calmTabIcon(TripNavTab tab) => switch (tab) {
 /// Horizon dock icons (flag `enableHorizonUi`): scale for Balances, list for Spend, as in the mockups.
 IconData horizonTabIcon(TripNavTab tab) => switch (tab) {
   TripNavTab.expenses => Icons.format_list_bulleted_rounded,
-  TripNavTab.ledger => Icons.balance_rounded,
+  TripNavTab.ledger => Icons.home_outlined,
+  TripNavTab.itinerary => Icons.confirmation_number_outlined,
+  TripNavTab.notes => Icons.checklist_outlined,
   TripNavTab.hub => Icons.grid_view_outlined,
   _ => calmTabIcon(tab),
 };
@@ -110,6 +121,7 @@ IconData calmTabIconFilled(TripNavTab tab) => switch (tab) {
   TripNavTab.activity => Icons.notifications_rounded,
   TripNavTab.chat => Icons.chat_bubble_rounded,
   TripNavTab.notes => Icons.confirmation_number_rounded,
+  TripNavTab.itinerary => Icons.confirmation_number_rounded,
   _ => calmTabIcon(tab),
 };
 
@@ -121,6 +133,7 @@ IconData tripTabIcon(TripNavTab tab) => switch (tab) {
   TripNavTab.notes => AppIcons.notes,
   TripNavTab.hub => Icons.explore_outlined,
   TripNavTab.activity => Icons.notifications_none_rounded,
+  TripNavTab.itinerary => Icons.confirmation_number_outlined,
 };
 
 /// Header + bottom nav + swipeable tab pager. Per-tab state is kept by the
@@ -368,17 +381,20 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
     final cleanBar = ref.watch(flagProvider(('enableCleanTopBar', widget.tripId))).value ?? true;
     final wide = MediaQuery.sizeOf(context).width >= kSideNavBreakpoint && tabs.length >= 2;
     final mapCollapsedByDefault = ref.watch(flagProvider(('enableMapCollapsedByDefault', widget.tripId))).value ?? true;
-    final peekOn = !wide && (ref.watch(flagProvider(('enableMapPeekThenExpand', widget.tripId))).value ?? true);
+    final calm = ref.watch(compassFlagProvider((calmPassportFlag, widget.tripId)));
+    final compass = !calm && ref.watch(compassFlagProvider((compassNavFlag, widget.tripId)));
+    // Horizon (enableHorizonUi): the Add button sits in the middle of the dock on every tab instead of floating.
+    final horizon = calm && ref.watch(compassFlagProvider((horizonUiFlag, widget.tripId)));
+    // Skip peek only once Horizon has resolved ON so tests that force it off still get the map peek.
+    final horizonUiOn = ref.watch(flagProvider((horizonUiFlag, widget.tripId))).value == true;
+    final peekOn =
+        !horizonUiOn && !wide && (ref.watch(flagProvider(('enableMapPeekThenExpand', widget.tripId))).value ?? true);
     if (peekOn) {
       _startPeek();
     } else {
       _cancelPeek();
     }
-    final startFull = wide || (mapCollapsedByDefault && !peekOn);
-    final calm = ref.watch(compassFlagProvider((calmPassportFlag, widget.tripId)));
-    final compass = !calm && ref.watch(compassFlagProvider((compassNavFlag, widget.tripId)));
-    // Horizon (enableHorizonUi): the Add button sits in the middle of the dock on every tab instead of floating.
-    final horizon = calm && ref.watch(compassFlagProvider((horizonUiFlag, widget.tripId)));
+    final startFull = horizonUiOn || wide || (mapCollapsedByDefault && !peekOn);
     // Horizon: a link to a trip this device does not have gets a real "can't find" page, not an empty shell.
     // Per-trip flags can't resolve without the trip, so this reads the account-wide Horizon flag.
     if (tripAsync.hasValue &&
@@ -427,7 +443,9 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
               : t == TripNavTab.chat
               ? ref.watch(chatUnreadCountProvider(widget.tripId))
               : 0,
-          label: calm
+          label: horizon
+              ? horizonTabLabel(context, t)
+              : calm
               ? calmTabLabel(context, t)
               : compass
               ? compassTabLabel(context, t)
@@ -458,7 +476,7 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
       fit: StackFit.expand,
       children: [
         // 0. Continuous Backdrop Photo / Map Hero in upper 55% of viewport
-        if (trip != null)
+        if (trip != null && (!(horizon || horizonUiOn) || mapExpanded))
           Positioned(
             top: 0,
             left: 0,
@@ -480,6 +498,7 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
           child: TripContentSheet(
             key: _sheetKey,
             startFull: startFull,
+            hideHandle: (horizon || horizonUiOn) && !mapExpanded,
             spring: polish,
             onFullChange: (full) {
               if (full != _sheetFull) setState(() => _sheetFull = full);
@@ -650,7 +669,7 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
                     // Shipping chrome is the polished dock. Notch stays Labs: only when polish is off.
                     notch: !polish && ref.watch(compassFlagProvider((notchNavFlag, widget.tripId))),
                     compressed: _dockCompressed,
-                    currentIndex: dockActive < 0 ? 0 : dockActive,
+                    currentIndex: dockActive,
                     onTap: (i) => _goTab(dock[i].index, polish: polish),
                     items: navItems,
                     centerAction: compass || horizon

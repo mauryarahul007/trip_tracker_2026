@@ -23,6 +23,9 @@ class TripContentSheet extends StatefulWidget {
   /// Settle with a spring that carries the release velocity (flag `enableNavPolish`) instead of a fixed 350ms curve.
   final bool spring;
 
+  /// Horizon Home: no grabber, corners, or map-peek shadow — the page sits flush under the header.
+  final bool hideHandle;
+
   const TripContentSheet({
     super.key,
     required this.child,
@@ -32,6 +35,7 @@ class TripContentSheet extends StatefulWidget {
     this.onFullChange,
     this.startFull = false,
     this.spring = false,
+    this.hideHandle = false,
   });
 
   @override
@@ -79,6 +83,10 @@ class TripContentSheetState extends State<TripContentSheet> with TickerProviderS
   @override
   void didUpdateWidget(TripContentSheet oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.hideHandle && !oldWidget.hideHandle) {
+      _updateFraction(0.0);
+      return;
+    }
     if (oldWidget.startFull != widget.startFull) {
       final target = widget.startFull ? 0.0 : 1.0;
       if (_fraction != target) {
@@ -216,10 +224,10 @@ class TripContentSheetState extends State<TripContentSheet> with TickerProviderS
     final usableRange = (peekTop - fullTop).clamp(1.0, totalHeight);
     _usableRange = usableRange;
 
-    // Current top offset of the sheet in pixels
-    final currentTop = lerpDouble(fullTop, peekTop, _fraction)!;
-    final progress = (1.0 - _fraction).clamp(0.0, 1.0);
-    final cornerRadius = lerpDouble(24.0, 0.0, progress)!;
+    // Horizon flush: sheet runs edge-to-edge under the floating header so the join never paints a hairline.
+    final currentTop = widget.hideHandle ? 0.0 : lerpDouble(fullTop, peekTop, _fraction)!;
+    final progress = widget.hideHandle ? 1.0 : (1.0 - _fraction).clamp(0.0, 1.0);
+    final cornerRadius = widget.hideHandle ? 0.0 : lerpDouble(24.0, 0.0, progress)!;
 
     return Stack(
       fit: StackFit.expand,
@@ -228,8 +236,10 @@ class TripContentSheetState extends State<TripContentSheet> with TickerProviderS
         // shifted the sheet's slot in this Stack, rebuilt its handle and cancelled the drag, leaving it half open.
         Positioned.fill(
           child: IgnorePointer(
-            ignoring: progress < 0.8,
-            child: ColoredBox(color: Colors.black.withValues(alpha: progress > 0.01 ? progress * 0.45 : 0)),
+            ignoring: progress < 0.8 || widget.hideHandle,
+            child: ColoredBox(
+              color: widget.hideHandle ? Colors.transparent : Colors.black.withValues(alpha: progress > 0.01 ? progress * 0.45 : 0),
+            ),
           ),
         ),
 
@@ -240,43 +250,51 @@ class TripContentSheetState extends State<TripContentSheet> with TickerProviderS
           right: 0,
           bottom: 0,
           child: ClipRRect(
+            clipBehavior: widget.hideHandle ? Clip.none : Clip.antiAlias,
             borderRadius: BorderRadius.vertical(top: Radius.circular(cornerRadius)),
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: t.bgPage,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(cornerRadius)),
-                boxShadow: [
-                  BoxShadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 18, offset: const Offset(0, -4)),
-                ],
+                boxShadow: widget.hideHandle
+                    ? const []
+                    : [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.18),
+                          blurRadius: 18,
+                          offset: const Offset(0, -4),
+                        ),
+                      ],
               ),
               child: Column(
                 children: [
-                  // Drag Handle Bar with generous hit target across the full width
-                  Semantics(
-                    button: true,
-                    label: _fraction < 0.5 ? 'Collapse sheet' : 'Expand sheet',
-                    child: GestureDetector(
-                      key: const Key('trip_content_sheet_drag_handle'),
-                      behavior: HitTestBehavior.opaque,
-                      onTap: toggle,
-                      onVerticalDragStart: _onVerticalDragStart,
-                      onVerticalDragUpdate: (d) => _onVerticalDragUpdate(d, usableRange),
-                      onVerticalDragEnd: _onVerticalDragEnd,
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.fromLTRB(0, 12, 0, 14),
-                        alignment: Alignment.center,
+                  if (widget.hideHandle) SizedBox(height: fullTop),
+                  if (!widget.hideHandle)
+                    Semantics(
+                      button: true,
+                      label: _fraction < 0.5 ? 'Collapse sheet' : 'Expand sheet',
+                      child: GestureDetector(
+                        key: const Key('trip_content_sheet_drag_handle'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: toggle,
+                        onVerticalDragStart: _onVerticalDragStart,
+                        onVerticalDragUpdate: (d) => _onVerticalDragUpdate(d, usableRange),
+                        onVerticalDragEnd: _onVerticalDragEnd,
                         child: Container(
-                          width: 44,
-                          height: 5.0,
-                          decoration: BoxDecoration(
-                            color: t.textSecondary.withValues(alpha: 0.45),
-                            borderRadius: BorderRadius.circular(99),
+                          width: double.infinity,
+                          padding: const EdgeInsets.fromLTRB(0, 12, 0, 14),
+                          alignment: Alignment.center,
+                          child: Container(
+                            width: 44,
+                            height: 5.0,
+                            decoration: BoxDecoration(
+                              color: t.textSecondary.withValues(alpha: 0.45),
+                              borderRadius: BorderRadius.circular(99),
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
 
                   // Main tab body with scroll gesture detection when collapsed
                   Expanded(

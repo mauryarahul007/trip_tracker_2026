@@ -65,8 +65,10 @@ bool _flag(WidgetRef ref, String key, String tripId) => ref.watch(flagProvider((
 /// Expenses tab: summary, search/filters, day-grouped list with swipe actions,
 /// settlements section, pending-sync / dispute / approval badges.
 class ExpensesTab extends ConsumerStatefulWidget {
-  const ExpensesTab({required this.tripId, super.key});
+  const ExpensesTab({required this.tripId, this.embedded = false, this.homePreview = false, super.key});
   final String tripId;
+  final bool embedded;
+  final bool homePreview;
 
   @override
   ConsumerState<ExpensesTab> createState() => _ExpensesTabState();
@@ -105,6 +107,9 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
   /// Horizon Spend: the search field opens from the search icon beside the chips.
   bool _horizonSearch = false;
 
+  /// Home preview: truncated list until View more.
+  bool _homeExpanded = false;
+
   void _onScroll() {
     final away = _scroll.hasClients && _scroll.offset > 500;
     if (away != _away) setState(() => _away = away);
@@ -141,8 +146,36 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
   void initState() {
     super.initState();
     _scroll.addListener(_onScroll);
+    _search.addListener(_onSearchText);
     _compact = ref.read(sharedPreferencesProvider).getBool(_compactPrefKey) ?? false;
     WidgetsBinding.instance.addPostFrameCallback((_) => _consumeFocus());
+  }
+
+  void _onSearchText() {
+    if (mounted) setState(() {});
+  }
+
+  void _clearSearch() {
+    if (_search.text.isNotEmpty) {
+      _search.clear();
+      _onSearch('');
+      setState(() {});
+      return;
+    }
+    // Empty field + open Horizon search: X closes the field.
+    if (_horizonSearch) setState(() => _horizonSearch = false);
+  }
+
+  Widget _searchClearButton(BuildContext context) {
+    final tokens = context.tokens;
+    return IconButton(
+      key: const Key('clear-spend-search'),
+      tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+      visualDensity: VisualDensity.compact,
+      constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+      icon: Icon(Icons.close_rounded, size: 20, color: tokens.textSecondary),
+      onPressed: _clearSearch,
+    );
   }
 
   /// An Activity row asked for this expense: open its detail once it is loaded.
@@ -158,6 +191,7 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
   @override
   void dispose() {
     _debounce?.cancel();
+    _search.removeListener(_onSearchText);
     _search.dispose();
     _scroll.dispose();
     super.dispose();
@@ -395,7 +429,14 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
 
     // Page only real expenses; settlements are few and must stay reachable without tapping "Load more".
     final filteredExpenses = filtered.where(isActualExpense).toList();
-    final shown = [...filteredExpenses.take(_visible), ...filtered.where((e) => !isActualExpense(e))];
+    final settlementRows = filtered.where((e) => !isActualExpense(e)).toList();
+    final previewLimit = widget.homePreview ? (MediaQuery.sizeOf(context).height >= 720 ? 5 : 4) : null;
+    final previewCap = previewLimit != null && !_homeExpanded ? previewLimit : null;
+    final shownExpenses = previewCap == null
+        ? filteredExpenses.take(_visible).toList()
+        : filteredExpenses.take(previewCap).toList();
+    final shown = [...shownExpenses, ...settlementRows];
+    final showPreviewToggle = previewLimit != null && filteredExpenses.length > previewLimit;
     // Bulk selection: only on narrow layouts, only expenses the viewer may change, never settlements.
     final multiOn =
         (ref.watch(flagProvider(('enableExpenseMultiSelect', id))).value ?? true) &&
@@ -824,6 +865,8 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
                 hint: l10n.expSearchHint,
                 autofocus: _search.text.isEmpty,
                 prefixIcon: const Icon(AppIcons.search),
+                // Clear whenever the field is open or has text so Trip Home always has an X.
+                suffixIcon: (_horizonSearch || _search.text.isNotEmpty) ? _searchClearButton(context) : null,
                 onChanged: _onSearch,
               ),
             ),
@@ -857,17 +900,11 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
                       style: TextStyle(fontSize: 12, color: tokens.textMuted),
                     ),
                   ),
-                  TextButton.icon(
+                  IconButton(
                     key: const Key('spend-expand-collapse-all'),
+                    tooltip: allExpanded ? 'Collapse all' : 'Expand all',
                     onPressed: toggleAllDays,
-                    style: TextButton.styleFrom(minimumSize: const Size(48, 40)),
-                    icon: AnimatedRotation(
-                      turns: allExpanded ? 0.5 : 0,
-                      duration: AppMotion.base,
-                      child: const Icon(Icons.expand_more_rounded, size: 18),
-                    ),
-                    // ponytail: English-only labels until the ARB files are regenerated.
-                    label: Text(allExpanded ? 'Collapse all' : 'Expand all'),
+                    icon: Icon(allExpanded ? Icons.unfold_less_rounded : Icons.unfold_more_rounded, size: 22),
                   ),
                 ],
               ),
@@ -886,6 +923,14 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
                   CompassSpendSummary(tripId: id),
                 if (ref.watch(compassFlagProvider((compassSpendFlag, id)))) CompassActiveFilters(tripId: id),
                 MealNudgeCard(tripId: id),
+                if (widget.homePreview)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                    child: Text(
+                      'Spend',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: tokens.textPrimary),
+                    ),
+                  ),
                 if ((sync != null && !sync.idle) || chips.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -923,6 +968,7 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
                           controller: _search,
                           hint: l10n.expSearchHint,
                           prefixIcon: const Icon(AppIcons.search),
+                          suffixIcon: _search.text.isNotEmpty ? _searchClearButton(context) : null,
                           onChanged: _onSearch,
                         ),
                       ),
@@ -1151,7 +1197,7 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
 
     final coachEmptyOn = _flag(ref, 'enableCoachEmptyStates', id);
     final Widget empty = active.isEmpty
-        ? (coachEmptyOn
+        ? (coachEmptyOn && !widget.homePreview
               ? _EmptySpendAccelerator(
                   tripId: id,
                   title: l10n.expNone,
@@ -1191,105 +1237,149 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
         ? 24.0
         : 200.0;
 
-    final list = Stack(
-      children: [
-        AppPullToRefresh(
-          onRefresh: ref.read(refreshTripsProvider),
-          child: CustomScrollView(
-            controller: _scroll,
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              header,
-              if (wide && shown.isNotEmpty) const SliverToBoxAdapter(child: _TableHead()),
-              if (shown.isEmpty)
-                SliverToBoxAdapter(child: empty)
-              else ...[
-                ...section(dayGroups, collapsible: true),
-                if (settlementGroups.isNotEmpty) ...[
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(5),
-                                decoration: BoxDecoration(
-                                  color: tokens.tones[BentoTone.mint].bg,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Icon(
-                                  Icons.handshake_outlined,
-                                  size: 15,
-                                  color: tokens.tones[BentoTone.mint].accent,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                l10n.expSettlements,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 0.5,
-                                  color: tokens.textSecondary,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                                decoration: BoxDecoration(
-                                  color: tokens.tones[BentoTone.mint].bg,
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(color: tokens.tones[BentoTone.mint].accent.withValues(alpha: 0.2)),
-                                ),
-                                child: Text(
-                                  '${settlementGroups.fold<int>(0, (sum, g) => sum + g.expenses.length)}',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    color: tokens.tones[BentoTone.mint].accent,
-                                  ),
-                                ),
-                              ),
-                            ],
+    final spendScroll = CustomScrollView(
+      controller: widget.embedded ? null : _scroll,
+      shrinkWrap: widget.embedded,
+      physics: widget.embedded
+          ? const NeverScrollableScrollPhysics()
+          : const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        header,
+        if (wide && shown.isNotEmpty) const SliverToBoxAdapter(child: _TableHead()),
+        if (shown.isEmpty)
+          SliverToBoxAdapter(child: empty)
+        else ...[
+          ...section(dayGroups, collapsible: true),
+          if (showPreviewToggle)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                child: Center(
+                  child: TextButton(
+                    key: Key(_homeExpanded ? 'home-spend-collapse' : 'home-spend-view-more'),
+                    onPressed: () => setState(() => _homeExpanded = !_homeExpanded),
+                    child: Text(_homeExpanded ? 'Show less' : 'View more'),
+                  ),
+                ),
+              ),
+            ),
+          if (widget.homePreview || settlementGroups.isNotEmpty) ...[
+            SliverToBoxAdapter(
+              child: Padding(
+                key: GlobalObjectKey('home-settlements-$id'),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(5),
+                          decoration: BoxDecoration(
+                            color: tokens.tones[BentoTone.mint].bg,
+                            borderRadius: BorderRadius.circular(8),
                           ),
-                          Flexible(
-                            child: Text(
-                              '${formatMoney(context, settlementGroups.fold<double>(0.0, (sum, g) => sum + g.total), trip.baseCurrency)} settled',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: tokens.textMuted),
+                          child: Icon(Icons.handshake_outlined, size: 15, color: tokens.tones[BentoTone.mint].accent),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            settlementGroups.isEmpty
+                                ? l10n.expSettlements
+                                : '${l10n.expSettlements} (${settlementGroups.fold<int>(0, (sum, g) => sum + g.expenses.length)} recorded)',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.5,
+                              color: tokens.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (widget.homePreview &&
+                        settlementGroups.isNotEmpty &&
+                        (settlement?.transfers.isEmpty ?? false)) ...[
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Icon(Icons.check_circle_rounded, size: 16, color: tokens.colorSuccess),
+                          const SizedBox(width: 6),
+                          Text(
+                            'All balances cleared.',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: tokens.colorSuccess,
                             ),
                           ),
                         ],
                       ),
-                    ),
-                  ),
-                  ...section(settlementGroups, collapsible: true, isSettlement: true),
-                ],
-                if (filteredExpenses.length > _visible)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: AppButton(
-                        label: l10n.expLoadMore,
-                        variant: AppButtonVariant.secondary,
-                        onPressed: () => setState(() => _visible += _pageSize),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            if (settlementGroups.isNotEmpty)
+              ...section(settlementGroups, collapsible: true, isSettlement: true)
+            else if (widget.homePreview)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: Text(l10n.ledNoHistory, style: TextStyle(fontSize: 13, color: tokens.textMuted)),
+                ),
+              ),
+            if (widget.homePreview)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                  child: Center(
+                    child: OutlinedButton.icon(
+                      key: const Key('home-jump-top'),
+                      onPressed: () => ref.read(tripHomeJumpProvider(id).notifier).top(),
+                      icon: const Icon(Icons.arrow_upward_rounded, size: 16),
+                      label: const Text('Jump to Top'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: tokens.textPrimary,
+                        side: BorderSide(color: tokens.borderColor),
+                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                     ),
                   ),
-              ],
-              if (_flag(ref, 'enableCrossTripSearch', id) && filters.query.trim().length >= 2)
-                SliverToBoxAdapter(
-                  child: _OtherTrips(tripId: id, query: filters.query.trim()),
                 ),
-              SliverToBoxAdapter(child: SizedBox(height: bottomClear + MediaQuery.paddingOf(context).bottom)),
-            ],
+              ),
+          ],
+          if (filteredExpenses.length > _visible && previewCap == null)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: AppButton(
+                  label: l10n.expLoadMore,
+                  variant: AppButtonVariant.secondary,
+                  onPressed: () => setState(() => _visible += _pageSize),
+                ),
+              ),
+            ),
+              ],
+        if (_flag(ref, 'enableCrossTripSearch', id) && filters.query.trim().length >= 2)
+          SliverToBoxAdapter(
+            child: _OtherTrips(tripId: id, query: filters.query.trim()),
           ),
+        SliverToBoxAdapter(
+          child: SizedBox(height: (widget.embedded ? 24.0 : bottomClear) + MediaQuery.paddingOf(context).bottom),
         ),
-        if (_flag(ref, 'enableJumpToToday', id) && _away && dayGroups.any((g) => g.date == _today(ref)))
+      ],
+    );
+    if (widget.embedded) return spendScroll;
+    final list = Stack(
+      children: [
+        AppPullToRefresh(onRefresh: ref.read(refreshTripsProvider), child: spendScroll),
+        if (!widget.embedded &&
+            _flag(ref, 'enableJumpToToday', id) &&
+            _away &&
+            dayGroups.any((g) => g.date == _today(ref)))
           Positioned(
             top: 8,
             left: 0,
@@ -1333,7 +1423,7 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
               onCategory: categories.isEmpty ? null : () => unawaited(_categoryMany(pickedList, categories)),
             ),
           )
-        else
+        else if (!widget.embedded)
           AddExpenseFab(tripId: id),
       ],
     );

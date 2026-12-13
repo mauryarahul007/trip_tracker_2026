@@ -69,4 +69,11 @@ void main() {
     await settle(tester, rounds: 3); // flags finish loading; well under the 1.2s hold, so this is not the peek
     expect(sheetProgress(tester), 1.0);
   });
+
+  testApp('Horizon opens the trip full with no map peek even if the peek flag is on', (tester) async {
+    await pumpApp(tester, user: asha, flagsOn: {'enableHorizonUi', 'enableMapPeekThenExpand'});
+    await openTrip(tester);
+    await settle(tester, rounds: 3);
+    expect(sheetProgress(tester), 1.0);
+  });
 }

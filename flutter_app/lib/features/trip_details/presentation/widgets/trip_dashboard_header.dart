@@ -135,17 +135,25 @@ class TripDashboardHeader extends ConsumerWidget {
             ? const Key('trip-switcher')
             : null;
 
-        return Container(
+        // Horizon: solid page colour, no border/shadow — sheet runs underneath so the join stays seamless.
+        return Material(
+          color: t.horizon ? t.bgPage : t.bgPage.withValues(alpha: bgOpacity),
+          elevation: 0,
+          shadowColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
+          child: Container(
           decoration: BoxDecoration(
-            color: t.bgPage.withValues(alpha: bgOpacity),
-            border: Border(
-              bottom: BorderSide(
-                color: isSqueezed ? t.textSecondary.withValues(alpha: 0.15) : Colors.transparent,
-                width: 1.0,
-              ),
-            ),
-            gradient: clampedProgress < 0.9
-                ? LinearGradient(
+            border: t.horizon
+                ? null
+                : Border(
+                    bottom: BorderSide(
+                      color: isSqueezed ? t.textSecondary.withValues(alpha: 0.15) : Colors.transparent,
+                      width: 1.0,
+                    ),
+                  ),
+            gradient: t.horizon || clampedProgress >= 0.9
+                ? null
+                : LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
@@ -153,8 +161,7 @@ class TripDashboardHeader extends ConsumerWidget {
                       Colors.black.withValues(alpha: 0.25 * (1.0 - clampedProgress)),
                       Colors.transparent,
                     ],
-                  )
-                : null,
+                  ),
           ),
           padding: EdgeInsets.fromLTRB(8, safeTop + 4, 8, 4),
           child: Column(
@@ -162,13 +169,60 @@ class TripDashboardHeader extends ConsumerWidget {
             children: [
               // Top Row (Always visible): Back Button + Title + Actions
               SizedBox(
-                height: 52,
-                child: AppBar(
+                height: t.horizon ? 48 : 52,
+                child: t.horizon
+                    ? Row(
+                        children: [
+                          IconButton(
+                            tooltip: backTooltip,
+                            icon: Icon(AppIcons.back, size: 20, color: iconColor),
+                            onPressed: onBack,
+                          ),
+                          Expanded(
+                            child: KeyedSubtree(
+                              key: const Key('trip-title'),
+                              child: titleActionKey != null
+                                  ? InkWell(
+                                      key: titleActionKey,
+                                      onTap: onTitleTap,
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                        child: _HorizonTitle(
+                                          name: trip?.name ?? '',
+                                          subtitle: horizonSub,
+                                          color: titleColor,
+                                          crewNames: [for (final m in crew) m.name],
+                                        ),
+                                      ),
+                                    )
+                                  : Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                      child: _HorizonTitle(
+                                        name: trip?.name ?? '',
+                                        subtitle: horizonSub,
+                                        color: titleColor,
+                                        crewNames: [for (final m in crew) m.name],
+                                      ),
+                                    ),
+                            ),
+                          ),
+                          Theme(
+                            data: Theme.of(context).copyWith(iconTheme: IconThemeData(color: iconColor, size: 20)),
+                            child: Row(mainAxisSize: MainAxisSize.min, children: actions),
+                          ),
+                        ],
+                      )
+                    : AppBar(
                   // The header already pads for the status bar; AppBar adding it again pushed the title row under the sheet.
                   primary: false,
                   backgroundColor: Colors.transparent,
+                  forceMaterialTransparency: true,
                   elevation: 0,
                   scrolledUnderElevation: 0,
+                  shadowColor: Colors.transparent,
+                  surfaceTintColor: Colors.transparent,
+                  shape: const Border(),
                   toolbarHeight: 52,
                   automaticallyImplyLeading: false,
                   leading: IconButton(
@@ -180,7 +234,7 @@ class TripDashboardHeader extends ConsumerWidget {
                   title: KeyedSubtree(
                     key: const Key('trip-title'),
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 48),
+                      constraints: BoxConstraints(minHeight: t.horizon ? 40 : 48),
                       child: titleActionKey != null
                           ? InkWell(
                               key: titleActionKey,
@@ -197,6 +251,7 @@ class TripDashboardHeader extends ConsumerWidget {
                                               name: trip?.name ?? '',
                                               subtitle: horizonSub,
                                               color: titleColor,
+                                              crewNames: [for (final m in crew) m.name],
                                             )
                                           : AppMotion.hero(
                                               context: context,
@@ -264,13 +319,6 @@ class TripDashboardHeader extends ConsumerWidget {
                     ),
                   ),
                   actions: [
-                    // Horizon: the crew sits in the header as a small avatar stack (left out on very narrow phones,
-                    // where the title needs the room).
-                    if (t.horizon && crew.length > 1 && MediaQuery.sizeOf(context).width >= 360)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 4),
-                        child: _AvatarStack(names: [for (final m in crew) m.name]),
-                      ),
                     Theme(
                       data: Theme.of(context).copyWith(iconTheme: IconThemeData(color: iconColor, size: 20)),
                       child: Row(mainAxisSize: MainAxisSize.min, children: actions),
@@ -279,8 +327,8 @@ class TripDashboardHeader extends ConsumerWidget {
                 ),
               ),
 
-              // Bottom Row (Squeezable Metadata): Dates + Counts + Status Badge
-              if (actionsOn)
+              // Bottom Row (Squeezable Metadata): Dates + Counts + Status Badge (non-Horizon only)
+              if (actionsOn && !t.horizon)
                 ClipRect(
                   child: SizedBox(
                     height: subRowHeight,
@@ -341,6 +389,7 @@ class TripDashboardHeader extends ConsumerWidget {
                 ),
             ],
           ),
+        ),
         );
       },
     );
@@ -350,10 +399,11 @@ class TripDashboardHeader extends ConsumerWidget {
 /// Up to three overlapping member avatars, then a "+N" chip (Horizon trip header).
 /// Horizon trip title: the name with a small "Day 4 of 7 · Goa" line under it.
 class _HorizonTitle extends StatelessWidget {
-  const _HorizonTitle({required this.name, required this.subtitle, required this.color});
+  const _HorizonTitle({required this.name, required this.subtitle, required this.color, required this.crewNames});
   final String name;
   final String subtitle;
   final Color color;
+  final List<String> crewNames;
 
   @override
   Widget build(BuildContext context) {
@@ -367,21 +417,31 @@ class _HorizonTitle extends StatelessWidget {
           name,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTypography.tripTitle(color: color, fontSize: 18),
+          style: AppTypography.tripTitle(color: color, fontSize: 17),
         ),
-        if (subtitle.isNotEmpty)
-          Text(
-            subtitle,
-            key: const Key('trip-title-subtitle'),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontFamily: AppTypography.fontBody,
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              letterSpacing: 0,
-              color: Color.lerp(color, t.textSecondary, 0.6),
-            ),
+        if (subtitle.isNotEmpty || crewNames.length > 1)
+          Row(
+            children: [
+              if (subtitle.isNotEmpty)
+                Expanded(
+                  child: Text(
+                    subtitle,
+                    key: const Key('trip-title-subtitle'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: AppTypography.fontBody,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500,
+                      letterSpacing: 0,
+                      color: Color.lerp(color, t.textSecondary, 0.6),
+                    ),
+                  ),
+                )
+              else
+                const Spacer(),
+              if (crewNames.length > 1) _AvatarStack(names: crewNames),
+            ],
           ),
       ],
     );
@@ -394,8 +454,8 @@ class _AvatarStack extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const size = 26.0, step = 18.0;
-    final shown = names.take(3).toList();
+    const size = 18.0, step = 12.0;
+    final shown = names.take(2).toList();
     final extra = names.length - shown.length;
     final count = shown.length + (extra > 0 ? 1 : 0);
     final t = context.tokens;

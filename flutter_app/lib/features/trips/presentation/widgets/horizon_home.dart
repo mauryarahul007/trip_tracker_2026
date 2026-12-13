@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/theme/app_tokens.dart';
 import '../../../../shared/theme/app_typography.dart';
 import '../../../../shared/widgets/app_avatar.dart';
@@ -41,105 +42,75 @@ class HorizonSectionTitle extends StatelessWidget {
   }
 }
 
-/// The trip happening now on the Horizon Trips home: a coloured band with the name and "Day 4/7", then what was
-/// spent (of the budget when one is set), your position, a progress bar and the crew.
+/// The trip happening now: same teal gradient family as Trip Home progress bento.
 class HorizonLiveTripCard extends StatelessWidget {
   const HorizonLiveTripCard({
     super.key,
     required this.tripId,
     required this.name,
-    required this.dayLabel,
-    required this.spentLabel,
-    required this.progress,
-    required this.tone,
+    required this.liveLabel,
+    required this.spentToday,
+    required this.youGet,
+    required this.peopleCount,
     required this.onTap,
+    required this.onAddExpense,
     this.onLongPress,
-    this.moneyText,
-    this.moneyColor,
-    this.names = const [],
-    this.footer,
+    this.route = '',
   });
 
   final String tripId;
   final String name;
-  final String dayLabel;
-
-  /// "₹48,620 of ₹60,000" with a budget, "₹48,620 spent" without.
-  final String spentLabel;
-
-  /// 0..1: share of the budget used, or of the trip's days when there is no budget.
-  final double progress;
-  final BentoTone tone;
+  final String liveLabel;
+  final String spentToday;
+  final String youGet;
+  final int peopleCount;
   final VoidCallback onTap;
+  final VoidCallback onAddExpense;
   final VoidCallback? onLongPress;
-  final String? moneyText;
-  final Color? moneyColor;
-  final List<String> names;
-  final String? footer;
+  final String route;
+
+  static const _paper = AppColors.calmPaper;
+  static const _mint = Color(0xFFB8EBD8);
+  static const _ink = AppColors.calmNight;
 
   @override
   Widget build(BuildContext context) {
-    final t = context.tokens;
-    final accent = t.tones[tone].accent;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Material(
-        color: t.bgSurface,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: t.borderColor),
-        ),
-        child: InkWell(
-          key: Key('trip-row-$tripId'),
-          onTap: onTap,
-          onLongPress: onLongPress,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                key: const Key('horizon-live-trip'),
-                padding: const EdgeInsets.fromLTRB(16, 26, 12, 14),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color.lerp(accent, t.heroDeep, 0.25)!, Color.lerp(accent, t.primaryAccent, 0.45)!],
-                  ),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontFamily: AppTypography.fontTitle,
-                          fontSize: 19,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                    if (dayLabel.isNotEmpty)
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.22),
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                        child: Text(
-                          dayLabel,
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white),
-                        ),
-                      ),
-                  ],
-                ),
+      padding: const EdgeInsets.only(bottom: 14),
+      child: RepaintBoundary(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                AppColors.calmTealLight.withValues(alpha: 0.92),
+                AppColors.calmTeal.withValues(alpha: 0.88),
+                AppColors.calmNight.withValues(alpha: 0.9),
+              ],
+              stops: const [0.0, 0.45, 1.0],
+            ),
+            border: Border.all(color: _paper.withValues(alpha: 0.22)),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.calmTeal.withValues(alpha: 0.28),
+                blurRadius: 18,
+                offset: const Offset(0, 8),
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+            ],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+            child: InkWell(
+              key: Key('trip-row-$tripId'),
+              onTap: onTap,
+              onLongPress: onLongPress,
+              child: Padding(
+                key: const Key('horizon-live-trip'),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -147,55 +118,124 @@ class HorizonLiveTripCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            spentLabel,
-                            key: const Key('horizon-live-spent'),
-                            style: TextStyle(
-                              fontFamily: AppTypography.fontMono,
-                              fontFeatures: AppTypography.tabularFigures,
-                              fontSize: 13,
-                              color: t.textSecondary,
+                            liveLabel,
+                            style: const TextStyle(
+                              fontFamily: AppTypography.fontBody,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: _mint,
                             ),
                           ),
                         ),
-                        if (moneyText != null)
-                          Text(
-                            moneyText!,
-                            key: const Key('trip-money'),
-                            style: TextStyle(
-                              fontFamily: AppTypography.fontMono,
-                              fontFeatures: AppTypography.tabularFigures,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: moneyColor ?? t.textSecondary,
-                            ),
-                          ),
+                        Text(
+                          '$peopleCount people',
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _paper.withValues(alpha: 0.7)),
+                        ),
                       ],
                     ),
-                    const SizedBox(height: 10),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(99),
-                      child: LinearProgressIndicator(
-                        key: const Key('trip-progress'),
-                        value: progress.clamp(0.0, 1.0),
-                        minHeight: 7,
-                        backgroundColor: t.tones[BentoTone.sky].bg,
-                        color: t.primaryAccent,
+                    const SizedBox(height: 8),
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: AppTypography.fontTitle,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        color: _paper,
                       ),
                     ),
-                    if (names.isNotEmpty || footer != null) ...[
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          if (names.isNotEmpty) HorizonAvatarRow(names: names),
-                          const Spacer(),
-                          if (footer != null) Text(footer!, style: TextStyle(fontSize: 12, color: t.textMuted)),
-                        ],
-                      ),
+                    if (route.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(route, style: TextStyle(fontSize: 13, color: _paper.withValues(alpha: 0.72))),
                     ],
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            children: [
+                              Text(
+                                'Spent today',
+                                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: _paper.withValues(alpha: 0.7)),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                spentToday,
+                                key: const Key('horizon-live-spent'),
+                                style: const TextStyle(
+                                  fontFamily: AppTypography.fontMono,
+                                  fontFeatures: AppTypography.tabularFigures,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w700,
+                                  color: _paper,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Expanded(
+                          child: Column(
+                            children: [
+                              Text(
+                                'You get',
+                                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: _paper.withValues(alpha: 0.7)),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                youGet,
+                                key: const Key('trip-money'),
+                                style: const TextStyle(
+                                  fontFamily: AppTypography.fontMono,
+                                  fontFeatures: AppTypography.tabularFigures,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w700,
+                                  color: _paper,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: FilledButton(
+                            key: const Key('horizon-live-add'),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: _paper,
+                              foregroundColor: _ink,
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            ),
+                            onPressed: onAddExpense,
+                            child: const Text('Add expense'),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          flex: 2,
+                          child: OutlinedButton(
+                            key: const Key('horizon-live-open'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: _paper,
+                              side: BorderSide(color: _paper.withValues(alpha: 0.32)),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            ),
+                            onPressed: onTap,
+                            child: const Text('Open'),
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -515,6 +555,161 @@ class _HorizonEmptyHomeState extends State<HorizonEmptyHome> {
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class HorizonOwedPerson {
+  const HorizonOwedPerson({required this.id, required this.name, required this.amount, required this.onRemind});
+  final String id;
+  final String name;
+  final String amount;
+  final VoidCallback onRemind;
+}
+
+/// People-first strip: who owes you, with Remind on each tile.
+class HorizonWhoOwesBlock extends StatelessWidget {
+  const HorizonWhoOwesBlock({super.key, required this.people, required this.summary, required this.onRemindAll});
+
+  final List<HorizonOwedPerson> people;
+  final String summary;
+  final VoidCallback onRemindAll;
+
+  @override
+  Widget build(BuildContext context) {
+    if (people.isEmpty) return const SizedBox.shrink();
+    final t = context.tokens;
+    return Padding(
+      key: const Key('horizon-who-owes'),
+      padding: const EdgeInsets.only(top: 4, bottom: 8),
+      child: Semantics(
+        label: summary,
+        child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Who owes you',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: t.textPrimary),
+                ),
+              ),
+              TextButton(
+                key: const Key('horizon-remind-all'),
+                onPressed: onRemindAll,
+                child: const Text(
+                  'Remind all',
+                  style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF1B5C4A)),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          LayoutBuilder(
+            builder: (context, box) {
+              const gap = 10.0;
+              final shown = people.take(6).toList();
+              final n = shown.length;
+              final cols = n == 4 ? 2 : 3;
+              final tileW = (box.maxWidth - gap * (cols - 1)) / cols;
+              const fills = [
+                Color(0xFFD7E8F8),
+                Color(0xFFF5DCC8),
+                Color(0xFFE6D7F5),
+                Color(0xFFD4EFE4),
+                Color(0xFFF5D6DE),
+              ];
+              const inks = [
+                Color(0xFF3A6A9A),
+                Color(0xFF9A5A32),
+                Color(0xFF6B4A9A),
+                Color(0xFF2F6B54),
+                Color(0xFF8A3A54),
+              ];
+              const remindGreen = Color(0xFF1B5C4A);
+              Widget tile(HorizonOwedPerson p) {
+                final first = p.name.split(RegExp(r'\s+')).first;
+                final i = AppAvatar.colorForNameIndex(p.name) % fills.length;
+                final letter = first.isEmpty ? '?' : first[0].toUpperCase();
+                return SizedBox(
+                  width: tileW,
+                  child: Material(
+                    color: t.bgSurface,
+                    clipBehavior: Clip.antiAlias,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                      side: BorderSide(color: t.borderColor),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 14, 10, 12),
+                      child: Column(
+                        children: [
+                          Container(
+                            width: 48,
+                            height: 48,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(color: fills[i], shape: BoxShape.circle),
+                            child: Text(
+                              letter,
+                              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: inks[i]),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            first,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.textPrimary),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            p.amount,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: AppTypography.fontMono,
+                              fontFeatures: AppTypography.tabularFigures,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: t.colorSuccess,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          SizedBox(
+                            width: double.infinity,
+                            child: FilledButton(
+                              key: Key('horizon-remind-${p.id}'),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: remindGreen,
+                                foregroundColor: Colors.white,
+                                minimumSize: const Size(0, 34),
+                                padding: const EdgeInsets.symmetric(horizontal: 8),
+                                shape: const StadiumBorder(),
+                                textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                              ),
+                              onPressed: p.onRemind,
+                              child: const Text('Remind'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }
+
+              return Wrap(
+                alignment: n < 3 ? WrapAlignment.center : WrapAlignment.start,
+                spacing: gap,
+                runSpacing: gap,
+                children: [for (final p in shown) tile(p)],
+              );
+            },
+          ),
+        ],
+      ),
       ),
     );
   }

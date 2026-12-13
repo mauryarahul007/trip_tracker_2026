@@ -50,9 +50,12 @@ import 'widgets/day_itinerary_view.dart';
 
 const _categories = ['packing', 'prep', 'documents', 'medical', 'general'];
 
+enum NotesTabMode { all, itineraryPasses, checklistNotes }
+
 class NotesTab extends ConsumerStatefulWidget {
-  const NotesTab({required this.tripId, super.key});
+  const NotesTab({required this.tripId, this.mode = NotesTabMode.all, super.key});
   final String tripId;
+  final NotesTabMode mode;
 
   @override
   ConsumerState<NotesTab> createState() => _NotesTabState();
@@ -62,7 +65,7 @@ class _NotesTabState extends ConsumerState<NotesTab> {
   PassSort _passSort = PassSort.time;
   var _selecting = false; // pass multi-select (needs enablePassEditDelete)
   final _picked = <String>{};
-  var _pane = 'itinerary';
+  late var _pane = widget.mode == NotesTabMode.checklistNotes ? 'checklist' : 'itinerary';
 
   /// Ticks the user just made, shown at once and cleared when the stored list agrees. Keeps the checklist
   /// responsive (and later taps correct) even if a sync round-trip is slow or briefly sends an older copy back.
@@ -131,14 +134,17 @@ class _NotesTabState extends ConsumerState<NotesTab> {
     final unread = ref.watch(chatUnreadProvider(widget.tripId));
     if (!showChat && _pane == 'chat') _pane = 'checklist';
 
+    final plans = widget.mode != NotesTabMode.checklistNotes;
+    final pack = widget.mode != NotesTabMode.itineraryPasses;
     final panes = [
-      if (itineraryOn) ('itinerary', 'Itinerary'),
-      if (passesOn) ('passes', l10n.notesPasses),
-      ('checklist', l10n.notesCheck),
-      ('notes', l10n.notesNotes),
-      if (showChat) ('chat', l10n.notesChat),
+      if (plans && itineraryOn) ('itinerary', 'Itinerary'),
+      if (plans && passesOn) ('passes', l10n.notesPasses),
+      if (pack) ('checklist', l10n.notesCheck),
+      if (pack) ('notes', l10n.notesNotes),
+      if (pack && showChat) ('chat', l10n.notesChat),
     ];
-    if (!panes.any((p) => p.$1 == _pane)) _pane = 'checklist';
+    if (plans && panes.isEmpty) panes.add(('itinerary', 'Itinerary'));
+    if (panes.isNotEmpty && !panes.any((p) => p.$1 == _pane)) _pane = panes.first.$1;
 
     final focus = ref.watch(activityFocusProvider);
     if (focus != null && focus.kind == 'note' && trip.notes.any((n) => n.id == focus.id)) {

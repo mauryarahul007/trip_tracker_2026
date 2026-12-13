@@ -31,4 +31,15 @@ import 'settlement.dart';
   return (net: 0.0, currency: cur);
 }
 
+/// True when this trip still has settle-up payments between anyone (not only you).
+bool tripHasOpenSettle(Trip trip, List<Member> members, List<Expense> expenses, [List<Group> groups = const []]) {
+  return calculateSettlements(
+    trip,
+    {for (final m in members) m.id: m},
+    expenses,
+    groups,
+    trip.simplifyDebts,
+  ).transfers.isNotEmpty;
+}
+
 enum TripSection { now, upcoming, past }
