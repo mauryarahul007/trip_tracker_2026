@@ -9,7 +9,13 @@ QueryExecutor openAppConnection() {
   return LazyDatabase(() async {
     final dbFolder = await getApplicationDocumentsDirectory();
     final file = File(p.join(dbFolder.path, 'trip_tracker.sqlite'));
-    return NativeDatabase.createInBackground(file);
+    return NativeDatabase.createInBackground(
+      file,
+      // Wait out transient lock contention (e.g. two writers racing at cold
+      // start) instead of throwing SqliteException(5) "database is locked"
+      // immediately.
+      setup: (db) => db.execute('PRAGMA busy_timeout = 5000;'),
+    );
   });
 }
 

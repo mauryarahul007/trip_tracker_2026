@@ -201,29 +201,34 @@ class _TripRouteModalState extends ConsumerState<TripRouteModal> {
                   : const BoxConstraints(maxHeight: 180),
               margin: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
-                color: context.tokens.bgSurface,
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 6, offset: const Offset(0, 3)),
                 ],
               ),
-              child: ListView.separated(
-                shrinkWrap: true,
-                itemCount: _suggestions.length,
-                separatorBuilder: (_, index) => const Divider(height: 1),
-                itemBuilder: (context, i) {
-                  final s = _suggestions[i];
-                  return ListTile(
-                    dense: true,
-                    leading: Icon(Icons.place_outlined, size: 18, color: context.tokens.textMuted),
-                    title: Text(s.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                    subtitle: s.detail.isNotEmpty ? Text(s.detail, style: const TextStyle(fontSize: 11)) : null,
-                    trailing: s.source == SuggestionSource.local
-                        ? Text('Offline', style: TextStyle(fontSize: 10, color: context.tokens.primaryAccent))
-                        : null,
-                    onTap: () => _addStop(s.name),
-                  );
-                },
+              // Material (not a coloured DecoratedBox) so the ListTiles' ink splashes paint correctly.
+              child: Material(
+                color: context.tokens.bgSurface,
+                borderRadius: BorderRadius.circular(16),
+                clipBehavior: Clip.antiAlias,
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  itemCount: _suggestions.length,
+                  separatorBuilder: (_, index) => const Divider(height: 1),
+                  itemBuilder: (context, i) {
+                    final s = _suggestions[i];
+                    return ListTile(
+                      dense: true,
+                      leading: Icon(Icons.place_outlined, size: 18, color: context.tokens.textMuted),
+                      title: Text(s.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                      subtitle: s.detail.isNotEmpty ? Text(s.detail, style: const TextStyle(fontSize: 11)) : null,
+                      trailing: s.source == SuggestionSource.local
+                          ? Text('Offline', style: TextStyle(fontSize: 10, color: context.tokens.primaryAccent))
+                          : null,
+                      onTap: () => _addStop(s.name),
+                    );
+                  },
+                ),
               ),
             ),
 

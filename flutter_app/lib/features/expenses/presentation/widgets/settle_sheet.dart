@@ -155,17 +155,30 @@ class SettleSheet extends ConsumerStatefulWidget {
 }
 
 class SettleSheetState extends ConsumerState<SettleSheet> {
-  late final _amount = TextEditingController(text: widget.transfer.amount.toStringAsFixed(2))
-    ..selection = widget.focusAmount
-        ? TextSelection(baseOffset: 0, extentOffset: widget.transfer.amount.toStringAsFixed(2).length)
-        : const TextSelection.collapsed(offset: -1);
+  late final TextEditingController _amount;
   final _note = TextEditingController();
-  late final _upi = TextEditingController(
-    text: ref.read(sharedPreferencesProvider).getString('member_upi:${widget.transfer.toMemberId}') ?? '',
-  );
-  late String _date = todayDateString(ref.read(nowProvider)());
+  late final TextEditingController _upi;
+  late String _date;
   String? _error;
   bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Read providers and build controllers here (while the widget is
+    // definitely mounted) rather than via lazy `late` initializers --
+    // those defer evaluation to first access, and if nothing reads a
+    // field before dispose(), dispose()'s own `.dispose()` call becomes
+    // that first access, calling ref.read() during teardown.
+    _amount = TextEditingController(text: widget.transfer.amount.toStringAsFixed(2))
+      ..selection = widget.focusAmount
+          ? TextSelection(baseOffset: 0, extentOffset: widget.transfer.amount.toStringAsFixed(2).length)
+          : const TextSelection.collapsed(offset: -1);
+    _upi = TextEditingController(
+      text: ref.read(sharedPreferencesProvider).getString('member_upi:${widget.transfer.toMemberId}') ?? '',
+    );
+    _date = todayDateString(ref.read(nowProvider)());
+  }
 
   @override
   void dispose() {
@@ -664,7 +677,14 @@ Future<void> showSettlementChooserOrSheet({
         SnackBar(
           content: const Text('All caught up! No open balances on this trip.'),
           duration: const Duration(seconds: 4),
-          action: SnackBarAction(label: 'Balances', onPressed: () => context.go('/trip/$tripId/ledger')),
+          action: SnackBarAction(
+            label: 'Balances',
+            onPressed: () {
+              // This closure can fire long after the SnackBar was shown, so the
+              // mounted check above (taken before showing it) doesn't cover it.
+              if (context.mounted) context.go('/trip/$tripId/ledger');
+            },
+          ),
         ),
       );
     }
