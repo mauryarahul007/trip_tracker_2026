@@ -25,6 +25,7 @@ class NotificationBell extends ConsumerWidget {
       onPressed: () => context.push(tripId == null ? '/notifications' : '/notifications?trip=$tripId'),
       icon: Badge(
         isLabelVisible: unread > 0,
+        offset: compact ? const Offset(4, -4) : const Offset(2, -2),
         label: Text(unread > 9 ? '9+' : '$unread'),
         child: Icon(AppIcons.bell, size: compact ? 18 : 22),
       ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../domain/logic/category_icons.dart';
 import '../../domain/models/category.dart';
+import 'app_tokens.dart';
 
 /// Material icon for a known category name or id; null when nothing matches.
 IconData? categoryVectorIcon({String? id, String? name}) => switch (categoryIconKeyFor(id: id, name: name)) {
@@ -17,6 +18,19 @@ IconData? categoryVectorIcon({String? id, String? name}) => switch (categoryIcon
   CategoryIconKey.misc => Icons.category_rounded,
   null => null,
 };
+
+/// Calm Passport pastel tile `[bg, accent]` for known categories (UI-only; keeps shared `category_color.dart`
+/// golden fixtures unchanged). Returns null for unknown custom categories so callers can fall back cleanly.
+BentoTint? categoryTileTint(AppTokens tokens, {String? id, String? name}) =>
+    switch (categoryIconKeyFor(id: id, name: name)) {
+      CategoryIconKey.food => tokens.tones[BentoTone.peach],
+      CategoryIconKey.flight || CategoryIconKey.transport || CategoryIconKey.travel => tokens.tones[BentoTone.mint],
+      CategoryIconKey.stay => tokens.tones[BentoTone.sky],
+      CategoryIconKey.shopping || CategoryIconKey.fees => tokens.tones[BentoTone.butter],
+      CategoryIconKey.activities => tokens.tones[BentoTone.lilac],
+      CategoryIconKey.health => tokens.tones[BentoTone.mint],
+      CategoryIconKey.misc || null => null,
+    };
 
 bool _hasEmoji(String? icon) => icon != null && icon.isNotEmpty && !icon.contains(':');
 

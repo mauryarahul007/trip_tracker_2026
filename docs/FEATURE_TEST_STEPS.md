@@ -21,6 +21,7 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
+| 2026-12-19 | unreleased | FLUTTER-CALM-STUDIO-POLISH | [Flutter Calm Studio Hybrid UI Polish (4-tab Home, Itinerary, Checklist, Chat, Dock)](#flutter-calm-studio-polish--flutter-calm-studio-hybrid-ui-polish) |
 | 2026-12-12 | unreleased | FLUTTER-SPEND-EXPAND-ALL | [Flutter Horizon Spend: visible Expand / Collapse all](#flutter-spend-expand-all--flutter-horizon-spend-visible-expand--collapse-all) |
 | 2026-12-12 | unreleased | FLUTTER-CREATE-TRIP-NAV | [Flutter: web-style Create New Trip + way back to the trips list](#flutter-create-trip-nav--flutter-web-style-create-new-trip--way-back-to-the-trips-list) |
 | 2026-12-12 | unreleased | FLUTTER-CALM-P3-P4 | [Flutter Calm Desk Phases 3 & 4: Home Refresh, Cumulative Spend, Settlement Identity, Add Expense Chips, Empty Chat Chips & Single Status Line](#flutter-calm-p3-p4--flutter-calm-desk-phases-3--4) |
@@ -6466,3 +6467,34 @@ Pass: no amount is shown without the space on those screens, and no row shows an
 ### Pass
 - The create sheet visually matches the web Create New Trip card, and templates prefill correctly.
 - From any trip tab, one tap (header arrow or All trips) returns to the trips list.
+
+---
+
+## FLUTTER-CALM-STUDIO-POLISH — Flutter Calm Studio Hybrid UI Polish
+
+**Shipped:** unreleased (local). Flutter only (`flutter_app/`). Reuses existing `enableHorizonUi` / `enableWebTealTheme` / `enableWebCalmDesk` flags (no new flag).
+
+### Manual Checks
+1. **Home (Unified Balances + Spend):**
+   - Night-Green Hero shows **one** circular progress ring (no duplicate linear bar) and uppercase `YOU PAID` / `YOUR SHARE` without trailing colons. When you owe money, the hero stays calm Night-Green (coral ring/eyebrow, no full-card red wash).
+   - Header avatars are hidden on `Home` under Calm Teal (no 3× duplicate stack).
+   - `Total Spend` bar and `Food` expense row tiles use warm **Peach / Mint / Sky / Butter** Calm Passport tones (no purple/indigo bar or lavender icon borders).
+   - `Settlements` tile displays an untruncated badge (`2 settled up` / `All settled` / `Settle now`) + `View history` below.
+   - Day headers clearly read `Day ₹ X · Total ₹ Y`.
+2. **Itinerary:**
+   - Opening an empty day shows only the empty card CTAs (`Build from expenses` + `Add a stop`), without duplicate header buttons stacked above it.
+   - Expense dates before/after trip dates show a subtle `Pre` / `Post` tag and a hairline divider in the date strip.
+3. **Checklist:**
+   - No floating `+ Add item` FAB hovering over the dock's center `+` button.
+   - Empty list shows `Start list` instead of an empty `0/0` progress bar, with Title-case filter chips (`All`, `Packing`, `Prep`, `Docs`, `Medical`, `General`).
+   - Empty card groups `+ Add item` and `Suggest packing` cleanly together.
+4. **Chat & Dock:**
+   - Poll option rows display aligned tabular counts + percentages (`1 · 100%`).
+   - Bottom dock center `+` button sits cleanly flush inside the floating white pill dock.
+   - Bell badge has clean offset spacing so it doesn't clip into the bell icon.
+   - Avatars under Calm Teal use the muted Calm Passport palette instead of saturated magenta/violet circles.
+5. **Trips Home:**
+   - Live trip card renders as a crisp white paper card (`bgSurface` + hairline border + subtle orange live dot + pill `Add expense` CTA) under the single Night-Green Balance Hero.
+
+### Negative Checks
+- Turn `enableWebTealTheme` OFF: plain Horizon keeps header avatars on `Home` and the saturated Horizon avatar palette.

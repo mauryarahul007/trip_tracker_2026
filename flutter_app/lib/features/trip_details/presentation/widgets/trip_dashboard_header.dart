@@ -192,7 +192,7 @@ class TripDashboardHeader extends ConsumerWidget {
                                           name: trip?.name ?? '',
                                           subtitle: horizonSub,
                                           color: titleColor,
-                                          crewNames: [for (final m in crew) m.name],
+                                          crewNames: tab == 'ledger' && t.calmTeal ? const [] : [for (final m in crew) m.name],
                                         ),
                                       ),
                                     )
@@ -202,7 +202,7 @@ class TripDashboardHeader extends ConsumerWidget {
                                         name: trip?.name ?? '',
                                         subtitle: horizonSub,
                                         color: titleColor,
-                                        crewNames: [for (final m in crew) m.name],
+                                        crewNames: tab == 'ledger' && t.calmTeal ? const [] : [for (final m in crew) m.name],
                                       ),
                                     ),
                             ),
@@ -251,7 +251,7 @@ class TripDashboardHeader extends ConsumerWidget {
                                               name: trip?.name ?? '',
                                               subtitle: horizonSub,
                                               color: titleColor,
-                                              crewNames: [for (final m in crew) m.name],
+                                              crewNames: tab == 'ledger' && t.calmTeal ? const [] : [for (final m in crew) m.name],
                                             )
                                           : AppMotion.hero(
                                               context: context,

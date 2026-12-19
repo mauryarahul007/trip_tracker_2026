@@ -382,47 +382,17 @@ class HorizonHomeGlanceTiles extends StatelessWidget {
       );
     }
 
-    Widget avatarStack() {
-      final names = crewNames.take(3).toList();
-      if (names.isEmpty) return const SizedBox.shrink();
-      const size = 22.0;
-      const overlap = 14.0;
-      return SizedBox(
-        width: size + (names.length - 1) * overlap,
-        height: size,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            for (final (i, name) in names.indexed)
-              Positioned(
-                left: i * overlap,
-                child: Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: tileBg, width: 1.5),
-                  ),
-                  child: AppAvatar(
-                    name: name,
-                    avatarUrl: i < crewAvatars.length ? crewAvatars[i] : null,
-                    size: size,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      );
-    }
+    final hasCrew = crewNames.isNotEmpty;
+    assert(hasCrew || true); // Keeps API stable; avatar stack moved solely into the Hero pill.
 
     final spendMeta = StringBuffer(expenseCount == 1 ? '1 expense' : '$expenseCount expenses');
     if (sharePercent != null) {
-      spendMeta.write(' • Your share: ${sharePercent!.toStringAsFixed(1)}%');
+      spendMeta.write(' • Share ${sharePercent!.toStringAsFixed(0)}%');
     }
 
     final settlePill = settledCount <= 0
-        ? (settled ? 'All settled • View list ↓' : 'Settle now ↓')
-        : settledCount == 1
-        ? '1 settled up • View list ↓'
-        : '$settledCount settled up • View list ↓';
+        ? (settled ? 'All settled' : 'Settle now')
+        : '$settledCount settled up';
 
     Widget card({required Key key, required VoidCallback onTap, required Widget child}) {
       return Material(
@@ -534,10 +504,9 @@ class HorizonHomeGlanceTiles extends StatelessWidget {
                         const Spacer(),
                         Row(
                           children: [
-                            if (crewNames.isNotEmpty) ...[avatarStack(), const SizedBox(width: 8)],
                             Flexible(
                               child: Container(
-                                padding: const EdgeInsets.fromLTRB(8, 5, 9, 5),
+                                padding: const EdgeInsets.fromLTRB(8, 4, 9, 4),
                                 decoration: BoxDecoration(
                                   color: t.colorSuccess.withValues(alpha: 0.12),
                                   borderRadius: BorderRadius.circular(99),
@@ -564,6 +533,13 @@ class HorizonHomeGlanceTiles extends StatelessWidget {
                               ),
                             ),
                           ],
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          'View history',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: t.textMuted),
                         ),
                       ],
                     ),

@@ -385,31 +385,34 @@ class _DockCenter extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     if (t.horizon) {
-      // Horizon: a 52px rounded square in the action blue, lifted a little above the bar.
+      // Flush-integrated 48px pill button sitting symmetrically inside the floating dock bar.
       return Semantics(
         button: true,
         label: label,
-        child: Transform.translate(
-          offset: const Offset(0, -10),
-          child: Container(
-            width: 52,
-            height: 52,
-            margin: const EdgeInsets.symmetric(horizontal: 5),
-            decoration: BoxDecoration(
+        child: Container(
+          width: 48,
+          height: 48,
+          margin: const EdgeInsets.symmetric(horizontal: 6),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: t.calmTeal
+                ? null
+                : [
+                    BoxShadow(
+                      color: t.primaryAccent.withValues(alpha: 0.3),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+          ),
+          child: Material(
+            color: t.ctaBg,
+            borderRadius: BorderRadius.circular(16),
+            child: InkWell(
+              key: const Key('dock-center'),
+              onTap: onTap,
               borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(color: t.primaryAccent.withValues(alpha: 0.45), blurRadius: 16, offset: const Offset(0, 6)),
-              ],
-            ),
-            child: Material(
-              color: t.ctaBg,
-              borderRadius: BorderRadius.circular(16),
-              child: InkWell(
-                key: const Key('dock-center'),
-                onTap: onTap,
-                borderRadius: BorderRadius.circular(16),
-                child: ExcludeSemantics(child: Icon(Icons.add_rounded, color: t.ctaFg, size: 28)),
-              ),
+              child: ExcludeSemantics(child: Icon(Icons.add_rounded, color: t.ctaFg, size: 26)),
             ),
           ),
         ),

@@ -343,7 +343,11 @@ class _ExpenseRowState extends State<ExpenseRow> {
     final hasBack = getBack != null && getBack > 0.01;
     final shareLine = myShare != null ? l10n.rowYourShare(formatMoney(context, myShare, base)) : null;
     final backLine = hasBack ? l10n.rowGetBack(formatMoney(context, getBack, base)) : null;
-    final tile = review.needsReview ? tokens.colorWarning : accent;
+    final calmTint = tokens.horizon ? categoryTileTint(tokens, id: e.category, name: cat?.name) : null;
+    final Color tileBg = review.needsReview
+        ? tokens.colorWarning.withValues(alpha: 0.14)
+        : (calmTint?.bg ?? accent.withValues(alpha: 0.12));
+    final Color tileFg = review.needsReview ? tokens.colorWarning : (calmTint?.accent ?? accent);
     final grouped = tokens.horizon && widget.groupFirst != null;
     const r = Radius.circular(18);
     return Semantics(
@@ -378,11 +382,11 @@ class _ExpenseRowState extends State<ExpenseRow> {
                       height: 40,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: tile.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(10),
-                        border: widget.colorRings ? Border.all(color: tile, width: 1.5) : null,
+                        color: tileBg,
+                        borderRadius: BorderRadius.circular(12),
+                        border: widget.colorRings && !tokens.horizon ? Border.all(color: tileFg, width: 1.5) : null,
                       ),
-                      child: categoryGlyph(cat, 19, tile, vector: widget.vectorIcons),
+                      child: categoryGlyph(cat, 19, tileFg, vector: widget.vectorIcons),
                     ),
                     const SizedBox(width: 12),
                     Expanded(

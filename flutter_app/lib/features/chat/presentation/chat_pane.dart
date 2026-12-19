@@ -617,8 +617,14 @@ class _ChatPaneState extends ConsumerState<ChatPane> {
                                   child: Text(o.text, style: TextStyle(color: t.textPrimary)),
                                 ),
                                 Text(
-                                  '${o.count}',
-                                  style: TextStyle(fontWeight: FontWeight.w700, color: t.textSecondary),
+                                  total > 0 ? '${o.count} · ${(o.count * 100 / total).round()}%' : '${o.count}',
+                                  style: TextStyle(
+                                    fontFamily: AppTypography.fontMono,
+                                    fontFeatures: AppTypography.tabularFigures,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: voted == o.id ? t.primaryAccent : t.textSecondary,
+                                  ),
                                 ),
                               ],
                             ),

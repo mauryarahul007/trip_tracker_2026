@@ -18,6 +18,7 @@ import '../../../core/platform/share_service.dart';
 import '../../../data/providers.dart';
 import '../../../data/sync/conflict_store.dart';
 import '../../../domain/logic/category_color.dart';
+import '../../../shared/theme/category_icons.dart' show categoryTileTint;
 import '../../../domain/logic/currency.dart';
 import '../../../domain/logic/expense_list_logic.dart';
 import '../../../domain/repositories/repositories.dart' show ExpenseRepository;
@@ -1795,7 +1796,8 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
             for (final c in totals.categories.take(5)) c.percentage / 100.0,
           ],
           categoryColors: [
-            for (final c in totals.categories.take(5)) Color(categoryColorArgb(c.id)),
+            for (final c in totals.categories.take(5))
+              categoryTileTint(tokens, id: c.id)?.accent ?? tokens.primaryAccent,
           ],
           settlementsValue: settlements.isEmpty ? '—' : formatMoney(context, settledSoFar, cur),
           settledCount: settlements.length,

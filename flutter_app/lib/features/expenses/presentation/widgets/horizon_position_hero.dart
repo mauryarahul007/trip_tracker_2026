@@ -113,35 +113,23 @@ class HorizonPositionHero extends StatelessWidget {
     final pct = (progressFraction.clamp(0.0, 1.0) * 100).round();
     final frac = progressFraction.clamp(0.0, 1.0);
 
-    final Color cardStart = settled
-        ? AppColors.calmTealLight
-        : owe
-        ? const Color(0xFFC45A48)
-        : AppColors.calmTeal;
-    final Color cardMid = settled
-        ? AppColors.calmTeal
-        : owe
-        ? AppColors.calmOwe
-        : const Color(0xFF0C5A50);
-    final Color cardEnd = settled
-        ? AppColors.calmNight
-        : owe
-        ? const Color(0xFF7A2E22)
-        : AppColors.calmNightDeep;
+    // Keep the Calm Passport night-green matte hero for every state (avoid harsh full-card red wash).
+    final Color cardStart = settled ? AppColors.calmTealLight : AppColors.calmTeal;
+    final Color cardMid = settled ? AppColors.calmTeal : const Color(0xFF0C5A50);
+    final Color cardEnd = settled ? AppColors.calmNight : AppColors.calmNightDeep;
     final Color ringColor = settled
         ? const Color(0xFFB8EBD8)
         : owe
-        ? const Color(0xFFFFC4BA)
+        ? const Color(0xFFFFB4A8)
         : const Color(0xFF9DE0D4);
-    final Color barFill = ringColor;
     final labelMuted = _paper.withValues(alpha: 0.78);
 
     final statusLine = settled
         ? 'You are settled • All clear'
         : owe
-        ? 'You owe${amount.isNotEmpty ? ' • $amount' : ''}'
+        ? 'You owe${amount.isNotEmpty ? ' · $amount' : ''}'
         : owed
-        ? 'Owed to you${amount.isNotEmpty ? ' • $amount' : ''}'
+        ? 'Owed to you${amount.isNotEmpty ? ' · $amount' : ''}'
         : (eyebrow.isNotEmpty ? eyebrow : 'Trip balance');
     final ringCaption = settled
         ? 'Settled'
@@ -161,11 +149,22 @@ class HorizonPositionHero extends StatelessWidget {
     final share = detailItems.length > 1 ? detailItems[1] : null;
 
     Widget metric(({String label, String value}) item) {
-      final label = item.label.endsWith(':') ? item.label : '${item.label}:';
+      final label = item.label.endsWith(':')
+          ? item.label.substring(0, item.label.length - 1)
+          : item.label;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: labelMuted)),
+          Text(
+            label.toUpperCase(),
+            style: TextStyle(
+              fontFamily: AppTypography.fontMono,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.8,
+              color: labelMuted,
+            ),
+          ),
           const SizedBox(height: 3),
           FittedBox(
             fit: BoxFit.scaleDown,
@@ -302,18 +301,8 @@ class HorizonPositionHero extends StatelessWidget {
                           color: _paper,
                         ),
                       ),
-                      const SizedBox(height: 10),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(99),
-                        child: LinearProgressIndicator(
-                          value: frac,
-                          minHeight: 5,
-                          backgroundColor: _paper.withValues(alpha: 0.16),
-                          color: barFill,
-                        ),
-                      ),
                       if (paid != null || share != null) ...[
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 12),
                         IntrinsicHeight(
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.stretch,

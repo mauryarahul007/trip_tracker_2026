@@ -94,13 +94,15 @@ class AppAvatar extends StatelessWidget {
   }
 
   Widget _buildInitials(BuildContext context) {
-    // Horizon (enableHorizonUi): one letter, as in the mockups.
+    // Horizon (enableHorizonUi): one letter, as in the mockups. When Calm Teal overlay is active, use the cohesive
+    // muted Calm Passport palette instead of the saturated berry/violet Horizon circles.
     final horizon = context.tokens.horizon;
+    final useCalmPalette = context.tokens.calmTeal || !horizon;
     final full = initialsForName(name);
     final initials = horizon && full.isNotEmpty ? full.substring(0, 1) : full;
-    final bgColor = horizon
-        ? _horizonAvatarPalette[colorForNameIndex(name) % _horizonAvatarPalette.length]
-        : colorForName(name);
+    final bgColor = useCalmPalette
+        ? colorForName(name)
+        : _horizonAvatarPalette[colorForNameIndex(name) % _horizonAvatarPalette.length];
 
     return Container(
       width: size,

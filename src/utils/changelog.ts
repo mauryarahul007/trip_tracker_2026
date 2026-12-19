@@ -9,6 +9,16 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.122.0',
+    date: '2026-12-19',
+    changes: [
+      'Refined the Flutter trip workspace with Calm Studio polish across Home, Itinerary, Checklist, Chat, and Trips Home.',
+      'Food and spend categories now use warm Calm Passport pastel tiles and bars instead of purple accents, and the Settlements badge no longer truncates.',
+      'Removed duplicate progress bars and avatars on Home, duplicate empty-day buttons on Itinerary, and the extra floating + button above the Checklist dock.',
+      'Seated the dock + button flush inside the bottom bar, added Pre/Post date markers on Itinerary, clearer Day/Total spend headers, and poll percentages in Chat.',
+    ],
+  },
+  {
     version: '3.118.1',
     date: '2026-12-07',
     changes: [

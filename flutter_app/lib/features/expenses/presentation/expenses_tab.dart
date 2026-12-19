@@ -889,7 +889,7 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
           if (allKeys.isNotEmpty)
             Padding(
               key: const Key('spend-day-toolbar'),
-              padding: const EdgeInsets.fromLTRB(20, 2, 8, 0),
+              padding: const EdgeInsets.fromLTRB(20, 0, 8, 0),
               child: Row(
                 children: [
                   Expanded(
@@ -897,14 +897,21 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
                       dayGroups.isNotEmpty
                           ? '${dayGroups.length} ${dayGroups.length == 1 ? 'day' : 'days'}'
                           : l10n.expSettlements,
-                      style: TextStyle(fontSize: 12, color: tokens.textMuted),
+                      style: TextStyle(
+                        fontFamily: AppTypography.fontMono,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.6,
+                        color: tokens.textMuted,
+                      ),
                     ),
                   ),
                   IconButton(
                     key: const Key('spend-expand-collapse-all'),
+                    visualDensity: VisualDensity.compact,
                     tooltip: allExpanded ? 'Collapse all' : 'Expand all',
                     onPressed: toggleAllDays,
-                    icon: Icon(allExpanded ? Icons.unfold_less_rounded : Icons.unfold_more_rounded, size: 22),
+                    icon: Icon(allExpanded ? Icons.unfold_less_rounded : Icons.unfold_more_rounded, size: 20),
                   ),
                 ],
               ),
@@ -1691,24 +1698,24 @@ class _DayHeader extends SliverPersistentHeaderDelegate {
               if (cumulative != null) ...[
                 const SizedBox(width: 8),
                 Text(
-                  total,
+                  'Day $total',
                   key: Key('day-total-$date'),
                   style: TextStyle(
                     fontFamily: AppTypography.fontMono,
                     fontFeatures: AppTypography.tabularFigures,
-                    fontSize: 12,
+                    fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                     color: textColor,
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 5),
                 Text(
-                  '· $cumulative',
+                  '· Total $cumulative',
                   key: Key('day-cumulative-$date'),
                   style: TextStyle(
                     fontFamily: AppTypography.fontMono,
                     fontFeatures: AppTypography.tabularFigures,
-                    fontSize: 11.5,
+                    fontSize: 11,
                     fontWeight: FontWeight.w500,
                     color: mutedColor,
                   ),

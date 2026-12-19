@@ -149,29 +149,48 @@ class _HorizonItineraryDaysState extends ConsumerState<HorizonItineraryDays> {
     final hasLinked = itineraryHasLinkedStops(activities);
     final hasEligible = itineraryHasEligibleExpenses(expenses);
 
+    final start = widget.tripStartDate;
+    final end = widget.tripEndDate;
+    bool isOutsideTrip(String date) =>
+        (start != null && start.isNotEmpty && date.compareTo(start) < 0) ||
+        (end != null && end.isNotEmpty && date.compareTo(end) > 0);
+    String? edgeTag(String date) {
+      if (start != null && start.isNotEmpty && date.compareTo(start) < 0) return 'Pre';
+      if (end != null && end.isNotEmpty && date.compareTo(end) > 0) return 'Post';
+      return null;
+    }
+
     return Column(
       key: const Key('horizon-itinerary'),
       children: [
         if (widget.days.length > 1)
           SizedBox(
-            height: 78,
+            height: 82,
             child: ListView(
               controller: _strip,
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
               children: [
-                for (final g in widget.days)
+                for (var idx = 0; idx < widget.days.length; idx++) ...[
+                  if (idx > 0 && isOutsideTrip(widget.days[idx - 1].date) != isOutsideTrip(widget.days[idx].date))
+                    Container(
+                      width: 1,
+                      margin: const EdgeInsets.fromLTRB(2, 12, 10, 12),
+                      color: t.borderColor,
+                    ),
                   _DayPill(
-                    group: g,
-                    selected: g.date == day.date,
+                    group: widget.days[idx],
+                    selected: widget.days[idx].date == day.date,
+                    tag: edgeTag(widget.days[idx].date),
                     onTap: () {
                       AppHaptics.selection();
                       setState(() {
-                        _selected = g.date;
+                        _selected = widget.days[idx].date;
                         _billsOpen = false;
                       });
                     },
                   ),
+                ],
               ],
             ),
           ),
@@ -204,31 +223,33 @@ class _HorizonItineraryDaysState extends ConsumerState<HorizonItineraryDays> {
                       ],
                     ),
                   ),
-                  if (hasLinked)
-                    IconButton(
-                      key: const Key('itin-refresh-from-expenses'),
-                      tooltip: 'Refresh from expenses',
-                      onPressed: _syncFromExpenses,
-                      icon: Icon(Icons.refresh_rounded, color: t.primaryAccent),
-                    )
-                  else if (hasEligible)
-                    TextButton(
-                      key: const Key('itin-build-from-expenses'),
-                      onPressed: _syncFromExpenses,
-                      child: const Text('Build from expenses'),
+                  if (stops.isNotEmpty) ...[
+                    if (hasLinked)
+                      IconButton(
+                        key: const Key('itin-refresh-from-expenses'),
+                        tooltip: 'Refresh from expenses',
+                        onPressed: _syncFromExpenses,
+                        icon: Icon(Icons.refresh_rounded, color: t.primaryAccent),
+                      )
+                    else if (hasEligible)
+                      TextButton(
+                        key: const Key('itin-build-from-expenses'),
+                        onPressed: _syncFromExpenses,
+                        child: const Text('Build from expenses'),
+                      ),
+                    FilledButton.tonalIcon(
+                      key: const Key('itin-add'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: t.primaryAccentLight,
+                        foregroundColor: t.primaryAccent,
+                        minimumSize: const Size(48, 40),
+                        textStyle: const TextStyle(fontFamily: AppTypography.fontBody, fontWeight: FontWeight.w700),
+                      ),
+                      onPressed: () => _add(day.date),
+                      icon: const Icon(Icons.add_rounded, size: 18),
+                      label: const Text('Add'),
                     ),
-                  FilledButton.tonalIcon(
-                    key: const Key('itin-add'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: t.primaryAccentLight,
-                      foregroundColor: t.primaryAccent,
-                      minimumSize: const Size(48, 40),
-                      textStyle: const TextStyle(fontFamily: AppTypography.fontBody, fontWeight: FontWeight.w700),
-                    ),
-                    onPressed: () => _add(day.date),
-                    icon: const Icon(Icons.add_rounded, size: 18),
-                    label: const Text('Add'),
-                  ),
+                  ],
                 ],
               ),
               const SizedBox(height: 14),
@@ -343,10 +364,11 @@ class _HorizonItineraryDaysState extends ConsumerState<HorizonItineraryDays> {
 }
 
 class _DayPill extends StatelessWidget {
-  const _DayPill({required this.group, required this.selected, required this.onTap});
+  const _DayPill({required this.group, required this.selected, required this.onTap, this.tag});
   final DayItineraryGroup group;
   final bool selected;
   final VoidCallback onTap;
+  final String? tag;
 
   @override
   Widget build(BuildContext context) {
@@ -380,12 +402,12 @@ class _DayPill extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    d == null ? '' : _weekdays[d.weekday - 1],
+                    tag ?? (d == null ? '' : _weekdays[d.weekday - 1]),
                     style: TextStyle(
-                      fontFamily: AppTypography.fontBody,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: selected ? fg.withValues(alpha: 0.85) : t.textSecondary,
+                      fontFamily: tag != null ? AppTypography.fontMono : AppTypography.fontBody,
+                      fontSize: tag != null ? 9.5 : 11,
+                      fontWeight: FontWeight.w700,
+                      color: selected ? fg.withValues(alpha: 0.85) : (tag != null ? t.primaryAccent : t.textSecondary),
                     ),
                   ),
                   Text(

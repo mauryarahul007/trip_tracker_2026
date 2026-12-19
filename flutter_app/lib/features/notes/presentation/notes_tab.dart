@@ -198,8 +198,11 @@ class _NotesTabState extends ConsumerState<NotesTab> {
         ),
       ],
     );
-    // One quick action for the pane you are on (Add item / Add note); the in-page buttons stay.
-    final fabOn = _contextFab && (_pane == 'checklist' || _pane == 'notes' || (_calm && _pane == 'passes'));
+    // In Horizon mode the bottom dock already carries a prominent center "+" button, so avoid a duplicate floating
+    // teal "+ Add item" FAB right next to it on Checklist. Notes/Passes keep their quick FAB.
+    final fabOn =
+        _contextFab &&
+        ((_pane == 'checklist' && !context.tokens.horizon) || _pane == 'notes' || (_calm && _pane == 'passes'));
     final withFab = !fabOn
         ? content
         : Stack(
@@ -470,28 +473,36 @@ class _NotesTabState extends ConsumerState<NotesTab> {
                       ),
                     ),
                     Text(
-                      '$done/${items.length}',
+                      items.isEmpty ? 'Start list' : '$done/${items.length}',
                       style: TextStyle(
                         fontFamily: AppTypography.fontMono,
                         fontFeatures: AppTypography.tabularFigures,
-                        fontSize: 13,
+                        fontSize: items.isEmpty ? 11.5 : 13,
                         fontWeight: FontWeight.w700,
-                        color: t.textSecondary,
+                        color: items.isEmpty ? t.primaryAccent : t.textSecondary,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(99),
-                  child: LinearProgressIndicator(
-                    key: const Key('checklist-ring'),
-                    value: items.isEmpty ? 0 : done / items.length,
-                    minHeight: 8,
-                    backgroundColor: t.tones[BentoTone.mint].bg,
-                    color: t.colorSuccess,
+                if (items.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(99),
+                    child: LinearProgressIndicator(
+                      key: const Key('checklist-ring'),
+                      value: done / items.length,
+                      minHeight: 8,
+                      backgroundColor: t.tones[BentoTone.mint].bg,
+                      color: t.colorSuccess,
+                    ),
                   ),
-                ),
+                ] else ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    'Track gear, permits & bookings together with your group.',
+                    style: TextStyle(fontSize: 12.5, color: t.textMuted),
+                  ),
+                ],
               ],
             ),
           )
@@ -626,7 +637,11 @@ class _NotesTabState extends ConsumerState<NotesTab> {
                     showCheckmark: false,
                     shape: const StadiumBorder(),
                     key: Key('check-cat-$c'),
-                    label: Text(c),
+                    label: Text(
+                      c == 'documents'
+                          ? 'Docs'
+                          : '${c[0].toUpperCase()}${c.substring(1)}',
+                    ),
                     selected: _category == c,
                     onSelected: (_) => setState(() => _category = c),
                   ),
@@ -640,6 +655,27 @@ class _NotesTabState extends ConsumerState<NotesTab> {
             icon: Icons.checklist_rounded,
             title: l10n.coachChecklistTitle,
             subtitle: l10n.coachChecklistBody,
+            action: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (context.tokens.horizon)
+                  AppButton(
+                    key: const Key('check-add-empty'),
+                    label: l10n.notesAddItem,
+                    icon: Icons.add_rounded,
+                    onPressed: () => _editItem(context, items),
+                  ),
+                if (packing) ...[
+                  if (context.tokens.horizon) const SizedBox(height: 8),
+                  AppButton(
+                    key: const Key('packing-suggest'),
+                    label: l10n.notesPacking,
+                    variant: context.tokens.horizon ? AppButtonVariant.secondary : AppButtonVariant.primary,
+                    onPressed: () => _suggest(items),
+                  ),
+                ],
+              ],
+            ),
           )
         else if (shown.isEmpty)
           Padding(
@@ -677,7 +713,7 @@ class _NotesTabState extends ConsumerState<NotesTab> {
           if (_doneOpen)
             for (final item in finished) _checkRow(context, items, item, members),
         ],
-        if (packing)
+        if (packing && !(shown.isEmpty && items.isEmpty && _flag('enableCoachEmptyStates')))
           Padding(
             padding: const EdgeInsets.only(top: 14),
             child: AppButton(

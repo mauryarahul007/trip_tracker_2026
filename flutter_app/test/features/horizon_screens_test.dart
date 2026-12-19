@@ -456,8 +456,8 @@ void main() {
       await addExpense(tester, s, title: 'Day 2 dinner', amount: 50, date: '2026-10-07');
       containerOf(tester).read(routerProvider).go('/trip/${s.tripId}/expenses');
       await settle(tester, rounds: 14);
-      expect(tester.widget<Text>(find.byKey(const Key('day-cumulative-2026-10-06'))).data, '· ₹ 100.00');
-      expect(tester.widget<Text>(find.byKey(const Key('day-cumulative-2026-10-07'))).data, '· ₹ 150.00');
+      expect(tester.widget<Text>(find.byKey(const Key('day-cumulative-2026-10-06'))).data, '· Total ₹ 100.00');
+      expect(tester.widget<Text>(find.byKey(const Key('day-cumulative-2026-10-07'))).data, '· Total ₹ 150.00');
     });
 
     testApp('Spend opens expanded with Collapse all; the button folds and unfolds expenses and settlements', (
