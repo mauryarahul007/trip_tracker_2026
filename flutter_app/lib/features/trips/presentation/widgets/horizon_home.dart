@@ -146,15 +146,19 @@ class HorizonLiveTripCard extends StatelessWidget {
                               style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: t.textMuted),
                             ),
                             const SizedBox(height: 3),
-                            Text(
-                              spentToday,
-                              key: const Key('horizon-live-spent'),
-                              style: TextStyle(
-                                fontFamily: AppTypography.fontMono,
-                                fontFeatures: AppTypography.tabularFigures,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
-                                color: t.textPrimary,
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                spentToday,
+                                key: const Key('horizon-live-spent'),
+                                maxLines: 1,
+                                style: TextStyle(
+                                  fontFamily: AppTypography.fontMono,
+                                  fontFeatures: AppTypography.tabularFigures,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w700,
+                                  color: t.textPrimary,
+                                ),
                               ),
                             ),
                           ],
@@ -168,15 +172,19 @@ class HorizonLiveTripCard extends StatelessWidget {
                               style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: t.textMuted),
                             ),
                             const SizedBox(height: 3),
-                            Text(
-                              youGet,
-                              key: const Key('trip-money'),
-                              style: TextStyle(
-                                fontFamily: AppTypography.fontMono,
-                                fontFeatures: AppTypography.tabularFigures,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
-                                color: t.colorSuccess,
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                youGet,
+                                key: const Key('trip-money'),
+                                maxLines: 1,
+                                style: TextStyle(
+                                  fontFamily: AppTypography.fontMono,
+                                  fontFeatures: AppTypography.tabularFigures,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w700,
+                                  color: t.colorSuccess,
+                                ),
                               ),
                             ),
                           ],
@@ -194,7 +202,7 @@ class HorizonLiveTripCard extends StatelessWidget {
                           style: FilledButton.styleFrom(
                             backgroundColor: t.ctaBg,
                             foregroundColor: t.ctaFg,
-                            minimumSize: const Size(0, 46),
+                            minimumSize: const Size(0, 48),
                             shape: const StadiumBorder(),
                           ),
                           onPressed: onAddExpense,
@@ -209,7 +217,7 @@ class HorizonLiveTripCard extends StatelessWidget {
                           style: OutlinedButton.styleFrom(
                             foregroundColor: t.textPrimary,
                             side: BorderSide(color: t.borderColor),
-                            minimumSize: const Size(0, 46),
+                            minimumSize: const Size(0, 48),
                             shape: const StadiumBorder(),
                           ),
                           onPressed: onTap,
@@ -297,6 +305,8 @@ class HorizonTripListRow extends StatelessWidget {
     this.pill,
     this.pillColor,
     this.dimmed = false,
+    this.stubLabel,
+    this.stubBadge,
   });
 
   final String tripId;
@@ -312,11 +322,18 @@ class HorizonTripListRow extends StatelessWidget {
   /// Calm desk (`enableWebCalmDesk`): quiet muted appearance for past trips.
   final bool dimmed;
 
+  /// Optional perforated passport-stub footer line (e.g. "4/12 packed" or "Trip closed").
+  final String? stubLabel;
+
+  /// Optional right-aligned stamp pill inside the stub footer (e.g. "Ready" or "All settled").
+  final String? stubBadge;
+
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
     final tint = t.tones[tone];
     final pc = pillColor ?? t.colorSuccess;
+    final hasStub = (stubLabel != null && stubLabel!.isNotEmpty) || (stubBadge != null && stubBadge!.isNotEmpty);
     final card = Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
@@ -330,78 +347,153 @@ class HorizonTripListRow extends StatelessWidget {
           key: Key('trip-row-$tripId'),
           onTap: onTap,
           onLongPress: onLongPress,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-            child: Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(color: tint.bg, borderRadius: BorderRadius.circular(14)),
-                  child: Icon(Icons.near_me_outlined, color: tint.accent, size: 22),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.textPrimary),
-                      ),
-                      if (subtitle.isNotEmpty)
-                        Text(
-                          subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 12, color: t.textSecondary),
-                        ),
-                    ],
-                  ),
-                ),
-                if (total != null || pill != null) ...[
-                  const SizedBox(width: 8),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      if (total != null)
-                        Text(
-                          total!,
-                          style: TextStyle(
-                            fontFamily: AppTypography.fontMono,
-                            fontFeatures: AppTypography.tabularFigures,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: t.textPrimary,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(14, 12, 14, hasStub ? 10 : 12),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(color: tint.bg, borderRadius: BorderRadius.circular(14)),
+                      child: Icon(Icons.near_me_outlined, color: tint.accent, size: 22),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.textPrimary),
                           ),
-                        ),
-                      if (pill != null)
+                          if (subtitle.isNotEmpty)
+                            Text(
+                              subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 12, color: t.textSecondary),
+                            ),
+                        ],
+                      ),
+                    ),
+                    if (total != null || pill != null) ...[
+                      const SizedBox(width: 8),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          if (total != null)
+                            Text(
+                              total!,
+                              style: TextStyle(
+                                fontFamily: AppTypography.fontMono,
+                                fontFeatures: AppTypography.tabularFigures,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: t.textPrimary,
+                              ),
+                            ),
+                          if (pill != null)
+                            Container(
+                              key: const Key('trip-money'),
+                              margin: const EdgeInsets.only(top: 3),
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: pc.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(99),
+                              ),
+                              child: Text(
+                                pill!,
+                                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: pc),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (hasStub) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: _DashedPerfRule(color: t.borderColor),
+                ),
+                Padding(
+                  key: Key('trip-stub-$tripId'),
+                  padding: const EdgeInsets.fromLTRB(14, 7, 14, 9),
+                  child: Row(
+                    children: [
+                      if (stubLabel != null && stubLabel!.isNotEmpty)
+                        Expanded(
+                          child: Text(
+                            stubLabel!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: AppTypography.fontMono,
+                              fontFeatures: AppTypography.tabularFigures,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.3,
+                              color: t.textMuted,
+                            ),
+                          ),
+                        )
+                      else
+                        const Spacer(),
+                      if (stubBadge != null && stubBadge!.isNotEmpty)
                         Container(
-                          key: const Key('trip-money'),
-                          margin: const EdgeInsets.only(top: 3),
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
-                            color: pc.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(99),
+                            border: Border.all(color: pc.withValues(alpha: 0.45)),
                           ),
                           child: Text(
-                            pill!,
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: pc),
+                            stubBadge!.toUpperCase(),
+                            style: TextStyle(
+                              fontFamily: AppTypography.fontMono,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.6,
+                              color: pc,
+                            ),
                           ),
                         ),
                     ],
                   ),
-                ],
+                ),
               ],
-            ),
+            ],
           ),
         ),
       ),
     );
-    return dimmed ? Opacity(opacity: 0.76, child: card) : card;
+    return dimmed ? Opacity(opacity: 0.78, child: card) : card;
   }
+}
+
+class _DashedPerfRule extends StatelessWidget {
+  const _DashedPerfRule({required this.color});
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      const dashW = 5.0;
+      const gapW = 4.0;
+      final count = (constraints.maxWidth / (dashW + gapW)).floor();
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          for (var i = 0; i < count; i++) SizedBox(width: dashW, height: 1, child: ColoredBox(color: color)),
+        ],
+      );
+    },
+  );
 }
 
 /// Calm desk (`enableWebCalmDesk` + `enableHorizonUi`) empty home card:

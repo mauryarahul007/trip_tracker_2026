@@ -4,8 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/flags/compass_flags.dart';
+import '../../../../core/network/connectivity_provider.dart';
 import '../../../../core/platform/motion.dart';
 import '../../../../data/providers.dart';
+import '../../../trips/application/sync_wording.dart';
+import '../../../trips/application/trips_providers.dart' show SyncStatus, syncStatusProvider;
 import '../../../../domain/logic/expense_list_logic.dart' show isActualExpense;
 import '../../../../domain/logic/trip_status.dart';
 import '../../../../domain/logic/trip_utilities.dart' show formatDateRange;
@@ -129,6 +132,16 @@ class TripDashboardHeader extends ConsumerWidget {
         final compass = !calm && ref.watch(compassFlagProvider((compassNavFlag, trip?.id ?? '')));
         final showArrow = compass ? canSwitch : (actionsOn || canSwitch);
 
+        // Quiet single-line sync pill in the header subtitle row under Calm Teal.
+        final l10n = AppLocalizations.of(context);
+        final SyncWording? quietSync = t.horizon && t.calmTeal && l10n != null
+            ? syncWording(
+                l10n,
+                online: ref.watch(isOnlineProvider).value ?? true,
+                status: ref.watch(syncStatusProvider).value ?? const SyncStatus(),
+              )
+            : null;
+
         final Key? titleActionKey = actionsOn
             ? const Key('trip-title-actions')
             : canSwitch
@@ -169,7 +182,7 @@ class TripDashboardHeader extends ConsumerWidget {
             children: [
               // Top Row (Always visible): Back Button + Title + Actions
               SizedBox(
-                height: t.horizon ? 48 : 52,
+                height: 52,
                 child: t.horizon
                     ? Row(
                         children: [
@@ -193,6 +206,7 @@ class TripDashboardHeader extends ConsumerWidget {
                                           subtitle: horizonSub,
                                           color: titleColor,
                                           crewNames: tab == 'ledger' && t.calmTeal ? const [] : [for (final m in crew) m.name],
+                                          quietSync: quietSync,
                                         ),
                                       ),
                                     )
@@ -203,6 +217,7 @@ class TripDashboardHeader extends ConsumerWidget {
                                         subtitle: horizonSub,
                                         color: titleColor,
                                         crewNames: tab == 'ledger' && t.calmTeal ? const [] : [for (final m in crew) m.name],
+                                        quietSync: quietSync,
                                       ),
                                     ),
                             ),
@@ -399,15 +414,27 @@ class TripDashboardHeader extends ConsumerWidget {
 /// Up to three overlapping member avatars, then a "+N" chip (Horizon trip header).
 /// Horizon trip title: the name with a small "Day 4 of 7 · Goa" line under it.
 class _HorizonTitle extends StatelessWidget {
-  const _HorizonTitle({required this.name, required this.subtitle, required this.color, required this.crewNames});
+  const _HorizonTitle({
+    required this.name,
+    required this.subtitle,
+    required this.color,
+    required this.crewNames,
+    this.quietSync,
+  });
   final String name;
   final String subtitle;
   final Color color;
   final List<String> crewNames;
+  final SyncWording? quietSync;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final syncColor = switch (quietSync?.tone) {
+      SyncTone.problem => t.colorDanger,
+      SyncTone.busy => t.colorWarning,
+      SyncTone.calm || null => t.colorSuccess,
+    };
     return Column(
       key: const Key('trip-title-horizon'),
       mainAxisSize: MainAxisSize.min,
@@ -419,7 +446,7 @@ class _HorizonTitle extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: AppTypography.tripTitle(color: color, fontSize: 17),
         ),
-        if (subtitle.isNotEmpty || crewNames.length > 1)
+        if (subtitle.isNotEmpty || crewNames.length > 1 || quietSync != null)
           Row(
             children: [
               if (subtitle.isNotEmpty)
@@ -440,6 +467,47 @@ class _HorizonTitle extends StatelessWidget {
                 )
               else
                 const Spacer(),
+              if (quietSync != null && crewNames.length <= 1) ...[
+                const SizedBox(width: 6),
+                Flexible(
+                  flex: 0,
+                  child: Container(
+                    key: const Key('trip-header-sync-pill'),
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+                    decoration: BoxDecoration(
+                      color: t.bgSurface,
+                      borderRadius: BorderRadius.circular(99),
+                      border: Border.all(color: t.borderColor),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 6,
+                          height: 6,
+                          margin: const EdgeInsets.only(right: 4),
+                          decoration: BoxDecoration(color: syncColor, shape: BoxShape.circle),
+                        ),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 108),
+                          child: Text(
+                            quietSync!.text,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: AppTypography.fontBody,
+                              fontSize: 10.5,
+                              height: 1.15,
+                              fontWeight: FontWeight.w600,
+                              color: t.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
               if (crewNames.length > 1) _AvatarStack(names: crewNames),
             ],
           ),

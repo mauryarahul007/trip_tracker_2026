@@ -1506,8 +1506,8 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
             detail: calmDetail,
             detailItems: progressFlow ? progressDetailItems : calmDetailItems,
             whoItems: calmWhoItems,
-            settleLabel: showHeroSettle && !progressFlow ? l10n.horizonSettleUp : '',
-            onSettle: showHeroSettle && !progressFlow && openHorizonSettle != null
+            settleLabel: showHeroSettle ? l10n.horizonSettleUp : '',
+            onSettle: showHeroSettle && openHorizonSettle != null
                 ? () => unawaited(openHorizonSettle!())
                 : null,
             onWhy: calmDesk && !progressFlow && (calmDetailItems.isNotEmpty || calmDetail.isNotEmpty)

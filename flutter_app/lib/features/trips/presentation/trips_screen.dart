@@ -579,6 +579,19 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
         pillColor = tokens.colorDanger;
       }
     }
+    String? stubLabel;
+    String? stubBadge;
+    if (calmDesk) {
+      final totalItems = t.checklist.length;
+      if (status.phase == TripPhase.upcoming && totalItems > 0) {
+        final packed = t.checklist.where((item) => item.completed).length;
+        stubLabel = '$packed/$totalItems packed';
+        if (packed == totalItems) stubBadge = 'Ready';
+      } else if (status.phase == TripPhase.ended && settled) {
+        stubLabel = people > 0 ? '${l10n.horizonPeople(people)} · All closed' : 'Trip closed';
+        stubBadge = l10n.horizonSettled;
+      }
+    }
     return HorizonTripListRow(
       tripId: t.id,
       name: t.name,
@@ -590,6 +603,8 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
       pill: pill,
       pillColor: pillColor,
       dimmed: calmDesk && status.phase == TripPhase.ended,
+      stubLabel: stubLabel,
+      stubBadge: stubBadge,
     );
   }
 
@@ -1175,6 +1190,28 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                           ),
                         ),
                   actions: [
+                    if (tokens.calmTeal && (lists.value?.total ?? 1) > 0) ...[
+                      OutlinedButton(
+                        key: const Key('horizon-header-join'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: tokens.textPrimary,
+                          backgroundColor: tokens.bgSurface,
+                          side: BorderSide(color: tokens.borderColor),
+                          minimumSize: const Size(48, 40),
+                          tapTargetSize: MaterialTapTargetSize.padded,
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          shape: const StadiumBorder(),
+                          textStyle: const TextStyle(
+                            fontFamily: AppTypography.fontBody,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        onPressed: () => showJoinCodeSheet(context),
+                        child: Text(l10n.horizonActionJoin),
+                      ),
+                      const SizedBox(width: 6),
+                    ],
                     if ((lists.value?.total ?? 1) > 0)
                       _CircleAction(
                         child: IconButton(

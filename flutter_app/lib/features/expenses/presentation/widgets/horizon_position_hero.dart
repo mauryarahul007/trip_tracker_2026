@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/platform/haptics.dart';
 import '../../../../shared/theme/app_colors.dart';
 import '../../../../shared/theme/app_tokens.dart';
 import '../../../../shared/theme/app_typography.dart';
@@ -159,7 +160,7 @@ class HorizonPositionHero extends StatelessWidget {
             label.toUpperCase(),
             style: TextStyle(
               fontFamily: AppTypography.fontMono,
-              fontSize: 10.5,
+              fontSize: 11.5,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.8,
               color: labelMuted,
@@ -191,6 +192,10 @@ class HorizonPositionHero extends StatelessWidget {
     final avatarStackWidth = shownCrew.isEmpty ? 0.0 : 24.0 + (shownCrew.length - 1) * 15.0;
     const ringSize = 96.0;
 
+    final showInlineSettle = !settled && (whoItems.isNotEmpty || (settleLabel.isNotEmpty && onSettle != null));
+    final firstWho = whoItems.isNotEmpty ? whoItems.first : null;
+    final extraWho = whoItems.length > 1 ? whoItems.length - 1 : 0;
+
     return Padding(
       key: const Key('horizon-position'),
       padding: const EdgeInsets.only(bottom: 14),
@@ -217,172 +222,263 @@ class HorizonPositionHero extends StatelessWidget {
           ],
         ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 128),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                SizedBox(
-                  width: ringSize,
-                  height: ringSize,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      SizedBox(
-                        width: ringSize,
-                        height: ringSize,
-                        child: CircularProgressIndicator(
-                          value: frac,
-                          strokeWidth: 6.5,
-                          backgroundColor: _paper.withValues(alpha: 0.2),
-                          color: ringColor,
-                          strokeCap: StrokeCap.round,
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (settled)
-                              Icon(Icons.check_rounded, size: 17, color: ringColor)
-                            else
-                              Icon(
-                                owe ? Icons.south_west_rounded : Icons.north_east_rounded,
-                                size: 15,
-                                color: ringColor,
-                              ),
-                            const SizedBox(height: 1),
-                            Text(
-                              '$pct%',
-                              key: const Key('horizon-position-progress'),
-                              style: TextStyle(
-                                fontFamily: AppTypography.fontMono,
-                                fontFeatures: AppTypography.tabularFigures,
-                                fontSize: 21,
-                                fontWeight: FontWeight.w800,
-                                height: 1.05,
-                                color: _paper,
-                              ),
+          padding: EdgeInsets.fromLTRB(16, 18, 16, showInlineSettle ? 12 : 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 120),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    SizedBox(
+                      width: ringSize,
+                      height: ringSize,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          SizedBox(
+                            width: ringSize,
+                            height: ringSize,
+                            child: CircularProgressIndicator(
+                              value: frac,
+                              strokeWidth: 6.5,
+                              backgroundColor: _paper.withValues(alpha: 0.2),
+                              color: ringColor,
+                              strokeCap: StrokeCap.round,
                             ),
-                            Text(
-                              ringCaption,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: _paper.withValues(alpha: 0.82),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        statusLine,
-                        key: const Key('horizon-position-settled'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontFamily: AppTypography.fontBody,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.2,
-                          color: _paper,
-                        ),
-                      ),
-                      if (paid != null || share != null) ...[
-                        const SizedBox(height: 12),
-                        IntrinsicHeight(
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              if (paid != null) Expanded(child: metric(paid)),
-                              if (paid != null && share != null)
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                                  child: VerticalDivider(
-                                    width: 1,
-                                    thickness: 1,
-                                    color: _paper.withValues(alpha: 0.2),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (settled)
+                                  Icon(Icons.check_rounded, size: 17, color: ringColor)
+                                else
+                                  Icon(
+                                    owe ? Icons.south_west_rounded : Icons.north_east_rounded,
+                                    size: 15,
+                                    color: ringColor,
+                                  ),
+                                const SizedBox(height: 1),
+                                Text(
+                                  '$pct%',
+                                  key: const Key('horizon-position-progress'),
+                                  style: const TextStyle(
+                                    fontFamily: AppTypography.fontMono,
+                                    fontFeatures: AppTypography.tabularFigures,
+                                    fontSize: 21,
+                                    fontWeight: FontWeight.w800,
+                                    height: 1.05,
+                                    color: _paper,
                                   ),
                                 ),
-                              if (share != null) Expanded(child: metric(share)),
-                            ],
-                          ),
-                        ),
-                      ],
-                      if (crewNames.isNotEmpty) ...[
-                        const SizedBox(height: 14),
-                        Container(
-                          padding: const EdgeInsets.fromLTRB(7, 5, 11, 5),
-                          decoration: BoxDecoration(
-                            color: _paper.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(99),
-                            border: Border.all(color: _paper.withValues(alpha: 0.14)),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              SizedBox(
-                                width: avatarStackWidth,
-                                height: 24,
-                                child: Stack(
-                                  clipBehavior: Clip.none,
-                                  children: [
-                                    for (final (i, name) in shownCrew.indexed)
-                                      Positioned(
-                                        left: i * 15.0,
-                                        child: Container(
-                                          decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            border: Border.all(
-                                              color: cardEnd.withValues(alpha: 0.85),
-                                              width: 1.2,
-                                            ),
-                                          ),
-                                          child: AppAvatar(
-                                            name: name,
-                                            avatarUrl: i < crewAvatars.length ? crewAvatars[i] : null,
-                                            size: 24,
-                                          ),
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 7),
-                              Flexible(
-                                child: Text(
-                                  crewLabel,
+                                Text(
+                                  ringCaption,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: _paper.withValues(alpha: 0.92),
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    color: _paper.withValues(alpha: 0.82),
                                   ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              statusLine,
+                              key: const Key('horizon-position-settled'),
+                              maxLines: 1,
+                              style: const TextStyle(
+                                fontFamily: AppTypography.fontBody,
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -0.2,
+                                color: _paper,
+                              ),
+                            ),
+                          ),
+                          if (paid != null || share != null) ...[
+                            const SizedBox(height: 12),
+                            IntrinsicHeight(
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (paid != null) Expanded(child: metric(paid)),
+                                  if (paid != null && share != null)
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                                      child: VerticalDivider(
+                                        width: 1,
+                                        thickness: 1,
+                                        color: _paper.withValues(alpha: 0.2),
+                                      ),
+                                    ),
+                                  if (share != null) Expanded(child: metric(share)),
+                                ],
+                              ),
+                            ),
+                          ],
+                          if (crewNames.isNotEmpty) ...[
+                            const SizedBox(height: 14),
+                            Container(
+                              padding: const EdgeInsets.fromLTRB(7, 5, 11, 5),
+                              decoration: BoxDecoration(
+                                color: _paper.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(99),
+                                border: Border.all(color: _paper.withValues(alpha: 0.14)),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  SizedBox(
+                                    width: avatarStackWidth,
+                                    height: 24,
+                                    child: Stack(
+                                      clipBehavior: Clip.none,
+                                      children: [
+                                        for (final (i, name) in shownCrew.indexed)
+                                          Positioned(
+                                            left: i * 15.0,
+                                            child: Container(
+                                              decoration: BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                border: Border.all(
+                                                  color: cardEnd.withValues(alpha: 0.85),
+                                                  width: 1.2,
+                                                ),
+                                              ),
+                                              child: AppAvatar(
+                                                name: name,
+                                                avatarUrl: i < crewAvatars.length ? crewAvatars[i] : null,
+                                                size: 24,
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 7),
+                                  Flexible(
+                                    child: Text(
+                                      crewLabel,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: _paper.withValues(alpha: 0.92),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (showInlineSettle) ...[
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.only(top: 10),
+                  decoration: BoxDecoration(
+                    border: Border(top: BorderSide(color: _paper.withValues(alpha: 0.16))),
+                  ),
+                  child: Row(
+                    children: [
+                      if (firstWho != null)
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                '${firstWho.name}${extraWho > 0 ? ' +$extraWho more' : ''}',
+                                key: const Key('horizon-hero-who'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontFamily: AppTypography.fontBody,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: _paper.withValues(alpha: 0.86),
+                                ),
+                              ),
+                              Text(
+                                firstWho.amount,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontFamily: AppTypography.fontMono,
+                                  fontFeatures: AppTypography.tabularFigures,
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: owe ? _oweTint : _owedTint,
                                 ),
                               ),
                             ],
                           ),
+                        )
+                      else
+                        Expanded(
+                          child: Text(
+                            owe ? 'Open balance to pay' : 'Open balance to collect',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: AppTypography.fontBody,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: _paper.withValues(alpha: 0.8),
+                            ),
+                          ),
+                        ),
+                      if (settleLabel.isNotEmpty && onSettle != null) ...[
+                        const SizedBox(width: 10),
+                        FilledButton(
+                          key: const Key('horizon-hero-settle'),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: _paper,
+                            foregroundColor: _night,
+                            minimumSize: const Size(0, 48),
+                            padding: const EdgeInsets.symmetric(horizontal: 18),
+                            shape: const StadiumBorder(),
+                            textStyle: const TextStyle(
+                              fontFamily: AppTypography.fontBody,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          onPressed: () {
+                            AppHaptics.selection();
+                            onSettle!();
+                          },
+                          child: Text(settleLabel),
                         ),
                       ],
                     ],
                   ),
                 ),
               ],
-            ),
+            ],
           ),
         ),
       ),

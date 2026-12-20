@@ -56,6 +56,8 @@ class HorizonAmountFirst extends StatelessWidget {
     this.categoryChips,
     this.onMoreCategories,
     this.sharePreview,
+    this.onAdjustSplit,
+    this.onSwitchToSettle,
     this.notice,
   });
 
@@ -77,6 +79,12 @@ class HorizonAmountFirst extends StatelessWidget {
 
   /// Calm desk: live per-person equal share ("₹ 480.00 each") shown beneath the payer/split chips.
   final String? sharePreview;
+
+  /// Calm desk: opens the split picker inline from the natural-language split preview.
+  final VoidCallback? onAdjustSplit;
+
+  /// Calm desk: optional segmented switcher at the top of the sheet ("Add expense | Settle up").
+  final VoidCallback? onSwitchToSettle;
 
   /// Calm desk: single prioritized notice banner (duplicate takes precedence over restored draft).
   final Widget? notice;
@@ -166,6 +174,70 @@ class HorizonAmountFirst extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (onSwitchToSettle != null) ...[
+                  Center(
+                    child: Container(
+                      key: const Key('horizon-mode-switcher'),
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(
+                        color: t.bgSurfaceHover,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: t.borderColor),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            constraints: const BoxConstraints(minHeight: 38),
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: t.bgSurface,
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(color: t.borderColor),
+                            ),
+                            child: Text(
+                              l10n.horizonNewExpense,
+                              style: TextStyle(
+                                fontFamily: AppTypography.fontBody,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: t.textPrimary,
+                              ),
+                            ),
+                          ),
+                          Material(
+                            color: Colors.transparent,
+                            borderRadius: BorderRadius.circular(999),
+                            child: InkWell(
+                              key: const Key('horizon-switch-settle'),
+                              borderRadius: BorderRadius.circular(999),
+                              onTap: () {
+                                AppHaptics.selection();
+                                onSwitchToSettle!();
+                              },
+                              child: Container(
+                                constraints: const BoxConstraints(minHeight: 38),
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                alignment: Alignment.center,
+                                child: Text(
+                                  l10n.horizonSettleUp,
+                                  style: TextStyle(
+                                    fontFamily: AppTypography.fontBody,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: t.textSecondary,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 Text(
                   l10n.formAmount.toUpperCase(),
                   textAlign: TextAlign.center,
@@ -236,6 +308,7 @@ class HorizonAmountFirst extends StatelessWidget {
                               label: Text(cat.label),
                               selected: cat.selected,
                               showCheckmark: false,
+                              materialTapTargetSize: MaterialTapTargetSize.padded,
                               selectedColor: cat.tone == null ? t.primaryAccentLight : t.tones[cat.tone!].bg,
                               backgroundColor: t.bgSurface,
                               side: BorderSide(
@@ -251,12 +324,16 @@ class HorizonAmountFirst extends StatelessWidget {
                                     ? (cat.tone == null ? t.primaryAccent : t.tones[cat.tone!].accent)
                                     : t.textSecondary,
                               ),
-                              onSelected: (_) => cat.onTap(),
+                              onSelected: (_) {
+                                AppHaptics.selection();
+                                cat.onTap();
+                              },
                             ),
                           ),
                         if (onMoreCategories != null)
                           ActionChip(
                             key: const Key('horizon-category-more'),
+                            materialTapTargetSize: MaterialTapTargetSize.padded,
                             label: const Text('⋯'),
                             backgroundColor: t.bgSurface,
                             side: BorderSide(color: t.borderColor),
@@ -275,6 +352,7 @@ class HorizonAmountFirst extends StatelessWidget {
                     for (final c in chips)
                       ActionChip(
                         key: Key(c.key),
+                        materialTapTargetSize: MaterialTapTargetSize.padded,
                         avatar: c.icon,
                         label: Text(c.label),
                         backgroundColor: c.tone == null ? t.primaryAccentLight : t.tones[c.tone!].bg,
@@ -291,17 +369,44 @@ class HorizonAmountFirst extends StatelessWidget {
                 ),
                 if (sharePreview != null && sharePreview!.isNotEmpty) ...[
                   const SizedBox(height: 6),
-                  Text(
-                    sharePreview!,
-                    key: const Key('horizon-share-preview'),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: AppTypography.fontMono,
-                      fontFeatures: AppTypography.tabularFigures,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: t.textSecondary,
-                    ),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 4,
+                    children: [
+                      Text(
+                        sharePreview!,
+                        key: const Key('horizon-share-preview'),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: AppTypography.fontMono,
+                          fontFeatures: AppTypography.tabularFigures,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: t.textSecondary,
+                        ),
+                      ),
+                      if (onAdjustSplit != null)
+                        TextButton(
+                          key: const Key('horizon-share-adjust'),
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(48, 36),
+                            tapTargetSize: MaterialTapTargetSize.padded,
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            visualDensity: VisualDensity.compact,
+                          ),
+                          onPressed: onAdjustSplit,
+                          child: Text(
+                            'Adjust',
+                            style: TextStyle(
+                              fontFamily: AppTypography.fontBody,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: t.primaryAccent,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ],
                 if (notice != null) ...[

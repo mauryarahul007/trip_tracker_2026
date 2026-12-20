@@ -758,11 +758,15 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
       padding: const EdgeInsets.only(right: 8),
       child: ChoiceChip(
         key: Key(key),
+        materialTapTargetSize: MaterialTapTargetSize.padded,
         avatar: icon,
         showCheckmark: false,
         label: Text(label),
         selected: selected,
-        onSelected: (_) => onTap(),
+        onSelected: (_) {
+          unawaited(AppHaptics.selection());
+          onTap();
+        },
       ),
     );
     final horizonHeader = SliverToBoxAdapter(
@@ -797,13 +801,13 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
             ),
           SizedBox(
             key: const Key('horizon-spend-chips'),
-            height: 52,
+            height: 56,
             child: Row(
               children: [
                 Expanded(
                   child: ListView(
                     scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
+                    padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
                     children: [
                       horizonChip(
                         'runway-all',
@@ -831,7 +835,7 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
                 IconButton(
                   key: const Key('horizon-spend-search'),
                   tooltip: l10n.expSearchHint,
-                  constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                   icon: Icon(_horizonSearch ? Icons.search_off_rounded : AppIcons.search, size: 20),
                   onPressed: () => setState(() {
                     _horizonSearch = !_horizonSearch;
@@ -846,7 +850,7 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
                   child: IconButton(
                     key: const Key('open-filters'),
                     tooltip: l10n.expFilters,
-                    constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                    constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                     icon: Badge(
                       isLabelVisible: filters.hasActive,
                       child: const Icon(Icons.filter_alt_outlined, size: 20),

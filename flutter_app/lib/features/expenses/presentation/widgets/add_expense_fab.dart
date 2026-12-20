@@ -52,11 +52,13 @@ class AddExpenseFab extends ConsumerWidget {
   }
 }
 
-/// Add expense: the Quick add / full form chooser when `enableQuickAddSpeedDial` is on, else the full form.
-/// Shared by the legacy floating button and the Compass dock's centre button.
+/// Add expense: under Calm Desk (`enableHorizonUi` + `enableWebCalmDesk`), skips the Speed Dial menu and opens the
+/// amount-first form directly (1 tap to type, with `Settle up` switcher & `Clone last` chip inside).
+/// When Calm Desk is off, keeps the Quick add / full form chooser when `enableQuickAddSpeedDial` is on.
 Future<void> startAddExpense(BuildContext context, WidgetRef ref, String tripId, {bool? dial}) async {
+  final calmDesk = ref.read(calmDeskProvider(tripId));
   final useDial = dial ?? ref.read(flagProvider(('enableQuickAddSpeedDial', tripId))).value ?? true;
-  if (!useDial) {
+  if (calmDesk || !useDial) {
     await context.push('/trip/$tripId/expenses/new');
     return;
   }

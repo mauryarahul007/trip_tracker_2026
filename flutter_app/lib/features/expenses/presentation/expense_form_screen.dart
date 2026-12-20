@@ -51,9 +51,24 @@ import '../application/just_saved.dart';
 import '../../../app/auth_state.dart';
 import '../../../shared/widgets/undo_snackbar.dart';
 import 'receipt_ocr_modal.dart';
+import 'widgets/add_expense_fab.dart' show cloneLastCandidate;
 import 'widgets/form_sheets.dart';
+import 'widgets/settle_sheet.dart' show showSettlementChooserOrSheet;
 
 String _fmt(BuildContext c, double v, String code) => formatMoney(c, v, code);
+
+/// Compact human date label for the Horizon amount-first date chip (e.g. "Today, Dec 19").
+String _shortDateLabel(String isoDate) {
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  final d = DateTime.tryParse(isoDate);
+  if (d == null) return isoDate;
+  final short = '${months[d.month - 1]} ${d.day}';
+  final now = DateTime.now();
+  if (d.year == now.year && d.month == now.month && d.day == now.day) return 'Today, $short';
+  final y = now.subtract(const Duration(days: 1));
+  if (d.year == y.year && d.month == y.month && d.day == y.day) return 'Yesterday, $short';
+  return short;
+}
 
 /// Money without ".00" on whole amounts ("₹2,400"), for titles.
 String _fmtWhole(BuildContext c, double v, String code) {
@@ -1314,6 +1329,9 @@ class _FormBodyState extends ConsumerState<_FormBody> {
               ),
           ]
         : null;
+    final cloneCandidate = calmDesk && !c.editing && !widget.cloneLast ? cloneLastCandidate(ref, args.tripId) : null;
+    final hasOpenBalances =
+        calmDesk && !c.editing && (ref.watch(tripSettlementProvider(args.tripId))?.transfers.isNotEmpty ?? false);
     final chips = [
       if (!calmDesk)
         HorizonFormChip(
@@ -1356,12 +1374,26 @@ class _FormBodyState extends ConsumerState<_FormBody> {
           '${c.coversLabel(_nameIn(members))} · Apply',
           c.applyMemberCovers,
         ),
+      if (calmDesk)
+        HorizonFormChip(
+          'horizon-chip-date',
+          const Icon(Icons.calendar_today_outlined, size: 15),
+          _shortDateLabel(s.date),
+          _pickDate,
+        ),
       if (c.flags.receiptUpload)
         HorizonFormChip(
           'horizon-chip-receipt',
           Icon(s.receiptPath != null ? Icons.check_rounded : Icons.photo_camera_outlined, size: 16),
           s.receiptPath != null ? l10n.formReceiptAttached : l10n.formReceipt,
           () => c.pickReceipt(ReceiptSource.camera),
+        ),
+      if (cloneCandidate != null)
+        HorizonFormChip(
+          'horizon-chip-clone',
+          const Icon(Icons.history_rounded, size: 16),
+          l10n.expCloneLast,
+          () => context.pushReplacement('/trip/${args.tripId}/expenses/new?clone=1'),
         ),
     ];
     Widget? singleNotice;
@@ -1418,6 +1450,27 @@ class _FormBodyState extends ConsumerState<_FormBody> {
         );
       }
     }
+    final payerLabel = multi
+        ? l10n.formMultiplePayers
+        : payer == null
+        ? l10n.horizonWhoPaid
+        : payerIsMe
+        ? 'Paid by You'
+        : 'Paid by ${payer.name}';
+    final splitLabel = switch (s.splitMode) {
+      'equal' => 'Split equally ($splitCount)',
+      'custom' => 'Split by shares ($splitCount)',
+      'exact' => 'Exact split ($splitCount)',
+      'percentage' => 'Split by % ($splitCount)',
+      _ => 'Custom split ($splitCount)',
+    };
+    final previewText = calmDesk && splitCount > 1
+        ? [
+            payerLabel,
+            splitLabel,
+            if (equalShare != null) '${_fmt(context, equalShare, s.currency)} each',
+          ].join(' · ')
+        : null;
     return HorizonAmountFirst(
       amountText: s.amount,
       symbol: getCurrencySymbol(s.currency),
@@ -1428,8 +1481,12 @@ class _FormBodyState extends ConsumerState<_FormBody> {
       categoryChips: categoryChips,
       onMoreCategories: calmDesk && categories.length > 5 ? () => _horizonPickCategory(categories) : null,
       chips: chips,
-      sharePreview: calmDesk && equalShare != null && splitCount > 1
-          ? '${_fmt(context, equalShare, s.currency)} each'
+      sharePreview: previewText,
+      onAdjustSplit: calmDesk && splitCount > 1
+          ? (s.splitMode == 'itemized' ? _openHorizonDetails : _openHorizonSplit)
+          : null,
+      onSwitchToSettle: hasOpenBalances
+          ? () => unawaited(showSettlementChooserOrSheet(context: context, ref: ref, tripId: args.tripId))
           : null,
       notice: singleNotice,
       onKey: _horizonKey,

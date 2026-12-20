@@ -510,7 +510,11 @@ void main() {
       await tester.tap(find.byKey(const Key('pad-9')));
       await tester.tap(find.byKey(const Key('pad-0')));
       await tester.pump();
-      expect(tester.widget<Text>(find.byKey(const Key('horizon-share-preview'))).data, '₹ 30.00 each');
+      expect(
+        tester.widget<Text>(find.byKey(const Key('horizon-share-preview'))).data,
+        'Paid by You · Split equally (3) · ₹ 30.00 each',
+      );
+      expect(find.byKey(const Key('horizon-share-adjust')), findsOneWidget);
     });
 
     testApp('Phase 4: Empty chat shows Check balances and Settle up navigation chips under Calm Desk', (tester) async {

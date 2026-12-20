@@ -21,6 +21,7 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
+| 2026-12-19 | unreleased | FLUTTER-STITCH-CALM-UPGRADES | [Flutter Stitch Calm Passport Upgrades (Hero Settle, Sync Pill, Stub Cards, Unified Add Sheet)](#flutter-stitch-calm-upgrades--flutter-stitch-calm-passport-upgrades) |
 | 2026-12-19 | unreleased | FLUTTER-CALM-STUDIO-POLISH | [Flutter Calm Studio Hybrid UI Polish (4-tab Home, Itinerary, Checklist, Chat, Dock)](#flutter-calm-studio-polish--flutter-calm-studio-hybrid-ui-polish) |
 | 2026-12-12 | unreleased | FLUTTER-SPEND-EXPAND-ALL | [Flutter Horizon Spend: visible Expand / Collapse all](#flutter-spend-expand-all--flutter-horizon-spend-visible-expand--collapse-all) |
 | 2026-12-12 | unreleased | FLUTTER-CREATE-TRIP-NAV | [Flutter: web-style Create New Trip + way back to the trips list](#flutter-create-trip-nav--flutter-web-style-create-new-trip--way-back-to-the-trips-list) |
@@ -6498,3 +6499,31 @@ Pass: no amount is shown without the space on those screens, and no row shows an
 
 ### Negative Checks
 - Turn `enableWebTealTheme` OFF: plain Horizon keeps header avatars on `Home` and the saturated Horizon avatar palette.
+
+---
+
+## FLUTTER-STITCH-CALM-UPGRADES — Flutter Stitch Calm Passport Upgrades
+
+**Shipped:** unreleased (local). Flutter only (`flutter_app/`). Reuses existing `enableHorizonUi` / `enableWebTealTheme` / `enableWebCalmDesk` flags (no new flag).
+
+### Manual Checks
+1. **Trip Home (Unified Hero + Header Sync Pill):**
+   - When the trip has open balances, the Night-Green progress hero shows an inline counterparty summary row (`horizon-hero-who`) and a `48dp` `Settle up` pill (`horizon-hero-settle`) inside the card.
+   - Header subtitle row on `Home` shows a quiet single-line `syncWording` pill (`trip-header-sync-pill`) with a colored status dot.
+   - Spend category filter strip gives `48dp` tap targets with light haptic selection feedback; search & filter buttons are `48×48dp`.
+2. **Trips Home:**
+   - App bar exposes a secondary `Join` pill (`horizon-header-join`) under Calm Teal opening the join-code sheet.
+   - Upcoming trips with checklist items render a perforated dashed passport-stub footer (`trip-stub-<id>`) showing `X/Y packed` (plus `READY` badge when complete); ended & settled trips show a `SETTLED` stamp stub.
+   - Large 6–8 digit INR amounts scale down cleanly via `FittedBox` inside both `HorizonBalanceHero` and `HorizonLiveTripCard`.
+3. **Direct `+` Flow & Quick Add Expense Sheet (Option A):**
+   - Tapping the dock `+` button under Calm Desk skips the 5-item Speed Dial menu and opens the amount-first form directly (1 tap to start typing).
+   - Shows a segmented `New expense | Settle up` pill switcher (`horizon-mode-switcher`) at the top **only** when the trip has open balances (hidden when all settled).
+   - Tucks `Clone last` (`horizon-chip-clone`) directly into the form chips when a prior expense exists.
+   - Category and form chips enforce padded `48dp` tap targets with `AppHaptics.selection()` on category picks.
+   - Compact `Date` chip (`horizon-chip-date`) displays `Today, <Mon D>` / `<Mon D>` beside payer/split/receipt chips.
+   - Natural-language split preview (`Paid by You · Split equally (N) · ₹ X each`) pairs with an inline `Adjust` button (`horizon-share-adjust`).
+   - Bottom sheets use `28px` top corner radius under Calm Teal.
+
+### Negative Checks
+- Turn `enableWebCalmDesk` OFF: `HorizonAmountFirst` hides the mode switcher, `Date` chip, and natural-language `Adjust` preview; `HorizonTripListRow` hides the dashed stub footer.
+- Turn `enableWebTealTheme` OFF: header hides `trip-header-sync-pill` and the Trips Home `Join` pill; `AppSheet` keeps the `24px` Horizon radius.

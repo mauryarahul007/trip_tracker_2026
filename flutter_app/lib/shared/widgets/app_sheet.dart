@@ -36,7 +36,15 @@ class AppSheet extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             color: tokens.bgSurface,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(tokens.horizon ? 24 : tokens.radiusLg)),
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(
+                tokens.calmTeal
+                    ? 28
+                    : tokens.horizon
+                    ? 24
+                    : tokens.radiusLg,
+              ),
+            ),
             boxShadow: [
               BoxShadow(color: tokens.shadowBase.withValues(alpha: 0.22), blurRadius: 40, offset: const Offset(0, -10)),
             ],

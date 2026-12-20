@@ -9,6 +9,16 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.123.0',
+    date: '2026-12-21',
+    changes: [
+      'Upgraded the Flutter Calm Passport UI based on Google Stitch design review across Trip Home, Trips Home, and Add Expense.',
+      'Added an inline counterparty summary and Settle up pill inside the Trip Home hero, plus a quiet single-line sync pill in the trip header.',
+      'Added perforated passport-stub footers on Trips Home rows (packing progress and settled stamps) and a one-tap Join pill in the Trips Home header.',
+      'Simplified adding expenses to 1 tap: tapping + now jumps straight to the amount-first form, with a conditional Settle up switcher, inline Date and Clone last chips, and a natural-language split preview with Adjust.',
+    ],
+  },
+  {
     version: '3.122.0',
     date: '2026-12-19',
     changes: [
