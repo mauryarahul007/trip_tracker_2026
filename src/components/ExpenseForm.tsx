@@ -489,7 +489,7 @@ export function ExpenseForm({
   // Feature Flags & Role Governance
   const isFeatureEnabled = useTripStore((s) => s.isFeatureEnabled);
   const enableGeotagging = isFeatureEnabled('enableGeotagging');
-  const enableAdvancedLocationSearch = isFeatureEnabled('enableAdvancedLocationSearch');
+  const enableAdvancedLocationSearch = true;
   const enableAdvancedSplits = isFeatureEnabled('enableAdvancedSplits');
   const enableItemizedSplit = isFeatureEnabled('enableItemizedSplit');
   const enableReceiptOcr = isFeatureEnabled('enableReceiptOcr');

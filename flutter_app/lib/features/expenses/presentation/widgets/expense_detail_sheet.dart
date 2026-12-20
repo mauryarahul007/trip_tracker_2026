@@ -800,6 +800,22 @@ class _HorizonDetailState extends ConsumerState<_HorizonDetail> {
           if (e.currency != widget.base) label(e.currency, size: 12, w: FontWeight.w500, color: t.textMuted),
           ...widget.banners,
           const SizedBox(height: 14),
+          // Perforated receipt separator between total header and split breakdown.
+          LayoutBuilder(
+            builder: (_, c) {
+              final count = (c.maxWidth / 9).floor();
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: List.generate(
+                    count,
+                    (_) => Container(width: 5, height: 1.2, color: t.borderColor),
+                  ),
+                ),
+              );
+            },
+          ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
@@ -865,28 +881,52 @@ class _HorizonDetailState extends ConsumerState<_HorizonDetail> {
                   ),
                 ),
                 if (_shares)
-                  for (final id in e.splitMemberIds)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Row(
-                        children: [
-                          const SizedBox(width: 42),
-                          Expanded(
-                            child: label(
-                              widget.members[id]?.name ?? l10n.rowRemovedMember,
-                              size: 14,
-                              w: FontWeight.w500,
-                              color: t.textSecondary,
-                            ),
+                  for (final id in e.splitMemberIds) ...[
+                    Builder(
+                      builder: (_) {
+                        final share = e.resolvedShares[id] ?? 0;
+                        final ratio = e.amount > 0 ? (share / e.amount).clamp(0.0, 1.0) : 0.0;
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              const SizedBox(width: 42),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    label(
+                                      widget.members[id]?.name ?? l10n.rowRemovedMember,
+                                      size: 14,
+                                      w: FontWeight.w500,
+                                      color: t.textSecondary,
+                                    ),
+                                    const SizedBox(height: 4),
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(99),
+                                      child: LinearProgressIndicator(
+                                        value: ratio,
+                                        minHeight: 4,
+                                        backgroundColor: t.borderColor.withValues(alpha: 0.45),
+                                        color: id == e.paidBy ? t.primaryAccent : t.colorSuccess,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Text(
+                                formatMoney(context, share, widget.base),
+                                key: Key('share-$id'),
+                                style: money.copyWith(fontSize: 14, fontWeight: FontWeight.w600),
+                              ),
+                            ],
                           ),
-                          Text(
-                            formatMoney(context, e.resolvedShares[id] ?? 0, widget.base),
-                            key: Key('share-$id'),
-                            style: money.copyWith(fontSize: 14, fontWeight: FontWeight.w600),
-                          ),
-                        ],
-                      ),
+                        );
+                      },
                     ),
+                  ],
               ],
             ),
           ),

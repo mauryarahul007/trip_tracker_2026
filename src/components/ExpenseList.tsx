@@ -312,9 +312,7 @@ export function ExpenseList({
   const [collapseOverrides, setCollapseOverrides] = useState<Record<string, boolean>>({});
   /** Who-owes footer — follows Expand/Collapse all as a side effect, but does not drive the button label. */
   const [whoOwesOpen, setWhoOwesOpen] = useState(false);
-  const showWhoOwes = Boolean(
-    trip && isFeatureEnabled('enableSpendWhoOwesWhom', { tripId: trip.id }),
-  );
+  const showWhoOwes = Boolean(trip);
 
   // Trip change: fresh expand state (avoid carrying overrides across trips).
   useEffect(() => {
@@ -1298,7 +1296,7 @@ export function ExpenseList({
       {trip &&
         isFeatureEnabled('enableNextUpCapsule', { tripId: trip.id }) &&
         isFeatureEnabled('enableTravelPasses', { tripId: trip.id }) &&
-        (!isFeatureEnabled('enableProgressiveNextUp', { tripId: trip.id }) || (trip.passes?.length ?? 0) > 0) && (
+        (trip.passes?.length ?? 0) > 0 && (
           <NextUpTravelCapsule
             trip={trip}
             passes={trip.passes}

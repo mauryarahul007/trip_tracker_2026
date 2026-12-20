@@ -40,7 +40,7 @@ class SettingsHeader extends StatelessWidget {
   }
 }
 
-/// WhatsApp / M3-style grouped card. When [segmented] is true (flag `enableSettingsSegmentedLists`),
+/// WhatsApp / M3-style grouped card. When [segmented] is true,
 /// first/last rows clip to matching corner radii so ink highlights match WhatsApp settings.
 class SettingsSection extends StatelessWidget {
   const SettingsSection({required this.title, required this.children, this.segmented = true, super.key});
@@ -354,27 +354,92 @@ class SettingsBadge extends StatelessWidget {
   }
 }
 
-/// Horizon appearance picker (flag `enableHorizonUi`): three big tiles, Light, Dark and System, the chosen one
-/// outlined in the action colour. Same values as the segmented row it replaces.
+/// Horizon appearance picker (flag `enableHorizonUi`): three visual swatch tiles for Light (Paper),
+/// Dark (Pine) and System, the chosen one outlined in the action colour.
 class HorizonThemePicker extends StatelessWidget {
   const HorizonThemePicker({super.key, required this.value, required this.onChanged});
   final String value;
   final ValueChanged<String> onChanged;
 
+  Widget _swatch(String mode, bool selected, AppTokens t) {
+    Widget dot(Color c) => Container(
+      width: 6,
+      height: 6,
+      decoration: BoxDecoration(color: c, shape: BoxShape.circle),
+    );
+    if (mode == 'system') {
+      return Container(
+        width: 44,
+        height: 28,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: selected ? t.primaryAccent : t.borderColor),
+        ),
+        child: Row(
+          children: [
+            Expanded(child: Container(color: const Color(0xFFF5F6F2))),
+            Expanded(child: Container(color: const Color(0xFF0D1311))),
+          ],
+        ),
+      );
+    }
+    final isDark = mode == 'dark';
+    return Container(
+      width: 44,
+      height: 28,
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF0D1311) : const Color(0xFFF5F6F2),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: selected ? t.primaryAccent : t.borderColor),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              dot(isDark ? const Color(0xFF4FD1C1) : const Color(0xFF1F7A6F)),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Container(
+                  height: 3,
+                  decoration: BoxDecoration(
+                    color: isDark ? const Color(0xFF26322E) : const Color(0xFFD6DDD8),
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Container(
+            height: 4,
+            width: 22,
+            decoration: BoxDecoration(
+              color: isDark ? const Color(0xFF17201D) : const Color(0xFFFFFFFF),
+              borderRadius: BorderRadius.circular(99),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
     const options = [
-      ('light', 'Light', Icons.wb_sunny_outlined),
-      ('dark', 'Dark', Icons.nightlight_outlined),
-      ('system', 'System', Icons.smartphone_rounded),
+      ('light', 'Paper', 'Light'),
+      ('dark', 'Pine', 'Dark'),
+      ('system', 'Auto', 'System'),
     ];
     return Padding(
       key: const Key('settings-theme'),
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
       child: Row(
         children: [
-          for (final (i, (v, label, icon)) in options.indexed) ...[
+          for (final (i, (v, sub, label)) in options.indexed) ...[
             if (i > 0) const SizedBox(width: 10),
             Expanded(
               child: Semantics(
@@ -383,7 +448,7 @@ class HorizonThemePicker extends StatelessWidget {
                 label: label,
                 excludeSemantics: true,
                 child: Material(
-                  color: t.bgSurface,
+                  color: v == value ? t.primaryAccent.withValues(alpha: 0.06) : t.bgSurface,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                     side: BorderSide(color: v == value ? t.primaryAccent : t.borderColor, width: v == value ? 2 : 1),
@@ -393,20 +458,25 @@ class HorizonThemePicker extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14),
                     onTap: () => onChanged(v),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
                       child: Column(
                         children: [
-                          Icon(icon, size: 22, color: v == value ? t.actionInk : t.textSecondary),
-                          const SizedBox(height: 6),
+                          _swatch(v, v == value, t),
+                          const SizedBox(height: 8),
                           Text(
                             label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 13,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w700,
                               color: v == value ? t.actionInk : t.textPrimary,
                             ),
+                          ),
+                          Text(
+                            sub,
+                            maxLines: 1,
+                            style: TextStyle(fontSize: 10.5, color: t.textMuted),
                           ),
                         ],
                       ),

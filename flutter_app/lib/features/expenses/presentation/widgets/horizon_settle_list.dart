@@ -6,6 +6,7 @@ import '../../../../app/auth_state.dart';
 import '../../../../core/clock.dart';
 import '../../../../core/format/money.dart';
 import '../../../../core/platform/feedback.dart';
+import '../../../../core/platform/haptics.dart';
 import '../../../../core/storage/prefs.dart';
 import '../../../../data/providers.dart' show expenseRepositoryProvider, flagProvider;
 import '../../../../domain/logic/expense_form_logic.dart';
@@ -432,12 +433,33 @@ class _HorizonSettleStepSheetState extends ConsumerState<HorizonSettleStepSheet>
                 '${safeIdx + 1} of ${steps.length}',
                 key: const Key('settle-step-count'),
                 style: TextStyle(
-                  fontFamily: AppTypography.fontBody,
-                  fontSize: 13,
+                  fontFamily: AppTypography.fontMono,
+                  fontFeatures: AppTypography.tabularFigures,
+                  fontSize: 12.5,
                   fontWeight: FontWeight.w700,
                   color: t.textSecondary,
                 ),
               ),
+              if (steps.length > 1) ...[
+                const SizedBox(width: 8),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < steps.length.clamp(0, 6); i++)
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeOutCubic,
+                        margin: const EdgeInsets.only(right: 4),
+                        width: i == safeIdx ? 18 : 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: i == safeIdx ? t.primaryAccent : t.borderColor,
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -537,6 +559,55 @@ class _HorizonSettleStepSheetState extends ConsumerState<HorizonSettleStepSheet>
                   ),
                   onChanged: (_) => setState(() => _error = null),
                 ),
+                if (tr.amount >= 10) ...[
+                  const SizedBox(height: 8),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    children: [
+                      ActionChip(
+                        key: const Key('settle-chip-full'),
+                        materialTapTargetSize: MaterialTapTargetSize.padded,
+                        label: Text('Full ${formatMoney(context, tr.amount, widget.currency)}'),
+                        backgroundColor: t.bgSurfaceHover,
+                        side: BorderSide(color: t.borderColor),
+                        labelStyle: TextStyle(
+                          fontFamily: AppTypography.fontMono,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: t.textPrimary,
+                        ),
+                        onPressed: () {
+                          AppHaptics.selection();
+                          setState(() {
+                            _amount.text = tr.amount.toStringAsFixed(2);
+                            _error = null;
+                          });
+                        },
+                      ),
+                      ActionChip(
+                        key: const Key('settle-chip-half'),
+                        materialTapTargetSize: MaterialTapTargetSize.padded,
+                        label: Text('Half ${formatMoney(context, tr.amount / 2, widget.currency)}'),
+                        backgroundColor: t.bgSurfaceHover,
+                        side: BorderSide(color: t.borderColor),
+                        labelStyle: TextStyle(
+                          fontFamily: AppTypography.fontMono,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: t.textPrimary,
+                        ),
+                        onPressed: () {
+                          AppHaptics.selection();
+                          setState(() {
+                            _amount.text = (tr.amount / 2).toStringAsFixed(2);
+                            _error = null;
+                          });
+                        },
+                      ),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 6),
                 Text(
                   isPartial ? 'Rest stays open.' : l10n.settleEditToPayPart,

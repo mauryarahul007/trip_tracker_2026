@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/models/admin.dart';
 import '../../../shared/theme/app_tokens.dart';
+import '../../../shared/theme/app_typography.dart';
 import '../../../shared/widgets/app_avatar.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_sheet.dart';
 import '../../../shared/widgets/app_text_field.dart';
-import '../../../shared/widgets/bento_tile.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../application/admin_providers.dart';
@@ -73,21 +73,29 @@ class _UsersPageState extends ConsumerState<UsersPage> {
               for (final u in shown)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: BentoTile(
+                  child: Material(
                     key: Key('user-${u.id}'),
-                    padding: const EdgeInsets.all(12),
-                    onTap: () => _open(context, u),
-                    child: Row(
-                      children: [
-                        AppAvatar(name: u.label, size: 40),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                u.label,
-                                maxLines: 1,
+                    color: t.bgSurface,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      side: BorderSide(color: t.borderColor),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => _open(context, u),
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Row(
+                          children: [
+                            AppAvatar(name: u.label, size: 40),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    u.label,
+                                    maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(fontWeight: FontWeight.w700, color: t.textPrimary),
                               ),
@@ -107,11 +115,14 @@ class _UsersPageState extends ConsumerState<UsersPage> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            if (u.isSuperadmin) AdminPill('SUPERADMIN', color: t.primaryAccent),
+                            if (u.isSuperadmin) AdminPill('SUPERADMIN', color: t.primaryAccent, filled: true),
                             if (u.banned) ...[const SizedBox(height: 4), AdminPill('BANNED', color: t.colorDanger)],
+                            Icon(Icons.chevron_right_rounded, size: 18, color: t.textMuted),
                           ],
                         ),
                       ],
+                    ),
+                      ),
                     ),
                   ),
                 ),
@@ -167,19 +178,151 @@ class _UserActionsSheetState extends ConsumerState<UserActionsSheet> {
     final u = widget.user;
     final t = context.tokens;
     final repo = ref.read(adminRepositoryProvider);
-    return Padding(
+    final userOverrides = [
+      for (final o in ref.watch(adminFlagOverridesProvider).value ?? const <FlagOverride>[])
+        if (o.scope == 'user' && o.scopeId == u.id) o,
+    ];
+    Widget metric(String label, String value) => Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 6),
+        decoration: BoxDecoration(
+          color: t.bgSurfaceHover,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: t.borderColor),
+        ),
+        child: Column(
+          children: [
+            Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: AppTypography.fontMono,
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: t.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              style: TextStyle(
+                fontFamily: AppTypography.fontMono,
+                fontSize: 9.5,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.6,
+                color: t.textMuted,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(u.email, style: TextStyle(color: t.textSecondary)),
-          const SizedBox(height: 4),
-          Text('ID ${u.id}', style: TextStyle(fontSize: 11, color: t.textMuted)),
-          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: t.bgSurface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: t.borderColor),
+            ),
+            child: Row(
+              children: [
+                AppAvatar(name: u.label, size: 46),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        u.email,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontWeight: FontWeight.w700, color: t.textPrimary),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'ID ${u.id}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontFamily: AppTypography.fontMono, fontSize: 10.5, color: t.textMuted),
+                      ),
+                    ],
+                  ),
+                ),
+                if (u.isSuperadmin)
+                  AdminPill('STAFF', color: t.primaryAccent, filled: true)
+                else if (u.banned)
+                  AdminPill('BANNED', color: t.colorDanger),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              metric('JOINED', adminDate(u.createdAt)),
+              const SizedBox(width: 8),
+              metric('SOURCE', (u.signupSource ?? 'direct').toUpperCase()),
+              const SizedBox(width: 8),
+              metric('OVERRIDES', '${userOverrides.length}'),
+            ],
+          ),
+          if (userOverrides.isNotEmpty) ...[
+            const AdminSectionLabel('Active flag overrides'),
+            for (final o in userOverrides)
+              Container(
+                margin: const EdgeInsets.only(bottom: 6),
+                padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
+                decoration: BoxDecoration(
+                  color: t.bgSurface,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: t.borderColor),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                        color: o.value ? t.colorSuccess : t.colorDanger,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        o.flagKey,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontFamily: AppTypography.fontMono, fontSize: 11.5, color: t.textPrimary),
+                      ),
+                    ),
+                    AdminPill(o.value ? 'ON' : 'OFF', color: o.value ? t.colorSuccess : t.colorDanger),
+                    IconButton(
+                      tooltip: 'Reset override',
+                      icon: const Icon(Icons.close_rounded, size: 17),
+                      onPressed: _busy
+                          ? null
+                          : () async {
+                              await repo.setFlagOverride('user', u.id, o.flagKey, null);
+                              ref.invalidate(adminFlagOverridesProvider);
+                            },
+                    ),
+                  ],
+                ),
+              ),
+          ],
+          const SizedBox(height: 14),
           if (u.isSuperadmin)
             Text('Superadmin accounts cannot be banned or deleted here.', style: TextStyle(color: t.textSecondary))
           else ...[
+            Divider(height: 1, color: t.borderColor),
+            const AdminSectionLabel('Account actions'),
             AppButton(
               key: const Key('user-ban'),
               label: u.banned ? 'Unban user' : 'Ban user',

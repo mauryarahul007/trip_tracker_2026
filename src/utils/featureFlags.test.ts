@@ -59,7 +59,6 @@ describe('featureFlags', () => {
     expect(DEFAULT_FEATURE_FLAGS.enableGateScanner).toBe(true);
     expect(DEFAULT_FEATURE_FLAGS.enableFlightRadar).toBe(true);
     expect(DEFAULT_FEATURE_FLAGS.enableIcsExport).toBe(true);
-    expect(DEFAULT_FEATURE_FLAGS.enableProgressiveNextUp).toBe(true);
     expect(DEFAULT_FEATURE_FLAGS.enableRouteStops).toBe(false);
     expect(DEFAULT_FEATURE_FLAGS.enableOfflineMapTiles).toBe(false);
     expect(DEFAULT_FEATURE_FLAGS.enableDataSaverMode).toBe(false);
@@ -100,7 +99,7 @@ describe('featureFlags', () => {
       allArmed[k] = true;
     });
     expect(getPackStatus('core', allArmed).status).toBe('armed');
-    expect(getPackStatus('core', allArmed).activeCount).toBe(56);
+    expect(getPackStatus('core', allArmed).activeCount).toBe(53);
 
     const allSafed = { ...DEFAULT_FEATURE_FLAGS };
     getPackFlagKeys('core').forEach((k) => {
@@ -149,25 +148,25 @@ describe('featureFlags', () => {
     const flags = {
       ...DEFAULT_FEATURE_FLAGS,
       enableGeotagging: true,
-      enableAdvancedLocationSearch: false,
+      enableCurrencyFx: false,
     };
     expect(isFeatureActive('enableGeotagging', flags, { isSuperadmin: false })).toBe(true);
-    expect(isFeatureActive('enableAdvancedLocationSearch', flags, { isSuperadmin: false })).toBe(false);
+    expect(isFeatureActive('enableCurrencyFx', flags, { isSuperadmin: false })).toBe(false);
   });
 
   it('respects trip-level overrides', () => {
-    const flags = { ...DEFAULT_FEATURE_FLAGS, enableAdvancedLocationSearch: false };
+    const flags = { ...DEFAULT_FEATURE_FLAGS, enableCurrencyFx: false };
     const tripOverrides = {
-      'trip-123': { enableAdvancedLocationSearch: true },
+      'trip-123': { enableCurrencyFx: true },
     };
 
-    expect(isFeatureActive('enableAdvancedLocationSearch', flags, {
+    expect(isFeatureActive('enableCurrencyFx', flags, {
       isSuperadmin: false,
       tripId: 'trip-123',
       tripOverrides,
     })).toBe(true);
 
-    expect(isFeatureActive('enableAdvancedLocationSearch', flags, {
+    expect(isFeatureActive('enableCurrencyFx', flags, {
       isSuperadmin: false,
       tripId: 'trip-other',
       tripOverrides,
@@ -190,7 +189,7 @@ describe('featureFlags', () => {
 
   it('verifies that every flag in all packs can be enabled and disabled', () => {
     const allFlagKeys = Object.keys(DEFAULT_FEATURE_FLAGS) as (keyof typeof DEFAULT_FEATURE_FLAGS)[];
-    expect(allFlagKeys.length).toBe(237);
+    expect(allFlagKeys.length).toBe(212);
 
     allFlagKeys.forEach((flagKey) => {
       const disabledFlags = { ...DEFAULT_FEATURE_FLAGS, [flagKey]: false };

@@ -112,7 +112,10 @@ class HorizonSplitView extends StatelessWidget {
                         behavior: HitTestBehavior.opaque,
                         onTap: () => onMode(m.$1),
                         child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 150),
+                          duration: const Duration(milliseconds: 180),
+                          curve: Curves.easeOutCubic,
+                          constraints: const BoxConstraints(minHeight: 44),
+                          alignment: Alignment.center,
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           decoration: BoxDecoration(
                             color: m.$1 == mode ? t.bgSurface : Colors.transparent,

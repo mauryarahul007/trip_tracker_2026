@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/platform/motion.dart';
-import '../../data/providers.dart';
 import '../theme/app_tokens.dart';
 
 /// A pulsing skeleton placeholder for content loading states.
@@ -91,9 +90,8 @@ class SkeletonCircle extends StatelessWidget {
 /// What the loading page should look like, so the skeleton matches the screen that replaces it.
 enum SkeletonShape { list, balances, spend, people, form }
 
-/// A whole page of soft placeholder blocks shown while a tab loads. With `enableShapedSkeletons` on, [shape] draws
-/// the real layout (Balances hero and people, Spend summary and day rows, People rows); off, a summary card and
-/// plain rows. With `enableSkeletonLoaders` off it is the plain spinner.
+/// A whole page of soft placeholder blocks shown while a tab loads. [shape] draws
+/// the real layout (Balances hero and people, Spend summary and day rows, People rows).
 class SkeletonPage extends ConsumerWidget {
   const SkeletonPage({super.key, this.rows = 5, this.shape = SkeletonShape.list});
   final int rows;
@@ -101,9 +99,6 @@ class SkeletonPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!(ref.watch(flagProvider(('enableSkeletonLoaders', null))).value ?? true)) {
-      return const Center(child: CircularProgressIndicator());
-    }
     final t = context.tokens;
     Widget block(double h) => Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -112,8 +107,7 @@ class SkeletonPage extends ConsumerWidget {
         decoration: BoxDecoration(color: t.bgSurface, borderRadius: BorderRadius.circular(t.radiusMd)),
       ),
     );
-    final shaped = ref.watch(flagProvider(('enableShapedSkeletons', null))).value ?? true;
-    final children = !shaped || shape == SkeletonShape.list
+    final children = shape == SkeletonShape.list
         ? [block(120), for (var i = 0; i < rows; i++) block(64)]
         : _shaped(t);
     return SkeletonLoader(
@@ -122,7 +116,7 @@ class SkeletonPage extends ConsumerWidget {
         physics: const NeverScrollableScrollPhysics(),
         padding: EdgeInsets.all(t.spaceLg),
         children: [
-          if (shaped && shape != SkeletonShape.list) SizedBox.shrink(key: Key('skeleton-${shape.name}')),
+          if (shape != SkeletonShape.list) SizedBox.shrink(key: Key('skeleton-${shape.name}')),
           ...children,
         ],
       ),

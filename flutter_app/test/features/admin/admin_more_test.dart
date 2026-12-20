@@ -24,7 +24,7 @@ Future<TestApp> open(WidgetTester tester, String entry) async {
     // The fleet fixture is dated 9 Oct 2026; pin the analytics clock to it so ages do not drift with the real date.
     overrides: [adminModeProvider.overrideWith(_AdminOn.new), adminNowProvider.overrideWithValue(() => fleetNow)],
   );
-  await tester.tap(find.descendant(of: key('admin-nav'), matching: find.text('More')));
+  await tester.tap(key('admin-more-tools'));
   await settle(tester);
   await tester.tap(key(entry));
   await settle(tester);
@@ -51,7 +51,7 @@ void main() {
 
   testApp('More lists every extra section', (tester) async {
     await pumpApp(tester, user: root, overrides: [adminModeProvider.overrideWith(_AdminOn.new)]);
-    await tester.tap(find.descendant(of: key('admin-nav'), matching: find.text('More')));
+    await tester.tap(key('admin-more-tools'));
     await settle(tester);
     for (final k in ['more-analytics', 'more-features', 'more-audit', 'more-controls', 'more-tools']) {
       expect(key(k), findsOneWidget, reason: k);

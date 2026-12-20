@@ -312,31 +312,72 @@ class _ReceiptOcrModalState extends ConsumerState<ReceiptOcrModal> {
                     ),
                   ),
                   const Divider(height: 20),
-                  for (final item in parsed.items)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 3),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  for (final item in parsed.items) ...[
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 6),
+                      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                      decoration: BoxDecoration(
+                        color: tokens.bgSurface.withValues(alpha: 0.45),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: tokens.borderColor.withValues(alpha: 0.5)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Expanded(
-                            child: Text(
-                              item.name,
-                              style: TextStyle(fontSize: 13, color: tokens.textPrimary),
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  item.name,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: tokens.textPrimary,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                item.amount.toStringAsFixed(2),
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  fontFamily: 'monospace',
+                                  color: tokens.textPrimary,
+                                ),
+                              ),
+                            ],
                           ),
-                          Text(
-                            item.amount.toStringAsFixed(2),
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              fontFamily: 'monospace',
-                              color: tokens.textPrimary,
-                            ),
+                          const SizedBox(height: 5),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(99),
+                                  child: LinearProgressIndicator(
+                                    value: parsed.total > 0 ? (item.amount / parsed.total).clamp(0.0, 1.0) : 0.0,
+                                    minHeight: 3,
+                                    backgroundColor: tokens.borderColor.withValues(alpha: 0.35),
+                                    color: tokens.primaryAccent,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                parsed.total > 0 ? '${((item.amount / parsed.total) * 100).round()}%' : '0%',
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontFamily: 'monospace',
+                                  color: tokens.textMuted,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
                     ),
+                  ],
                   if (parsed.tax > 0)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 2),

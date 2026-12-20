@@ -20,7 +20,6 @@ import '../../../domain/logic/csv_export.dart' show summarizeBackup;
 import '../../../shared/theme/app_icons.dart';
 import '../../../shared/theme/system_accent.dart';
 import '../../../shared/theme/app_tokens.dart';
-import '../../../shared/widgets/app_avatar.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/bento_tile.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
@@ -78,59 +77,34 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Future<void> _rename() async {
     final auth = ref.read(authStateProvider);
     final c = TextEditingController(text: auth.user?.displayName ?? '');
-    final segmented = ref.read(flagProvider(('enableSettingsSegmentedLists', null))).value ?? true;
-    final String? name;
-    if (segmented) {
-      name = await AppSheet.show<String>(
-        context: context,
-        title: 'Your name',
-        builder: (ctx) => Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextField(
-                key: const Key('profile-name-field'),
-                controller: c,
-                autofocus: true,
-                textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(hintText: 'Display name'),
-                onSubmitted: (v) => Navigator.pop(ctx, v.trim()),
-              ),
-              const SizedBox(height: 16),
-              FilledButton(
-                key: const Key('profile-name-save'),
-                onPressed: () => Navigator.pop(ctx, c.text.trim()),
-                child: const Text('Save'),
-              ),
-            ],
-          ),
-        ),
-      );
-    } else {
-      name = await showDialog<String>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('Your name'),
-          content: TextField(
-            key: const Key('profile-name-field'),
-            controller: c,
-            autofocus: true,
-            textCapitalization: TextCapitalization.words,
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-            TextButton(
+    final name = await AppSheet.show<String>(
+      context: context,
+      title: 'Your name',
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              key: const Key('profile-name-field'),
+              controller: c,
+              autofocus: true,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(hintText: 'Display name'),
+              onSubmitted: (v) => Navigator.pop(ctx, v.trim()),
+            ),
+            const SizedBox(height: 16),
+            FilledButton(
               key: const Key('profile-name-save'),
               onPressed: () => Navigator.pop(ctx, c.text.trim()),
               child: const Text('Save'),
             ),
           ],
         ),
-      );
-    }
-    // No c.dispose(): the sheet/dialog is still animating out and would read a disposed controller.
+      ),
+    );
+    // No c.dispose(): the sheet is still animating out and would read a disposed controller.
     if (name == null || name.isEmpty) return;
     try {
       await ref.read(authRepositoryProvider).updateDisplayName(name);
@@ -265,9 +239,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ],
           onChanged: (v) => r.read(themeModePrefProvider.notifier).set(v),
         ),
-      if (r.watch(flagProvider(('enableHapticsSetting', null))).value ?? true)
-        SettingsSegmentedTile<HapticsLevel>(
-          key: const Key('settings-haptics'),
+      SettingsSegmentedTile<HapticsLevel>(
+        key: const Key('settings-haptics'),
           icon: Icons.vibration_rounded,
           title: 'Haptics',
           subtitle: switch (r.watch(hapticsLevelPrefProvider)) {
@@ -575,28 +548,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   List<Widget> _dataSectionRows(WidgetRef r) {
-    final hub = r.watch(flagProvider(('enableSettingsDataHub', null))).value ?? true;
     final archived = (r.watch(tripsProvider).value ?? const <Trip>[]).where((t) => t.archived).length;
     final size = r.watch(storageUsageProvider).value;
     return [
       ..._dataSaverRows(r),
-      if (hub)
-        SettingsTile(
-          key: const Key('settings-storage'),
-          icon: Icons.pie_chart_outline_rounded,
-          title: 'Storage and Data',
-          subtitle: 'Space used on this phone and cache',
-          trailing: size == null ? null : SettingsBadge(formatBytes(size.totalBytes)),
-          onTap: () => context.push('/settings/storage'),
-        ),
-      if (hub)
-        SettingsTile(
-          key: const Key('settings-archived'),
-          icon: Icons.archive_outlined,
-          title: 'Archived Trips',
-          subtitle: archived == 0 ? 'No archived trips' : '$archived archived',
-          onTap: () => context.push('/settings/archived'),
-        ),
+      SettingsTile(
+        key: const Key('settings-storage'),
+        icon: Icons.pie_chart_outline_rounded,
+        title: 'Storage and Data',
+        subtitle: 'Space used on this phone and cache',
+        trailing: size == null ? null : SettingsBadge(formatBytes(size.totalBytes)),
+        onTap: () => context.push('/settings/storage'),
+      ),
+      SettingsTile(
+        key: const Key('settings-archived'),
+        icon: Icons.archive_outlined,
+        title: 'Archived Trips',
+        subtitle: archived == 0 ? 'No archived trips' : '$archived archived',
+        onTap: () => context.push('/settings/archived'),
+      ),
       SettingsTile(
         key: const Key('settings-backups'),
         icon: Icons.download_rounded,
@@ -636,8 +606,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authStateProvider);
-    final searchOn = ref.watch(flagProvider(('enableSettingsSearch', null))).value ?? false;
-    final segmented = ref.watch(flagProvider(('enableSettingsSegmentedLists', null))).value ?? true;
     final biometricFlag = ref.watch(flagProvider(('enableBiometricAuth', null))).value ?? false;
     final version = ref.watch(appVersionProvider).value;
     final isLocal = auth.isLocalOnly;
@@ -680,73 +648,35 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             child: ListView(
               padding: const EdgeInsets.only(bottom: 32),
               children: [
-                if (segmented)
-                  SettingsProfileHeader(name: profileName, subtitle: profileSub, onTap: _rename)
-                else
-                  InkWell(
-                    key: const Key('settings-profile'),
-                    onTap: _rename,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-                      child: Row(
-                        children: [
-                          AppAvatar(name: profileName, size: 64),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  profileName,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  profileSub,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(color: tokens.textSecondary),
-                                ),
-                              ],
+                SettingsProfileHeader(name: profileName, subtitle: profileSub, onTap: _rename),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  child: TextField(
+                    key: const Key('settings-search'),
+                    controller: _search,
+                    onChanged: (v) => setState(() => _query = v.trim()),
+                    decoration: InputDecoration(
+                      hintText: 'Search settings',
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      suffixIcon: _query.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: 'Clear',
+                              icon: const Icon(Icons.close_rounded),
+                              onPressed: () => setState(() {
+                                _search.clear();
+                                _query = '';
+                              }),
                             ),
-                          ),
-                          Icon(Icons.edit_outlined, color: tokens.textMuted),
-                        ],
+                      filled: true,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(99),
+                        borderSide: BorderSide.none,
                       ),
                     ),
                   ),
-                if (searchOn)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                    child: TextField(
-                      key: const Key('settings-search'),
-                      controller: _search,
-                      onChanged: (v) => setState(() => _query = v.trim()),
-                      decoration: InputDecoration(
-                        hintText: 'Search settings',
-                        prefixIcon: const Icon(Icons.search_rounded),
-                        suffixIcon: _query.isEmpty
-                            ? null
-                            : IconButton(
-                                tooltip: 'Clear',
-                                icon: const Icon(Icons.close_rounded),
-                                onPressed: () => setState(() {
-                                  _search.clear();
-                                  _query = '';
-                                }),
-                              ),
-                        filled: true,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(99),
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
-                    ),
-                  ),
-                if (!segmented) Divider(height: 1, color: tokens.borderColor),
-                if (searchOn && _query.isNotEmpty) ...[
+                ),
+                if (_query.isNotEmpty) ...[
                   ..._matches(_query, biometricFlag),
                   if (_matches(_query, biometricFlag).isEmpty)
                     Padding(
@@ -761,10 +691,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ] else ...[
                   // Horizon puts Appearance first (theme picker on top, as in the mockup).
                   if (tripId != null && !tokens.horizon)
-                    SettingsSection(title: 'This Trip', segmented: segmented, children: _tripRows(ref, tripId)),
+                    SettingsSection(title: 'This Trip', children: _tripRows(ref, tripId)),
                   SettingsSection(
                     title: 'Appearance',
-                    segmented: segmented,
                     children: [
                       ..._appearanceRows(ref),
                       SettingsTile(
@@ -782,7 +711,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     SettingsSection(
                       key: const Key('settings-me-card'),
                       title: '',
-                      segmented: segmented,
                       children: [
                         // The Alerts tab is the inbox under Horizon, so only the preferences row stays here.
                         ..._notificationRows(ref).where((w) => w.key != const Key('settings-inbox')),
@@ -790,22 +718,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         if (biometricFlag) ..._securityRows(ref),
                       ],
                     ),
-                    SettingsSection(title: '', segmented: segmented, children: _dataSectionRows(ref)),
-                    if (tripId != null)
-                      SettingsSection(title: 'This Trip', segmented: segmented, children: _tripRows(ref, tripId)),
+                    SettingsSection(title: '', children: _dataSectionRows(ref)),
+                    if (tripId != null) SettingsSection(title: 'This Trip', children: _tripRows(ref, tripId)),
                   ] else ...[
-                    SettingsSection(title: 'Notifications', segmented: segmented, children: _notificationRows(ref)),
-                    if (biometricFlag)
-                      SettingsSection(
-                        title: 'Privacy and security',
-                        segmented: segmented,
-                        children: _securityRows(ref),
-                      ),
-                    SettingsSection(title: 'Data', segmented: segmented, children: _dataSectionRows(ref)),
+                    SettingsSection(title: 'Notifications', children: _notificationRows(ref)),
+                    if (biometricFlag) SettingsSection(title: 'Privacy and security', children: _securityRows(ref)),
+                    SettingsSection(title: 'Data', children: _dataSectionRows(ref)),
                   ],
                   SettingsSection(
                     title: 'Help & About',
-                    segmented: segmented,
                     children: [
                       ..._helpRows(ref),
                       SettingsTile(
@@ -822,7 +743,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ],
                 SettingsSection(
                   title: 'Account',
-                  segmented: segmented,
                   children: [
                     SettingsTile(
                       key: const Key('settings-signout'),

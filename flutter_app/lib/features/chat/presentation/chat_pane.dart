@@ -594,12 +594,17 @@ class _ChatPaneState extends ConsumerState<ChatPane> {
                         alignment: Alignment.centerLeft,
                         children: [
                           Positioned.fill(
-                            child: FractionallySizedBox(
-                              alignment: Alignment.centerLeft,
-                              widthFactor: total == 0 ? 0 : o.count / total,
-                              child: ColoredBox(
-                                color: (poll.leaders.contains(o.id) ? t.primaryAccent : t.textMuted).withValues(
-                                  alpha: 0.16,
+                            child: TweenAnimationBuilder<double>(
+                              duration: const Duration(milliseconds: 260),
+                              curve: Curves.easeOutCubic,
+                              tween: Tween<double>(end: total == 0 ? 0 : o.count / total),
+                              builder: (_, frac, _) => FractionallySizedBox(
+                                alignment: Alignment.centerLeft,
+                                widthFactor: frac,
+                                child: ColoredBox(
+                                  color: (poll.leaders.contains(o.id) ? t.primaryAccent : t.textMuted).withValues(
+                                    alpha: 0.16,
+                                  ),
                                 ),
                               ),
                             ),

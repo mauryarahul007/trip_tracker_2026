@@ -96,13 +96,13 @@ void main() {
     testApp('superadmin section expands, signs in and rejects empty fields', (tester) async {
       final app = await pumpApp(tester);
       await openSuperadmin(tester);
-      await tester.tap(button('Unlock Ops Deck'));
+      await tester.tap(button('Sign in to Ops Deck'));
       await tester.pumpAndSettle();
       expect(find.text('Enter your email and password.'), findsOneWidget);
       expect(app.auth.calls, isEmpty);
       await tester.enterText(field(0), 'root@b.c');
       await tester.enterText(field(1), 'pw');
-      await tester.tap(button('Unlock Ops Deck'));
+      await tester.tap(button('Sign in to Ops Deck'));
       await tester.pumpAndSettle();
       expect(app.auth.calls, ['superadmin:root@b.c']);
       // A superadmin lands on the Superadmin screen, not the traveller Trips page.
@@ -119,7 +119,7 @@ void main() {
       app.auth.failNext = const AuthException(AuthFailure.notSuperadmin, 'x');
       await tester.enterText(field(0), 'user@b.c');
       await tester.enterText(field(1), 'pw');
-      await tester.tap(button('Unlock Ops Deck'));
+      await tester.tap(button('Sign in to Ops Deck'));
       await tester.pumpAndSettle();
       expect(find.textContaining('not a superadmin'), findsOneWidget);
     });
@@ -130,11 +130,11 @@ void main() {
       await tester.enterText(field(0), 'a@b.c');
       await tester.enterText(field(1), 'pw');
       app.auth.failNext = const AuthException(AuthFailure.banned, 'x');
-      await tester.tap(button('Unlock Ops Deck'));
+      await tester.tap(button('Sign in to Ops Deck'));
       await tester.pumpAndSettle();
       expect(find.text('This account has been suspended.'), findsOneWidget);
       app.auth.failNext = const AuthException(AuthFailure.network, 'x');
-      await tester.tap(button('Unlock Ops Deck'));
+      await tester.tap(button('Sign in to Ops Deck'));
       await tester.pumpAndSettle();
       expect(find.textContaining("Can't reach the server"), findsOneWidget);
     });
@@ -202,7 +202,7 @@ void main() {
       await tester.ensureVisible(find.byKey(const Key('staff-forgot')));
       await tester.tap(find.byKey(const Key('staff-forgot')));
       await tester.pumpAndSettle();
-      expect(button('Unlock Ops Deck'), findsNothing);
+      expect(button('Sign in to Ops Deck'), findsNothing);
       await tester.ensureVisible(button('Send reset link'));
       await tester.tap(button('Send reset link'));
       await tester.pumpAndSettle();
@@ -215,7 +215,7 @@ void main() {
       expect(find.text('If a@b.c is registered, a reset link has been sent.'), findsOneWidget);
       await tester.tap(button('Back'));
       await tester.pumpAndSettle();
-      expect(button('Unlock Ops Deck'), findsOneWidget);
+      expect(button('Sign in to Ops Deck'), findsOneWidget);
     });
 
     testApp('request sends the link and confirms', (tester) async {

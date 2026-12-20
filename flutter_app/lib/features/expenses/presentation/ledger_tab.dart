@@ -451,7 +451,7 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
     final spend = memberSpend(ref.watch(tripExpensesProvider(id)).value ?? const <Expense>[]);
     final paid = spend.paid;
     final paidList = paid.entries.where((e) => e.value > 0.005).toList()..sort((a, b) => b.value.compareTo(a.value));
-    final groupSpendOn = _flag(ref, 'enableGroupSpend', id) && groupLedger.hasGroups;
+    final groupSpendOn = groupLedger.hasGroups;
     final groupRows = groupSpendOn ? spendByGroup(spend.paid, spend.share, groups, names) : const <SpendRow>[];
     final showGroups = groupSpendOn && !_personView; // follows the page switch
     // The ring shows the same rows as the bars below it: people, or groups when Groups is chosen.

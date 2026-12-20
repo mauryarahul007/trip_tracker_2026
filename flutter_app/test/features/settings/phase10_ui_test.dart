@@ -142,13 +142,6 @@ void main() {
       expect(find.byKey(const Key('settings-search-empty')), findsOneWidget);
     });
 
-    testApp('settings search is absent with its flag off', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableSettingsSearch'});
-      await go(tester, '/settings');
-      expect(find.byKey(const Key('settings-search')), findsNothing);
-      expect(find.byKey(const Key('settings-open-display')), findsOneWidget);
-    });
-
     testApp('reduce motion switch turns animations to their end state; absent with its flag off', (tester) async {
       await pumpApp(tester, user: asha);
       addTearDown(() => AppMotion.reduce = false);
@@ -274,14 +267,6 @@ void main() {
       await tester.tap(find.byKey(const Key('settings-data-saver')));
       await settle(tester);
       expect(app.prefs.getBool('settings.data_saver'), isTrue);
-    });
-
-    testApp('Storage and Archived rows follow their flag', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableSettingsDataHub'});
-      await go(tester, '/settings');
-      expect(find.byKey(const Key('settings-storage')), findsNothing);
-      expect(find.byKey(const Key('settings-archived')), findsNothing);
-      expect(find.byKey(const Key('settings-backups')), findsOneWidget);
     });
 
     testApp('Storage and Data shows sizes and clear cache asks first, then clears', (tester) async {
@@ -571,15 +556,6 @@ void main() {
       expect(await queue.flush(), 1);
       expect(app.feedback.features, ['Saved idea']);
       expect(containerOf(tester).read(feedbackQueueProvider), isEmpty);
-    });
-
-    testApp('with the flag off nothing is kept: the old direct send is used', (tester) async {
-      final app = await pumpApp(tester, user: asha, online: false, flagsOff: {'enableOfflineFeedback'});
-      await go(tester, '/settings/report-bug');
-      await submitBug(tester);
-      expect(app.feedback.bugs.length, 1); // straight to the repository, as before
-      expect(find.byKey(const Key('feedback-pending')), findsNothing);
-      expect(app.prefs.getString('feedback.pending'), isNull);
     });
 
     testApp('a guest offline is not queued: there is no account to send it from', (tester) async {

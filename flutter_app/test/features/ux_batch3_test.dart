@@ -70,18 +70,6 @@ void main() {
       expect(key('last-synced'), findsOneWidget);
     });
 
-    testApp('is remembered across restarts and hidden with its flag off', (tester) async {
-      await pumpApp(
-        tester,
-        user: asha,
-        prefsExtra: {'sync.last_at': nowMs - 5 * 60 * 1000},
-        flagsOff: {'enableLastSyncedCaption'},
-      );
-      await seedTrip(tester);
-      await goTo(tester, '/');
-      expect(key('last-synced'), findsNothing);
-    });
-
     testApp('a remembered sync time reads as minutes ago', (tester) async {
       await pumpApp(tester, user: asha, prefsExtra: {'sync.last_at': nowMs - 5 * 60 * 1000});
       await seedTrip(tester);
@@ -554,13 +542,6 @@ void main() {
       await tester.tap(key('trips-layout-toggle'));
       await settle(tester, rounds: 6);
       expect(key('trip-pending-dot'), findsOneWidget); // compact row
-    });
-
-    testApp('no dot with its flag off', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enablePendingDots'});
-      await seedTrip(tester);
-      await goTo(tester, '/');
-      expect(key('trip-pending-dot'), findsNothing);
     });
 
     test('the pending set follows the outbox: trips with queued changes, and none once it is empty', () async {

@@ -8,7 +8,6 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_sheet.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
 import '../../../shared/widgets/empty_state.dart';
-import '../../../shared/widgets/receipt_card.dart';
 import '../application/admin_providers.dart';
 import 'admin_widgets.dart';
 
@@ -32,12 +31,19 @@ class _TripsPageState extends ConsumerState<TripsPage> {
   @override
   Widget build(BuildContext context) {
     final trips = ref.watch(adminTripsProvider);
+    final overrides = ref.watch(adminFlagOverridesProvider).value ?? const <FlagOverride>[];
+    final overrideCounts = <String, int>{};
+    for (final o in overrides) {
+      if (o.scope == 'trip') overrideCounts[o.scopeId] = (overrideCounts[o.scopeId] ?? 0) + 1;
+    }
     final t = context.tokens;
     return AdminAsync<List<AdminTrip>>(
       value: trips,
       onRefresh: _refresh,
       builder: (context, all) {
         final q = _query.trim().toLowerCase();
+        final activeCount = all.where((x) => x.status == 'active').length;
+        final groundedCount = all.where((x) => x.frozen).length;
         final shown = [
           for (final x in all)
             if ((_status == 'all' || x.status == _status) &&
@@ -48,6 +54,38 @@ class _TripsPageState extends ConsumerState<TripsPage> {
           key: const Key('trip-list'),
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
           children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(2, 0, 2, 10),
+              child: Row(
+                children: [
+                  Container(width: 7, height: 7, decoration: BoxDecoration(color: t.colorSuccess, shape: BoxShape.circle)),
+                  const SizedBox(width: 7),
+                  Text(
+                    '$activeCount ACTIVE',
+                    style: TextStyle(
+                      fontFamily: AppTypography.fontMono,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.7,
+                      color: t.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Text('·', style: TextStyle(color: t.textMuted, fontWeight: FontWeight.w700)),
+                  const SizedBox(width: 10),
+                  Text(
+                    '$groundedCount GROUNDED · ${all.length} TOTAL',
+                    style: TextStyle(
+                      fontFamily: AppTypography.fontMono,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.6,
+                      color: t.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
             AdminSearchField(hint: 'Search ${all.length} trips', onChanged: (v) => setState(() => _query = v)),
             const SizedBox(height: 10),
             SingleChildScrollView(
@@ -74,38 +112,78 @@ class _TripsPageState extends ConsumerState<TripsPage> {
             else
               for (final x in shown)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: InkWell(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Material(
                     key: Key('trip-${x.id}'),
-                    borderRadius: BorderRadius.circular(16),
-                    onTap: () => _open(context, x),
-                    child: ReceiptCard(
-                      body: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                    color: t.bgSurface,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      side: BorderSide(color: t.borderColor),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => _open(context, x),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
-                            x.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: t.textPrimary),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Container(
+                                      width: 7,
+                                      height: 7,
+                                      decoration: BoxDecoration(
+                                        color: adminStatusColor(t, x.status),
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 7),
+                                    Expanded(
+                                      child: Text(
+                                        x.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: t.textPrimary),
+                                      ),
+                                    ),
+                                    if ((overrideCounts[x.id] ?? 0) > 0)
+                                      AdminPill('${overrideCounts[x.id]} OVR', color: t.primaryAccent),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  [
+                                    if ((x.destination ?? '').isNotEmpty) x.destination!,
+                                    if (x.startDate.isNotEmpty) '${x.startDate} → ${x.endDate}',
+                                  ].join(' · '),
+                                  style: TextStyle(fontSize: 12.5, color: t.textSecondary),
+                                ),
+                              ],
+                            ),
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            [
-                              if ((x.destination ?? '').isNotEmpty) x.destination!,
-                              if (x.startDate.isNotEmpty) '${x.startDate} → ${x.endDate}',
-                            ].join(' · '),
-                            style: TextStyle(fontSize: 12.5, color: t.textSecondary),
-                          ),
-                        ],
-                      ),
-                      footer: Row(
-                        children: [
-                          AdminPill(x.status.toUpperCase(), color: adminStatusColor(t, x.status)),
-                          const Spacer(),
-                          Text(
-                            '${x.memberCount} members · ${adminDate(x.createdAt)}',
-                            style: TextStyle(fontFamily: AppTypography.fontMono, fontSize: 11, color: t.textSecondary),
+                          Divider(height: 1, color: t.borderColor),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(14, 8, 12, 9),
+                            child: Row(
+                              children: [
+                                AdminPill(x.status.toUpperCase(), color: adminStatusColor(t, x.status)),
+                                const Spacer(),
+                                Text(
+                                  '${x.memberCount} members · ${adminDate(x.createdAt)}',
+                                  style: TextStyle(
+                                    fontFamily: AppTypography.fontMono,
+                                    fontSize: 11,
+                                    color: t.textSecondary,
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Icon(Icons.chevron_right_rounded, size: 16, color: t.textMuted),
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -164,7 +242,45 @@ class _TripActionsSheetState extends ConsumerState<TripActionsSheet> {
     final x = widget.trip;
     final t = context.tokens;
     final repo = ref.read(adminRepositoryProvider);
-    return Padding(
+    final tripOverrides = [
+      for (final o in ref.watch(adminFlagOverridesProvider).value ?? const <FlagOverride>[])
+        if (o.scope == 'trip' && o.scopeId == x.id) o,
+    ];
+    Widget metric(String label, String value) => Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+        decoration: BoxDecoration(
+          color: t.bgSurfaceHover,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: t.borderColor),
+        ),
+        child: Column(
+          children: [
+            Text(
+              value,
+              style: TextStyle(
+                fontFamily: AppTypography.fontMono,
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: t.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              style: TextStyle(
+                fontFamily: AppTypography.fontMono,
+                fontSize: 9.5,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.6,
+                color: t.textMuted,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -172,14 +288,64 @@ class _TripActionsSheetState extends ConsumerState<TripActionsSheet> {
         children: [
           Row(
             children: [
-              AdminPill(x.status.toUpperCase(), color: adminStatusColor(t, x.status)),
+              metric('STATUS', x.status.toUpperCase()),
               const SizedBox(width: 8),
-              Text('${x.memberCount} members', style: TextStyle(color: t.textSecondary)),
+              metric('MEMBERS', '${x.memberCount}'),
+              const SizedBox(width: 8),
+              metric('OVERRIDES', '${tripOverrides.length}'),
             ],
           ),
-          const SizedBox(height: 4),
-          Text('ID ${x.id}', style: TextStyle(fontSize: 11, color: t.textMuted)),
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
+          Text(
+            'ID ${x.id}',
+            style: TextStyle(fontFamily: AppTypography.fontMono, fontSize: 10.5, color: t.textMuted),
+          ),
+          if (tripOverrides.isNotEmpty) ...[
+            const AdminSectionLabel('Active flag overrides'),
+            for (final o in tripOverrides)
+              Container(
+                margin: const EdgeInsets.only(bottom: 6),
+                padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
+                decoration: BoxDecoration(
+                  color: t.bgSurface,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: t.borderColor),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                        color: o.value ? t.colorSuccess : t.colorDanger,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        o.flagKey,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontFamily: AppTypography.fontMono, fontSize: 11.5, color: t.textPrimary),
+                      ),
+                    ),
+                    AdminPill(o.value ? 'ON' : 'OFF', color: o.value ? t.colorSuccess : t.colorDanger),
+                    IconButton(
+                      tooltip: 'Reset override',
+                      icon: const Icon(Icons.close_rounded, size: 17),
+                      onPressed: _busy
+                          ? null
+                          : () async {
+                              await repo.setFlagOverride('trip', x.id, o.flagKey, null);
+                              ref.invalidate(adminFlagOverridesProvider);
+                            },
+                    ),
+                  ],
+                ),
+              ),
+          ],
+          const AdminSectionLabel('Trip controls'),
           AppButton(
             key: const Key('trip-ground'),
             label: x.frozen ? 'Unground trip' : 'Ground trip',
@@ -196,7 +362,9 @@ class _TripActionsSheetState extends ConsumerState<TripActionsSheet> {
             variant: AppButtonVariant.secondary,
             onPressed: _busy ? null : () => _run(() => repo.setTripArchived(x, !x.archived)),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 14),
+          Divider(height: 1, color: t.borderColor),
+          const AdminSectionLabel('Danger zone'),
           AppButton(
             key: const Key('trip-delete'),
             label: 'Delete trip',

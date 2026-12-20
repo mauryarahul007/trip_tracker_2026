@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/auth_state.dart';
 import '../../../domain/models/admin.dart';
+import '../../../shared/theme/app_colors.dart';
 import '../../../shared/theme/app_tokens.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_sheet.dart';
 import '../../../shared/widgets/app_text_field.dart';
 import '../../../shared/widgets/empty_state.dart';
-import '../../../shared/widgets/receipt_card.dart';
 import '../application/admin_providers.dart';
 import 'admin_widgets.dart';
 
@@ -59,10 +60,44 @@ class _BugLedgerPageState extends ConsumerState<BugLedgerPage> {
         builder: (context, all) {
           final shown = _filter(all);
           final open = all.where((b) => b.isOpen).length;
+          final high = all.where((b) => b.isOpen && (b.severity == 'high' || b.severity == 'critical')).length;
+          final t = context.tokens;
           return ListView(
             key: const Key('bug-list'),
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
             children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(2, 0, 2, 10),
+                child: Row(
+                  children: [
+                    Container(width: 7, height: 7, decoration: BoxDecoration(color: t.colorDanger, shape: BoxShape.circle)),
+                    const SizedBox(width: 7),
+                    Text(
+                      '$open OPEN',
+                      style: TextStyle(
+                        fontFamily: AppTypography.fontMono,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.7,
+                        color: t.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text('·', style: TextStyle(color: t.textMuted, fontWeight: FontWeight.w700)),
+                    const SizedBox(width: 10),
+                    Text(
+                      '$high HIGH/CRIT · ${all.length} TOTAL',
+                      style: TextStyle(
+                        fontFamily: AppTypography.fontMono,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.6,
+                        color: t.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               AdminSearchField(
                 hint: 'Search ${all.length} bugs ($open open)',
                 onChanged: (v) => setState(() => _query = v),
@@ -145,7 +180,7 @@ class _BugLedgerPageState extends ConsumerState<BugLedgerPage> {
   }
 }
 
-/// One bug as a ticket: severity-glow icon, title, id / category / age, status in the stub.
+/// One bug as an Executive Paper ticket-stub: hairline white card, mono ID, severity dot, dashed footer.
 class BugTicket extends StatelessWidget {
   const BugTicket({required this.bug, required this.onTap, super.key});
 
@@ -156,59 +191,116 @@ class BugTicket extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.tokens;
     final sev = adminSeverityColor(t, bug.severity);
-    return InkWell(
-      borderRadius: BorderRadius.circular(16),
-      onTap: onTap,
-      child: ReceiptCard(
-        body: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final platform = '${bug.environment['platform'] ?? bug.environment['client'] ?? ''}'.toUpperCase();
+    return Material(
+      color: t.bgSurface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: t.borderColor),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: sev.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: sev.withValues(alpha: 0.7)),
-                boxShadow: [BoxShadow(color: sev.withValues(alpha: 0.3), blurRadius: 10)],
-              ),
-              child: Icon(Icons.bug_report_rounded, color: sev, size: 22),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Row(
+                    children: [
+                      Container(width: 7, height: 7, decoration: BoxDecoration(color: sev, shape: BoxShape.circle)),
+                      const SizedBox(width: 6),
+                      Text(
+                        bug.id,
+                        style: TextStyle(
+                          fontFamily: AppTypography.fontMono,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w800,
+                          color: t.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      if (platform.isNotEmpty)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                          decoration: BoxDecoration(
+                            color: t.bgSurfaceHover,
+                            borderRadius: BorderRadius.circular(4),
+                            border: Border.all(color: t.borderColor),
+                          ),
+                          child: Text(
+                            platform,
+                            style: TextStyle(
+                              fontFamily: AppTypography.fontMono,
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w700,
+                              color: t.textSecondary,
+                            ),
+                          ),
+                        ),
+                      const Spacer(),
+                      Text(
+                        adminDate(bug.createdAt),
+                        style: TextStyle(fontFamily: AppTypography.fontMono, fontSize: 10.5, color: t.textMuted),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
                   Text(
                     bug.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.textPrimary),
+                    style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: t.textPrimary, height: 1.25),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 3),
                   Text(
-                    '${bug.id} · ${bug.category} · ${adminDate(bug.createdAt)}',
-                    style: TextStyle(fontFamily: AppTypography.fontMono, fontSize: 11.5, color: t.textSecondary),
+                    bug.category,
+                    style: TextStyle(fontSize: 12, color: t.textMuted),
                   ),
                 ],
               ),
             ),
-          ],
-        ),
-        footer: Row(
-          children: [
-            AdminPill(bug.severity.toUpperCase(), color: sev),
-            const SizedBox(width: 6),
-            AdminPill(bug.status.replaceAll('_', ' ').toUpperCase(), color: adminStatusColor(t, bug.status)),
-            const Spacer(),
-            if (bug.assignee != null && bug.assignee!.isNotEmpty)
-              Flexible(
-                child: Text(
-                  bug.assignee!,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: t.textSecondary),
-                ),
+            LayoutBuilder(
+              builder: (_, c) {
+                final count = (c.maxWidth / 8).floor();
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: List.generate(
+                    count,
+                    (_) => Container(width: 4, height: 1, color: t.borderColor),
+                  ),
+                );
+              },
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 8, 12, 9),
+              child: Row(
+                children: [
+                  AdminPill(bug.severity.toUpperCase(), color: sev),
+                  const SizedBox(width: 6),
+                  AdminPill(bug.status.replaceAll('_', ' ').toUpperCase(), color: adminStatusColor(t, bug.status)),
+                  const Spacer(),
+                  if (bug.assignee != null && bug.assignee!.isNotEmpty) ...[
+                    Flexible(
+                      child: Text(
+                        bug.assignee!,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 11.5, color: t.textSecondary),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                  ],
+                  Text(
+                    'Inspect',
+                    style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: t.textSecondary),
+                  ),
+                  Icon(Icons.chevron_right_rounded, size: 16, color: t.textMuted),
+                ],
               ),
+            ),
           ],
         ),
       ),
@@ -298,28 +390,71 @@ class _BugDetailSheetState extends ConsumerState<BugDetailSheet> {
   Widget build(BuildContext context) {
     final t = context.tokens;
     final b = _bug;
-    final env = b.environment.entries.map((e) => '${e.key}: ${e.value}').join('\n');
-    final stack = '${b.diagnostics['stackTrace'] ?? ''}';
+    final envEntries = b.environment.entries.toList();
+    final stack = '${b.diagnostics['stackTrace'] ?? ''}'.trim();
     return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(16, 0, 16, 20 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            b.title,
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: t.textPrimary),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: t.bgSurface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: t.borderColor),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    AdminPill(b.severity.toUpperCase(), color: adminSeverityColor(t, b.severity)),
+                    const SizedBox(width: 6),
+                    AdminPill(b.status.replaceAll('_', ' ').toUpperCase(), color: adminStatusColor(t, b.status)),
+                    const Spacer(),
+                    Text(
+                      adminDate(b.createdAt),
+                      style: TextStyle(fontFamily: AppTypography.fontMono, fontSize: 11, color: t.textMuted),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  b.title,
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: t.textPrimary, height: 1.25),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Found by ${b.foundBy.isEmpty ? 'unknown' : b.foundBy} · ${b.category}',
+                  style: TextStyle(color: t.textSecondary, fontSize: 12.5),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          // Status stepper
+          Row(
+            children: [
+              for (var i = 0; i < 3; i++) ...[
+                Expanded(
+                  child: Container(
+                    height: 3.5,
+                    decoration: BoxDecoration(
+                      color: switch (i) {
+                        0 => t.primaryAccent,
+                        1 => (_status == 'in_progress' || _status == 'resolved') ? t.primaryAccent : t.borderColor,
+                        _ => _status == 'resolved' ? t.colorSuccess : t.borderColor,
+                      },
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                  ),
+                ),
+                if (i < 2) const SizedBox(width: 6),
+              ],
+            ],
           ),
           const SizedBox(height: 6),
-          Text(
-            'Found by ${b.foundBy.isEmpty ? 'unknown' : b.foundBy} · ${adminDate(b.createdAt)}',
-            style: TextStyle(color: t.textSecondary, fontSize: 12.5),
-          ),
-          _block('Description', b.description),
-          _block('Repro steps', [for (final (i, s) in b.reproSteps.indexed) '${i + 1}. $s'].join('\n')),
-          _block('Expected', b.expectedBehavior),
-          _block('Actual', b.actualBehavior),
-          _block('Environment', env),
-          _block('Stack trace', stack.length > 800 ? '${stack.substring(0, 800)}…' : stack),
           const AdminSectionLabel('Status'),
           Wrap(
             spacing: 8,
@@ -348,7 +483,95 @@ class _BugDetailSheetState extends ConsumerState<BugDetailSheet> {
                 ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
+          _block('Description', b.description),
+          _block('Repro steps', [for (final (i, s) in b.reproSteps.indexed) '${i + 1}. $s'].join('\n')),
+          _block('Expected', b.expectedBehavior),
+          _block('Actual', b.actualBehavior),
+          if (envEntries.isNotEmpty) ...[
+            const AdminSectionLabel('Environment'),
+            GridView.count(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisCount: 2,
+              childAspectRatio: 2.8,
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              children: [
+                for (final e in envEntries.take(6))
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                    decoration: BoxDecoration(
+                      color: t.bgSurfaceHover,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: t.borderColor),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          e.key.toUpperCase(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: AppTypography.fontMono,
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w700,
+                            color: t.textMuted,
+                          ),
+                        ),
+                        const SizedBox(height: 1),
+                        Text(
+                          '${e.value}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: AppTypography.fontMono,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: t.textPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+          ],
+          if (stack.isNotEmpty) ...[
+            Row(
+              children: [
+                const Expanded(child: AdminSectionLabel('Stack trace')),
+                TextButton.icon(
+                  onPressed: () async {
+                    await Clipboard.setData(ClipboardData(text: stack));
+                    if (context.mounted) adminToast(context, 'Stack trace copied');
+                  },
+                  icon: const Icon(Icons.copy_rounded, size: 15),
+                  label: const Text('Copy'),
+                ),
+              ],
+            ),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.calmNight,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: SelectableText(
+                stack.length > 1000 ? '${stack.substring(0, 1000)}…' : stack,
+                style: const TextStyle(
+                  fontFamily: AppTypography.fontMono,
+                  fontSize: 11,
+                  height: 1.45,
+                  color: Color(0xFFDCEEE6),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
           AppTextField(key: const Key('bug-note'), controller: _note, label: 'Resolution note', maxLines: 3),
           if (_error != null)
             Padding(

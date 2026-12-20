@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/platform/external_launcher.dart';
 import '../../data/providers.dart';
 import '../../l10n/l10n_ext.dart';
+import '../../shared/theme/app_colors.dart';
 import '../../shared/theme/app_tokens.dart';
 import '../../shared/theme/app_typography.dart';
+import '../../shared/widgets/app_sheet.dart';
 import 'admin_mode.dart';
 import 'ops_deck_link.dart';
 import 'presentation/bug_ledger_page.dart';
@@ -20,8 +22,9 @@ import 'presentation/users_page.dart';
 /// dummy build and can never sign anyone in. Override per build with `--dart-define=WEB_APP_URL=...`.
 const _webAppUrl = String.fromEnvironment('WEB_APP_URL', defaultValue: 'https://trip-tracker.blackmaroon.in/');
 
-/// The native Superadmin portal a superadmin lands on after the admin sign-in: Overview, Bug Ledger,
-/// Users, Trips and Flags. Every call is made as the signed-in superadmin; the server (RLS) enforces access.
+/// The native Superadmin portal a superadmin lands on after the admin sign-in: Executive Paper Console with a
+/// clean 5-slot floating pill dock (`Overview | Bugs | Users | Trips | Flags`). `More`, `Open web Ops Deck`, and
+/// `Sign out` live in the header bar so navigation never crowds 6 tabs.
 class AdminHomeScreen extends ConsumerStatefulWidget {
   const AdminHomeScreen({super.key});
 
@@ -32,7 +35,14 @@ class AdminHomeScreen extends ConsumerStatefulWidget {
 class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen> {
   int _tab = 0;
 
-  static const _titles = ['Overview', 'Bug Ledger', 'Users', 'Trips', 'Flags', 'More'];
+  static const _titles = ['Overview', 'Bugs', 'Users', 'Trips', 'Flags'];
+  static const _icons = [
+    (Icons.dashboard_outlined, Icons.dashboard_rounded),
+    (Icons.bug_report_outlined, Icons.bug_report_rounded),
+    (Icons.people_outline_rounded, Icons.people_alt_rounded),
+    (Icons.luggage_outlined, Icons.luggage_rounded),
+    (Icons.flag_outlined, Icons.flag_rounded),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -45,13 +55,16 @@ class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen> {
       const UsersPage(),
       const TripsPage(),
       const FlagsPage(),
-      const MorePage(),
     ];
     return Scaffold(
       key: const Key('admin-portal'),
-      backgroundColor: t.bgApp,
+      backgroundColor: t.bgPage,
+      extendBody: false,
       appBar: AppBar(
-        backgroundColor: t.bgApp,
+        backgroundColor: t.bgPage,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        titleSpacing: 16,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -60,18 +73,39 @@ class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen> {
               style: TextStyle(
                 fontFamily: AppTypography.fontTitle,
                 fontWeight: FontWeight.w800,
-                fontSize: 20,
+                fontSize: 19,
+                letterSpacing: -0.3,
                 color: t.textPrimary,
               ),
             ),
-            if (email != null) Text(email, style: TextStyle(fontSize: 11.5, color: t.textSecondary)),
+            if (email != null)
+              Text(
+                email,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: AppTypography.fontMono,
+                  fontSize: 11,
+                  color: t.textMuted,
+                ),
+              ),
           ],
         ),
         actions: [
           IconButton(
+            key: const Key('admin-more-tools'),
+            tooltip: 'More tools',
+            icon: const Icon(Icons.tune_rounded, size: 21),
+            onPressed: () => AppSheet.show<void>(
+              context: context,
+              title: 'Ops Deck · More',
+              builder: (_) => const SizedBox(height: 520, child: MorePage()),
+            ),
+          ),
+          IconButton(
             key: const Key('admin-open-ops-deck'),
             tooltip: l10n.adminOpenOpsDeck,
-            icon: const Icon(Icons.open_in_new_rounded),
+            icon: const Icon(Icons.open_in_new_rounded, size: 20),
             onPressed: () async {
               // Hand the session to the web portal so the superadmin is not asked to sign in twice.
               final tokens = await ref.read(authRepositoryProvider).sessionTokens();
@@ -81,7 +115,7 @@ class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen> {
           IconButton(
             key: const Key('admin-sign-out'),
             tooltip: l10n.adminSignOut,
-            icon: const Icon(Icons.logout_rounded),
+            icon: const Icon(Icons.logout_rounded, size: 20),
             onPressed: () async {
               ref.read(adminModeProvider.notifier).set(false);
               await ref.read(authRepositoryProvider).signOut();
@@ -90,38 +124,75 @@ class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen> {
         ],
       ),
       body: IndexedStack(index: _tab, children: pages),
-      bottomNavigationBar: NavigationBar(
-        key: const Key('admin-nav'),
-        selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            selectedIcon: Icon(Icons.dashboard_rounded),
-            label: 'Overview',
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+          child: Container(
+            key: const Key('admin-nav'),
+            height: 62,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            decoration: BoxDecoration(
+              color: t.bgSurface,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: t.borderColor),
+              boxShadow: [
+                BoxShadow(
+                  color: t.shadowBase.withValues(alpha: 0.08),
+                  blurRadius: 16,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                for (var i = 0; i < _titles.length; i++)
+                  Expanded(
+                    child: Semantics(
+                      button: true,
+                      selected: _tab == i,
+                      label: _titles[i],
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(999),
+                        onTap: () => setState(() => _tab = i),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          height: 48,
+                          margin: const EdgeInsets.symmetric(horizontal: 2),
+                          decoration: BoxDecoration(
+                            color: _tab == i ? AppColors.calmNight : Colors.transparent,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                _tab == i ? _icons[i].$2 : _icons[i].$1,
+                                size: 19,
+                                color: _tab == i ? AppColors.calmPaper : t.textSecondary,
+                              ),
+                              const SizedBox(height: 1),
+                              Text(
+                                _titles[i],
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontFamily: AppTypography.fontBody,
+                                  fontSize: 10,
+                                  fontWeight: _tab == i ? FontWeight.w700 : FontWeight.w500,
+                                  color: _tab == i ? AppColors.calmPaper : t.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.bug_report_outlined),
-            selectedIcon: Icon(Icons.bug_report_rounded),
-            label: 'Bugs',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.people_outline_rounded),
-            selectedIcon: Icon(Icons.people_alt_rounded),
-            label: 'Users',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.luggage_outlined),
-            selectedIcon: Icon(Icons.luggage_rounded),
-            label: 'Trips',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.flag_outlined),
-            selectedIcon: Icon(Icons.flag_rounded),
-            label: 'Flags',
-          ),
-          NavigationDestination(icon: Icon(Icons.apps_outlined), selectedIcon: Icon(Icons.apps_rounded), label: 'More'),
-        ],
+        ),
       ),
     );
   }

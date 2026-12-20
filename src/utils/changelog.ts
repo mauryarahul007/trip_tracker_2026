@@ -9,6 +9,16 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.124.0',
+    date: '2026-12-21',
+    changes: [
+      'Redesigned Flutter onboarding with a live trip preview, inline join-code boxes, and a dedicated Staff sign-in screen that routes straight to the Ops Deck.',
+      'Rebuilt the Superadmin Ops Deck into an Executive Paper Console with a 5-slot dock, Bug Ledger ticket-stubs, dark-pine stack traces with copy, upgraded Trip/User/Flag detail sheets, and inline per-trip / per-person flag overrides.',
+      'Added inline Checklist quick-add with smooth Completed accordion animation, Expense Detail dashed receipt rules and proportional share bars, Receipt OCR line-item cards, and mini color swatches in the Settings Theme Picker.',
+      'Retired 25 settled or dead feature flags across web and Flutter (237 to 212) to simplify maintenance and speed up runtime checks.',
+    ],
+  },
+  {
     version: '3.123.0',
     date: '2026-12-21',
     changes: [

@@ -452,7 +452,7 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
         if (isRefund(r) && r.deletedAt == null) r.refundOfExpenseId!,
     };
     final compassSpend = ref.watch(compassFlagProvider((compassSpendFlag, id)));
-    final sectionChipsOn = _flag(ref, 'enableSpendSectionChips', id);
+    const sectionChipsOn = true;
     final showExpenseDays = !sectionChipsOn || _section != _SpendSection.settlements;
     final showSettlements = !sectionChipsOn || _section == _SpendSection.all || _section == _SpendSection.settlements;
     final dayGroups = showExpenseDays ? groupByDay(shown.where(isActualExpense).toList()) : const <DayGroup>[];
@@ -1388,7 +1388,6 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
       children: [
         AppPullToRefresh(onRefresh: ref.read(refreshTripsProvider), child: spendScroll),
         if (!widget.embedded &&
-            _flag(ref, 'enableJumpToToday', id) &&
             _away &&
             dayGroups.any((g) => g.date == _today(ref)))
           Positioned(

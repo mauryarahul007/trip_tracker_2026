@@ -188,14 +188,6 @@ void main() {
       expect(key('settings-high-contrast'), findsNothing);
     });
 
-    testApp('Haptics switch only with its flag; without it haptics stay on', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableHapticsSetting'}, prefsExtra: {'settings.haptics': false});
-      unawaited(containerOf(tester).read(routerProvider).push<void>('/settings'));
-      await settle(tester, rounds: 10);
-      expect(key('settings-haptics'), findsNothing);
-      expect(AppHaptics.enabled, isTrue);
-    });
-
     test('the high contrast themes reach AAA (7:1) for body text on the surface', () {
       for (final theme in [AppTheme.highContrastLight(), AppTheme.highContrastDark()]) {
         final t = theme.extension<AppTokens>()!;

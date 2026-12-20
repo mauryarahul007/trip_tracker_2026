@@ -1138,8 +1138,7 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
     final gridOn = _flagOn('enableTripGridTiles');
     final searchOn = _flagOn('enableGlobalSearch');
     _deepLinkOn = searchOn && _flagOn('enableSearchDeepLink');
-    final appBarDiet = _flagOn('enableTripsAppBarDiet');
-    _pendingIds = _flagOn('enablePendingDots') ? ref.watch(pendingTripIdsProvider) : const <String>{};
+    _pendingIds = ref.watch(pendingTripIdsProvider);
     final pinnedOn = _flagOn('enableTripPins');
     final pinnedIds = pinnedOn ? ref.watch(pinnedTripsProvider) : const <String>{};
     final query = ref.watch(tripSearchProvider);
@@ -1230,88 +1229,52 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                   title: Text(l10n.tripsTitle),
                   actions: [
                     const SyncButton(),
-                    if (appBarDiet) ...[
-                      // Diet: Sync and Search stay; layout, view and sort share one overflow menu.
-                      IconButton(
-                        key: const Key('trips-search-toggle'),
-                        tooltip: l10n.tripsSearchHint,
-                        icon: Icon(_searchOpen ? Icons.search_off_rounded : AppIcons.search),
-                        onPressed: () => _setSearchOpen(!_searchOpen),
-                      ),
-                      PopupMenuButton<String>(
-                        key: const Key('trips-view-menu'),
-                        tooltip: l10n.tripsViewOptions,
-                        icon: const Icon(Icons.tune_rounded),
-                        onSelected: (v) {
-                          switch (v) {
-                            case 'layout':
-                              ref.read(tripsLayoutProvider.notifier).set(grid ? TripsLayout.list : TripsLayout.grid);
-                            case 'view':
-                              ref.read(tripsViewProvider.notifier).set(cards ? TripsView.list : TripsView.cards);
-                            case 'sort-date':
-                              ref.read(tripSortProvider.notifier).set(TripSort.date);
-                            case 'sort-name':
-                              ref.read(tripSortProvider.notifier).set(TripSort.name);
-                          }
-                        },
-                        itemBuilder: (_) => [
-                          if (gridOn)
-                            PopupMenuItem(
-                              key: const Key('trips-layout-toggle'),
-                              value: 'layout',
-                              child: Text(grid ? l10n.tripsLayoutList : l10n.tripsLayoutGrid),
-                            ),
-                          if (stackOn)
-                            PopupMenuItem(
-                              key: const Key('trips-view-toggle'),
-                              value: 'view',
-                              child: Text(cards ? l10n.tripsViewList : l10n.tripsViewCards),
-                            ),
+                    // Sync and Search stay; layout, view and sort share one overflow menu.
+                    IconButton(
+                      key: const Key('trips-search-toggle'),
+                      tooltip: l10n.tripsSearchHint,
+                      icon: Icon(_searchOpen ? Icons.search_off_rounded : AppIcons.search),
+                      onPressed: () => _setSearchOpen(!_searchOpen),
+                    ),
+                    PopupMenuButton<String>(
+                      key: const Key('trips-view-menu'),
+                      tooltip: l10n.tripsViewOptions,
+                      icon: const Icon(Icons.tune_rounded),
+                      onSelected: (v) {
+                        switch (v) {
+                          case 'layout':
+                            ref.read(tripsLayoutProvider.notifier).set(grid ? TripsLayout.list : TripsLayout.grid);
+                          case 'view':
+                            ref.read(tripsViewProvider.notifier).set(cards ? TripsView.list : TripsView.cards);
+                          case 'sort-date':
+                            ref.read(tripSortProvider.notifier).set(TripSort.date);
+                          case 'sort-name':
+                            ref.read(tripSortProvider.notifier).set(TripSort.name);
+                        }
+                      },
+                      itemBuilder: (_) => [
+                        if (gridOn)
                           PopupMenuItem(
-                            value: 'sort-date',
-                            child: _checkedLabel(l10n.tripsSortDate, sort == TripSort.date),
+                            key: const Key('trips-layout-toggle'),
+                            value: 'layout',
+                            child: Text(grid ? l10n.tripsLayoutList : l10n.tripsLayoutGrid),
                           ),
+                        if (stackOn)
                           PopupMenuItem(
-                            value: 'sort-name',
-                            child: _checkedLabel(l10n.tripsSortName, sort == TripSort.name),
+                            key: const Key('trips-view-toggle'),
+                            value: 'view',
+                            child: Text(cards ? l10n.tripsViewList : l10n.tripsViewCards),
                           ),
-                        ],
-                      ),
-                    ] else ...[
-                      if (!cards && gridOn)
-                        IconButton(
-                          key: const Key('trips-layout-toggle'),
-                          tooltip: grid ? l10n.tripsLayoutList : l10n.tripsLayoutGrid,
-                          icon: Icon(grid ? Icons.view_agenda_outlined : Icons.grid_view_rounded),
-                          onPressed: () =>
-                              ref.read(tripsLayoutProvider.notifier).set(grid ? TripsLayout.list : TripsLayout.grid),
+                        PopupMenuItem(
+                          value: 'sort-date',
+                          child: _checkedLabel(l10n.tripsSortDate, sort == TripSort.date),
                         ),
-                      if (!cards)
-                        IconButton(
-                          key: const Key('trips-search-toggle'),
-                          tooltip: l10n.tripsSearchHint,
-                          icon: Icon(_searchOpen ? Icons.search_off_rounded : AppIcons.search),
-                          onPressed: () => _setSearchOpen(!_searchOpen),
+                        PopupMenuItem(
+                          value: 'sort-name',
+                          child: _checkedLabel(l10n.tripsSortName, sort == TripSort.name),
                         ),
-                      if (stackOn)
-                        IconButton(
-                          key: const Key('trips-view-toggle'),
-                          tooltip: cards ? l10n.tripsViewList : l10n.tripsViewCards,
-                          icon: Icon(cards ? Icons.view_list_rounded : Icons.view_carousel_rounded),
-                          onPressed: () =>
-                              ref.read(tripsViewProvider.notifier).set(cards ? TripsView.list : TripsView.cards),
-                        ),
-                      PopupMenuButton<TripSort>(
-                        tooltip: l10n.tripsSortDate,
-                        icon: const Icon(AppIcons.filter),
-                        initialValue: sort,
-                        onSelected: ref.read(tripSortProvider.notifier).set,
-                        itemBuilder: (_) => [
-                          PopupMenuItem(value: TripSort.date, child: Text(l10n.tripsSortDate)),
-                          PopupMenuItem(value: TripSort.name, child: Text(l10n.tripsSortName)),
-                        ],
-                      ),
-                    ],
+                      ],
+                    ),
                     PopupMenuButton<String>(
                       tooltip: horizon ? l10n.tripsJoinWithCode : l10n.navSettings,
                       icon: Icon(horizon ? AppIcons.more : AppIcons.settings),

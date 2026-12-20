@@ -7,7 +7,6 @@ import 'package:intl/intl.dart';
 
 import '../../../app/auth_state.dart';
 import '../../../data/providers.dart';
-import '../../../domain/logic/flag_defaults.g.dart' show defaultFeatureFlags;
 import '../../../domain/logic/notification_actions.dart';
 import '../../../domain/logic/notifications.dart';
 import '../../../domain/logic/summary_features.dart';
@@ -122,13 +121,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         if (!_pendingDelete.contains(n.id)) n,
     ];
     final groupingOn = ref.watch(flagProvider(('enableNotificationGrouping', null))).value ?? false;
-    final polish =
-        ref.watch(flagProvider(('enableNotificationInboxPolish', null))).value ??
-        defaultFeatureFlags['enableNotificationInboxPolish'] ??
-        true;
-    Widget chip(Key key, String label, bool selected, VoidCallback onTap) => polish
-        ? _QuietChip(key: key, label: label, selected: selected, onTap: onTap)
-        : ChoiceChip(key: key, label: Text(label), selected: selected, onSelected: (_) => onTap());
+    const polish = true;
+    Widget chip(Key key, String label, bool selected, VoidCallback onTap) =>
+        _QuietChip(key: key, label: label, selected: selected, onTap: onTap);
     final dayGroups = ref.watch(flagProvider(('enableNotificationDayGroups', null))).value ?? true;
     final nowDt = ref.read(nowProvider)();
     final actionsOn =

@@ -956,285 +956,498 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       ),
   ];
 
-  /// Traveler sign-in as the web app draws it (flag `enableLoginRefresh`).
+  /// Traveler sign-in — Stitch Option B: Live Trip Preview First (`node_307321012006520021`).
   Widget _buildWebTraveler(BuildContext context, {required bool paused, required bool apple}) {
     final l10n = context.l10n;
     const linkStyle = TextStyle(
       color: AppColors.calmTeal,
-      fontSize: 13,
+      fontSize: 12,
       fontWeight: FontWeight.w600,
-      decoration: TextDecoration.underline,
     );
-    return WebLoginShell(
-      hero: const _ItineraryRouteHero(),
-      titleLead: 'Trip',
-      titleAccent: 'Tracker',
-      titleKey: const Key('itinerary-title'),
-      tagline: 'Track trips. Split spends. Settle smart.',
-      allowTwoColumns: true,
-      middle: const Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          WebBenefit(
-            icon: Icons.account_balance_wallet_outlined,
-            title: 'Split spends as you go',
-            body: 'Log and split in real time, even with no signal',
-          ),
-          WebBenefit(
-            icon: Icons.groups_outlined,
-            tan: true,
-            title: 'Settle up cleanly',
-            body: 'See who owes whom and close balances',
-          ),
-          WebBenefit(
-            icon: Icons.ios_share_outlined,
-            title: 'Bring your group',
-            body: 'Share a 6-digit join code and everyone stays in sync',
-          ),
-        ],
-      ),
-      dock: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (paused) _Banner(key: const Key('paused-banner'), text: l10n.authSignInsPaused, color: AppColors.calmWarn),
-          ..._messages(),
-          AppButton(
-            label: l10n.authContinueGoogle,
-            leading: const _GoogleBadge(),
-            isFullWidth: true,
-            onPressed: (paused || _busy) ? null : _google,
-          ),
-          if (apple) ...[
-            const SizedBox(height: 10),
-            AppButton(
-              label: l10n.authContinueApple,
-              icon: Icons.apple,
-              variant: AppButtonVariant.secondary,
-              isFullWidth: true,
-              onPressed: (paused || _busy) ? null : _apple,
-            ),
-          ],
-          const SizedBox(height: 10),
-          Text(
-            l10n.authLegal,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.calmMute, fontSize: 13, height: 1.4),
-          ),
-          Wrap(
-            alignment: WrapAlignment.center,
-            children: [
-              TextButton(
-                onPressed: () => context.push('/terms'),
-                child: Text(l10n.authTerms, style: linkStyle),
-              ),
-              TextButton(
-                onPressed: () => context.push('/privacy'),
-                child: Text(l10n.authPrivacy, style: linkStyle),
-              ),
-            ],
-          ),
-          const Text(
-            'Have a trip code?',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.calmMute),
-          ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              Expanded(
-                child: JoinCodeBoxes(controller: _code, onSubmitted: _goJoin),
-              ),
-              const SizedBox(width: 8),
-              ValueListenableBuilder<TextEditingValue>(
-                valueListenable: _code,
-                builder: (context, value, _) => FilledButton(
-                  key: const Key('join-code-button'),
-                  onPressed: value.text.length == joinCodeLength ? () => _goJoin(_code.text) : null,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.calmTeal,
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor: AppColors.calmLine,
-                    disabledForegroundColor: AppColors.calmMute,
-                    minimumSize: const Size(64, 48),
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+    return Scaffold(
+      backgroundColor: AppColors.calmPaper,
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final header = Row(
+              children: [
+                Container(
+                  width: 28,
+                  height: 28,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: AppColors.calmNight,
+                    borderRadius: BorderRadius.circular(9),
                   ),
-                  child: const Text('Join', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                  child: const Icon(Icons.explore_outlined, size: 16, color: AppColors.calmPaper),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'Plan better. Spend wiser. Travel more.',
-                  style: TextStyle(fontSize: 11.5, color: AppColors.calmMute),
-                ),
-              ),
-              // Quiet on purpose: travelers should not read it as a second sign-in.
-              Semantics(
-                label: 'Staff sign in',
-                button: true,
-                excludeSemantics: true,
-                onTap: _busy ? null : () => _showStaff(true),
-                child: TextButton(
-                  key: const Key('superadmin-toggle'),
-                  onPressed: _busy ? null : () => _showStaff(true),
-                  style: TextButton.styleFrom(minimumSize: const Size(48, 48), padding: EdgeInsets.zero),
-                  child: const Text(
-                    'Staff',
-                    style: TextStyle(color: AppColors.calmMute, fontSize: 12, decoration: TextDecoration.underline),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text(
+                    'Trip Tracker',
+                    key: Key('itinerary-title'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: AppTypography.fontSerif,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.calmInk,
+                      letterSpacing: -0.3,
+                    ),
                   ),
                 ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(99),
+                    border: Border.all(color: AppColors.calmLine),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        width: 6,
+                        height: 6,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(color: AppColors.calmRunway, shape: BoxShape.circle),
+                        ),
+                      ),
+                      SizedBox(width: 5),
+                      Text(
+                        'PASSPORT',
+                        style: TextStyle(
+                          fontFamily: AppTypography.fontMono,
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.6,
+                          color: AppColors.calmMute,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+            const headline = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Travel together.\nSettle in seconds.',
+                  textAlign: TextAlign.left,
+                  style: TextStyle(
+                    fontFamily: AppTypography.fontTitle,
+                    fontSize: 30,
+                    fontWeight: FontWeight.w800,
+                    height: 1.08,
+                    letterSpacing: -0.7,
+                    color: AppColors.calmInk,
+                  ),
+                ),
+                SizedBox(height: 6),
+                Text(
+                  'Shared expenses, live splits, and calm balances — even offline.',
+                  style: TextStyle(
+                    fontFamily: AppTypography.fontBody,
+                    fontSize: 14,
+                    height: 1.4,
+                    color: AppColors.calmMute,
+                  ),
+                ),
+              ],
+            );
+            final authControls = Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (paused)
+                  _Banner(key: const Key('paused-banner'), text: l10n.authSignInsPaused, color: AppColors.calmWarn),
+                ..._messages(),
+                AppButton(
+                  label: l10n.authContinueGoogle,
+                  leading: const _GoogleBadge(),
+                  isFullWidth: true,
+                  onPressed: (paused || _busy) ? null : _google,
+                ),
+                if (apple) ...[
+                  const SizedBox(height: 10),
+                  AppButton(
+                    label: l10n.authContinueApple,
+                    icon: Icons.apple,
+                    variant: AppButtonVariant.secondary,
+                    isFullWidth: true,
+                    onPressed: (paused || _busy) ? null : _apple,
+                  ),
+                ],
+                const SizedBox(height: 16),
+                const Text(
+                  'HAVE A TRIP CODE?',
+                  style: TextStyle(
+                    fontFamily: AppTypography.fontMono,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.9,
+                    color: AppColors.calmMute,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Expanded(
+                      child: JoinCodeBoxes(controller: _code, onSubmitted: _goJoin),
+                    ),
+                    const SizedBox(width: 8),
+                    ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: _code,
+                      builder: (context, value, _) => FilledButton(
+                        key: const Key('join-code-button'),
+                        onPressed: value.text.length == joinCodeLength ? () => _goJoin(_code.text) : null,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.calmTeal,
+                          foregroundColor: Colors.white,
+                          disabledBackgroundColor: AppColors.calmLine,
+                          disabledForegroundColor: AppColors.calmMute,
+                          minimumSize: const Size(64, 48),
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          shape: const StadiumBorder(),
+                        ),
+                        child: const Text('Join', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(l10n.authLegal, style: const TextStyle(color: AppColors.calmMute, fontSize: 11.5)),
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(0, 32),
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                      ),
+                      onPressed: () => context.push('/terms'),
+                      child: Text(l10n.authTerms, style: linkStyle),
+                    ),
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(0, 32),
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                      ),
+                      onPressed: () => context.push('/privacy'),
+                      child: Text(l10n.authPrivacy, style: linkStyle),
+                    ),
+                  ],
+                ),
+                const Divider(height: 16, color: AppColors.calmLine),
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Works offline · Free for groups',
+                        style: TextStyle(
+                          fontFamily: AppTypography.fontBody,
+                          fontSize: 12,
+                          color: AppColors.calmMute,
+                        ),
+                      ),
+                    ),
+                    Semantics(
+                      label: 'Staff sign in',
+                      button: true,
+                      excludeSemantics: true,
+                      onTap: _busy ? null : () => _showStaff(true),
+                      child: TextButton(
+                        key: const Key('superadmin-toggle'),
+                        onPressed: _busy ? null : () => _showStaff(true),
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          foregroundColor: AppColors.calmMute,
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.lock_outline_rounded, size: 13),
+                            SizedBox(width: 4),
+                            Text(
+                              'Staff',
+                              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                            ),
+                            Icon(Icons.chevron_right_rounded, size: 14),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            );
+            if (constraints.maxWidth >= 900) {
+              return Center(
+                child: ConstrainedBox(
+                  key: const Key('login-two-column'),
+                  constraints: const BoxConstraints(maxWidth: 960),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(32),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              header,
+                              const SizedBox(height: 28),
+                              const _OptionBLivePreviewCard(),
+                              const SizedBox(height: 24),
+                              headline,
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 48),
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.all(28),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(24),
+                              border: Border.all(color: AppColors.calmLine),
+                            ),
+                            child: authControls,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: SingleChildScrollView(
+                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      header,
+                      const SizedBox(height: 18),
+                      const _OptionBLivePreviewCard(),
+                      const SizedBox(height: 20),
+                      headline,
+                      const SizedBox(height: 18),
+                      authControls,
+                    ],
+                  ),
+                ),
               ),
-            ],
-          ),
-        ],
+            );
+          },
+        ),
       ),
     );
   }
 
-  /// Staff (Ops Deck) sign-in as the web app draws it (flag `enableLoginRefresh`).
+  /// Staff (Ops Deck) sign-in — Stitch `node_13017973358439081739`.
   Widget _buildWebStaff(BuildContext context) {
-    Widget tile(IconData icon, String title, String body, {bool tan = false}) => Expanded(
-      child: _OpsTile(icon: icon, title: title, body: body, tan: tan),
-    );
-    Widget row(List<Widget> tiles) => IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [tiles[0], const SizedBox(width: 10), tiles[1], const SizedBox(width: 10), tiles[2]],
-      ),
-    );
     final emailField = AppTextField(
       controller: _email,
-      label: 'Admin email',
+      label: 'Work email',
       hint: 'admin@triptracker.local',
       keyboardType: TextInputType.emailAddress,
       textInputAction: _forgot ? TextInputAction.send : TextInputAction.next,
       onSubmitted: _forgot ? (_) => _sendReset() : null,
     );
-    return WebLoginShell(
-      hero: const _ItineraryRouteHero(),
-      titleLead: 'Ops',
-      titleAccent: 'Deck',
-      titleKey: const Key('ops-deck-title'),
-      tagline: 'Staff credentials required',
-      middle: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          row([
-            tile(Icons.shield_outlined, 'Secure', 'Encrypted staff access'),
-            tile(Icons.person_outline_rounded, 'Roles', 'Ops only for Superadmins', tan: true),
-            tile(Icons.lock_outline_rounded, 'Audit', 'Actions leave a trail'),
-          ]),
-          const SizedBox(height: 10),
-          row([
-            tile(Icons.auto_awesome_outlined, 'Flags', 'Flip features live', tan: true),
-            tile(Icons.settings_outlined, 'Packs', 'Ship Core / Trip / Pro'),
-            tile(Icons.analytics_outlined, 'Triage', 'Fleet health & bugs', tan: true),
-          ]),
-          const SizedBox(height: 12),
-          AppCard(
-            key: const Key('superadmin-form'),
-            child: AutofillGroup(
+    return Scaffold(
+      backgroundColor: AppColors.calmPaper,
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460),
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
               child: Column(
-                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  ..._messages(),
-                  if (_notice != null)
-                    _Banner(key: const Key('notice-banner'), text: _notice!, color: AppColors.calmOwed),
-                  emailField,
-                  if (!_forgot) ...[
-                    Row(
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      key: const Key('ops-deck-back-traveler'),
+                      onPressed: _busy ? null : () => _showStaff(false),
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        foregroundColor: AppColors.calmInk2,
+                      ),
+                      icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                      label: const Text(
+                        'Back to traveler sign-in',
+                        style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+                    decoration: BoxDecoration(
+                      color: AppColors.calmNight,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Expanded(child: AppFieldLabel('Password')),
-                        TextButton(
-                          key: const Key('staff-forgot'),
-                          onPressed: _busy ? null : () => _showForgot(true),
-                          style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                          child: const Text('Forgot?', style: TextStyle(fontWeight: FontWeight.w600)),
+                        Row(
+                          children: [
+                            Container(
+                              width: 7,
+                              height: 7,
+                              decoration: const BoxDecoration(color: Color(0xFF4ADE9A), shape: BoxShape.circle),
+                            ),
+                            const SizedBox(width: 7),
+                            const Text(
+                              'OPS DECK · RESTRICTED ACCESS',
+                              style: TextStyle(
+                                fontFamily: AppTypography.fontMono,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.9,
+                                color: Color(0xFFB8EBD8),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        const Text(
+                          'Staff sign in',
+                          key: Key('ops-deck-title'),
+                          style: TextStyle(
+                            fontFamily: AppTypography.fontTitle,
+                            fontSize: 28,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.6,
+                            color: AppColors.calmPaper,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Routes directly to the Superadmin dashboard.',
+                          style: TextStyle(
+                            fontFamily: AppTypography.fontBody,
+                            fontSize: 13.5,
+                            color: AppColors.calmPaper.withValues(alpha: 0.78),
+                          ),
                         ),
                       ],
                     ),
-                    Semantics(
-                      label: 'Password',
-                      child: AppTextField(
-                        controller: _password,
-                        hint: '••••••••••••',
-                        obscureText: true,
-                        textInputAction: TextInputAction.done,
-                        onSubmitted: (_) => _submitSuperadmin(),
+                  ),
+                  const SizedBox(height: 16),
+                  Container(
+                    key: const Key('superadmin-form'),
+                    padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: AppColors.calmLine),
+                    ),
+                    child: AutofillGroup(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ..._messages(),
+                          if (_notice != null)
+                            _Banner(key: const Key('notice-banner'), text: _notice!, color: AppColors.calmOwed),
+                          emailField,
+                          if (!_forgot) ...[
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                const Expanded(child: AppFieldLabel('Password')),
+                                TextButton(
+                                  key: const Key('staff-forgot'),
+                                  onPressed: _busy ? null : () => _showForgot(true),
+                                  style: TextButton.styleFrom(minimumSize: const Size(48, 44)),
+                                  child: const Text(
+                                    'Forgot?',
+                                    style: TextStyle(
+                                      color: AppColors.calmTeal,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Semantics(
+                              label: 'Password',
+                              child: AppTextField(
+                                controller: _password,
+                                hint: '••••••••••••',
+                                obscureText: true,
+                                textInputAction: TextInputAction.done,
+                                onSubmitted: (_) => _submitSuperadmin(),
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 18),
+                          if (!_forgot)
+                            AppButton(
+                              label: _busy ? 'Authenticating…' : 'Sign in to Ops Deck',
+                              icon: Icons.shield_outlined,
+                              isFullWidth: true,
+                              onPressed: _busy ? null : _submitSuperadmin,
+                            )
+                          else
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: AppButton(
+                                    label: 'Back',
+                                    variant: AppButtonVariant.secondary,
+                                    isFullWidth: true,
+                                    onPressed: _busy ? null : () => _showForgot(false),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: AppButton(
+                                    label: _busy ? 'Sending…' : 'Send reset link',
+                                    isFullWidth: true,
+                                    onPressed: _busy ? null : _sendReset,
+                                  ),
+                                ),
+                              ],
+                            ),
+                        ],
                       ),
                     ),
-                  ],
+                  ),
+                  const SizedBox(height: 14),
+                  const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.lock_outline_rounded, size: 13, color: AppColors.calmMute),
+                      SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          'Encrypted staff session · Superadmin role required.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 12, color: AppColors.calmMute),
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
           ),
-        ],
-      ),
-      dock: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (!_forgot)
-            AppButton(
-              label: _busy ? 'Authenticating…' : 'Unlock Ops Deck',
-              icon: Icons.shield_outlined,
-              isFullWidth: true,
-              onPressed: _busy ? null : _submitSuperadmin,
-            )
-          else
-            Row(
-              children: [
-                Expanded(
-                  child: AppButton(
-                    label: 'Back',
-                    variant: AppButtonVariant.secondary,
-                    isFullWidth: true,
-                    onPressed: _busy ? null : () => _showForgot(false),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: AppButton(
-                    label: _busy ? 'Sending…' : 'Send reset link',
-                    isFullWidth: true,
-                    onPressed: _busy ? null : _sendReset,
-                  ),
-                ),
-              ],
-            ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              const Icon(Icons.lock_outline_rounded, size: 12, color: AppColors.calmMute),
-              const SizedBox(width: 6),
-              const Expanded(
-                child: Text(
-                  '256-bit encrypted · RLS protected',
-                  style: TextStyle(fontSize: 11.5, color: AppColors.calmMute),
-                ),
-              ),
-              OutlinedButton(
-                key: const Key('ops-deck-back-traveler'),
-                onPressed: _busy ? null : () => _showStaff(false),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(48, 48),
-                  foregroundColor: AppColors.calmInk2,
-                  backgroundColor: Colors.white,
-                  side: const BorderSide(color: AppColors.calmLine),
-                  shape: const StadiumBorder(),
-                ),
-                child: const Text('← Traveler', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-              ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -1265,6 +1478,164 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 }
 
+class _OptionBLivePreviewCard extends StatelessWidget {
+  const _OptionBLivePreviewCard();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget miniAvatar(String letter, Color bg) => Container(
+      width: 24,
+      height: 24,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: bg,
+        shape: BoxShape.circle,
+        border: Border.all(color: AppColors.calmNight, width: 1.5),
+      ),
+      child: Text(
+        letter,
+        style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w700),
+      ),
+    );
+    Widget previewRow({
+      required Color bg,
+      required Color fg,
+      required IconData icon,
+      required String title,
+      required String sub,
+      required String amount,
+    }) => Row(
+      children: [
+        Container(
+          width: 34,
+          height: 34,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
+          child: Icon(icon, size: 17, color: fg),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.calmInk),
+              ),
+              Text(sub, style: const TextStyle(fontSize: 11, color: AppColors.calmMute)),
+            ],
+          ),
+        ),
+        Text(
+          amount,
+          style: const TextStyle(
+            fontFamily: AppTypography.fontMono,
+            fontFeatures: AppTypography.tabularFigures,
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: AppColors.calmInk,
+          ),
+        ),
+      ],
+    );
+    return ExcludeSemantics(
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: AppColors.calmLine),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.calmInk.withValues(alpha: 0.06),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+              decoration: BoxDecoration(
+                color: AppColors.calmNight,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Row(
+                children: [
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'GOA ESCAPE · DEC 12–16',
+                          style: TextStyle(
+                            fontFamily: AppTypography.fontMono,
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.7,
+                            color: Color(0xFFB8EBD8),
+                          ),
+                        ),
+                        SizedBox(height: 3),
+                        Text(
+                          'Owed to you',
+                          style: TextStyle(fontSize: 11.5, color: Color(0xFF9DDEBC), fontWeight: FontWeight.w600),
+                        ),
+                        Text(
+                          '₹ 1,240.00',
+                          style: TextStyle(
+                            fontFamily: AppTypography.fontMono,
+                            fontFeatures: AppTypography.tabularFigures,
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.4,
+                            color: AppColors.calmPaper,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(
+                    width: 58,
+                    height: 24,
+                    child: Stack(
+                      children: [
+                        Positioned(left: 0, child: miniAvatar('R', const Color(0xFF0E6B5E))),
+                        Positioned(left: 16, child: miniAvatar('A', const Color(0xFF8A3F1C))),
+                        Positioned(left: 32, child: miniAvatar('K', const Color(0xFF285A80))),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            previewRow(
+              bg: const Color(0xFFFFDCC8),
+              fg: const Color(0xFF8A3F1C),
+              icon: Icons.restaurant_rounded,
+              title: 'Thalassa Dinner',
+              sub: 'You paid · Split 3 ways',
+              amount: '₹ 3,200',
+            ),
+            const Divider(height: 16, color: AppColors.calmLine),
+            previewRow(
+              bg: const Color(0xFFD6E8F6),
+              fg: const Color(0xFF285A80),
+              icon: Icons.bed_rounded,
+              title: 'Beach Villa Stay',
+              sub: 'Ananya paid · 4 nights',
+              amount: '₹ 8,400',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _GoogleBadge extends StatelessWidget {
   const _GoogleBadge();
 
@@ -1275,54 +1646,6 @@ class _GoogleBadge extends StatelessWidget {
   );
 }
 
-class _OpsTile extends StatelessWidget {
-  const _OpsTile({required this.icon, required this.title, required this.body, required this.tan});
-
-  final IconData icon;
-  final String title;
-  final String body;
-  final bool tan;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: AppColors.calmLine),
-    ),
-    child: MergeSemantics(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: tan ? const Color(0xFFF4EBDD) : const Color(0xFFE4F3F0),
-              borderRadius: BorderRadius.circular(11),
-            ),
-            child: Icon(icon, size: 18, color: tan ? const Color(0xFFA67C4A) : AppColors.calmTeal),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.calmInk, height: 1.2),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            body,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 11.5, height: 1.35, color: AppColors.calmMute),
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
-/// Flat route-strip illustration for the default login (Delhi → Manali → Shimla).
 class _ItineraryRouteHero extends StatelessWidget {
   const _ItineraryRouteHero();
 

@@ -295,7 +295,7 @@ export function useCyclingTripPhoto(
   width: number = COVER_WIDTH,
   stops?: string[]
 ): string | null {
-  const cycleOn = useTripStore((s) => s.isFeatureEnabled('cycleDestinationCovers'));
+  const cycleOn = true;
   const single = useTripPhoto(destination, coverImageUrl, tripName, width, stops);
   const stopsKey = (stops || []).join('\u0001');
   const places = useMemo(

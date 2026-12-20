@@ -39,11 +39,4 @@ void main() {
     expect(inRow('Guest 3'), findsOneWidget);
     expect(inRow('Guest 4'), findsNothing);
   });
-
-  testApp('flag off: the old tinted rows, no chips or search', (tester) async {
-    final s = await setup(tester, flagsOff: {'enableTidyMembers'}, extra: 7);
-    expect(key('member-role-chip-${s.me}'), findsNothing);
-    expect(key('member-search'), findsNothing);
-    expect(key('member-${s.me}'), findsOneWidget);
-  });
 }

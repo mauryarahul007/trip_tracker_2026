@@ -9,7 +9,7 @@ import '../../l10n/l10n_ext.dart';
 import '../theme/app_tokens.dart';
 
 /// "Updated 2 min ago": when this device last pulled from the server. Hidden until the first sync (guests and
-/// local-only builds never sync) and with `enableLastSyncedCaption` off. Pull down on the page to refresh.
+/// local-only builds never sync). Pull down on the page to refresh.
 class LastSyncedCaption extends ConsumerStatefulWidget {
   const LastSyncedCaption({this.padding = const EdgeInsets.only(bottom: 8), super.key});
 
@@ -38,9 +38,8 @@ class _LastSyncedCaptionState extends ConsumerState<LastSyncedCaption> {
 
   @override
   Widget build(BuildContext context) {
-    final on = ref.watch(flagProvider(('enableLastSyncedCaption', null))).value ?? true;
     final at = ref.watch(lastSyncedProvider);
-    if (!on || at == null) return const SizedBox.shrink();
+    if (at == null) return const SizedBox.shrink();
     return Padding(
       padding: widget.padding,
       child: Align(

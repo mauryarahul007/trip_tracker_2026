@@ -6527,3 +6527,24 @@ Pass: no amount is shown without the space on those screens, and no row shows an
 ### Negative Checks
 - Turn `enableWebCalmDesk` OFF: `HorizonAmountFirst` hides the mode switcher, `Date` chip, and natural-language `Adjust` preview; `HorizonTripListRow` hides the dashed stub footer.
 - Turn `enableWebTealTheme` OFF: header hides `trip-header-sync-pill` and the Trips Home `Join` pill; `AppSheet` keeps the `24px` Horizon radius.
+
+---
+
+## FLAG-CLEANUP-AND-OPS-DECK-REWRITE — Flag Cleanup (237 → 212), Ops Deck Executive Console, & Stitch Waves 2–4
+
+**Shipped:** v3.124.0. Shared flag registry (`src/types/admin.ts`, `src/utils/featureFlags.ts`), Web (`src/`), and Flutter (`flutter_app/`).
+
+### Summary
+- Retired **25 feature flags** total locally across two clean passes (`237` → `224` → **`212`**): 2 dead flags + 11 single-file defaults + 12 more clean 1–2 file Default-ON flags (`enableTripsAppBarDiet`, `enableTidyMembers`, `enableLastSyncedCaption`, `enableOfflineFeedback`, `enableSettingsSearch`, `enableSettingsDataHub`, `enableSkeletonLoaders`, `enableShapedSkeletons`, `enableDeepLinkedTabs`, `enablePendingDots`, `enableHapticsSetting`, `enableSettingsSegmentedLists`).
+- Restyled Ops Deck **Bug Ledger**, **Trips**, and **Users** list pages + upgraded all 4 detail sheets (**Bug Detail** with status stepper, 2×2 env metadata, dark-pine monospace stack trace with Copy; **Trip Actions** with 3-col mono strip & inline active per-trip flag overrides; **User Actions** with operator header, 3-col strip & inline active per-person flag overrides; **Flag Detail** with `TRAVELER IMPACT` card & hairline override rows).
+- Added inline **Checklist quick-add** (`check-quick-add-input` / `check-quick-add-send`) + smooth `AnimatedSize` `Done (N)` accordion, **Expense Detail** dashed receipt rule + proportional split bars, **Receipt OCR** hairline line-item cards + share bars, and **Settings** mini swatch tiles inside `HorizonThemePicker`.
+
+### Manual Checks
+1. **Ops Deck:** Sign in via `Staff` → verify 5-slot dock (`Overview | Bugs | Users | Trips | Flags`), `By Trip` / `By Person` flag override pickers, Bug ticket-stub cards & dark-pine stack trace Copy, Trip/User inline active overrides with 1-tap reset.
+2. **Checklist:** Under Horizon, type in `"Add item..."` and submit — item appears immediately without opening a modal; toggle `Done (N)` to verify smooth accordion expand/collapse.
+3. **Expense Detail & Receipt OCR:** Expand the split row to verify proportional progress bars under each member; scan/paste a receipt to verify dark-pine line-item cards and share percentages.
+4. **Settings Theme Picker:** Verify Paper Light, Pine Dark, and split Auto mini swatches render clearly and switch theme immediately.
+
+### Negative Checks
+- Turn `enableHorizonUi` OFF: falls back to legacy non-Horizon theme picker, checklist card, and expense detail layout.
+- Retired flags (`enableTripsAppBarDiet`, `enableSettingsDataHub`, `enableSkeletonLoaders`, etc.) are now always ON by design and no longer appear in the Ops Deck Flags console.

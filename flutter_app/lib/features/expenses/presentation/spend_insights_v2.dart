@@ -175,15 +175,17 @@ class SpendInsightsV2Body extends ConsumerWidget {
                   budget > 0 ? 'How spending built up. The dashed line is your budget.' : 'How spending built up.',
                   SizedBox(
                     height: 140,
-                    child: CustomPaint(
-                      key: const Key('insight-running'),
-                      size: Size.infinite,
-                      painter: _RunningPainter(
-                        runningTotals(days),
-                        budget,
-                        tokens.primaryAccent,
-                        tokens.borderColor,
-                        tokens.textMuted,
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        key: const Key('insight-running'),
+                        size: Size.infinite,
+                        painter: _RunningPainter(
+                          runningTotals(days),
+                          budget,
+                          tokens.primaryAccent,
+                          tokens.borderColor,
+                          tokens.textMuted,
+                        ),
                       ),
                     ),
                   ),
@@ -425,15 +427,17 @@ class _DailyBarsState extends State<_DailyBars> {
             child: SizedBox(
               height: 150,
               width: c.maxWidth,
-              child: CustomPaint(
-                key: const Key('insight-bars'),
-                painter: _BarsPainter(
-                  [for (final d in days) d.total],
-                  widget.avg,
-                  _picked,
-                  t.primaryAccent,
-                  t.textMuted,
-                  t.borderColor,
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  key: const Key('insight-bars'),
+                  painter: _BarsPainter(
+                    [for (final d in days) d.total],
+                    widget.avg,
+                    _picked,
+                    t.primaryAccent,
+                    t.textMuted,
+                    t.borderColor,
+                  ),
                 ),
               ),
             ),
@@ -597,9 +601,10 @@ class _HorizonDonut extends StatelessWidget {
           SizedBox(
             width: 128,
             height: 128,
-            child: CustomPaint(
-              painter: _DonutPainter([for (final r in shown) (r.color, r.total)], t.borderColor),
-              child: Center(
+            child: RepaintBoundary(
+              child: CustomPaint(
+                painter: _DonutPainter([for (final r in shown) (r.color, r.total)], t.borderColor),
+                child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -624,6 +629,7 @@ class _HorizonDonut extends StatelessWidget {
                   ],
                 ),
               ),
+            ),
             ),
           ),
           const SizedBox(width: 16),
@@ -807,11 +813,13 @@ class _PeopleBars extends StatelessWidget {
                 Expanded(
                   child: SizedBox(
                     height: 14,
-                    child: CustomPaint(
-                      painter: _DivergePainter(
-                        maxAbs <= 0 ? 0 : p.net / maxAbs,
-                        p.net >= 0 ? t.colorSuccess : t.colorDanger,
-                        t.borderColor,
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        painter: _DivergePainter(
+                          maxAbs <= 0 ? 0 : p.net / maxAbs,
+                          p.net >= 0 ? t.colorSuccess : t.colorDanger,
+                          t.borderColor,
+                        ),
                       ),
                     ),
                   ),

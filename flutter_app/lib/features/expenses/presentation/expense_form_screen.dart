@@ -264,7 +264,7 @@ class _FormBodyState extends ConsumerState<_FormBody> {
     if (!outcome.isOk || !mounted) return;
     AppFeedback.saved();
     final offline = !(ref.read(isOnlineProvider).value ?? true);
-    if (offline && ref.read(flagProvider(('enableSavedOfflineToast', args.tripId))).value == true) {
+    if (offline) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.expSavedOffline)));
     }
     if (addAnother) {

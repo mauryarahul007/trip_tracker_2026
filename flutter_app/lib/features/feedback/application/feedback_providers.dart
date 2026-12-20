@@ -9,7 +9,6 @@ import '../../../core/settings/app_settings.dart';
 import '../../../core/version/version_gate.dart';
 import '../../../core/network/connectivity_provider.dart';
 import '../../../data/feedback/feedback_queue.dart';
-import '../../../data/providers.dart' show flagProvider;
 import '../../../data/repositories/supabase_feedback_repository.dart';
 import '../../../domain/logic/bug_report.dart';
 import '../../../data/supabase/supabase_gateway.dart';
@@ -55,13 +54,11 @@ final growthTelemetryProvider = Provider<GrowthTelemetry>((ref) {
   );
 });
 
-/// Bug reports and suggestions waiting on this phone for a connection (flag `enableOfflineFeedback`). Offline, or when
-/// a send fails, they are saved and sent automatically once the connection is back; with the flag off a send needs
-/// the network now, as before.
+/// Bug reports and suggestions waiting on this phone for a connection. Offline, or when
+/// a send fails, they are saved and sent automatically once the connection is back.
 class FeedbackQueueNotifier extends Notifier<List<PendingFeedback>> {
   FeedbackQueue get _queue => FeedbackQueue(ref.read(sharedPreferencesProvider), ref.read(feedbackRepositoryProvider));
 
-  bool get _enabled => ref.read(flagProvider(('enableOfflineFeedback', null))).value ?? true;
   bool get _online => ref.read(isOnlineProvider).value ?? true;
   bool get _signedIn {
     final a = ref.read(authStateProvider);
@@ -70,12 +67,10 @@ class FeedbackQueueNotifier extends Notifier<List<PendingFeedback>> {
 
   @override
   List<PendingFeedback> build() {
-    ref.watch(flagProvider(('enableOfflineFeedback', null))); // keep it loaded, so the first send already knows
     return _queue.pending;
   }
 
   Future<FeedbackOutcome> submitBug(BugReport report) async {
-    if (!_enabled) return FeedbackOutcome.sent(await ref.read(feedbackRepositoryProvider).reportBug(report));
     if (!_signedIn) throw const FeedbackUnavailable();
     final q = _queue;
     final out = await q.submitBug(report, online: _online);
@@ -90,18 +85,6 @@ class FeedbackQueueNotifier extends Notifier<List<PendingFeedback>> {
     required String requestedBy,
     required Map<String, Object?> environment,
   }) async {
-    if (!_enabled) {
-      await ref
-          .read(feedbackRepositoryProvider)
-          .submitFeatureRequest(
-            title: title,
-            description: description,
-            category: category,
-            requestedBy: requestedBy,
-            environment: environment,
-          );
-      return const FeedbackOutcome.sent();
-    }
     if (!_signedIn) throw const FeedbackUnavailable();
     final q = _queue;
     final out = await q.submitFeature(
@@ -118,7 +101,7 @@ class FeedbackQueueNotifier extends Notifier<List<PendingFeedback>> {
 
   /// Sends what is waiting (called when the connection returns, the app comes back, or the user signs in).
   Future<int> flush() async {
-    if (!_enabled || !_signedIn || !_online) return 0;
+    if (!_signedIn || !_online) return 0;
     final q = _queue;
     final sent = await q.flush();
     state = q.pending;

@@ -589,11 +589,10 @@ export default function App() {
     if (shown === 'chat') setHasVisitedChat(true);
   }, [tabSwipe.previewTab]);
 
-  // enableDeepLinkedTabs: ?trip=<id>&tab=<tab> mirrors the open screen so a
-  // refresh or shared link lands back on it. Read once at load, applied
-  // after trips have loaded; replaceState (keeping history.state) so it
-  // never adds or disturbs back-stack entries.
-  const deepLinkOn = isFeatureEnabled('enableDeepLinkedTabs', { userId: userId || undefined });
+  // ?trip=<id>&tab=<tab> mirrors the open screen so a refresh or shared link
+  // lands back on it. Read once at load, applied after trips have loaded;
+  // replaceState (keeping history.state) so it never disturbs back-stack entries.
+  const deepLinkOn = true;
   const extendedUndoOn = isFeatureEnabled('enableExtendedUndo', { tripId: activeTripId ?? undefined, userId: userId || undefined });
   const pendingDeepLinkRef = useRef<DeepLink | null | undefined>(undefined);
   if (pendingDeepLinkRef.current === undefined) {

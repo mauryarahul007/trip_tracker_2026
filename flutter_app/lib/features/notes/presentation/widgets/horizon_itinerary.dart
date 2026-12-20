@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/format/money.dart';
 import '../../../../core/platform/external_launcher.dart';
 import '../../../../core/platform/haptics.dart';
+import '../../../../core/platform/motion.dart';
 import '../../../../domain/logic/itinerary_timeline_logic.dart';
 import '../../../../domain/models/expense.dart';
 import '../../../../domain/models/itinerary_item.dart';
@@ -253,21 +254,62 @@ class _HorizonItineraryDaysState extends ConsumerState<HorizonItineraryDays> {
                 ],
               ),
               const SizedBox(height: 14),
-              if (stops.isEmpty)
-                _EmptyDay(
-                  label: shortLabel,
-                  onAdd: () => _add(day.date),
-                  onBuildFromExpenses: hasEligible && !hasLinked ? _syncFromExpenses : null,
-                )
-              else ...[
-                if (anytime.isNotEmpty) ...[
-                  const _Eyebrow('ANYTIME'),
-                  for (final i in anytime) _stop(i, time: null, next: false, last: true),
-                  if (timed.isNotEmpty) const SizedBox(height: 8),
-                ],
-                for (final (n, i) in timed.indexed)
-                  _stop(i, time: _timeOf(i), next: i.id == nextId, last: n == timed.length - 1),
-              ],
+              AnimatedSwitcher(
+                duration: AppMotion.of(context, AppMotion.fast),
+                switchInCurve: AppMotion.enter,
+                child: Column(
+                  key: ValueKey(day.date),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (stops.isEmpty)
+                      _EmptyDay(
+                        label: shortLabel,
+                        onAdd: () => _add(day.date),
+                        onBuildFromExpenses: hasEligible && !hasLinked ? _syncFromExpenses : null,
+                      )
+                    else ...[
+                      if (anytime.isNotEmpty) ...[
+                        const _Eyebrow('ANYTIME'),
+                        for (final i in anytime) _stop(i, time: null, next: false, last: true),
+                        if (timed.isNotEmpty) const SizedBox(height: 8),
+                      ],
+                      for (final (n, i) in timed.indexed)
+                        _stop(i, time: _timeOf(i), next: i.id == nextId, last: n == timed.length - 1),
+                      const SizedBox(height: 6),
+                      InkWell(
+                        key: const Key('itin-add-ghost'),
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: () => _add(day.date),
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 48),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: t.bgSurface.withValues(alpha: 0.65),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: t.borderColor),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.add_rounded, size: 17, color: t.primaryAccent),
+                              const SizedBox(width: 6),
+                              Text(
+                                'Add stop for $shortLabel',
+                                style: TextStyle(
+                                  fontFamily: AppTypography.fontBody,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: t.primaryAccent,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
               if (day.expenses.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 _BillsFold(

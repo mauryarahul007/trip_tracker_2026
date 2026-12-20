@@ -71,14 +71,12 @@ class _MembersTabState extends ConsumerState<MembersTab> {
     final canManage =
         ref.watch(isTripAdminProvider(tripId)) ||
         canManageTrip(trip, ref.watch(myMemberIdProvider(tripId)), ref.watch(isTripAdminProvider(tripId)));
-    final tidy = ref.watch(flagProvider(('enableTidyMembers', tripId))).value ?? true;
-    ref.watch(flagProvider(('enableMemberDelete', tripId))); // loaded for the member sheet's Delete
     final active = [
       for (final m in members)
         if (!m.archived) m,
     ];
     final q = _query.trim().toLowerCase();
-    final shown = tidy && q.isNotEmpty
+    final shown = q.isNotEmpty
         ? [
             for (final m in active)
               if (m.name.toLowerCase().contains(q) || (m.email ?? '').toLowerCase().contains(q)) m,
@@ -102,7 +100,7 @@ class _MembersTabState extends ConsumerState<MembersTab> {
         balances: balances,
         canManage: canManage,
         currency: trip?.baseCurrency ?? 'INR',
-        searchable: tidy && active.length > 8,
+        searchable: active.length > 8,
       );
     }
 
@@ -116,7 +114,7 @@ class _MembersTabState extends ConsumerState<MembersTab> {
               child: AppButton(
                 key: const Key('member-add'),
                 label: l10n.memAdd,
-                variant: tidy ? AppButtonVariant.secondary : AppButtonVariant.primary,
+                variant: AppButtonVariant.secondary,
                 onPressed: () => _add(context, ref),
               ),
             ),
@@ -125,7 +123,7 @@ class _MembersTabState extends ConsumerState<MembersTab> {
               child: AppButton(
                 key: const Key('member-invite'),
                 label: l10n.memInvite,
-                variant: tidy ? AppButtonVariant.primary : AppButtonVariant.secondary,
+                variant: AppButtonVariant.primary,
                 onPressed: () => AppSheet.show<void>(
                   context: context,
                   title: l10n.inviteSheetTitle,
@@ -136,7 +134,7 @@ class _MembersTabState extends ConsumerState<MembersTab> {
           ],
         ),
         const SizedBox(height: 12),
-        if (tidy && active.length > 8)
+        if (active.length > 8)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: TextField(
@@ -172,7 +170,7 @@ class _MembersTabState extends ConsumerState<MembersTab> {
                   child: Text(l10n.memEmptyPlain, style: TextStyle(color: context.tokens.textSecondary, fontSize: 14)),
                 ),
         for (final m in shown)
-          _row(context, ref, m, balances[m.id], money, canManage, trip?.baseCurrency ?? 'INR', tidy: tidy),
+          _row(context, ref, m, balances[m.id], money, canManage, trip?.baseCurrency ?? 'INR', tidy: true),
         if (archived.isNotEmpty) ...[
           Padding(
             padding: const EdgeInsets.only(top: 16, bottom: 4),

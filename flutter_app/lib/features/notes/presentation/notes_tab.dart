@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/flags/compass_flags.dart';
 import '../../../core/logging/app_logger.dart';
+import '../../../core/platform/haptics.dart';
 import '../../../core/platform/motion.dart';
 
 import '../../../core/platform/external_launcher.dart';
@@ -73,6 +74,7 @@ class _NotesTabState extends ConsumerState<NotesTab> {
   var _category = 'all';
   var _doneOpen = false; // Compass: the Done section of the checklist starts folded
   final _quick = TextEditingController();
+  final _quickCheck = TextEditingController();
 
   /// A search hit (`enableSearchDeepLink`) asked for this note: shown briefly highlighted and scrolled into view.
   String? _focusNoteId;
@@ -83,6 +85,7 @@ class _NotesTabState extends ConsumerState<NotesTab> {
   void dispose() {
     _focusTimer?.cancel();
     _quick.dispose();
+    _quickCheck.dispose();
     super.dispose();
   }
 
@@ -265,9 +268,9 @@ class _NotesTabState extends ConsumerState<NotesTab> {
     final passes = trip?.passes ?? const <TravelPass>[];
     final gateScannerOn = _flag('enableGateScanner');
     final icsOn = _flag('enableIcsExport');
-    final sortOn = _flag('enablePassSorting');
+    const sortOn = true;
     final editDeleteOn = _flag('enablePassEditDelete');
-    final shown = sortOn ? sortPasses(passes, _passSort) : passes;
+    final shown = sortPasses(passes, _passSort);
     // Previous pass's leg in `shown`, so a header prints only when the leg changes.
     String? lastLeg(TravelPass p) {
       final i = shown.indexOf(p);
@@ -488,12 +491,17 @@ class _NotesTabState extends ConsumerState<NotesTab> {
                   const SizedBox(height: 10),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(99),
-                    child: LinearProgressIndicator(
-                      key: const Key('checklist-ring'),
-                      value: done / items.length,
-                      minHeight: 8,
-                      backgroundColor: t.tones[BentoTone.mint].bg,
-                      color: t.colorSuccess,
+                    child: TweenAnimationBuilder<double>(
+                      duration: AppMotion.of(context, AppMotion.base),
+                      curve: AppMotion.enter,
+                      tween: Tween<double>(end: done / items.length),
+                      builder: (_, value, _) => LinearProgressIndicator(
+                        key: const Key('checklist-ring'),
+                        value: value,
+                        minHeight: 8,
+                        backgroundColor: t.tones[BentoTone.mint].bg,
+                        color: t.colorSuccess,
+                      ),
                     ),
                   ),
                 ] else ...[
@@ -573,7 +581,7 @@ class _NotesTabState extends ConsumerState<NotesTab> {
             isFullWidth: true,
             onPressed: () => _editItem(context, items),
           ),
-        if (_flag('enableChecklistCategoryProgress') && items.isNotEmpty && !pages) ...[
+        if (items.isNotEmpty && !pages) ...[
           const SizedBox(height: 12),
           Column(
             key: const Key('checklist-category-progress'),
@@ -686,6 +694,78 @@ class _NotesTabState extends ConsumerState<NotesTab> {
               style: TextStyle(color: t.textSecondary, fontSize: 15),
             ),
           ),
+        if (t.horizon) ...[
+          const SizedBox(height: 10),
+          Container(
+            decoration: BoxDecoration(
+              color: t.bgSurface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: t.borderColor),
+            ),
+            padding: const EdgeInsets.fromLTRB(12, 2, 6, 2),
+            child: Row(
+              children: [
+                Icon(Icons.add_circle_outline_rounded, size: 19, color: t.primaryAccent),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextField(
+                    key: const Key('check-quick-add-input'),
+                    controller: _quickCheck,
+                    textCapitalization: TextCapitalization.sentences,
+                    textInputAction: TextInputAction.done,
+                    decoration: InputDecoration(
+                      hintText: 'Add item...',
+                      hintStyle: TextStyle(color: t.textMuted, fontSize: 14),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                    onSubmitted: (v) async {
+                      final text = v.trim();
+                      if (text.isEmpty) return;
+                      _quickCheck.clear();
+                      unawaited(AppHaptics.selection());
+                      final now = DateTime.now().millisecondsSinceEpoch;
+                      final item = ChecklistItem(
+                        id: const Uuid().v4(),
+                        text: text,
+                        completed: false,
+                        category: _category == 'all' ? 'general' : _category,
+                        createdAt: now,
+                        updatedAt: now,
+                      );
+                      await _saveChecks([...items, item]);
+                    },
+                  ),
+                ),
+                IconButton(
+                  key: const Key('check-quick-add-send'),
+                  tooltip: 'Add item',
+                  icon: Icon(Icons.arrow_upward_rounded, size: 19, color: t.primaryAccent),
+                  onPressed: () async {
+                    final text = _quickCheck.text.trim();
+                    if (text.isEmpty) return;
+                    _quickCheck.clear();
+                    unawaited(AppHaptics.selection());
+                    final now = DateTime.now().millisecondsSinceEpoch;
+                    final item = ChecklistItem(
+                      id: const Uuid().v4(),
+                      text: text,
+                      completed: false,
+                      category: _category == 'all' ? 'general' : _category,
+                      createdAt: now,
+                      updatedAt: now,
+                    );
+                    await _saveChecks([...items, item]);
+                  },
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 6),
+        ],
         for (final item in todo) _checkRow(context, items, item, members),
         if (finished.isNotEmpty) ...[
           const SizedBox(height: 12),
@@ -710,8 +790,16 @@ class _NotesTabState extends ConsumerState<NotesTab> {
               ),
             ),
           ),
-          if (_doneOpen)
-            for (final item in finished) _checkRow(context, items, item, members),
+          AnimatedSize(
+            duration: AppMotion.of(context, AppMotion.fast),
+            curve: AppMotion.enter,
+            alignment: Alignment.topCenter,
+            child: _doneOpen
+                ? Column(
+                    children: [for (final item in finished) _checkRow(context, items, item, members)],
+                  )
+                : const SizedBox.shrink(),
+          ),
         ],
         if (packing && !(shown.isEmpty && items.isEmpty && _flag('enableCoachEmptyStates')))
           Padding(
