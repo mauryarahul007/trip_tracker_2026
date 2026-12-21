@@ -81,13 +81,6 @@ void main() {
     expect(key('horizon-quick-actions'), findsOneWidget);
   });
 
-  testApp('overview line is absent with its flag off', (tester) async {
-    await pumpApp(tester, user: asha, flagsOff: {'enableTripsOverview'});
-    await seedTrip(tester);
-    await home(tester);
-    expect(key('trips-overview'), findsNothing);
-  });
-
   testApp('the trip happening now is a hero with a progress bar; others are compact rows', (tester) async {
     await pumpApp(tester, user: asha);
     final now = await tripOn(tester, 'Now Trip', -1, 3);

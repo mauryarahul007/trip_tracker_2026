@@ -3,7 +3,6 @@ import '../../../shared/widgets/cached_photo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../data/providers.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../trips/application/trips_providers.dart';
@@ -14,12 +13,8 @@ import '../../../shared/theme/app_tokens.dart';
 /// Whether the login shows the boarding-gate design.
 ///
 /// Product default is the light itinerary-strip landing. Boarding Pass is
-/// opt-in only via a non-prod QA override (`boardingPassLogin` = true).
-final boardingLoginProvider = Provider<bool>((ref) {
-  final forced = ref.watch(flagOverrideStoreProvider).all['boardingPassLogin'];
-  if (forced != null) return forced;
-  return false;
-});
+/// kept only for test/reference overrides via `boardingLoginProvider`.
+final boardingLoginProvider = Provider<bool>((ref) => false);
 
 /// Places the login rotates through (a different one each day). Looked up from Wikipedia like trip covers.
 const boardingPlaces = ['Goa', 'Maldives', 'Santorini', 'Bali', 'Swiss Alps', 'Kyoto'];

@@ -295,14 +295,11 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
 
   void _openTripActions() {
     final l10n = context.l10n;
-    final switchOn = ref.read(flagProvider(('enableTripSwitcher', widget.tripId))).value ?? true;
     final now = ref.read(nowProvider)();
-    final others = switchOn
-        ? sortTripModels([
-            for (final x in ref.read(allTripsProvider).value ?? const <Trip>[])
-              if (!x.archived) x,
-          ], ref.read(tripSortProvider))
-        : const <Trip>[];
+    final others = sortTripModels([
+      for (final x in ref.read(allTripsProvider).value ?? const <Trip>[])
+        if (!x.archived) x,
+    ], ref.read(tripSortProvider));
 
     final calm = ref.read(compassFlagProvider((calmPassportFlag, widget.tripId)));
     final compass = !calm && ref.read(compassFlagProvider((compassNavFlag, widget.tripId)));
@@ -379,7 +376,6 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
     }
 
     final cleanBar = ref.watch(flagProvider(('enableCleanTopBar', widget.tripId))).value ?? true;
-    ref.watch(flagProvider(('enableTripSwitcher', widget.tripId))); // keep warm for tap-time switcher
     ref.watch(flagProvider(('enableScrollCompressDock', widget.tripId))); // keep warm for scroll handler
     final wide = MediaQuery.sizeOf(context).width >= kSideNavBreakpoint && tabs.length >= 2;
     const mapCollapsedByDefault = true;
@@ -889,8 +885,7 @@ class _TripStrip extends ConsumerWidget {
     final coverOn = ref.watch(flagProvider(('enableTripCoverHeader', tripId))).value ?? true;
     final cover = coverOn ? ref.watch(tripCoverProvider(tripCoverKey(trip))).value : null;
     final syncOn = ref.watch(flagProvider(('enableSyncLine', tripId))).value ?? true;
-    final accentOn = ref.watch(flagProvider(('enableTripAccent', tripId))).value ?? true;
-    final accent = accentOn ? ref.watch(tripAccentProvider(tripId)).value : null;
+    final accent = ref.watch(tripAccentProvider(tripId)).value;
     final hasCover = cover != null && cover.isNotEmpty;
 
     final row = Row(

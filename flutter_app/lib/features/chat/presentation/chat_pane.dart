@@ -177,7 +177,7 @@ class _ChatPaneState extends ConsumerState<ChatPane> {
     final outboxTicksOn = ref.watch(flagProvider(('enableChatOfflineOutbox', widget.tripId))).value ?? false;
     final readReceiptsOn = ref.watch(flagProvider(('enableChatReadReceipts', widget.tripId))).value ?? false;
     final pages = ref.watch(compassFlagProvider((compassTripPagesFlag, widget.tripId)));
-    final pollsOn = ref.watch(compassFlagProvider((tripPollsFlag, widget.tripId)));
+    const pollsOn = true;
     final reactionsOn = ref.watch(flagProvider(('enableChatReactionsAndReplies', widget.tripId))).value ?? false;
     final focus = ref.watch(activityFocusProvider);
     final focusId = focus?.kind == 'message' && messages.any((m) => m.id == focus!.id) ? focus!.id : null;

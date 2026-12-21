@@ -405,7 +405,7 @@ export function TripsListScreen({
     if (open.length === 0) return null;
     return open.reduce((best, t) => ((t.updatedAt || 0) >= (best.updatedAt || 0) ? t : best));
   }, [trips]);
-  const tripsOverviewOn = isFeatureEnabled('enableTripsOverview', { userId: userId || undefined });
+  const tripsOverviewOn = true;
   const enableCrossTripSearch = isFeatureEnabled('enableCrossTripSearch', { userId: userId || undefined });
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const ptrIndicatorRef = useRef<HTMLDivElement>(null);

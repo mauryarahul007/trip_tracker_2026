@@ -420,11 +420,11 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
         ? (ref.watch(failedIdsProvider).value ?? const <String>{})
         : const <String>{};
     final compactActive = _flag(ref, 'enableCompactLedgerView', id) && _compact;
-    final quickChips = _flag(ref, 'enableExpenseQuickFilterChips', id);
+    const quickChips = true;
     final personalOn = _flag(ref, 'enableExpenseExclusion', id);
     const savedOn = true;
     final saved = ref.watch(savedFiltersProvider(id));
-    final receiptsOn = _flag(ref, 'enableReceiptGallery', id);
+    const receiptsOn = true;
     final binOn = _flag(ref, 'enableRecycleBin', id);
 
     // Page only real expenses; settlements are few and must stay reachable without tapping "Load more".
@@ -438,9 +438,7 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
     final shown = [...shownExpenses, ...settlementRows];
     final showPreviewToggle = previewLimit != null && filteredExpenses.length > previewLimit;
     // Bulk selection: only on narrow layouts, only expenses the viewer may change, never settlements.
-    final multiOn =
-        (ref.watch(flagProvider(('enableExpenseMultiSelect', id))).value ?? true) &&
-        MediaQuery.sizeOf(context).width < _kDetailPanelBreakpoint;
+    final multiOn = MediaQuery.sizeOf(context).width < _kDetailPanelBreakpoint;
     bool pickable(Expense e) => multiOn && isActualExpense(e) && canManageExpense(e, isAdmin: isAdmin, userId: uid);
     final pickedList = [
       for (final e in shown)

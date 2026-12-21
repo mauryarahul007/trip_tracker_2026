@@ -37,17 +37,16 @@ describe('featureFlags', () => {
   });
 
   it('defaults Core and Trip ON so first and last minutes are reachable', () => {
-    // boardingPassLogin and enablePwaInstallNudge are staged-rollout
-    // exceptions: they stay OFF until a superadmin arms them. See meta.
+    // enablePwaInstallNudge is a staged-rollout exception: it stays OFF
+    // until a superadmin arms it. See meta.
     getPackFlagKeys('core')
-      .filter((key) => key !== 'boardingPassLogin' && key !== 'enablePwaInstallNudge')
+      .filter((key) => key !== 'enablePwaInstallNudge')
       .forEach((key) => {
         expect(DEFAULT_FEATURE_FLAGS[key]).toBe(true);
       });
     getPackFlagKeys('trip').forEach((key) => {
       expect(DEFAULT_FEATURE_FLAGS[key]).toBe(true);
     });
-    expect(DEFAULT_FEATURE_FLAGS.boardingPassLogin).toBe(false);
     expect(DEFAULT_FEATURE_FLAGS.enablePwaInstallNudge).toBe(false);
     expect(getPackStatus('core', DEFAULT_FEATURE_FLAGS).status).toBe('partial');
     expect(getPackStatus('trip', DEFAULT_FEATURE_FLAGS).status).toBe('armed');
@@ -65,19 +64,32 @@ describe('featureFlags', () => {
     expect(getPackStatus('travel', DEFAULT_FEATURE_FLAGS).status).toBe('partial');
   });
 
-  it('keeps Pro, Labs, and Ops safed by default', () => {
+  it('keeps Pro, Labs, and Ops safed by default (except safe-pass soak flags)', () => {
+    const defaultOnSoak = new Set([
+      'enableSimplifyDebtsToggle',
+      'enableStickyDayHeaders',
+      'enableCategoryColorRings',
+      'enableCategoryReorder',
+      'enableSyncQueueInspector',
+      'enableSettlementDateNote',
+      'enableBurnRateInsight',
+      'enableQuietHours',
+      'enableWhatsNewHub',
+      'enableFeatureSuggestions',
+      'enableAmbientOutboxDrawer',
+    ]);
     getPackFlagKeys('pro').forEach((key) => {
-      expect(DEFAULT_FEATURE_FLAGS[key]).toBe(false);
+      expect(DEFAULT_FEATURE_FLAGS[key]).toBe(defaultOnSoak.has(key));
     });
     getPackFlagKeys('labs').forEach((key) => {
-      expect(DEFAULT_FEATURE_FLAGS[key]).toBe(false);
+      expect(DEFAULT_FEATURE_FLAGS[key]).toBe(defaultOnSoak.has(key));
     });
     getPackFlagKeys('ops').forEach((key) => {
-      expect(DEFAULT_FEATURE_FLAGS[key]).toBe(false);
+      expect(DEFAULT_FEATURE_FLAGS[key]).toBe(defaultOnSoak.has(key));
     });
-    expect(getPackStatus('pro', DEFAULT_FEATURE_FLAGS).status).toBe('safed');
-    expect(getPackStatus('labs', DEFAULT_FEATURE_FLAGS).status).toBe('safed');
-    expect(getPackStatus('ops', DEFAULT_FEATURE_FLAGS).status).toBe('safed');
+    expect(getPackStatus('pro', DEFAULT_FEATURE_FLAGS).status).toBe('partial');
+    expect(getPackStatus('labs', DEFAULT_FEATURE_FLAGS).status).toBe('partial');
+    expect(getPackStatus('ops', DEFAULT_FEATURE_FLAGS).status).toBe('partial');
   });
 
   it('places money-loop flags in Core, not Pro', () => {
@@ -99,7 +111,7 @@ describe('featureFlags', () => {
       allArmed[k] = true;
     });
     expect(getPackStatus('core', allArmed).status).toBe('armed');
-    expect(getPackStatus('core', allArmed).activeCount).toBe(46);
+    expect(getPackStatus('core', allArmed).activeCount).toBe(44);
 
     const allSafed = { ...DEFAULT_FEATURE_FLAGS };
     getPackFlagKeys('core').forEach((k) => {
@@ -189,7 +201,7 @@ describe('featureFlags', () => {
 
   it('verifies that every flag in all packs can be enabled and disabled', () => {
     const allFlagKeys = Object.keys(DEFAULT_FEATURE_FLAGS) as (keyof typeof DEFAULT_FEATURE_FLAGS)[];
-    expect(allFlagKeys.length).toBe(160);
+    expect(allFlagKeys.length).toBe(148);
 
     allFlagKeys.forEach((flagKey) => {
       const disabledFlags = { ...DEFAULT_FEATURE_FLAGS, [flagKey]: false };

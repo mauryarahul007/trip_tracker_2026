@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/auth_state.dart';
-import '../../../core/flags/compass_flags.dart';
 import '../../../data/providers.dart';
 import '../../../data/auth/social_auth.dart';
 import '../../../domain/logic/trip_utilities.dart' show buildAutoGroupName, formatDateRange;
@@ -78,7 +77,7 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
     final l10n = context.l10n;
     final tokens = context.tokens;
     final auth = ref.watch(authStateProvider);
-    final guestJoinOn = ref.watch(compassFlagProvider((guestJoinFlag, null)));
+    const guestJoinOn = true;
     final state = ref.watch(joinControllerProvider(_code));
     final controller = ref.read(joinControllerProvider(_code).notifier);
 

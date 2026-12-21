@@ -84,13 +84,4 @@ void main() {
     await settle(tester, rounds: 6);
     expect(passesOf(tester, s).single.id, 'p1');
   });
-
-  testApp('flag off: no menu on the pass card', (tester) async {
-    await pumpApp(tester, user: asha, flagsOff: {'enablePassEditDelete'});
-    final s = await seedTrip(tester);
-    await containerOf(tester).read(tripRepositoryProvider).setPasses(s.tripId, [_pass.copyWith(tripId: s.tripId)]);
-    await openPasses(tester, s);
-    expect(key('pass-p1'), findsOneWidget);
-    expect(key('pass-menu-p1'), findsNothing);
-  });
 }

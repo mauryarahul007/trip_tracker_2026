@@ -95,9 +95,9 @@ export function flagsForRecipe(id: FlagRecipeId): Record<FeatureFlagKey, boolean
     const next = { ...DEFAULT_FEATURE_FLAGS };
     // Explicit "Core + Trip on" promise (this recipe's tagline) -- arm every
     // current Core key rather than trusting DEFAULT_FEATURE_FLAGS to already
-    // be all-true there. boardingPassLogin is a staged-rollout exception
-    // that defaults OFF even in code, so a deliberate "arm Core" recipe
-    // still needs to say so explicitly.
+    // be all-true there. Staged-rollout exceptions (like
+    // enablePwaInstallNudge) can default OFF in code, so a deliberate
+    // "arm Core" recipe still needs to say so explicitly.
     for (const key of getPackFlagKeys('core')) next[key] = true;
     for (const packId of ['travel', 'pro', 'labs', 'ops'] as const) {
       for (const key of getPackFlagKeys(packId)) next[key] = false;

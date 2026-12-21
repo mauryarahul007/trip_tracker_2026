@@ -108,7 +108,7 @@ void main() {
     });
 
     testApp('Labs rows (suggest a feature, what is new) appear only with their flags', (tester) async {
-      await pumpApp(tester, user: asha);
+      await pumpApp(tester, user: asha, flagsOff: {'enableFeatureSuggestions', 'enableWhatsNewHub'});
       await go(tester, '/settings');
       await openRow(tester, 'help');
       expect(find.byKey(const Key('settings-feature-request')), findsNothing);
@@ -424,7 +424,7 @@ void main() {
 
   group('Notification preferences', () {
     testApp('quiet hours and digest rows follow their flags', (tester) async {
-      await pumpApp(tester, user: asha);
+      await pumpApp(tester, user: asha, flagsOff: {'enableQuietHours', 'enableDigestNotifications'});
       await go(tester, '/settings/notifications');
       expect(find.byKey(const Key('quiet-enabled')), findsNothing);
       expect(find.byKey(const Key('digest-enabled')), findsNothing);

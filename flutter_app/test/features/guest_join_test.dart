@@ -33,9 +33,4 @@ void main() {
     await settle(tester, rounds: 6);
     expect(tester.widget<FilledButton>(key('guest-name-join')).onPressed, isNull);
   });
-
-  testApp('flag off: only the sign-in buttons', (tester) async {
-    await pumpApp(tester, launchLink: Uri.parse('com.triptracker.app://join/abc123'), flagsOff: {'enableGuestJoin'});
-    expect(key('join-guest'), findsNothing);
-  });
 }

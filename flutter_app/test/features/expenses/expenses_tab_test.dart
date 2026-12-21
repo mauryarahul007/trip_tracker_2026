@@ -510,20 +510,6 @@ void main() {
       expect(find.byKey(const Key('selection-bar')), findsNothing);
     });
 
-    testApp('with its flag off press and hold does nothing', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableExpenseMultiSelect'});
-      final s = await seedTrip(tester);
-      await addExpense(tester, s, title: 'Beach lunch', amount: 120, category: 'cat-food', paidBy: s.me);
-      await openExpenses(tester, s);
-      await tester.tap(find.byKey(const Key('tab-menu')));
-      await settle(tester);
-      await tester.tap(find.text('Expand all days'));
-      await settle(tester);
-      await tester.longPress(find.text('Beach lunch'));
-      await settle(tester);
-      expect(find.byKey(const Key('selection-bar')), findsNothing);
-    });
-
     testApp('filter sheet: pick a traveler and category, see the live count, apply, clear', (tester) async {
       await setup(tester);
       await tester.tap(find.byKey(const Key('open-filters')));
@@ -556,8 +542,8 @@ void main() {
       expect(find.text('Hotel'), findsNothing);
     });
 
-    testApp('quick chips (Pro flag): Paid by me / Involves me', (tester) async {
-      await setup(tester, flags: {'enableExpenseQuickFilterChips'});
+    testApp('quick chips: Paid by me / Involves me', (tester) async {
+      await setup(tester);
       expect(find.text('Paid by me'), findsNothing); // first paint stays summary + days
       await tester.tap(find.byKey(const Key('open-filters')));
       await settle(tester);
@@ -570,11 +556,6 @@ void main() {
       await tester.tap(find.widgetWithText(ChoiceChip, 'All'));
       await settle(tester);
       expect(find.text('Taxi to airport'), findsOneWidget);
-    });
-
-    testApp('chips are hidden when the flag is off', (tester) async {
-      await setup(tester, off: {'enableExpenseQuickFilterChips'});
-      expect(find.text('Paid by me'), findsNothing);
     });
   });
 

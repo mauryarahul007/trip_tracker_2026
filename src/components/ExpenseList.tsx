@@ -1304,7 +1304,7 @@ export function ExpenseList({
         )}
 
       {/* Always-Accessible Quick-Filter Chip Bar (non-polish; polish uses Horizon runway) */}
-      {!visualPolish && isFeatureEnabled('enableExpenseQuickFilterChips', { tripId: trip?.id }) && (
+      {!visualPolish && (
         <div
           className="filter-chips-track scroll-fade-mask"
           data-no-tab-swipe="true"

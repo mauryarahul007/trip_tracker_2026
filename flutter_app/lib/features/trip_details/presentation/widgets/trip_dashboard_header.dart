@@ -118,14 +118,11 @@ class TripDashboardHeader extends ConsumerWidget {
         ].join(' · ');
 
         final actionsOn = ref.watch(flagProvider(('enableTripHeaderActions', trip?.id))).value ?? true;
-        final switchOn = ref.watch(flagProvider(('enableTripSwitcher', trip?.id))).value ?? true;
         final allTrips = ref.watch(allTripsProvider).value ?? const <Trip>[];
-        final others = switchOn
-            ? [
-                for (final x in allTrips)
-                  if (!x.archived) x,
-              ]
-            : const <Trip>[];
+        final others = [
+          for (final x in allTrips)
+            if (!x.archived) x,
+        ];
         final canSwitch = others.length > 1 && others.any((x) => x.id == trip?.id);
 
         final calm = ref.watch(compassFlagProvider((calmPassportFlag, trip?.id ?? '')));

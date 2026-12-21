@@ -486,7 +486,7 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
       BudgetLevel.warn => AppColors.budgetWarn,
       BudgetLevel.ok => tokens.colorSuccess,
     };
-    final tripAccent = _flag(ref, 'enableTripAccent', id) ? ref.watch(tripAccentProvider(id)).value : null;
+    final tripAccent = ref.watch(tripAccentProvider(id)).value;
     // Plan and suggestions: where the budget stands and a few tips from the trip's own numbers.
     final burnRateOn = _flag(ref, 'enableBurnRateInsight', id);
     final burn = trip.startDate.isEmpty

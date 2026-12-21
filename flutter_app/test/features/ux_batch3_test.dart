@@ -103,14 +103,6 @@ void main() {
       await goTo(tester, '/trip/$only/ledger');
       expect(key('trip-switcher'), findsNothing);
     });
-
-    testApp('switcher off: plain title even with two trips', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableTripSwitcher'});
-      final a = await tripAt(tester, 'A Trip', 5);
-      await tripAt(tester, 'B Trip', 20);
-      await goTo(tester, '/trip/$a/ledger');
-      expect(key('trip-switcher'), findsNothing);
-    });
   });
 
   group('pinned trips', () {
@@ -188,17 +180,6 @@ void main() {
       await settle(tester, rounds: 4);
       expect(key('menu-receipts'), findsOneWidget);
     });
-
-    testApp('no Receipts entry with its flag off', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableReceiptGallery'});
-      final s = await seedTrip(tester);
-      await addExpense(tester, s, title: 'Taxi', amount: 30);
-      await goTo(tester, '/trip/${s.tripId}/expenses');
-      await tester.tap(key('tab-menu'));
-      await settle(tester, rounds: 4);
-      expect(key('menu-receipts'), findsNothing);
-      expect(find.text('Categories'), findsWidgets); // the menu is open
-    });
   });
 
   group('spend ring', () {
@@ -266,13 +247,6 @@ void main() {
       await tester.tap(key('tour-skip'));
       await settle(tester, rounds: 6);
       expect(key('first-run-tour'), findsNothing);
-    });
-
-    testApp('flag off: no tour and no sample button', (tester) async {
-      await pumpApp(tester, user: asha, prefsExtra: {'tour.done': false}, flagsOff: {'enableFirstRunTour'});
-      await settle(tester, rounds: 8);
-      expect(key('first-run-tour'), findsNothing);
-      expect(key('try-sample-trip'), findsNothing);
     });
 
     testApp('Try a sample trip creates a small trip with members and expenses and opens it', (tester) async {
@@ -363,14 +337,6 @@ void main() {
       await press(['⌫', '⌫', '⌫']);
       expect(tester.widget<Text>(key('keypad-display')).data, '0.5');
     });
-
-    testApp('no keypad button with its flag off', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableAmountKeypad'});
-      final s = await seedTrip(tester);
-      await openForm(tester, s);
-      expect(key('amount-keypad-button'), findsNothing);
-      expect(key('amount-field'), findsOneWidget);
-    });
   });
 
   group('trip accent', () {
@@ -396,19 +362,6 @@ void main() {
       final id = await tripAt(tester, 'Accent Trip', 5);
       await goTo(tester, '/trip/$id/ledger');
       expect(pillColor(tester), const Color(0xFF8B2E2E));
-    });
-
-    testApp('without an accent, or with the flag off, the pill keeps the standard colour', (tester) async {
-      await pumpApp(
-        tester,
-        user: asha,
-        flagsOn: {'enableTripHeaderStrip'},
-        flagsOff: {'enableTripAccent', 'enableTripHeaderActions'},
-        overrides: [tripAccentProvider.overrideWith((ref, id) async => const Color(0xFF8B2E2E))],
-      );
-      final id = await tripAt(tester, 'Plain Trip', 5);
-      await goTo(tester, '/trip/$id/ledger');
-      expect(pillColor(tester), isNot(const Color(0xFF8B2E2E)));
     });
   });
 

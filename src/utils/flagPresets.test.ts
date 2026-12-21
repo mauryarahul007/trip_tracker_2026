@@ -51,8 +51,16 @@ describe('flagPresets', () => {
 
   it('labsKeysOn lists only armed Labs flags', () => {
     const flags = { ...DEFAULT_FEATURE_FLAGS, enableChatFirstNav: true, enableCloseoutPulse: true };
-    expect(labsKeysOn(flags).sort()).toEqual(['enableChatFirstNav', 'enableCloseoutPulse'].sort());
-    expect(labsKeysOn(DEFAULT_FEATURE_FLAGS)).toEqual([]);
+    expect(labsKeysOn(flags).sort()).toEqual([
+      'enableChatFirstNav',
+      'enableCloseoutPulse',
+      'enableQuietHours',
+      'enableWhatsNewHub',
+    ]);
+    expect(labsKeysOn(DEFAULT_FEATURE_FLAGS).sort()).toEqual([
+      'enableQuietHours',
+      'enableWhatsNewHub',
+    ]);
   });
 
   it('parseCustomPresets hydrates, trims names, and caps at 5', () => {

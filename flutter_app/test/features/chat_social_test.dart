@@ -76,11 +76,6 @@ void main() {
       expect(find.textContaining('Closed'), findsOneWidget);
       expect(find.text('Close poll'), findsNothing);
     });
-
-    testApp('flag off: no poll button', (tester) async {
-      await openChat(tester, flagsOff: {'enableTripPolls'});
-      expect(key('chat-poll'), findsNothing);
-    });
   });
 
   group('Chat reactions', () {

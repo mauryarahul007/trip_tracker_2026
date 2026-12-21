@@ -270,7 +270,7 @@ class _NotesTabState extends ConsumerState<NotesTab> {
     final gateScannerOn = _flag('enableGateScanner');
     final icsOn = _flag('enableIcsExport');
     const sortOn = true;
-    final editDeleteOn = _flag('enablePassEditDelete');
+    const editDeleteOn = true;
     final shown = sortPasses(passes, _passSort);
     // Previous pass's leg in `shown`, so a header prints only when the leg changes.
     String? lastLeg(TravelPass p) {
@@ -380,8 +380,8 @@ class _NotesTabState extends ConsumerState<NotesTab> {
               final statusInfo = getTravelStatusInfo(p);
               final card = PassCard(
                 pass: p,
-                onEdit: editDeleteOn ? () => unawaited(_editPass(ctx, passes, p)) : null,
-                onDelete: editDeleteOn ? () => unawaited(_deletePass(ctx, passes, p)) : null,
+                onEdit: () => unawaited(_editPass(ctx, passes, p)),
+                onDelete: () => unawaited(_deletePass(ctx, passes, p)),
                 onScan: gateScannerOn ? () => PassScannerModal.show(ctx, pass: p) : null,
                 onStatus: statusInfo != null ? () => LiveTravelStatusModal.show(ctx, statusInfo) : null,
                 onTap: () {

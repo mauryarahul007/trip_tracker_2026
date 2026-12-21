@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/format/money.dart';
-import '../../../data/providers.dart';
 import '../../../domain/models/expense.dart';
 import '../../../l10n/l10n_ext.dart';
 import '../../../shared/theme/app_tokens.dart';
@@ -28,7 +27,7 @@ class ReceiptGalleryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final on = ref.watch(flagProvider(('enableReceiptGallery', tripId))).value ?? true;
+    const on = true;
     final expenses = [
       for (final e in ref.watch(tripExpensesProvider(tripId)).value ?? const <Expense>[])
         if (!e.isSettlement && e.deletedAt == null && (e.receiptPath ?? '').isNotEmpty) e,

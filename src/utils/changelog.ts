@@ -9,6 +9,14 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.127.0',
+    date: '2026-12-21',
+    changes: [
+      'Enabled 11 everyday polish features by default for device soak: Simplified vs. Direct debt toggle in Trip Settings, Sticky ledger day headers, Category icon color rings, Manual category reorder, Sync queue inspector, Ambient offline outbox drawer, Settlement date & note, Spend burn-rate forecast, Quiet hours, What’s New hub, and Suggest a Feature feedback.',
+      'Retired 11 settled always-on flags (Batch 3: guest join, trip polls, amount keypad, expense multi-select, quick filter chips, first-run tour, pass edit/delete, receipt gallery, trip accent, trip switcher, trips overview) plus legacy boardingPassLogin — bringing the registry down from 160 to 148 live flags (102 ON / 46 OFF, 89 total retired from 237).',
+    ],
+  },
+  {
     version: '3.126.0',
     date: '2026-12-21',
     changes: [

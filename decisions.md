@@ -6416,5 +6416,19 @@ This document logs all meaningful technical decisions, library choices, design p
   - **Wave 5 Polish:** `balances_screen.dart` (`horizon-global-net-hero` matte Night-Green card), `storage_data_screen.dart` (`Preferences & cleanup` header + cache size badge), `category_screen.dart` (`CALM PASSPORT TINTS` preview chips), `recycle_bin_screen.dart` (monospace amber expiry countdown pill), and `share_screen.dart` (perforated boarding-pass ticket card). `notifications_screen.dart` already matched the target layout and was left unchanged.
 * **Trade-offs Accepted:** Search bar in Main Settings stays visible directly under the profile card so existing `settings-search` widget tests and quick lookup continue working seamlessly.
 
+---
+
+## 348. Batch 3 Flag Cleanup (160 → 149) and Safe Pass on 58 Default-OFF Flags (149 → 148, 102 ON / 46 OFF) (v3.127.0)
+
+* **Context:** Following `v3.126.0`, `160` feature flags remained live (`102` Default ON, `58` Default OFF). Batch 3 targeted clean 1–2 file Default-ON flags, and the user subsequently reviewed all `58` Default-OFF flags and approved the **recommended safe pass**.
+* **Decision:** Cut `v3.127.0` (`+985` on Flutter `pubspec.yaml`) combining both passes:
+  - **Batch 3 Flag Retirement (11 flags, `160` → `149`):** Permanently baked and removed `enableGuestJoin`, `enableTripPolls`, `enableAmountKeypad`, `enableExpenseMultiSelect`, `enableExpenseQuickFilterChips`, `enableFirstRunTour`, `enablePassEditDelete`, `enableReceiptGallery`, `enableTripAccent`, `enableTripSwitcher`, and `enableTripsOverview` across `src/types/admin.ts`, `src/utils/featureFlags.ts`, Web components (`ExpenseList.tsx`, `TripsListScreen.tsx`), 12 Flutter Dart files, and 6 Flutter widget test files (dropping obsolete `flagsOff` assertions).
+  - **Safe Pass on 58 Default-OFF Flags (`149` → `148`, `102` ON / `46` OFF):**
+    - Removed legacy `boardingPassLogin` across Web and Flutter (`boarding_login_widgets.dart` now returns `false` directly without reading `flagOverrideStoreProvider`).
+    - Flipped 11 everyday polish flags Default ON for device soak (keeping their existing pack assignments in `pro`, `labs`, and `ops` to avoid pack churn): `enableSimplifyDebtsToggle`, `enableStickyDayHeaders`, `enableCategoryColorRings`, `enableCategoryReorder`, `enableSyncQueueInspector`, `enableSettlementDateNote`, `enableBurnRateInsight`, `enableQuietHours`, `enableWhatsNewHub`, `enableFeatureSuggestions`, and `enableAmbientOutboxDrawer`.
+    - Kept the remaining `46` Default-OFF flags untouched (3 Flutter layout experiments, 12 power-user opt-ins, 13 heavy collab/ops/backend-dependent flags, 18 web-only flags).
+  - **Tests & Docs:** Updated `src/utils/featureFlags.test.ts` (`148` total, `core` pack `44`, explicit soak allowlist for the 11 Default-ON flags), `src/utils/flagPresets.test.ts` (`labsKeysOn` reflecting `enableQuietHours` and `enableWhatsNewHub`), `phase10_ui_test.dart`, `create_trip_and_sync_chip_test.dart` (explicitly passing `flagsOff` for the newly Default-ON flags including `enableAmbientOutboxDrawer` on the legacy `"Sync queue"` fallback test), and `docs/NOT_BUILT_YET.md`.
+* **Trade-offs Accepted:** All 11 promoted flags stay behind their switches for a real-device soak before future retirement. `enableAmbientOutboxDrawer` now takes precedence over the legacy `"Sync queue"` review sheet when tapping the sync chip. Large shell rollback flags (`enableHorizonUi`, `enableWebCalmDesk`, `enableCalmPassportUi`, `enableMotionPolish`) remain live.
+
 
 

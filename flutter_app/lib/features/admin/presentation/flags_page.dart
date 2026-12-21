@@ -496,7 +496,6 @@ class FlagCleanupSheet extends StatelessWidget {
   ];
 
   static const _duplicatePairs = [
-    'enableDockedKeypad ↔ enableAmountKeypad',
     'enableSpendInsights ↔ enableInsightsV2',
     'enableSummaryCollapse ↔ enableSummaryFocus',
   ];

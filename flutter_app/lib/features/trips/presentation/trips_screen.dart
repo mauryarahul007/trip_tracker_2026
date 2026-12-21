@@ -1077,7 +1077,7 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
     final prefs = ref.read(sharedPreferencesProvider);
     if (prefs.getBool(tourDoneKey) ?? false) return;
     // Only once the flag has actually resolved to ON: a loading flag must not count as permission.
-    if (ref.watch(flagProvider(('enableFirstRunTour', null))).value != true) return;
+    // First-run tour always enabled.
     unawaited(prefs.setBool(tourDoneKey, true));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(showFirstRunTour(context));
@@ -1125,7 +1125,6 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
     const stackOn = true;
     final cards = !tokens.horizon && stackOn && ref.watch(tripsViewProvider) == TripsView.cards;
     const sectionsOn = true;
-    final overviewOn = _flagOn('enableTripsOverview');
     const gridOn = true;
     const searchOn = true;
     _deepLinkOn = searchOn && _flagOn('enableSearchDeepLink');
@@ -1483,7 +1482,7 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                                         onStartTrip: (dest) =>
                                             createTripFlow(context, initialDestination: dest.isEmpty ? null : dest),
                                         onJoinCode: () => showJoinCodeSheet(context),
-                                        onTrySample: _flagOn('enableFirstRunTour') && auth.isAuthenticated
+                                        onTrySample: auth.isAuthenticated
                                             ? _trySample
                                             : null,
                                         sampleLabel: l10n.trySampleTrip,
@@ -1491,7 +1490,7 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                                     ],
                                   );
                                 }
-                                return _horizonEmpty(_flagOn('enableFirstRunTour') && auth.isAuthenticated);
+                                return _horizonEmpty(auth.isAuthenticated);
                               }
                               if (data.total == 0) {
                                 return ListView(
@@ -1515,7 +1514,7 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                                               variant: AppButtonVariant.secondary,
                                               onPressed: () => showJoinCodeSheet(context),
                                             ),
-                                            if (_flagOn('enableFirstRunTour') && auth.isAuthenticated) ...[
+                                            if (auth.isAuthenticated) ...[
                                               const SizedBox(height: 8),
                                               TextButton(
                                                 key: const Key('try-sample-trip'),
@@ -1639,9 +1638,9 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                                 TripSection.upcoming => l10n.tripSectionUpcoming,
                                 TripSection.past => l10n.tripSectionPast,
                               };
-                              final overview = overviewOn
-                                  ? _overviewLine(data.active.where((t) => !_hidden.contains(t.id)).toList())
-                                  : null;
+                              final overview = _overviewLine(
+                                data.active.where((t) => !_hidden.contains(t.id)).toList(),
+                              );
                               return CustomScrollView(
                                 physics: const AlwaysScrollableScrollPhysics(),
                                 slivers: [

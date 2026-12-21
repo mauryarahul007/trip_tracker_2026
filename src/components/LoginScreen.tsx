@@ -44,8 +44,7 @@ export function LoginScreen({ persona = 'traveler' }: { persona?: 'traveler' | '
   const setUserIdentity = useTripStore((s) => s.setUserIdentity);
   const isLoginRefresh = useTripStore((s) => s.isFeatureEnabled('enableLoginRefresh'));
   // Itinerary Strip is the product default login. Boarding Pass stays in the
-  // tree for reference but is never selected here — even if Ops has
-  // boardingPassLogin armed (that was shadowing mockup D locally).
+  // tree for reference only (flag removed).
   const boardingPassEnabled = false;
   const signInSuperadmin = useAuthStore((s) => s.signInSuperadmin);
   const requestSuperadminPasswordReset = useAuthStore((s) => s.requestSuperadminPasswordReset);

@@ -61,7 +61,7 @@ class FormFlags {
   bool get rememberSplit => _f('enableRememberDefaultSplit');
   bool get smartDefaults => true;
   bool get saveAndAddAnother => true;
-  bool get amountKeypad => _f('enableAmountKeypad');
+  bool get amountKeypad => true;
   bool get dockedKeypad => amountKeypad && _f('enableDockedKeypad');
   bool get persistentDraft => _f('enablePersistentExpenseDraft');
   bool get exclusionDefaults => _f('enableSplitExclusionDefaults');
@@ -86,7 +86,6 @@ class FormFlags {
     'enableDuplicateDetector',
     'enableCloneLastExpense',
     'enableRememberDefaultSplit',
-    'enableAmountKeypad',
     'enableDockedKeypad',
     'enablePersistentExpenseDraft',
     'enableSplitExclusionDefaults',

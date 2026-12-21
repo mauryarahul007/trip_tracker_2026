@@ -152,6 +152,7 @@ void main() {
         tester,
         user: asha,
         flagsOn: {'enableSyncQueueInspector'},
+        flagsOff: {'enableAmbientOutboxDrawer'},
         prefsExtra: {'trips_view_mode': 'cards'},
         overrides: [
           syncStatusProvider.overrideWith((ref) => Stream.value(const SyncStatus(pending: 1, issues: 1))),
