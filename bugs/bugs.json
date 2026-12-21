@@ -11632,7 +11632,7 @@
     "description": "receipt_ocr_flow_test.dart (parses text input and applies parsed data; scan camera/photo runs OCR gateway) fails: RenderFlex overflowed by 76 pixels on the bottom in receipt_ocr_modal.dart:184 Column, so the Apply button (btn_apply_receipt) is not reachable. Present on main before the Phase A flag cleanup. Likely introduced by the Stitch dark-pine line-item cards.",
     "severity": "medium",
     "category": "receipts-camera",
-    "status": "open",
+    "status": "resolved",
     "foundBy": "claude-cli",
     "environment": {
       "platform": "flutter",
@@ -11648,7 +11648,10 @@
     "actualBehavior": "76px bottom overflow; btn_apply_receipt off-screen; 2 tests fail",
     "diagnostics": {},
     "createdAt": "2026-12-21T00:22:41.480Z",
-    "updatedAt": "2026-12-21T00:22:41.480Z"
+    "updatedAt": "2026-12-21T06:07:16.396Z",
+    "resolvedBy": "claude-cli",
+    "resolvedAt": "2026-12-21T06:07:16.396Z",
+    "resolutionNote": "Fixed in 8349ffe0 (v3.124.2): Not a UI bug: ReceiptOcrModal.show already scrolls. The test now mounts the modal the same way."
   },
   {
     "id": "BUG-375",
@@ -11656,7 +11659,7 @@
     "description": "member_delete_test.dart (2 tests) fails at ensureVisible(member-delete-<id>): no element. Present on main before Phase A. Either the members sheet changed or the test setup no longer reaches the sheet.",
     "severity": "low",
     "category": "ui-ux",
-    "status": "open",
+    "status": "resolved",
     "foundBy": "claude-cli",
     "environment": {
       "platform": "flutter",
@@ -11671,7 +11674,10 @@
     "actualBehavior": "Bad state: No element",
     "diagnostics": {},
     "createdAt": "2026-12-21T00:22:41.727Z",
-    "updatedAt": "2026-12-21T00:22:41.727Z"
+    "updatedAt": "2026-12-21T06:07:16.628Z",
+    "resolvedBy": "claude-cli",
+    "resolvedAt": "2026-12-21T06:07:16.627Z",
+    "resolutionNote": "Fixed in 8349ffe0 (v3.124.2): App bug: members_tab.dart now watches enableMemberDelete/enableMemberWeights so they load before the action sheet reads them."
   },
   {
     "id": "BUG-376",
@@ -11679,7 +11685,7 @@
     "description": "horizon_itinerary_test.dart (3 tests: one day at a time, tapping a stop, Add bill) fails: Found 0 widgets with key 'horizon-itinerary'. Present on main before Phase A. Likely the Stitch itinerary rewrite or itinerary route changed.",
     "severity": "low",
     "category": "ui-ux",
-    "status": "open",
+    "status": "resolved",
     "foundBy": "claude-cli",
     "environment": {
       "platform": "flutter",
@@ -11694,7 +11700,10 @@
     "actualBehavior": "horizon-itinerary key missing",
     "diagnostics": {},
     "createdAt": "2026-12-21T00:22:41.973Z",
-    "updatedAt": "2026-12-21T00:22:41.974Z"
+    "updatedAt": "2026-12-21T06:07:16.900Z",
+    "resolvedBy": "claude-cli",
+    "resolvedAt": "2026-12-21T06:07:16.900Z",
+    "resolutionNote": "Fixed in 8349ffe0 (v3.124.2): Test-only: Horizon itinerary tests use the shipped navigation (legacyNav false) and open /itinerary."
   },
   {
     "id": "BUG-377",
@@ -11702,7 +11711,7 @@
     "description": "phase8_test.dart (4 tests: checklist add/tick/edit/delete, ticking in any order, packing suggestions + linked note + manual pass, many passes get own pane) fail on main before Phase A. Notes now opens on Passes and the checklist quick-add composer was added in Stitch Wave 2.",
     "severity": "low",
     "category": "ui-ux",
-    "status": "open",
+    "status": "resolved",
     "foundBy": "claude-cli",
     "environment": {
       "platform": "flutter",
@@ -11717,7 +11726,10 @@
     "actualBehavior": "4 tests fail",
     "diagnostics": {},
     "createdAt": "2026-12-21T00:22:42.233Z",
-    "updatedAt": "2026-12-21T00:22:42.233Z"
+    "updatedAt": "2026-12-21T06:07:17.144Z",
+    "resolvedBy": "claude-cli",
+    "resolvedAt": "2026-12-21T06:07:17.144Z",
+    "resolutionNote": "Fixed in 8349ffe0 (v3.124.2): Test-only: phase8 tests select the Checklist pane first."
   },
   {
     "id": "BUG-378",
@@ -11725,7 +11737,7 @@
     "description": "map_peek_test.dart 'Horizon opens the trip full with no map peek even if the peek flag is on' calls sheetProgress() which finds no TripContentSheet under Horizon. Present on main before Phase A.",
     "severity": "low",
     "category": "navigation",
-    "status": "open",
+    "status": "resolved",
     "foundBy": "claude-cli",
     "environment": {
       "platform": "flutter",
@@ -11740,7 +11752,10 @@
     "actualBehavior": "Bad state: No element",
     "diagnostics": {},
     "createdAt": "2026-12-21T00:22:42.491Z",
-    "updatedAt": "2026-12-21T00:22:42.492Z"
+    "updatedAt": "2026-12-21T06:07:17.392Z",
+    "resolvedBy": "claude-cli",
+    "resolvedAt": "2026-12-21T06:07:17.392Z",
+    "resolutionNote": "Fixed in 8349ffe0 (v3.124.2): Test-only: map peek test now navigates to the trip before reading the sheet."
   },
   {
     "id": "BUG-379",
