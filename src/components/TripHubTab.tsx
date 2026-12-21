@@ -99,8 +99,8 @@ export function TripHubTab({
 
   const isHorizonUi = isFeatureEnabled('enableHorizonUi', { tripId: activeTripId || undefined });
   const visualPolish = isHorizonUi && isFeatureEnabled('enableWebVisualPolish', { tripId: activeTripId || undefined });
-  const widgetsOn = isHorizonUi && isFeatureEnabled('enableHorizonHubWidgets', { tripId: activeTripId || undefined });
-  const pinOn = isHorizonUi && isFeatureEnabled('enableHorizonHubPin', { tripId: activeTripId || undefined });
+  const widgetsOn = isHorizonUi;
+  const pinOn = isHorizonUi;
   const nextUpFlag = isFeatureEnabled('enableNextUpCapsule', { tripId: activeTripId || undefined });
   const [moreOpen, setMoreOpen] = useState(false);
 

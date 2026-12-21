@@ -716,7 +716,7 @@ export function TripsListScreen({
   // enableQuickTripCreate: destination first; typing it suggests the trip
   // name and currency until the traveler edits those themselves. Dates stay
   // required (trips.start_date/end_date are NOT NULL).
-  const quickCreate = !editingTripId && isFeatureEnabled('enableQuickTripCreate', { userId: userId || undefined });
+  const quickCreate = !editingTripId;
   const [nameTouched, setNameTouched] = useState(false);
   const [currencyTouched, setCurrencyTouched] = useState(false);
   useEffect(() => {

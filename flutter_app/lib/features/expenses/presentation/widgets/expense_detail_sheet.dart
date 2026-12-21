@@ -361,8 +361,7 @@ class ExpenseDetailSheet extends ConsumerWidget {
                 subtitle: Text(l10n.detailCountSub),
               ),
             ),
-          if (_flag(ref, 'enableTripActivityLog', tripId))
-            _moreRow(const Key('detail-see-activity'), Icons.history_rounded, 'See in Activity', seeActivity),
+          _moreRow(const Key('detail-see-activity'), Icons.history_rounded, 'See in Activity', seeActivity),
           if (refundsOn && canManage && !locked && refundable > 0.005)
             _moreRow(const Key('detail-refund'), Icons.undo_rounded, 'Record refund', recordRefund),
           if (disputes && uid != null && !isRefund(e))
@@ -592,16 +591,14 @@ class ExpenseDetailSheet extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
           ],
-          if (_flag(ref, 'enableTripActivityLog', tripId)) ...[
-            AppButton(
-              key: const Key('detail-see-activity'),
-              label: 'See in Activity',
-              variant: AppButtonVariant.secondary,
-              isFullWidth: true,
-              onPressed: seeActivity,
-            ),
-            const SizedBox(height: 8),
-          ],
+          AppButton(
+            key: const Key('detail-see-activity'),
+            label: 'See in Activity',
+            variant: AppButtonVariant.secondary,
+            isFullWidth: true,
+            onPressed: seeActivity,
+          ),
+          const SizedBox(height: 8),
           if (refundsOn && canManage && !locked && refundable > 0.005) ...[
             AppButton(
               key: const Key('detail-refund'),

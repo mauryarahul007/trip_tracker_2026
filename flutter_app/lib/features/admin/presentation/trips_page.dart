@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../domain/logic/flag_defaults.g.dart';
 import '../../../domain/models/admin.dart';
 import '../../../shared/theme/app_tokens.dart';
 import '../../../shared/theme/app_typography.dart';
@@ -217,6 +218,9 @@ class TripActionsSheet extends ConsumerStatefulWidget {
 
 class _TripActionsSheetState extends ConsumerState<TripActionsSheet> {
   bool _busy = false;
+  bool _addingOverride = false;
+  String? _newFlagKey;
+  bool _newFlagVal = true;
   String? _error;
 
   Future<void> _run(Future<void> Function() action) async {
@@ -300,8 +304,8 @@ class _TripActionsSheetState extends ConsumerState<TripActionsSheet> {
             'ID ${x.id}',
             style: TextStyle(fontFamily: AppTypography.fontMono, fontSize: 10.5, color: t.textMuted),
           ),
-          if (tripOverrides.isNotEmpty) ...[
-            const AdminSectionLabel('Active flag overrides'),
+          const AdminSectionLabel('Flag overrides'),
+          if (tripOverrides.isNotEmpty)
             for (final o in tripOverrides)
               Container(
                 margin: const EdgeInsets.only(bottom: 6),
@@ -344,7 +348,95 @@ class _TripActionsSheetState extends ConsumerState<TripActionsSheet> {
                   ],
                 ),
               ),
-          ],
+          if (!_addingOverride)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const Key('trip-add-override-toggle'),
+                onPressed: _busy ? null : () => setState(() => _addingOverride = true),
+                icon: const Icon(Icons.add_rounded, size: 17),
+                label: const Text('Add flag override'),
+              ),
+            )
+          else
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: t.bgSurfaceHover,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: t.borderColor),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  DropdownButtonFormField<String>(
+                    key: const Key('trip-override-flag-picker'),
+                    initialValue: _newFlagKey,
+                    isExpanded: true,
+                    hint: const Text('Pick a flag'),
+                    items: [
+                      for (final k in (defaultFeatureFlags.keys.toList()..sort()))
+                        DropdownMenuItem(
+                          value: k,
+                          child: Text(
+                            k,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontFamily: AppTypography.fontMono, fontSize: 12),
+                          ),
+                        ),
+                    ],
+                    onChanged: (v) => setState(() => _newFlagKey = v),
+                  ),
+                  SwitchListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(_newFlagVal ? 'Force ON for this trip' : 'Force OFF for this trip'),
+                    value: _newFlagVal,
+                    onChanged: (v) => setState(() => _newFlagVal = v),
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: _busy ? null : () => setState(() => _addingOverride = false),
+                        child: const Text('Cancel'),
+                      ),
+                      const SizedBox(width: 8),
+                      FilledButton(
+                        key: const Key('trip-override-save'),
+                        onPressed: _busy || _newFlagKey == null
+                            ? null
+                            : () async {
+                                setState(() {
+                                  _busy = true;
+                                  _error = null;
+                                });
+                                try {
+                                  await repo.setFlagOverride('trip', x.id, _newFlagKey!, _newFlagVal);
+                                  ref.invalidate(adminFlagOverridesProvider);
+                                  if (mounted) {
+                                    setState(() {
+                                      _busy = false;
+                                      _addingOverride = false;
+                                      _newFlagKey = null;
+                                    });
+                                  }
+                                } catch (e) {
+                                  if (mounted) {
+                                    setState(() {
+                                      _busy = false;
+                                      _error = '$e';
+                                    });
+                                  }
+                                }
+                              },
+                        child: const Text('Save override'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
           const AdminSectionLabel('Trip controls'),
           AppButton(
             key: const Key('trip-ground'),

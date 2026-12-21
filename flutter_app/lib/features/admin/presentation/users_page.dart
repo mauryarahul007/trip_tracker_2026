@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../domain/logic/flag_defaults.g.dart';
 import '../../../domain/models/admin.dart';
 import '../../../shared/theme/app_tokens.dart';
 import '../../../shared/theme/app_typography.dart';
@@ -153,6 +154,9 @@ class UserActionsSheet extends ConsumerStatefulWidget {
 
 class _UserActionsSheetState extends ConsumerState<UserActionsSheet> {
   bool _busy = false;
+  bool _addingOverride = false;
+  String? _newFlagKey;
+  bool _newFlagVal = true;
   String? _error;
 
   Future<void> _run(Future<void> Function() action) async {
@@ -272,8 +276,8 @@ class _UserActionsSheetState extends ConsumerState<UserActionsSheet> {
               metric('OVERRIDES', '${userOverrides.length}'),
             ],
           ),
-          if (userOverrides.isNotEmpty) ...[
-            const AdminSectionLabel('Active flag overrides'),
+          const AdminSectionLabel('Flag overrides'),
+          if (userOverrides.isNotEmpty)
             for (final o in userOverrides)
               Container(
                 margin: const EdgeInsets.only(bottom: 6),
@@ -316,7 +320,95 @@ class _UserActionsSheetState extends ConsumerState<UserActionsSheet> {
                   ],
                 ),
               ),
-          ],
+          if (!_addingOverride)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const Key('user-add-override-toggle'),
+                onPressed: _busy ? null : () => setState(() => _addingOverride = true),
+                icon: const Icon(Icons.add_rounded, size: 17),
+                label: const Text('Add flag override'),
+              ),
+            )
+          else
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: t.bgSurfaceHover,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: t.borderColor),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  DropdownButtonFormField<String>(
+                    key: const Key('user-override-flag-picker'),
+                    initialValue: _newFlagKey,
+                    isExpanded: true,
+                    hint: const Text('Pick a flag'),
+                    items: [
+                      for (final k in (defaultFeatureFlags.keys.toList()..sort()))
+                        DropdownMenuItem(
+                          value: k,
+                          child: Text(
+                            k,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontFamily: AppTypography.fontMono, fontSize: 12),
+                          ),
+                        ),
+                    ],
+                    onChanged: (v) => setState(() => _newFlagKey = v),
+                  ),
+                  SwitchListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(_newFlagVal ? 'Force ON for this person' : 'Force OFF for this person'),
+                    value: _newFlagVal,
+                    onChanged: (v) => setState(() => _newFlagVal = v),
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: _busy ? null : () => setState(() => _addingOverride = false),
+                        child: const Text('Cancel'),
+                      ),
+                      const SizedBox(width: 8),
+                      FilledButton(
+                        key: const Key('user-override-save'),
+                        onPressed: _busy || _newFlagKey == null
+                            ? null
+                            : () async {
+                                setState(() {
+                                  _busy = true;
+                                  _error = null;
+                                });
+                                try {
+                                  await repo.setFlagOverride('user', u.id, _newFlagKey!, _newFlagVal);
+                                  ref.invalidate(adminFlagOverridesProvider);
+                                  if (mounted) {
+                                    setState(() {
+                                      _busy = false;
+                                      _addingOverride = false;
+                                      _newFlagKey = null;
+                                    });
+                                  }
+                                } catch (e) {
+                                  if (mounted) {
+                                    setState(() {
+                                      _busy = false;
+                                      _error = '$e';
+                                    });
+                                  }
+                                }
+                              },
+                        child: const Text('Save override'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
           const SizedBox(height: 14),
           if (u.isSuperadmin)
             Text('Superadmin accounts cannot be banned or deleted here.', style: TextStyle(color: t.textSecondary))

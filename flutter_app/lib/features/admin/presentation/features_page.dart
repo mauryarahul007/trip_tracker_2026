@@ -11,7 +11,6 @@ import '../../../shared/widgets/app_sheet.dart';
 import '../../../shared/widgets/app_text_field.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
 import '../../../shared/widgets/empty_state.dart';
-import '../../../shared/widgets/receipt_card.dart';
 import '../application/admin_providers.dart';
 import 'admin_widgets.dart';
 
@@ -98,49 +97,95 @@ class _FeaturesPageState extends ConsumerState<FeaturesPage> {
               else
                 for (final f in shown)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: InkWell(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Material(
                       key: Key('feature-${f.id}'),
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: () async {
-                        final changed = await AppSheet.show<bool>(
-                          context: context,
-                          title: f.id,
-                          builder: (_) => _FeatureSheet(feature: f),
-                        );
-                        if (changed == true) ref.invalidate(adminFeaturesProvider);
-                      },
-                      child: ReceiptCard(
-                        body: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                      color: t.bgSurface,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        side: BorderSide(color: t.borderColor),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: () async {
+                          final changed = await AppSheet.show<bool>(
+                            context: context,
+                            title: f.id,
+                            builder: (_) => _FeatureSheet(feature: f),
+                          );
+                          if (changed == true) ref.invalidate(adminFeaturesProvider);
+                        },
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text(
-                              f.title,
-                              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.textPrimary),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              '${f.id} · ${f.category} · ${adminDate(f.createdAt)}',
-                              style: TextStyle(
-                                fontFamily: AppTypography.fontMono,
-                                fontSize: 11.5,
-                                color: t.textSecondary,
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Container(
+                                        width: 7,
+                                        height: 7,
+                                        decoration: BoxDecoration(
+                                          color: f.status == 'shipped'
+                                              ? t.colorSuccess
+                                              : (f.status == 'wont_do' ? t.textMuted : t.primaryAccent),
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 7),
+                                      Text(
+                                        f.id,
+                                        style: TextStyle(
+                                          fontFamily: AppTypography.fontMono,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w800,
+                                          color: t.textSecondary,
+                                        ),
+                                      ),
+                                      const Spacer(),
+                                      Text(
+                                        adminDate(f.createdAt),
+                                        style: TextStyle(
+                                          fontFamily: AppTypography.fontMono,
+                                          fontSize: 10.5,
+                                          color: t.textMuted,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    f.title,
+                                    style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: t.textPrimary),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(f.category, style: TextStyle(fontSize: 12, color: t.textMuted)),
+                                ],
                               ),
                             ),
-                          ],
-                        ),
-                        footer: Row(
-                          children: [
-                            AdminPill(
-                              f.status.replaceAll('_', ' ').toUpperCase(),
-                              color: f.status == 'shipped'
-                                  ? t.colorSuccess
-                                  : (f.status == 'wont_do' ? t.textMuted : t.primaryAccent),
+                            Divider(height: 1, color: t.borderColor),
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(14, 8, 12, 9),
+                              child: Row(
+                                children: [
+                                  AdminPill(
+                                    f.status.replaceAll('_', ' ').toUpperCase(),
+                                    color: f.status == 'shipped'
+                                        ? t.colorSuccess
+                                        : (f.status == 'wont_do' ? t.textMuted : t.primaryAccent),
+                                  ),
+                                  if (f.linkedFlagKey != null) ...[
+                                    const SizedBox(width: 6),
+                                    AdminPill('FLAG', color: t.colorWarning),
+                                  ],
+                                  const Spacer(),
+                                  Icon(Icons.chevron_right_rounded, size: 16, color: t.textMuted),
+                                ],
+                              ),
                             ),
-                            if (f.linkedFlagKey != null) ...[
-                              const SizedBox(width: 6),
-                              AdminPill('FLAG', color: t.colorWarning),
-                            ],
                           ],
                         ),
                       ),

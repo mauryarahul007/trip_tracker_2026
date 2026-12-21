@@ -110,17 +110,56 @@ class _SegmentedRowShell extends StatelessWidget {
   }
 }
 
-/// Profile strip at the top of Settings / You — avatar, name, quiet status line.
+/// Profile strip at the top of Settings / You — avatar, name, quiet status line, and optional storage/sync pills.
 class SettingsProfileHeader extends StatelessWidget {
-  const SettingsProfileHeader({required this.name, required this.subtitle, required this.onTap, super.key});
+  const SettingsProfileHeader({
+    required this.name,
+    required this.subtitle,
+    required this.onTap,
+    this.storageLabel,
+    this.syncLabel,
+    super.key,
+  });
 
   final String name;
   final String subtitle;
   final VoidCallback onTap;
+  final String? storageLabel;
+  final String? syncLabel;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final hasPills = (storageLabel != null && storageLabel!.isNotEmpty) || (syncLabel != null && syncLabel!.isNotEmpty);
+    Widget pill(IconData icon, String label, {Color? dot}) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: t.bgSurfaceHover,
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: t.borderColor),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (dot != null) ...[
+            Container(width: 6, height: 6, decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
+            const SizedBox(width: 5),
+          ] else ...[
+            Icon(icon, size: 12.5, color: t.textMuted),
+            const SizedBox(width: 5),
+          ],
+          Text(
+            label,
+            style: TextStyle(
+              fontFamily: AppTypography.fontMono,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              color: t.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
       child: Material(
@@ -135,50 +174,71 @@ class SettingsProfileHeader extends StatelessWidget {
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                AppAvatar(name: name, size: 56),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: t.textPrimary),
-                      ),
-                      if (subtitle.isNotEmpty) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 13, color: t.textSecondary),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                // Horizon ("Me" mockup): a small Edit pill instead of the chevron.
-                if (t.horizon)
-                  Container(
-                    key: const Key('settings-profile-edit'),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(color: t.primaryAccentLight, borderRadius: BorderRadius.circular(99)),
-                    child: Text(
-                      context.l10n.horizonEdit,
-                      style: TextStyle(
-                        fontFamily: AppTypography.fontBody,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: t.primaryAccent,
+                Row(
+                  children: [
+                    AppAvatar(name: name, size: 56),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: t.textPrimary),
+                          ),
+                          if (subtitle.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 13, color: t.textSecondary),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
-                  )
-                else
-                  Icon(Icons.chevron_right_rounded, color: t.textMuted),
+                    // Horizon ("Me" mockup): a small Edit pill instead of the chevron.
+                    if (t.horizon)
+                      Container(
+                        key: const Key('settings-profile-edit'),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(color: t.primaryAccentLight, borderRadius: BorderRadius.circular(99)),
+                        child: Text(
+                          context.l10n.horizonEdit,
+                          style: TextStyle(
+                            fontFamily: AppTypography.fontBody,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: t.primaryAccent,
+                          ),
+                        ),
+                      )
+                    else
+                      Icon(Icons.chevron_right_rounded, color: t.textMuted),
+                  ],
+                ),
+                if (hasPills) ...[
+                  const SizedBox(height: 12),
+                  Divider(height: 1, color: t.borderColor),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    key: const Key('settings-profile-pills'),
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      if (storageLabel != null && storageLabel!.isNotEmpty)
+                        pill(Icons.storage_rounded, storageLabel!),
+                      if (syncLabel != null && syncLabel!.isNotEmpty)
+                        pill(Icons.sync_rounded, syncLabel!, dot: t.colorSuccess),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),

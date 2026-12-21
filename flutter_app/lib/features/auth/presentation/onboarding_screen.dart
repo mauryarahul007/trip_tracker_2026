@@ -8,7 +8,6 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../application/onboarding_state.dart';
 import '../../../core/platform/motion.dart';
-import '../../../data/providers.dart';
 import 'onboarding_art.dart';
 
 /// Three-step intro shown once per user per install (web: OnboardingSwipe).
@@ -41,7 +40,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       (Icons.receipt_long_outlined, l10n.onboardingExpenseTitle, l10n.onboardingExpenseBody),
     ];
     final last = _index == steps.length - 1;
-    final art = ref.watch(flagProvider(('enableOnboardingArt', null))).value ?? true;
 
     final onDark = tokens.textPrimary;
     const stepTones = [BentoTone.mint, BentoTone.butter, BentoTone.peach];
@@ -76,16 +74,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             index: i,
                             title: steps[i].$2,
                             body: steps[i].$3,
-                            art: art
-                                ? OnboardingArt(
-                                    const [
-                                      OnboardingArtKind.stamp,
-                                      OnboardingArtKind.route,
-                                      OnboardingArtKind.receipt,
-                                    ][i],
-                                    size: 148,
-                                  )
-                                : Icon(steps[i].$1, size: 72, color: Colors.white),
+                            art: OnboardingArt(
+                              const [
+                                OnboardingArtKind.stamp,
+                                OnboardingArtKind.route,
+                                OnboardingArtKind.receipt,
+                              ][i],
+                              size: 148,
+                            ),
                           )
                         : Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -100,16 +96,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                     color: tokens.tones[stepTones[i]].bg,
                                     borderRadius: BorderRadius.circular(48),
                                   ),
-                                  child: art
-                                      ? OnboardingArt(
-                                          const [
-                                            OnboardingArtKind.stamp,
-                                            OnboardingArtKind.route,
-                                            OnboardingArtKind.receipt,
-                                          ][i],
-                                          size: 116,
-                                        )
-                                      : Icon(steps[i].$1, size: 64, color: tokens.tones[stepTones[i]].accent),
+                                  child: OnboardingArt(
+                                    const [
+                                      OnboardingArtKind.stamp,
+                                      OnboardingArtKind.route,
+                                      OnboardingArtKind.receipt,
+                                    ][i],
+                                    size: 116,
+                                  ),
                                 ),
                                 const SizedBox(height: 24),
                                 Text(

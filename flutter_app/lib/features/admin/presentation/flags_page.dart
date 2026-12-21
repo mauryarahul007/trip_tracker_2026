@@ -482,8 +482,6 @@ class FlagCleanupSheet extends StatelessWidget {
     'enableCalmPassportUi',
     'enableHorizonUi',
     'enableHorizonNav',
-    'enableHorizonHubWidgets',
-    'enableHorizonHubPin',
     'enableWebVisualPolish',
     'enableWebTealTheme',
     'enableWebCalmDesk',
@@ -500,7 +498,6 @@ class FlagCleanupSheet extends StatelessWidget {
   static const _duplicatePairs = [
     'enableDockedKeypad ↔ enableAmountKeypad',
     'enableSpendInsights ↔ enableInsightsV2',
-    'enableTripCardQuickAdd ↔ enableQuickAddSpeedDial',
     'enableSummaryCollapse ↔ enableSummaryFocus',
   ];
 

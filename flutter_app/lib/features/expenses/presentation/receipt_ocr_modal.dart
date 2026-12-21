@@ -6,7 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/platform/haptics.dart';
 import '../../../core/platform/ocr_gateway.dart';
 import '../../../data/platform/receipt_picker.dart';
+import '../application/expenses_providers.dart' show tripMembersProvider;
 import '../../../domain/logic/receipt_ocr_service.dart';
+import '../../../domain/models/expense.dart' show ReceiptItem;
+import '../../../domain/models/member.dart';
 import '../../../shared/theme/app_icons.dart';
 import '../../../shared/theme/app_theme.dart';
 import '../../../shared/theme/app_tokens.dart';
@@ -155,6 +158,47 @@ class _ReceiptOcrModalState extends ConsumerState<ReceiptOcrModal> {
     }
   }
 
+  void _toggleItemMember(int itemIndex, String memberId) {
+    final parsed = _parsedData;
+    if (parsed == null) return;
+    final nextItems = [
+      for (var i = 0; i < parsed.items.length; i++)
+        if (i != itemIndex)
+          parsed.items[i]
+        else
+          () {
+            final cur = List<String>.from(parsed.items[i].assignedMemberIds);
+            if (cur.contains(memberId)) {
+              if (cur.length > 1) cur.remove(memberId);
+            } else {
+              cur.add(memberId);
+            }
+            return ReceiptItem(
+              id: parsed.items[i].id,
+              name: parsed.items[i].name,
+              amount: parsed.items[i].amount,
+              assignedMemberIds: cur,
+            );
+          }(),
+    ];
+    unawaited(AppHaptics.selection());
+    setState(() {
+      _parsedData = ParsedReceiptData(
+        items: nextItems,
+        subtotal: parsed.subtotal,
+        tax: parsed.tax,
+        tip: parsed.tip,
+        discount: parsed.discount,
+        total: parsed.total,
+        amount: parsed.amount,
+        merchant: parsed.merchant,
+        date: parsed.date,
+        confidence: parsed.confidence,
+        rawText: parsed.rawText,
+      );
+    });
+  }
+
   void _handleApply() {
     if (_parsedData == null) return;
     unawaited(AppHaptics.selection());
@@ -178,6 +222,9 @@ class _ReceiptOcrModalState extends ConsumerState<ReceiptOcrModal> {
   Widget _body(BuildContext context) {
     final tokens = context.tokens;
     final parsed = _parsedData;
+    final tripMembers = (ref.watch(tripMembersProvider(widget.tripId)).value ?? const <Member>[])
+        .where((m) => !m.archived)
+        .toList();
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
@@ -312,7 +359,7 @@ class _ReceiptOcrModalState extends ConsumerState<ReceiptOcrModal> {
                     ),
                   ),
                   const Divider(height: 20),
-                  for (final item in parsed.items) ...[
+                  for (final (idx, item) in parsed.items.indexed) ...[
                     Container(
                       margin: const EdgeInsets.only(bottom: 6),
                       padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
@@ -374,6 +421,44 @@ class _ReceiptOcrModalState extends ConsumerState<ReceiptOcrModal> {
                               ),
                             ],
                           ),
+                          if (tripMembers.isNotEmpty) ...[
+                            const SizedBox(height: 7),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 4,
+                              children: [
+                                for (final m in tripMembers)
+                                  () {
+                                    final selected = item.assignedMemberIds.contains(m.id);
+                                    return InkWell(
+                                      key: Key('ocr-item-$idx-member-${m.id}'),
+                                      borderRadius: BorderRadius.circular(99),
+                                      onTap: () => _toggleItemMember(idx, m.id),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                        decoration: BoxDecoration(
+                                          color: selected
+                                              ? tokens.primaryAccent.withValues(alpha: 0.22)
+                                              : Colors.transparent,
+                                          borderRadius: BorderRadius.circular(99),
+                                          border: Border.all(
+                                            color: selected ? tokens.primaryAccent : tokens.borderColor,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          m.name.split(' ').first,
+                                          style: TextStyle(
+                                            fontSize: 10.5,
+                                            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                                            color: selected ? tokens.textPrimary : tokens.textSecondary,
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }(),
+                              ],
+                            ),
+                          ],
                         ],
                       ),
                     ),

@@ -6594,3 +6594,21 @@ Pass: no amount is shown without the space on those screens, and no row shows an
 
 **Pass:** all of the above on the first open, without reopening the menu.
 
+---
+
+## FLUTTER-NOT-BUILT-YET-AND-FLAGS-160 — People/Invite/Sync, OCR Item Chips, Settings Pills, Ops Deck Overrides, BUG-379/306 & 13 Flags Retired (v3.125.0)
+
+**Shipped:** v3.125.0 (`3.125.0+983`). Shared flag registry, Web (`src/`), and Flutter (`flutter_app/`).
+
+### Manual Checks
+1. **People / Invite / Sync:** Open any trip → **Members/People**. Verify the sync banner (`Synced …` / `X/Y linked`), Invite hero card displaying the trip's join code, and `Linked` (green) / `Invited` (amber) dots on members.
+2. **Receipt Scanner Item Assignment:** Add expense → Scan/Paste receipt → paste multi-line items and parse. Tap member chips under individual line items; verify selected chips highlight and at least one member remains assigned per item. Tap Apply and verify split payload keeps assignments.
+3. **Settings Profile Header Pills:** Open **Me / Settings**. Verify the profile card displays storage usage (e.g., `MB`/`KB`) and last-synced pill (`Synced …` or `Device only`).
+4. **Ops Deck Quick Actions & Inline Overrides:** Sign in via `Staff` → open a bug → verify `Mark Fixed` / `Won't fix` / `Reopen` quick actions above `Save`. Open a Trip or User sheet → tap **Add flag override**, pick a flag, toggle ON/OFF, save, and verify it appears with a 1-tap reset `×`. Open **More** → **Features** and verify Executive Paper hairline cards.
+5. **BUG-379 Cold-Read Safety & Member Delete:** Cold-start the app, open a trip you own, delete a group / swipe-delete activity / open member menu — Undo and Delete actions behave reliably on the very first tap.
+6. **Version Check:** Settings → About & Legal displays `Version 3.125.0 (983)`.
+
+### Negative Checks
+- Retired 13 flags (`enableTripCardQuickAdd`, `enableTripActivityLog`, `enableOnboardingArt`, `enablePackingAssistant`, `enableMapCollapsedByDefault`, `enableMemberMoneyRow`, etc.) no longer appear in Ops Deck Flags console and stay always ON by design.
+- `enableMultiTripAnalytics` remains present (referenced by `AdminAnalyticsPage.tsx:73`).
+

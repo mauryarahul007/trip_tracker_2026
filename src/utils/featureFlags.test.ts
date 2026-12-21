@@ -99,7 +99,7 @@ describe('featureFlags', () => {
       allArmed[k] = true;
     });
     expect(getPackStatus('core', allArmed).status).toBe('armed');
-    expect(getPackStatus('core', allArmed).activeCount).toBe(52);
+    expect(getPackStatus('core', allArmed).activeCount).toBe(46);
 
     const allSafed = { ...DEFAULT_FEATURE_FLAGS };
     getPackFlagKeys('core').forEach((k) => {
@@ -117,14 +117,14 @@ describe('featureFlags', () => {
     const flagsSafed = {
       ...DEFAULT_FEATURE_FLAGS,
       enableTravelPasses: false,
-      enablePackingAssistant: false,
+      enableItineraryPlanner: false,
       enableNextUpCapsule: false,
       enableVoiceInput: false,
       enableAdvancedSplits: false,
     };
     // Whether superadmin or normal traveler, an explicit safe state must be respected
     expect(isFeatureActive('enableTravelPasses', flagsSafed, { isSuperadmin: true })).toBe(false);
-    expect(isFeatureActive('enablePackingAssistant', flagsSafed, { isSuperadmin: true })).toBe(false);
+    expect(isFeatureActive('enableItineraryPlanner', flagsSafed, { isSuperadmin: true })).toBe(false);
     expect(isFeatureActive('enableNextUpCapsule', flagsSafed, { isSuperadmin: true })).toBe(false);
     expect(isFeatureActive('enableVoiceInput', flagsSafed, { isSuperadmin: false })).toBe(false);
     expect(isFeatureActive('enableAdvancedSplits', flagsSafed, { isSuperadmin: false })).toBe(false);
@@ -132,13 +132,13 @@ describe('featureFlags', () => {
     const flagsArmed = {
       ...DEFAULT_FEATURE_FLAGS,
       enableTravelPasses: true,
-      enablePackingAssistant: true,
+      enableItineraryPlanner: true,
       enableNextUpCapsule: true,
       enableVoiceInput: true,
       enableAdvancedSplits: true,
     };
     expect(isFeatureActive('enableTravelPasses', flagsArmed, { isSuperadmin: true })).toBe(true);
-    expect(isFeatureActive('enablePackingAssistant', flagsArmed, { isSuperadmin: false })).toBe(true);
+    expect(isFeatureActive('enableItineraryPlanner', flagsArmed, { isSuperadmin: false })).toBe(true);
     expect(isFeatureActive('enableNextUpCapsule', flagsArmed, { isSuperadmin: true })).toBe(true);
     expect(isFeatureActive('enableVoiceInput', flagsArmed, { isSuperadmin: false })).toBe(true);
     expect(isFeatureActive('enableAdvancedSplits', flagsArmed, { isSuperadmin: true })).toBe(true);
@@ -189,7 +189,7 @@ describe('featureFlags', () => {
 
   it('verifies that every flag in all packs can be enabled and disabled', () => {
     const allFlagKeys = Object.keys(DEFAULT_FEATURE_FLAGS) as (keyof typeof DEFAULT_FEATURE_FLAGS)[];
-    expect(allFlagKeys.length).toBe(173);
+    expect(allFlagKeys.length).toBe(160);
 
     allFlagKeys.forEach((flagKey) => {
       const disabledFlags = { ...DEFAULT_FEATURE_FLAGS, [flagKey]: false };

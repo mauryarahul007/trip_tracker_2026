@@ -379,8 +379,10 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
     }
 
     final cleanBar = ref.watch(flagProvider(('enableCleanTopBar', widget.tripId))).value ?? true;
+    ref.watch(flagProvider(('enableTripSwitcher', widget.tripId))); // keep warm for tap-time switcher
+    ref.watch(flagProvider(('enableScrollCompressDock', widget.tripId))); // keep warm for scroll handler
     final wide = MediaQuery.sizeOf(context).width >= kSideNavBreakpoint && tabs.length >= 2;
-    final mapCollapsedByDefault = ref.watch(flagProvider(('enableMapCollapsedByDefault', widget.tripId))).value ?? true;
+    const mapCollapsedByDefault = true;
     final calm = ref.watch(compassFlagProvider((calmPassportFlag, widget.tripId)));
     final compass = !calm && ref.watch(compassFlagProvider((compassNavFlag, widget.tripId)));
     // Horizon (enableHorizonUi): the Add button sits in the middle of the dock on every tab instead of floating.

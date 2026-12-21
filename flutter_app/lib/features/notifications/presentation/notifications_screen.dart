@@ -121,6 +121,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         if (!_pendingDelete.contains(n.id)) n,
     ];
     final groupingOn = ref.watch(flagProvider(('enableNotificationGrouping', null))).value ?? false;
+    ref.watch(flagProvider(('enableExtendedUndo', widget.tripId))); // keep warm for swipe-to-delete undo
     const polish = true;
     Widget chip(Key key, String label, bool selected, VoidCallback onTap) =>
         _QuietChip(key: key, label: label, selected: selected, onTap: onTap);

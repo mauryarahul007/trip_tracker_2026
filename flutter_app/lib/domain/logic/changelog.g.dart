@@ -8,52 +8,16 @@ class ChangelogEntry {
 }
 
 const List<ChangelogEntry> changelogEntries = [
-  ChangelogEntry('3.124.2', '2026-12-21', [
-    'Fixed the Flutter member menu sometimes missing the Delete option the first time you opened it.',
-  ]),
-  ChangelogEntry('3.124.1', '2026-12-21', [
-    'Simplified the Flutter app by making 39 long-standing, already-on features permanent (trip card stack, grid tiles, pins, Settle all, Today card, quick amounts, and more), so they load faster and cannot be switched off by mistake.',
-  ]),
-  ChangelogEntry('3.124.0', '2026-12-21', [
-    'Redesigned Flutter onboarding with a live trip preview, inline join-code boxes, and a dedicated Staff sign-in screen that routes straight to the Ops Deck.',
-    'Rebuilt the Superadmin Ops Deck into an Executive Paper Console with a 5-slot dock, Bug Ledger ticket-stubs, dark-pine stack traces with copy, upgraded Trip/User/Flag detail sheets, and inline per-trip / per-person flag overrides.',
-    'Added inline Checklist quick-add with smooth Completed accordion animation, Expense Detail dashed receipt rules and proportional share bars, Receipt OCR line-item cards, and mini color swatches in the Settings Theme Picker.',
-    'Retired 25 settled or dead feature flags across web and Flutter (237 to 212) to simplify maintenance and speed up runtime checks.',
-  ]),
-  ChangelogEntry('3.123.0', '2026-12-21', [
-    'Upgraded the Flutter Calm Passport UI based on Google Stitch design review across Trip Home, Trips Home, and Add Expense.',
-    'Added an inline counterparty summary and Settle up pill inside the Trip Home hero, plus a quiet single-line sync pill in the trip header.',
-    'Added perforated passport-stub footers on Trips Home rows (packing progress and settled stamps) and a one-tap Join pill in the Trips Home header.',
-    'Simplified adding expenses to 1 tap: tapping + now jumps straight to the amount-first form, with a conditional Settle up switcher, inline Date and Clone last chips, and a natural-language split preview with Adjust.',
-  ]),
-  ChangelogEntry('3.122.0', '2026-12-19', [
-    'Refined the Flutter trip workspace with Calm Studio polish across Home, Itinerary, Checklist, Chat, and Trips Home.',
-    'Food and spend categories now use warm Calm Passport pastel tiles and bars instead of purple accents, and the Settlements badge no longer truncates.',
-    'Removed duplicate progress bars and avatars on Home, duplicate empty-day buttons on Itinerary, and the extra floating + button above the Checklist dock.',
-    'Seated the dock + button flush inside the bottom bar, added Pre/Post date markers on Itinerary, clearer Day/Total spend headers, and poll percentages in Chat.',
-  ]),
-  ChangelogEntry('3.118.1', '2026-12-07', [
-    'Your trip budget is now saved with the trip, so it stays after reinstalling the app or clearing the browser, and everyone on the trip sees the same budget.',
-  ]),
-  ChangelogEntry('3.118.0', '2026-12-07', [
-    'Opening a trip now shows the route map for a moment, then the trip page slides up to full screen on its own. Touch the screen to keep the map in view.',
-  ]),
-  ChangelogEntry('3.117.1', '2026-12-05', [
-    'Spend Settlements on the website now lists every payment on its own row with its date, and each row opens that payment.',
-  ]),
-  ChangelogEntry('3.117.0', '2026-12-05', [
-    'The Android and iOS app has the new sign-in screen: three highlights, six boxes for your trip code, and a Staff link to a redesigned Ops Deck page.',
-    'Amounts in the app now have a space after the currency symbol (₹ 1,234.50), matching the website.',
-    'Spend rows with long amounts no longer overflow at large text sizes.',
-  ]),
-  ChangelogEntry('3.116.2', '2026-12-05', [
-    'The web sign-in screen has a small Staff link again, so Superadmin sign-in is reachable without typing its address.',
-  ]),
+  ChangelogEntry('3.125.0', '2026-12-21', ['Upgraded the People tab with a live sync health banner, Linked/Invited member status dots, and an Invite hero card showing your trip join code.', 'Receipt Scanner now includes interactive member chips on every parsed line item so you can assign items directly to people before applying.', 'Added storage usage and last-synced status pills to the Settings profile header card.', 'Ops Deck gained quick-action buttons on Bug Detail (Mark Fixed, Won’t fix, Reopen), inline Add flag override forms directly inside Trip and User sheets, and Executive Paper restyling for More and Features.', 'Fixed cold-read feature-flag loading races (BUG-379), added a defensive duplicate-GlobalKey guard in Spend (BUG-306), aligned Flutter pubspec version with the app release, and retired 13 more settled flags (173 down to 160).']),
+  ChangelogEntry('3.124.2', '2026-12-21', ['Fixed the Flutter member menu sometimes missing the Delete option the first time you opened it.']),
+  ChangelogEntry('3.124.1', '2026-12-21', ['Simplified the Flutter app by making 39 long-standing, already-on features permanent (trip card stack, grid tiles, pins, Settle all, Today card, quick amounts, and more), so they load faster and cannot be switched off by mistake.']),
+  ChangelogEntry('3.124.0', '2026-12-21', ['Redesigned Flutter onboarding with a live trip preview, inline join-code boxes, and a dedicated Staff sign-in screen that routes straight to the Ops Deck.', 'Rebuilt the Superadmin Ops Deck into an Executive Paper Console with a 5-slot dock, Bug Ledger ticket-stubs, dark-pine stack traces with copy, upgraded Trip/User/Flag detail sheets, and inline per-trip / per-person flag overrides.', 'Added inline Checklist quick-add with smooth Completed accordion animation, Expense Detail dashed receipt rules and proportional share bars, Receipt OCR line-item cards, and mini color swatches in the Settings Theme Picker.', 'Retired 25 settled or dead feature flags across web and Flutter (237 to 212) to simplify maintenance and speed up runtime checks.']),
+  ChangelogEntry('3.123.0', '2026-12-21', ['Upgraded the Flutter Calm Passport UI based on Google Stitch design review across Trip Home, Trips Home, and Add Expense.', 'Added an inline counterparty summary and Settle up pill inside the Trip Home hero, plus a quiet single-line sync pill in the trip header.', 'Added perforated passport-stub footers on Trips Home rows (packing progress and settled stamps) and a one-tap Join pill in the Trips Home header.', 'Simplified adding expenses to 1 tap: tapping + now jumps straight to the amount-first form, with a conditional Settle up switcher, inline Date and Clone last chips, and a natural-language split preview with Adjust.']),
+  ChangelogEntry('3.122.0', '2026-12-19', ['Refined the Flutter trip workspace with Calm Studio polish across Home, Itinerary, Checklist, Chat, and Trips Home.', 'Food and spend categories now use warm Calm Passport pastel tiles and bars instead of purple accents, and the Settlements badge no longer truncates.', 'Removed duplicate progress bars and avatars on Home, duplicate empty-day buttons on Itinerary, and the extra floating + button above the Checklist dock.', 'Seated the dock + button flush inside the bottom bar, added Pre/Post date markers on Itinerary, clearer Day/Total spend headers, and poll percentages in Chat.']),
+  ChangelogEntry('3.118.1', '2026-12-07', ['Your trip budget is now saved with the trip, so it stays after reinstalling the app or clearing the browser, and everyone on the trip sees the same budget.']),
+  ChangelogEntry('3.118.0', '2026-12-07', ['Opening a trip now shows the route map for a moment, then the trip page slides up to full screen on its own. Touch the screen to keep the map in view.']),
+  ChangelogEntry('3.117.1', '2026-12-05', ['Spend Settlements on the website now lists every payment on its own row with its date, and each row opens that payment.']),
+  ChangelogEntry('3.117.0', '2026-12-05', ['The Android and iOS app has the new sign-in screen: three highlights, six boxes for your trip code, and a Staff link to a redesigned Ops Deck page.', 'Amounts in the app now have a space after the currency symbol (₹ 1,234.50), matching the website.', 'Spend rows with long amounts no longer overflow at large text sizes.']),
+  ChangelogEntry('3.116.2', '2026-12-05', ['The web sign-in screen has a small Staff link again, so Superadmin sign-in is reachable without typing its address.']),
   ChangelogEntry('3.116.1', '2026-12-05', ['Maintenance release: no changes to how the app looks or works.']),
-  ChangelogEntry('3.116.0', '2026-12-05', [
-    'New sign-in screen on web: three clear highlights, six boxes for your trip code (paste an invite link too), and two columns on wide screens.',
-    'Add expense warns about a likely duplicate and tells you when it restored an unsaved draft.',
-    'Desktop fixes: the + button no longer covers Spend, and the Spending breakdown card is full width.',
-    'Trip activity now has its own icon, so it no longer looks like a second notifications bell.',
-  ]),
 ];

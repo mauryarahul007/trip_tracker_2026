@@ -405,7 +405,7 @@ export function BoardingPassHeroCard({
   totalSpent,
   settledSoFar,
 }: BoardingPassHeroCardProps) {
-  const isNewBack = useTripStore((s) => s.isFeatureEnabled('enableTravelerPassBack'));
+  const isNewBack = true;
   const calmStub = useTripStore((s) => s.isFeatureEnabled('enableCompassTripPages', { tripId: trip.id }));
   const [isFlipped, setIsFlipped] = useState(false);
   // One-time cue on the front: the pass flips, and the back has your own balance.

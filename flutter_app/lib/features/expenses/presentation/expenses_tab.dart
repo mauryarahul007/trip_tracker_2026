@@ -711,6 +711,10 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
         );
       }
 
+      final today = _today(ref);
+      final todayGroupDate = isSettlement
+          ? null
+          : groups.where((g) => g.date == today && g.expenses.isNotEmpty).firstOrNull?.date;
       SliverList listFor(DayGroup g) => SliverList.builder(
         itemCount: g.expenses.length,
         itemBuilder: (_, i) {
@@ -725,7 +729,9 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
             );
           }
           final row = rowFor(e, lastInGroup: i == g.expenses.length - 1, firstInGroup: i == 0);
-          return !isSettlement && i == 0 && g.date == _today(ref) ? KeyedSubtree(key: _todayKey, child: row) : row;
+          return !isSettlement && i == 0 && g.date == todayGroupDate && g == groups.firstWhere((x) => x.date == todayGroupDate)
+              ? KeyedSubtree(key: _todayKey, child: row)
+              : row;
         },
       );
       return [

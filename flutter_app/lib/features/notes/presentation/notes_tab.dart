@@ -124,6 +124,7 @@ class _NotesTabState extends ConsumerState<NotesTab> {
     final l10n = context.l10n;
     final trip = ref.watch(tripProvider(widget.tripId)).value;
     if (trip == null) return const SkeletonPage(); // not loaded yet: a skeleton, not an empty checklist
+    ref.watch(flagProvider(('enablePersistentExpenseDraft', widget.tripId))); // keep warm for _guardOn
     final chatOn = _flag('enableTripChat');
     final chatFirst = _flag('enableChatFirstNav');
     // Calm Passport gives Chat its own trip tab, so Plans does not repeat it.
@@ -133,7 +134,7 @@ class _NotesTabState extends ConsumerState<NotesTab> {
     final itineraryItems = ref.watch(tripItineraryProvider(widget.tripId));
     final passesOn = _flag('enableTravelPasses');
     const tidyOn = true;
-    final packing = _flag('enablePackingAssistant');
+    const packing = true;
     final unread = ref.watch(chatUnreadProvider(widget.tripId));
     if (!showChat && _pane == 'chat') _pane = 'checklist';
 

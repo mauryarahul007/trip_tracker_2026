@@ -452,7 +452,7 @@ export function ChecklistNotesTab({
   const isFeatureEnabled = useTripStore((s) => s.isFeatureEnabled);
   const isPassesEnabled = isFeatureEnabled('enableTravelPasses', { tripId: liveTrip.id });
   const isNotesEnabled = isFeatureEnabled('enableNotesAndChecklist', { tripId: liveTrip.id });
-  const isPackingEnabled = isFeatureEnabled('enablePackingAssistant', { tripId: liveTrip.id });
+  const isPackingEnabled = true;
   const isChatEnabled = isFeatureEnabled('enableTripChat', { tripId: liveTrip.id });
   const isChatFirstNav = isFeatureEnabled('enableChatFirstNav', { tripId: liveTrip.id });
   const isDataSaverFlagEnabled = isFeatureEnabled('enableDataSaverMode', { tripId: liveTrip.id });

@@ -6,10 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/format/money.dart';
 import '../../../data/providers.dart';
 import '../../../shared/widgets/undo_snackbar.dart';
-import '../../../core/flags/compass_flags.dart';
 import '../../../domain/logic/member_roles.dart';
 import '../../../domain/logic/member_weights.dart';
 import '../../../domain/logic/settlement.dart';
+import '../../../domain/logic/trip_utilities.dart' show formatRelativeTime;
 import '../../../domain/models/group.dart';
 import '../../../domain/models/member.dart';
 import '../../../l10n/app_localizations.dart';
@@ -27,6 +27,7 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_sheet.dart';
 import '../../../shared/widgets/ask_text.dart';
 import '../../expenses/application/expenses_providers.dart';
+import '../../trips/application/trips_providers.dart' show pendingTripIdsProvider;
 import '../../settings/presentation/settings_widgets.dart' show SettingsIcon;
 import '../../trip_details/application/trip_nav.dart';
 import '../../trips/presentation/widgets/share_trip_sheet.dart';
@@ -66,10 +67,9 @@ class _MembersTabState extends ConsumerState<MembersTab> {
     // The row's action sheet reads these with ref.read; watch them here so they are loaded before it opens.
     ref.watch(flagProvider(('enableMemberDelete', tripId)));
     ref.watch(flagProvider(('enableMemberWeights', tripId)));
+    ref.watch(flagProvider(('enableExtendedUndo', tripId))); // keep warm for deleteGroup undo
     // Compass money: each person shows who they owe or are owed, as in the design.
-    final money =
-        (ref.watch(flagProvider(('enableMemberMoneyRow', tripId))).value ?? false) ||
-        ref.watch(compassFlagProvider((compassMoneyFlag, tripId)));
+    const money = true;
     final settlement = ref.watch(tripSettlementProvider(tripId));
     final canManage =
         ref.watch(isTripAdminProvider(tripId)) ||
@@ -307,6 +307,32 @@ class _MembersTabState extends ConsumerState<MembersTab> {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontFamily: AppTypography.fontBody, fontSize: 12, color: t.textSecondary),
                     ),
+                    if (m.id != me && (m.linkedUserId != null || (m.email ?? '').isNotEmpty)) ...[
+                      const SizedBox(height: 3),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: m.linkedUserId != null ? t.colorSuccess : t.colorWarning,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            m.linkedUserId != null ? 'Linked' : 'Invited',
+                            style: TextStyle(
+                              fontFamily: AppTypography.fontMono,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: m.linkedUserId != null ? t.colorSuccess : t.colorWarning,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -378,10 +404,115 @@ class _MembersTabState extends ConsumerState<MembersTab> {
       onSelectionChanged: (v) => setState(() => _horizonGroups = v.first),
     );
 
+    final lastSynced = ref.watch(lastSyncedProvider);
+    final pendingSync = ref.watch(pendingTripIdsProvider).contains(tripId);
+    final linkedCount = active.where((m) => m.linkedUserId != null || m.id == me).length;
+    final inviteCard = Material(
+      color: t.bgSurface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: t.borderColor),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: const Key('member-invite'),
+        onTap: invite,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(color: t.primaryAccentLight, borderRadius: BorderRadius.circular(12)),
+                child: Icon(Icons.link_rounded, size: 20, color: t.primaryAccent),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.horizonPeopleInvite,
+                      style: TextStyle(
+                        fontFamily: AppTypography.fontBody,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w800,
+                        color: t.textPrimary,
+                      ),
+                    ),
+                    Text(
+                      (trip?.joinCode ?? '').isNotEmpty
+                          ? 'Code ${trip!.joinCode} · Tap to share link'
+                          : 'Share a link or join code with your group',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontFamily: AppTypography.fontBody, fontSize: 12, color: t.textSecondary),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, size: 18, color: t.textMuted),
+            ],
+          ),
+        ),
+      ),
+    );
+    final syncBanner = Container(
+      key: const Key('people-sync-banner'),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: t.bgSurfaceHover,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: t.borderColor),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(
+              color: pendingSync ? t.colorWarning : t.colorSuccess,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              pendingSync
+                  ? 'Changes waiting to sync'
+                  : lastSynced != null
+                  ? 'Synced ${formatRelativeTime(lastSynced.millisecondsSinceEpoch)}'
+                  : 'All changes saved locally',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: AppTypography.fontMono,
+                fontSize: 10.5,
+                fontWeight: FontWeight.w600,
+                color: t.textSecondary,
+              ),
+            ),
+          ),
+          Text(
+            '$linkedCount/${active.length} linked',
+            style: TextStyle(
+              fontFamily: AppTypography.fontMono,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              color: t.textMuted,
+            ),
+          ),
+        ],
+      ),
+    );
+
     return ListView(
       key: const Key('tab-members'),
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
       children: [
+        syncBanner,
+        const SizedBox(height: 10),
         segment,
         const SizedBox(height: 14),
         if (!_horizonGroups) ...[
@@ -399,8 +530,9 @@ class _MembersTabState extends ConsumerState<MembersTab> {
               ),
             ),
           if (active.isNotEmpty) card([for (final m in active) person(m)]),
+          const SizedBox(height: 10),
+          inviteCard,
           action('member-add', Icons.person_add_alt_1_outlined, l10n.horizonPeopleAdd, () => _add(context, ref)),
-          action('member-invite', Icons.link_rounded, l10n.horizonPeopleInvite, invite),
           if (archived.isNotEmpty) ...[
             Padding(
               padding: const EdgeInsets.only(top: 20, bottom: 8),

@@ -93,7 +93,7 @@ export function MembersGroupsTab({
   const showLastSeen = useTripStore((s) => s.isFeatureEnabled('enableMemberLastSeen'));
   // enableMemberMoneyRow: a Remind button beside anyone (other than you) who
   // owes money, sharing a ready-made nudge through the phone's share sheet.
-  const showMemberRemind = useTripStore((s) => s.isFeatureEnabled('enableMemberMoneyRow'));
+  const showMemberRemind = true;
   const isHorizonUi = useTripStore((s) => s.isFeatureEnabled('enableHorizonUi', { tripId: s.activeTripId || undefined }));
   const [horizonGroups, setHorizonGroups] = React.useState(false);
   const activeTrip = useTripStore((s) => s.trips.find((t) => t.id === s.activeTripId));

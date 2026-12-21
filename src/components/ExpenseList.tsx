@@ -217,7 +217,7 @@ export function ExpenseList({
   const calmDesk = isFeatureEnabled('enableWebCalmDesk', { tripId: trip?.id });
   const compactLedgerPref = useCompactLedgerView();
   const compactLedgerActive = isFeatureEnabled('enableCompactLedgerView', { tripId: trip?.id }) && compactLedgerPref;
-  const isTimelineFeatureEnabled = isFeatureEnabled('enableVisualTravelTimeline', { tripId: trip?.id });
+  const isTimelineFeatureEnabled = true;
   const [ledgerViewMode, setLedgerViewMode] = useState<'list' | 'timeline'>(() => {
     try {
       return localStorage.getItem('tt-ledger-view-mode') === 'timeline' ? 'timeline' : 'list';

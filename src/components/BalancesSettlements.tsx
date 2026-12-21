@@ -1139,7 +1139,7 @@ export function BalancesSettlements({
   const isGlobalRailsEnabled = useTripStore((s) => s.isFeatureEnabled('enableGlobalPaymentRails', { tripId: trip.id }));
   const isShareCardEnabled = useTripStore((s) => s.isFeatureEnabled('enableWhatsAppSettlementShare', { tripId: trip.id }));
   // With the new pass back on, it owns the settled-travelers bar (so this section drops its copy) and the labels that separate your balance from the group total.
-  const passBackOn = useTripStore((s) => s.isFeatureEnabled('enableTravelerPassBack'));
+  const passBackOn = true;
   const isSimplifyToggleActive = useTripStore((s) => s.isFeatureEnabled('enableSimplifyDebtsToggle', { tripId: trip.id }));
   const setTripSimplifyDebts = useTripStore((s) => s.setTripSimplifyDebts);
   const [showSimplifyInfo, setShowSimplifyInfo] = useState(false);

@@ -26,6 +26,7 @@ import '../../../shared/widgets/confirm_dialog.dart';
 import '../../auth/application/app_lock.dart';
 import '../../../domain/logic/currency.dart' show getCurrencySymbol, formatAmount;
 import '../../../domain/logic/latest_trip.dart';
+import '../../../domain/logic/trip_utilities.dart' show formatRelativeTime;
 import '../../../domain/models/trip.dart';
 import '../../../shared/widgets/app_sheet.dart';
 import '../../expenses/application/expenses_providers.dart' show myMemberIdProvider, tripSettlementProvider;
@@ -621,6 +622,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ? '$baseSub · ${context.l10n.horizonTripsCount(tripCount)}'
         : baseSub;
 
+    final storageSize = ref.watch(storageUsageProvider).value;
+    final lastSynced = ref.watch(lastSyncedProvider);
+    final profileStorage = storageSize == null ? null : formatBytes(storageSize.totalBytes);
+    final profileSync = isLocal
+        ? 'Device only'
+        : lastSynced == null
+        ? null
+        : 'Synced ${formatRelativeTime(lastSynced.millisecondsSinceEpoch)}';
     final horizon = ref.watch(horizonNavProvider);
     return wrapHomeBody(
       context,
@@ -648,7 +657,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             child: ListView(
               padding: const EdgeInsets.only(bottom: 32),
               children: [
-                SettingsProfileHeader(name: profileName, subtitle: profileSub, onTap: _rename),
+                SettingsProfileHeader(
+                  name: profileName,
+                  subtitle: profileSub,
+                  storageLabel: profileStorage,
+                  syncLabel: profileSync,
+                  onTap: _rename,
+                ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                   child: TextField(

@@ -583,6 +583,49 @@ class _BugDetailSheetState extends ConsumerState<BugDetailSheet> {
               ),
             ),
           const SizedBox(height: 14),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (_bug.status != 'resolved')
+                OutlinedButton.icon(
+                  key: const Key('bug-quick-resolved'),
+                  onPressed: _busy
+                      ? null
+                      : () {
+                          setState(() => _status = 'resolved');
+                          _save();
+                        },
+                  icon: Icon(Icons.check_circle_outline_rounded, size: 16, color: t.colorSuccess),
+                  label: const Text('Mark Fixed'),
+                ),
+              if (_bug.status != 'wont_fix')
+                OutlinedButton.icon(
+                  key: const Key('bug-quick-wont_fix'),
+                  onPressed: _busy
+                      ? null
+                      : () {
+                          setState(() => _status = 'wont_fix');
+                          _save();
+                        },
+                  icon: Icon(Icons.do_not_disturb_on_outlined, size: 16, color: t.textSecondary),
+                  label: const Text("Won't fix"),
+                ),
+              if (_bug.status == 'resolved' || _bug.status == 'wont_fix')
+                OutlinedButton.icon(
+                  key: const Key('bug-quick-open'),
+                  onPressed: _busy
+                      ? null
+                      : () {
+                          setState(() => _status = 'open');
+                          _save();
+                        },
+                  icon: Icon(Icons.refresh_rounded, size: 16, color: t.primaryAccent),
+                  label: const Text('Reopen'),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
           AppButton(key: const Key('bug-save'), label: 'Save', isLoading: _busy, onPressed: _busy ? null : _save),
         ],
       ),

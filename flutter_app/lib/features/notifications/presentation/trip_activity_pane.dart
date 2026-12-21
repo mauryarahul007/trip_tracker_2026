@@ -11,7 +11,6 @@ import '../../../core/clock.dart';
 import '../../../data/providers.dart';
 import '../../../domain/logic/notification_actions.dart';
 import '../../../domain/logic/notifications.dart';
-import '../../../domain/logic/flag_defaults.g.dart';
 import '../../../domain/logic/summary_features.dart';
 import '../../../domain/logic/trip_activity_log.dart';
 import '../../../domain/logic/trip_utilities.dart' show formatRelativeTime;
@@ -125,19 +124,15 @@ class _TripActivityPaneState extends ConsumerState<TripActivityPane> {
       for (final n in ref.watch(notificationsProvider).value ?? const <NotificationItem>[])
         if (n.tripId == widget.tripId) n,
     ];
-    final logOn =
-        ref.watch(flagProvider(('enableTripActivityLog', widget.tripId))).value ??
-        (defaultFeatureFlags['enableTripActivityLog'] ?? false);
-    final log = logOn
-        ? buildTripActivityLog(
-            tripId: widget.tripId,
-            expenses: ref.watch(tripExpensesProvider(widget.tripId)).value ?? const <Expense>[],
-            recycled: ref.watch(recycledExpensesProvider(widget.tripId)).value ?? const <Expense>[],
-            messages: ref.watch(tripMessagesProvider(widget.tripId)).value ?? const [],
-            members: ref.watch(tripMembersProvider(widget.tripId)).value ?? const <Member>[],
-            notifications: all,
-          )
-        : const <NotificationItem>[];
+    ref.watch(flagProvider(('enableExtendedUndo', widget.tripId))); // keep warm for swipe-to-delete undo
+    final log = buildTripActivityLog(
+      tripId: widget.tripId,
+      expenses: ref.watch(tripExpensesProvider(widget.tripId)).value ?? const <Expense>[],
+      recycled: ref.watch(recycledExpensesProvider(widget.tripId)).value ?? const <Expense>[],
+      messages: ref.watch(tripMessagesProvider(widget.tripId)).value ?? const [],
+      members: ref.watch(tripMembersProvider(widget.tripId)).value ?? const <Member>[],
+      notifications: all,
+    );
     final unread = all.where((n) => !n.read).length;
     final only = ref.watch(activityOnlyProvider);
     final tripExpenses = ref.watch(tripExpensesProvider(widget.tripId)).value ?? const <Expense>[];

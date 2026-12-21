@@ -296,7 +296,7 @@ export default function App() {
   // Hub + Activity panes exist for either Calm or Horizon docks.
   const isDockUi = isCalmPassportUi || isHorizonUi;
   const isNavPolish = isFeatureEnabled('enableNavPolish', { userId: userId || undefined });
-  const isDesktopRail = isFeatureEnabled('enableDesktopRail', { userId: userId || undefined });
+  const isDesktopRail = true;
   const isDesktopCommandCenter = isFeatureEnabled('enableDesktopCommandCenter', { tripId: activeTripId || undefined, userId: userId || undefined });
 
   const [desktopWindowWidth, setDesktopWindowWidth] = useState(() => (typeof window !== 'undefined' ? window.innerWidth : 1200));
@@ -320,7 +320,7 @@ export default function App() {
       else if (showCommandPalette) setShowCommandPalette(false);
     },
     onToggleTimeline: () => {
-      const isTimelineFeatureEnabled = isFeatureEnabled('enableVisualTravelTimeline', { tripId: activeTripId || undefined });
+      const isTimelineFeatureEnabled = true;
       if (!isTimelineFeatureEnabled) return;
       const current = localStorage.getItem('tt-ledger-view-mode') === 'timeline' ? 'timeline' : 'list';
       const next = current === 'timeline' ? 'list' : 'timeline';
@@ -1283,7 +1283,7 @@ export default function App() {
   const mapPeekOn = Boolean(activeTrip) && !dataSaverActive &&
     isFeatureEnabled('enableMapPeekThenExpand', { tripId: activeTrip?.id, userId: userId || undefined });
   const sheetStartFull =
-    (isFeatureEnabled('enableMapCollapsedByDefault', { tripId: activeTrip?.id, userId: userId || undefined }) || dataSaverActive) && !mapPeekOn;
+    (true || dataSaverActive) && !mapPeekOn;
   const [mapPeekExpand, setMapPeekExpand] = useState(false);
   const mapPeekPendingRef = useRef(false);
   const mapPeekTimerRef = useRef<number | null>(null);
@@ -3727,7 +3727,7 @@ export default function App() {
           setFilterEntryKind={setExpenseFilterEntryKind}
           locations={expenseLocations}
           showRelationFilters={!!myMemberId}
-          showEntryKindFilter={isFeatureEnabled('enableExpenseTypeFilter', { tripId: activeTrip?.id, userId: userId || undefined })}
+          showEntryKindFilter={true}
           onClearFilters={clearExpenseFilters}
           onClose={() => setShowExpenseFilterDrawer(false)}
         />
