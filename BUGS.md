@@ -10,9 +10,9 @@
 | Metric | Count | Status Notes |
 | :--- | :--- | :--- |
 | **Total Tracked** | **378** | All recorded bugs across sessions |
-| **🟢 Open** | **7** | No critical blockers, 0 High |
+| **🟢 Open** | **5** | No critical blockers, 0 High |
 | **🟡 In Progress** | **1** | Active investigation or fix |
-| **✅ Resolved** | **312** | Verified & closed |
+| **✅ Resolved** | **314** | Verified & closed |
 | **⚪ Won't Fix** | **58** | Expected behavior / deferred |
 
 ---
@@ -21,8 +21,6 @@
 
 | ID | Severity | Category | Title | Found By | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **[BUG-372](#bug-372)** | 🟡 Medium | `ui-ux` | Flutter widget tests landed on Home instead of Spend when per-trip Horizon flag was not loaded | `claude-cli` | 🟢 Open |
-| **[BUG-373](#bug-373)** | ⚪ Low | `general` | Flag parity test and Staff sign-in test asserted pre-cleanup values | `claude-cli` | 🟢 Open |
 | **[BUG-374](#bug-374)** | 🟡 Medium | `receipts-camera` | Receipt scanner modal overflows by 76px and its OCR flow tests fail | `claude-cli` | 🟢 Open |
 | **[BUG-375](#bug-375)** | ⚪ Low | `ui-ux` | Member delete tests cannot find the delete button in the member sheet | `claude-cli` | 🟢 Open |
 | **[BUG-376](#bug-376)** | ⚪ Low | `ui-ux` | Horizon itinerary tests cannot find horizon-itinerary view | `claude-cli` | 🟢 Open |
@@ -35,42 +33,6 @@ The key [GlobalKey#f5f63] was used by multiple widgets. The parents of those wid
 ---
 
 ## 📖 Detailed Active Bug Specs
-
-### BUG-372: Flutter widget tests landed on Home instead of Spend when per-trip Horizon flag was not loaded
-
-- **Severity**: `MEDIUM` | **Category**: `ui-ux` | **Status**: `open`
-- **Found By**: `claude-cli` on 12/21/2026 (flutter)
-
-**Description**:
-11 Flutter widget tests (ux_batch3, ui_polish, horizon_screens) failed. Router redirect read enableHorizonUi once via ref.read before any screen watched it; flagProvider auto-disposes so it saw 'not loaded' and used the registry default (ON), redirecting /expenses to /ledger. Also Notes opens on Passes (tests assumed Checklist) and Horizon Home tests used pre-Stitch hero keys. Test-only; app behaviour unchanged.
-
-**Steps to Reproduce**:
-1. Navigate to application
-2. Perform action that triggers bug
-
-**Expected**: Tests with enableHorizonUi forced OFF render the Calm Spend layout
-
-**Actual**: Redirected to /ledger; tab-menu, notes-fab, checklist-empty and horizon-position-* keys not found
-
----
-
-### BUG-373: Flag parity test and Staff sign-in test asserted pre-cleanup values
-
-- **Severity**: `LOW` | **Category**: `general` | **Status**: `open`
-- **Found By**: `claude-cli` on 12/21/2026 (flutter)
-
-**Description**:
-flags_and_auth_test.dart hardcoded 237 flags (registry already 212 after v3.124.0) and boarding_login_test.dart tapped the old 'Unlock Ops Deck' label that became 'Sign in to Ops Deck'. Test-only.
-
-**Steps to Reproduce**:
-1. Navigate to application
-2. Perform action that triggers bug
-
-**Expected**: Parity test follows the registry size; Staff sign-in test taps the current label
-
-**Actual**: Both failed on main after v3.124.0
-
----
 
 ### BUG-374: Receipt scanner modal overflows by 76px and its OCR flow tests fail
 
@@ -566,6 +528,8 @@ The ListTile is wrapped in a DecoratedBox that has a background color. Because L
 | **BUG-369** | No way to reach Superadmin sign-in from the web login screen | `ui-ux` | `medium` | `claude-cli` | `claude-cli` | Fixed in ae56f824 (v3.116.2): quiet Staff link in the sign-in footer opens /ops-login. |
 | **BUG-370** | Web Settlements merges repeat payments and opens only the latest | `ui-ux` | `medium` | `claude-cli` | `claude-cli` | Fixed in 698a8388 (v3.117.1): every payment has its own row and opens that payment. |
 | **BUG-371** | Trip budget forgotten after reinstall or cleared browser data | `offline-sync` | `medium` | `claude-cli` | `claude-cli` | Fixed in ae3f04f4 (v3.118.1): trips.budget + set_trip_budget (migration 0125), web and Flutter read/save the budget on the trip. |
+| **BUG-372** | Flutter widget tests landed on Home instead of Spend when per-trip Horizon flag was not loaded | `ui-ux` | `medium` | `claude-cli` | `claude-cli` | Fixed in 6ff173a1 (v3.124.1): seedTrip holds the per-trip Horizon flag open; Notes and Horizon Home test assertions updated. |
+| **BUG-373** | Flag parity test and Staff sign-in test asserted pre-cleanup values | `general` | `low` | `claude-cli` | `claude-cli` | Fixed in 6ff173a1 (v3.124.1): parity count 173, Staff sign-in label updated. |
 
 ---
 

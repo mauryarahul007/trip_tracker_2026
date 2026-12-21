@@ -11580,7 +11580,7 @@
     "description": "11 Flutter widget tests (ux_batch3, ui_polish, horizon_screens) failed. Router redirect read enableHorizonUi once via ref.read before any screen watched it; flagProvider auto-disposes so it saw 'not loaded' and used the registry default (ON), redirecting /expenses to /ledger. Also Notes opens on Passes (tests assumed Checklist) and Horizon Home tests used pre-Stitch hero keys. Test-only; app behaviour unchanged.",
     "severity": "medium",
     "category": "ui-ux",
-    "status": "open",
+    "status": "resolved",
     "foundBy": "claude-cli",
     "environment": {
       "platform": "flutter",
@@ -11595,7 +11595,10 @@
     "actualBehavior": "Redirected to /ledger; tab-menu, notes-fab, checklist-empty and horizon-position-* keys not found",
     "diagnostics": {},
     "createdAt": "2026-12-21T00:22:40.865Z",
-    "updatedAt": "2026-12-21T00:22:40.865Z"
+    "updatedAt": "2026-12-21T00:31:25.897Z",
+    "resolvedBy": "claude-cli",
+    "resolvedAt": "2026-12-21T00:31:25.897Z",
+    "resolutionNote": "Fixed in 6ff173a1 (v3.124.1): seedTrip holds the per-trip Horizon flag open; Notes and Horizon Home test assertions updated."
   },
   {
     "id": "BUG-373",
@@ -11603,7 +11606,7 @@
     "description": "flags_and_auth_test.dart hardcoded 237 flags (registry already 212 after v3.124.0) and boarding_login_test.dart tapped the old 'Unlock Ops Deck' label that became 'Sign in to Ops Deck'. Test-only.",
     "severity": "low",
     "category": "general",
-    "status": "open",
+    "status": "resolved",
     "foundBy": "claude-cli",
     "environment": {
       "platform": "flutter",
@@ -11618,7 +11621,10 @@
     "actualBehavior": "Both failed on main after v3.124.0",
     "diagnostics": {},
     "createdAt": "2026-12-21T00:22:41.227Z",
-    "updatedAt": "2026-12-21T00:22:41.227Z"
+    "updatedAt": "2026-12-21T00:31:26.155Z",
+    "resolvedBy": "claude-cli",
+    "resolvedAt": "2026-12-21T00:31:26.154Z",
+    "resolutionNote": "Fixed in 6ff173a1 (v3.124.1): parity count 173, Staff sign-in label updated."
   },
   {
     "id": "BUG-374",
