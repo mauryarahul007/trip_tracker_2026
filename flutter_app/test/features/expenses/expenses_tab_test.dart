@@ -876,4 +876,60 @@ void main() {
     await settle(tester);
     expect(find.text('Beach lunch'), findsOneWidget);
   });
+
+  testApp('home preview: collapsing all stays collapsed after tapping View more', (tester) async {
+    await pumpApp(
+      tester,
+      user: asha,
+      legacyNav: false,
+      flagsOn: {'enableHorizonUi', 'enableTidyExpenses'},
+    );
+    final s = await seedTrip(tester);
+    // 7 expenses across 3 days so initial home preview hides the oldest day (2026-10-04).
+    for (var i = 0; i < 3; i++) {
+      await addExpense(tester, s, title: 'Day6 Item $i', amount: 10, date: '2026-10-06');
+    }
+    for (var i = 0; i < 2; i++) {
+      await addExpense(tester, s, title: 'Day5 Item $i', amount: 10, date: '2026-10-05');
+    }
+    for (var i = 0; i < 2; i++) {
+      await addExpense(tester, s, title: 'Day4 Item $i', amount: 10, date: '2026-10-04');
+    }
+    await settle(tester);
+    await tester.tap(find.text('Goa Weekend'));
+    await settle(tester, rounds: 14);
+
+    final collapseBtn = find.byKey(const Key('spend-expand-collapse-all'));
+    await tester.scrollUntilVisible(
+      collapseBtn,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await settle(tester);
+    expect(find.text('Day6 Item 0'), findsOneWidget);
+    expect(find.text('Day4 Item 0'), findsNothing); // hidden behind View more
+
+    // Collapse all visible days.
+    await tester.tap(collapseBtn);
+    await settle(tester);
+    expect(find.text('Day6 Item 0'), findsNothing);
+
+    // Reveal older days via View more — they must stay collapsed too.
+    final viewMoreBtn = find.byKey(const Key('home-spend-view-more'));
+    await tester.ensureVisible(viewMoreBtn);
+    await tester.tap(viewMoreBtn);
+    await settle(tester);
+    expect(find.byKey(const Key('home-spend-collapse')), findsOneWidget);
+    expect(find.text('Day6 Item 0'), findsNothing);
+    expect(find.text('Day5 Item 0'), findsNothing);
+    expect(find.text('Day4 Item 0'), findsNothing);
+
+    // Expand all opens every day (both originally visible and newly revealed).
+    await tester.ensureVisible(collapseBtn);
+    await tester.tap(collapseBtn);
+    await settle(tester);
+    expect(find.text('Day6 Item 0'), findsOneWidget);
+    expect(find.text('Day5 Item 0'), findsOneWidget);
+    expect(find.text('Day4 Item 0'), findsOneWidget);
+  });
 }

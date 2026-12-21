@@ -82,9 +82,11 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
   Timer? _debounce;
   int _visible = _pageSize;
 
-  /// Explicit expand/collapse per day key. Missing → default (compass spend / settlements open).
+  /// Explicit expand/collapse per day key. Missing → `_defaultDaysExpanded` if the user
+  /// tapped Expand/Collapse all, else default (compass spend / settlements open).
   /// Never mutated during build — Expand/Collapse all and header taps write here so one tap always works.
   final _dayExpanded = <String, bool>{};
+  bool? _defaultDaysExpanded;
   String? _expandTripId;
   final _hidden = <String>{}; // rows removed from view the instant they are swiped
   final _picked = <String>{}; // rows ticked for the bulk actions (flag enableExpenseMultiSelect)
@@ -119,11 +121,14 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
     if (_expandTripId == tripId) return;
     _expandTripId = tripId;
     _dayExpanded.clear();
+    _defaultDaysExpanded = null;
   }
 
   bool _isDayExpanded(String key, {required bool settlement, required bool compassOn}) {
     final override = _dayExpanded[key];
     if (override != null) return override;
+    final defaultExpanded = _defaultDaysExpanded;
+    if (defaultExpanded != null) return defaultExpanded;
     if (settlement) return true;
     return compassOn;
   }
@@ -529,9 +534,8 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
     final expandedCount = allKeys.where((k) => dayOpen(k, settlement: k.startsWith('settlement:'))).length;
     void toggleAllDays() => setState(() {
       final next = !allExpanded;
-      for (final k in allKeys) {
-        _dayExpanded[k] = next;
-      }
+      _defaultDaysExpanded = next;
+      _dayExpanded.clear();
     });
     final justSaved = _flag(ref, 'enableSaveConfirmation', id) ? ref.watch(justSavedExpenseProvider) : null;
     Widget rowFor(Expense e, {required bool lastInGroup, bool firstInGroup = false}) {

@@ -9,6 +9,13 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.127.1',
+    date: '2026-12-21',
+    changes: [
+      'Fixed Collapse all on Trip Home so older expense days revealed by tapping View more (or Load more past 50 items) stay collapsed consistently instead of opening half-collapsed and half-expanded.',
+    ],
+  },
+  {
     version: '3.127.0',
     date: '2026-12-21',
     changes: [

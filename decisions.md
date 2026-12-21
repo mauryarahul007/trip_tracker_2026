@@ -6430,5 +6430,13 @@ This document logs all meaningful technical decisions, library choices, design p
   - **Tests & Docs:** Updated `src/utils/featureFlags.test.ts` (`148` total, `core` pack `44`, explicit soak allowlist for the 11 Default-ON flags), `src/utils/flagPresets.test.ts` (`labsKeysOn` reflecting `enableQuietHours` and `enableWhatsNewHub`), `phase10_ui_test.dart`, `create_trip_and_sync_chip_test.dart` (explicitly passing `flagsOff` for the newly Default-ON flags including `enableAmbientOutboxDrawer` on the legacy `"Sync queue"` fallback test), and `docs/NOT_BUILT_YET.md`.
 * **Trade-offs Accepted:** All 11 promoted flags stay behind their switches for a real-device soak before future retirement. `enableAmbientOutboxDrawer` now takes precedence over the legacy `"Sync queue"` review sheet when tapping the sync chip. Large shell rollback flags (`enableHorizonUi`, `enableWebCalmDesk`, `enableCalmPassportUi`, `enableMotionPolish`) remain live.
 
+---
+
+## 349. Trip Home Collapse All Persistence Across View More / Load More (v3.127.1)
+
+* **Context:** On Trip Home (`widget.homePreview == true`), only the newest 4–5 expenses are shown initially behind `View more`. Tapping `Collapse all` (`toggleAllDays()`) only wrote `false` into `_dayExpanded` for the currently visible day keys; tapping `View more` (or `Load more` past 50 expenses) revealed older day keys absent from `_dayExpanded`, which fell back to the default expanded state under Horizon/Compass — leaving the feed half collapsed and half expanded.
+* **Decision:** Store the last bulk toggle in a nullable `_defaultDaysExpanded` field on `_ExpensesTabState` (cleared to `null` alongside `_dayExpanded` on trip switch). `toggleAllDays()` now sets `_defaultDaysExpanded = !allExpanded` and clears per-day overrides in `_dayExpanded`. `_isDayExpanded()` checks `_dayExpanded[key]` first (preserving individual header taps and Jump to today), then `_defaultDaysExpanded`, then the settlement/Compass/Horizon default. Verified with a new regression widget test (`home preview: collapsing all stays collapsed after tapping View more`) and on device (`motorola edge 70 fusion`).
+* **Trade-offs Accepted:** Flutter-only fix scoped to `expenses_tab.dart` as requested.
+
 
 
