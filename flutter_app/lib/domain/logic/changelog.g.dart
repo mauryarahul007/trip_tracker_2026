@@ -8,6 +8,9 @@ class ChangelogEntry {
 }
 
 const List<ChangelogEntry> changelogEntries = [
+  ChangelogEntry('3.124.2', '2026-12-21', [
+    'Fixed the Flutter member menu sometimes missing the Delete option the first time you opened it.',
+  ]),
   ChangelogEntry('3.124.1', '2026-12-21', [
     'Simplified the Flutter app by making 39 long-standing, already-on features permanent (trip card stack, grid tiles, pins, Settle all, Today card, quick amounts, and more), so they load faster and cannot be switched off by mistake.',
   ]),
@@ -52,13 +55,5 @@ const List<ChangelogEntry> changelogEntries = [
     'Add expense warns about a likely duplicate and tells you when it restored an unsaved draft.',
     'Desktop fixes: the + button no longer covers Spend, and the Spending breakdown card is full width.',
     'Trip activity now has its own icon, so it no longer looks like a second notifications bell.',
-  ]),
-  ChangelogEntry('3.115.0', '2026-12-05', [
-    'Cleaner web look: one teal colour across sign-in and trips, consistent text sizes and spacing, and drawn icons in place of most interface emoji.',
-    'Dark and light mode fixes: the Trips header and the Add expense tip are now readable, and the trip date no longer wraps on phones.',
-    'Smoother feel: clearer hover, press and keyboard focus states, aligned amounts, and a balance total that counts up.',
-    'Fixed the People tab crashing when opened.',
-    'Superadmin sign-in moved to its own address; the traveler sign-in screen no longer shows it on the web.',
-    'Packing suggestions no longer add winter gear when the forecast says it is warm.',
   ]),
 ];

@@ -63,6 +63,9 @@ class _MembersTabState extends ConsumerState<MembersTab> {
     final members = membersAsync.value ?? const <Member>[];
     final groups = ref.watch(tripGroupsProvider(tripId)).value ?? const <Group>[];
     final trip = ref.watch(tripProvider(tripId)).value;
+    // The row's action sheet reads these with ref.read; watch them here so they are loaded before it opens.
+    ref.watch(flagProvider(('enableMemberDelete', tripId)));
+    ref.watch(flagProvider(('enableMemberWeights', tripId)));
     // Compass money: each person shows who they owe or are owed, as in the design.
     final money =
         (ref.watch(flagProvider(('enableMemberMoneyRow', tripId))).value ?? false) ||

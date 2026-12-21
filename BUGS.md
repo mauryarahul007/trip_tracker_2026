@@ -9,8 +9,8 @@
 
 | Metric | Count | Status Notes |
 | :--- | :--- | :--- |
-| **Total Tracked** | **378** | All recorded bugs across sessions |
-| **🟢 Open** | **5** | No critical blockers, 0 High |
+| **Total Tracked** | **379** | All recorded bugs across sessions |
+| **🟢 Open** | **6** | No critical blockers, 0 High |
 | **🟡 In Progress** | **1** | Active investigation or fix |
 | **✅ Resolved** | **314** | Verified & closed |
 | **⚪ Won't Fix** | **58** | Expected behavior / deferred |
@@ -26,6 +26,7 @@
 | **[BUG-376](#bug-376)** | ⚪ Low | `ui-ux` | Horizon itinerary tests cannot find horizon-itinerary view | `claude-cli` | 🟢 Open |
 | **[BUG-377](#bug-377)** | ⚪ Low | `ui-ux` | Notes and checklist tests in phase8_test fail on current Notes layout | `claude-cli` | 🟢 Open |
 | **[BUG-378](#bug-378)** | ⚪ Low | `navigation` | Map peek test opens a trip sheet that Horizon no longer renders | `claude-cli` | 🟢 Open |
+| **[BUG-379](#bug-379)** | ⚪ Low | `general` | Audit flags read with ref.read before anything watches them | `claude-cli` | 🟢 Open |
 | **[BUG-306](#bug-306)** | 🔴 **CRITICAL** | `general` | Multiple widgets used the same GlobalKey.
 The key [GlobalKey#f5f63] was used by multiple widgets. The parents of those widgets were:
 - Repai | `auto-crash-handler` | 🟡 In Progress |
@@ -122,6 +123,24 @@ map_peek_test.dart 'Horizon opens the trip full with no map peek even if the pee
 **Expected**: Test asserts Horizon opens full without a TripContentSheet lookup
 
 **Actual**: Bad state: No element
+
+---
+
+### BUG-379: Audit flags read with ref.read before anything watches them
+
+- **Severity**: `LOW` | **Category**: `general` | **Status**: `open`
+- **Found By**: `claude-cli` on 12/21/2026 (flutter)
+
+**Description**:
+Same pattern as BUG-375: flagProvider is a stream, so a ref.read before any widget watches it returns no value and uses the fallback. Candidates, not yet verified as misbehaving: enableExtendedUndo, enableReminderStatus, enableSaveConfirmation, enablePersistentExpenseDraft, enableScrollCompressDock, enableTripSwitcher, enableQuietHours, enableGrowthTelemetry.
+
+**Steps to Reproduce**:
+1. Navigate to application
+2. Perform action that triggers bug
+
+**Expected**: Flags read at tap time are already loaded
+
+**Actual**: First read may use the fallback value
 
 ---
 

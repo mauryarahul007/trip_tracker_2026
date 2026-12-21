@@ -11741,5 +11741,28 @@
     "diagnostics": {},
     "createdAt": "2026-12-21T00:22:42.491Z",
     "updatedAt": "2026-12-21T00:22:42.492Z"
+  },
+  {
+    "id": "BUG-379",
+    "title": "Audit flags read with ref.read before anything watches them",
+    "description": "Same pattern as BUG-375: flagProvider is a stream, so a ref.read before any widget watches it returns no value and uses the fallback. Candidates, not yet verified as misbehaving: enableExtendedUndo, enableReminderStatus, enableSaveConfirmation, enablePersistentExpenseDraft, enableScrollCompressDock, enableTripSwitcher, enableQuietHours, enableGrowthTelemetry.",
+    "severity": "low",
+    "category": "general",
+    "status": "open",
+    "foundBy": "claude-cli",
+    "environment": {
+      "platform": "flutter",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Navigate to application",
+      "Perform action that triggers bug"
+    ],
+    "expectedBehavior": "Flags read at tap time are already loaded",
+    "actualBehavior": "First read may use the fallback value",
+    "diagnostics": {},
+    "createdAt": "2026-12-21T06:02:28.058Z",
+    "updatedAt": "2026-12-21T06:02:28.059Z"
   }
 ]

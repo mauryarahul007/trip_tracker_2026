@@ -9,7 +9,13 @@ import '../support/seed.dart';
 void main() {
   group('Horizon itinerary (flags enableHorizonUi + enableItineraryPlanner)', () {
     Future<Seed> open(WidgetTester tester, {bool horizon = true}) async {
-      await pumpApp(tester, user: asha, flagsOn: {if (horizon) 'enableHorizonUi', 'enableItineraryPlanner'});
+      // The itinerary tab only exists in the shipped navigation, so Horizon runs without the legacy docks.
+      await pumpApp(
+        tester,
+        user: asha,
+        legacyNav: !horizon,
+        flagsOn: {if (horizon) 'enableHorizonUi', 'enableItineraryPlanner'},
+      );
       final s = await seedTrip(tester); // 1-9 Oct 2026
       final it = containerOf(tester).read(tripItineraryProvider(s.tripId).notifier);
       await real(tester, () => it.add(date: '2026-10-01', time: '17:30', title: 'Sunset at Cabo de Rama'));
@@ -24,7 +30,8 @@ void main() {
         ),
       );
       await real(tester, () => it.add(date: '2026-10-01', title: 'Buy sunscreen', category: 'other'));
-      containerOf(tester).read(routerProvider).go('/trip/${s.tripId}/notes');
+      // Horizon gives the itinerary its own tab; the older layout keeps it as a pane on Notes.
+      containerOf(tester).read(routerProvider).go('/trip/${s.tripId}/${horizon ? 'itinerary' : 'notes'}');
       await settle(tester, rounds: 12);
       return s;
     }

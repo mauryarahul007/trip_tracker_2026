@@ -34,10 +34,13 @@ Total 493.50
           overrides: [ocrGatewayProvider.overrideWithValue(FakeOcrGateway(cannedText: sampleReceiptText))],
           child: MaterialApp(
             home: Scaffold(
-              body: ReceiptOcrModal(
-                tripId: 't-1',
-                onApplyReceipt: (data) => appliedData = data,
-                defaultMemberIds: const ['m-1'],
+              // Same as ReceiptOcrModal.show: the sheet scrolls.
+              body: SingleChildScrollView(
+                child: ReceiptOcrModal(
+                  tripId: 't-1',
+                  onApplyReceipt: (data) => appliedData = data,
+                  defaultMemberIds: const ['m-1'],
+                ),
               ),
             ),
           ),
@@ -67,6 +70,7 @@ Total 493.50
       // Tap Apply Receipt
       final applyBtn = find.byKey(const Key('btn_apply_receipt'));
       expect(applyBtn, findsOneWidget);
+      await tester.ensureVisible(applyBtn);
       await tester.tap(applyBtn);
       await tester.pumpAndSettle();
 
@@ -87,10 +91,13 @@ Total 493.50
           overrides: [ocrGatewayProvider.overrideWithValue(fakeOcr), receiptPickerProvider.overrideWithValue(picker)],
           child: MaterialApp(
             home: Scaffold(
-              body: ReceiptOcrModal(
-                tripId: 't-1',
-                onApplyReceipt: (data) => appliedData = data,
-                defaultMemberIds: const ['m-1'],
+              // Same as ReceiptOcrModal.show: the sheet scrolls.
+              body: SingleChildScrollView(
+                child: ReceiptOcrModal(
+                  tripId: 't-1',
+                  onApplyReceipt: (data) => appliedData = data,
+                  defaultMemberIds: const ['m-1'],
+                ),
               ),
             ),
           ),
@@ -109,6 +116,7 @@ Total 493.50
       expect(find.text('493.50'), findsWidgets);
 
       // Apply
+      await tester.ensureVisible(find.byKey(const Key('btn_apply_receipt')));
       await tester.tap(find.byKey(const Key('btn_apply_receipt')));
       await tester.pumpAndSettle();
 

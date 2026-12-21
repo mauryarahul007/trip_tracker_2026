@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:trip_tracker/data/providers.dart';
 import 'package:trip_tracker/features/trip_details/presentation/widgets/trip_content_sheet.dart';
 
 import '../../support/pump_app.dart';
 
 /// Map peek then auto-expand (flag `enableMapPeekThenExpand`).
-Future<void> openTrip(WidgetTester tester) async {
+Future<String> openTrip(WidgetTester tester) async {
   final c = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await real(
+  final id = await real(
     tester,
     () => c
         .read(tripRepositoryProvider)
@@ -26,6 +27,7 @@ Future<void> openTrip(WidgetTester tester) async {
   await tester.tap(find.text('Goa Weekend'));
   // Short settle: about 0.5s of fake time, well inside the 1.2s hold.
   await settle(tester, rounds: 4);
+  return id;
 }
 
 /// 0.0 = sheet at half height over the map, 1.0 = full screen.
@@ -72,8 +74,10 @@ void main() {
 
   testApp('Horizon opens the trip full with no map peek even if the peek flag is on', (tester) async {
     await pumpApp(tester, user: asha, flagsOn: {'enableHorizonUi', 'enableMapPeekThenExpand'});
-    await openTrip(tester);
-    await settle(tester, rounds: 3);
+    final id = await openTrip(tester);
+    // The Horizon home has no tappable card for this trip, so go to it through the router.
+    GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/trip/$id');
+    await settle(tester, rounds: 14);
     expect(sheetProgress(tester), 1.0);
   });
 }

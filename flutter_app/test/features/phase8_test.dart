@@ -29,6 +29,12 @@ Future<void> typeAsk(WidgetTester tester, String text) async {
   await settle(tester, rounds: 8);
 }
 
+/// The Notes page opens on its first pane (Passes when the itinerary planner is off); pick Checklist.
+Future<void> pickChecklist(WidgetTester tester) async {
+  await tester.tap(find.descendant(of: find.byKey(const Key('notes-panes')), matching: find.text('Checklist')));
+  await settle(tester, rounds: 4);
+}
+
 void main() {
   testApp('members: add, role, archive, group, invite, and the money row', (tester) async {
     await pumpApp(tester, user: asha);
@@ -112,6 +118,7 @@ void main() {
     await pumpApp(tester, user: asha);
     final s = await seedTrip(tester);
     await openTab(tester, s, 'notes');
+    await pickChecklist(tester);
 
     await tester.tap(key('notes-fab'));
     await settle(tester, rounds: 4);
@@ -161,8 +168,9 @@ void main() {
         TravelPass(id: 'p$i', tripId: s.tripId, type: 'flight', title: 'Pass $i', createdAt: 1, updatedAt: 1),
     ]);
     await openTab(tester, s, 'notes');
+    await pickChecklist(tester);
 
-    // Default pane is the checklist: the add button is on screen without scrolling past any passes.
+    // On the checklist pane the add button is on screen without scrolling past any passes.
     expect(tester.takeException(), isNull);
     expect(tester.getTopLeft(key('notes-fab')).dy, greaterThan(0));
 
@@ -188,6 +196,7 @@ void main() {
       for (var i = 0; i < 4; i++) ChecklistItem(id: 'c$i', text: 'Item $i', createdAt: 1, updatedAt: 1),
     ]);
     await openTab(tester, s, 'notes');
+    await pickChecklist(tester);
 
     bool done(String id) =>
         containerOf(tester).read(tripProvider(s.tripId)).value!.checklist.firstWhere((i) => i.id == id).completed;
@@ -213,6 +222,7 @@ void main() {
     await pumpApp(tester, user: asha);
     final s = await seedTrip(tester);
     await openTab(tester, s, 'notes');
+    await pickChecklist(tester);
 
     await tester.tap(key('notes-fab'));
     await settle(tester, rounds: 4);

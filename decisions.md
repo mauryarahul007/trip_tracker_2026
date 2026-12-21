@@ -6383,3 +6383,11 @@ This document logs all meaningful technical decisions, library choices, design p
 * **Test repair:** the 11 failures were stale setup, not app bugs. `flagProvider` auto-disposes, so the router's one-time `ref.read` of `enableHorizonUi` saw "not loaded" and used the registry default (ON), redirecting `/expenses` to `/ledger`; `seedTrip` now holds that flag open. Notes tests select the Checklist pane first (the page opens on Passes). Horizon Home tests moved to the Stitch progress-hero keys.
 * **Trade-offs Accepted:** Ops Deck can no longer disable these 39 features per trip or per person; they were all ON in production. The Simplified/Direct debt toggle is not reachable from the Stitch progress Home (`progressHome`), which was already true in v3.124.0 and is now explicit in the tests. `pubspec.yaml` version is still `3.114.0+981`; nothing reads it.
 
+---
+
+## 345. Member Delete load race and remaining Flutter test failures (v3.124.2)
+
+* **Context:** BUG-374 to BUG-378 were the Flutter tests still failing after v3.124.1.
+* **Decision:** One was an app bug (BUG-375): the member action sheet read `enableMemberDelete` and `enableMemberWeights` with `ref.read` while nothing watched them, so the first open used the `false` fallback and hid Delete. `members_tab.dart` now watches both in `build`. The rest were test-only: Notes opens on its first pane (BUG-374), Horizon's itinerary has its own tab and needs the shipped navigation (`legacyNav: false`, BUG-377), the map peek test never opened the trip (BUG-378), and the receipt modal test mounted the modal without the scroll view `ReceiptOcrModal.show` provides (BUG-376, not a UI bug).
+* **Trade-offs Accepted:** other `ref.read(flagProvider(...))` sites are logged as BUG-379 to audit, not changed here.
+

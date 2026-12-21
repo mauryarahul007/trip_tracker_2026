@@ -21,6 +21,7 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
+| 2026-12-21 | 3.124.2 | FLUTTER-MEMBER-DELETE-LOAD | [Flutter member menu: Delete shows on first open](#flutter-member-delete-load--flutter-member-menu-delete-shows-on-first-open) |
 | 2026-12-21 | 3.124.1 | FLAG-CLEANUP-PHASE-A | [Flag Cleanup Phase A (212 → 173): 39 always-on flags baked in](#flag-cleanup-phase-a--flag-cleanup-phase-a-212--173-39-always-on-flags-baked-in) |
 | 2026-12-21 | 3.124.0 | FLAG-CLEANUP-AND-OPS-DECK-REWRITE | [Flag Cleanup (237 → 212), Ops Deck Executive Console, & Stitch Waves 2–4](#flag-cleanup-and-ops-deck-rewrite--flag-cleanup-237--212-ops-deck-executive-console--stitch-waves-24) |
 | 2026-12-19 | unreleased | FLUTTER-STITCH-CALM-UPGRADES | [Flutter Stitch Calm Passport Upgrades (Hero Settle, Sync Pill, Stub Cards, Unified Add Sheet)](#flutter-stitch-calm-upgrades--flutter-stitch-calm-passport-upgrades) |
@@ -6575,3 +6576,21 @@ Pass: no amount is shown without the space on those screens, and no row shows an
 - Turn `enableHorizonUi` OFF in a test build: Spend tab and Notes tab fall back to the legacy layouts.
 
 **Pass:** every item in Manual Checks is visible with no flag changes, and the Flags console shows 173 flags.
+
+---
+
+## FLUTTER-MEMBER-DELETE-LOAD — Flutter member menu: Delete shows on first open
+
+**Shipped:** v3.124.2. Flutter only. Flags: `enableMemberDelete`, `enableMemberWeights` (both default ON).
+
+### Manual Checks
+1. Fully close the app, reopen it, open a trip you own, go to **Members**.
+2. Open another member's menu for the first time: **Delete** is there, and so is the extra-people control.
+3. Delete a member with no expenses: they disappear. Try one who is on an expense: you are offered Archive instead.
+
+### Negative Checks
+- Turn `enableMemberDelete` OFF in Ops Deck: **Delete** is gone; Rename and Archive remain.
+- Your own row and the trip owner never show **Delete**.
+
+**Pass:** all of the above on the first open, without reopening the menu.
+

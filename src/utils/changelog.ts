@@ -9,6 +9,11 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.124.2',
+    date: '2026-12-21',
+    changes: ['Fixed the Flutter member menu sometimes missing the Delete option the first time you opened it.'],
+  },
+  {
     version: '3.124.1',
     date: '2026-12-21',
     changes: [
