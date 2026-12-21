@@ -9,6 +9,15 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.126.0',
+    date: '2026-12-21',
+    changes: [
+      'Upgraded Main Settings (Option A) with clear section headers separating Appearance, Preferences, Data & Backup, and This Trip.',
+      'Redesigned Trip Settings (Option A) with a perforated trip-stub identity header (status pill, Owner badge, dates, currency summary), explicit scope-grouped sections (Trip rules, This phone only, Setup & recovery, Owner lifecycle), live Categories and Recycle bin counts, and an outlined Delete trip card.',
+      'Polished five Wave 5 Flutter screens: Global Balances (Night-Green overall net hero), Storage & Data (cache size badge), Category Manager (Calm Passport tint pills), Recycle Bin (monospace expiry pills), and Share Trip (perforated boarding-pass ticket card).',
+    ],
+  },
+  {
     version: '3.125.0',
     date: '2026-12-21',
     changes: [

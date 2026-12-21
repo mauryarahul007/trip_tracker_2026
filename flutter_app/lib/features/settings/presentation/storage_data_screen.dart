@@ -127,7 +127,7 @@ class StorageDataScreen extends ConsumerWidget {
             ),
           ),
           SettingsSection(
-            title: '',
+            title: 'Preferences & cleanup',
             children: [
               if (saverOn)
                 SettingsSwitchTile(
@@ -145,6 +145,7 @@ class StorageDataScreen extends ConsumerWidget {
                 subtitle: usage == null
                     ? 'Your trips stay'
                     : 'Frees ${formatBytes(usage.cacheBytes)}. Your trips stay.',
+                trailing: usage == null ? null : SettingsBadge(formatBytes(usage.cacheBytes)),
                 onTap: () => _clear(context, ref),
               ),
             ],

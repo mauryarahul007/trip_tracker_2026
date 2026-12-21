@@ -56,34 +56,87 @@ class ShareScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    l10n.shareEyebrow.toUpperCase(),
-                    style: AppTypography.eyebrowMono(color: tokens.textMuted, fontSize: 12),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(s.tripName, style: AppTypography.tripTitle(color: tokens.textPrimary, fontSize: 26)),
-                  const SizedBox(height: 4),
-                  Text(
-                    [
-                      if ((s.destination ?? '').isNotEmpty) s.destination!,
-                      if (s.startDate.isNotEmpty) formatDateRange(s.startDate, s.endDate),
-                    ].join(' · '),
-                    style: TextStyle(color: tokens.textSecondary),
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _Stat(label: l10n.shareTravelers, value: '${s.memberCount}'),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _Stat(label: l10n.shareExpenses, value: '${s.expenseCount}'),
-                      ),
-                    ],
+                  // Perforated Calm Passport boarding-pass ticket card.
+                  Container(
+                    key: const Key('share-boarding-pass'),
+                    decoration: BoxDecoration(
+                      color: tokens.bgSurface,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: tokens.borderColor),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+                          color: tokens.horizon ? const Color(0xFF0E2924) : tokens.bgSurface,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.shareEyebrow.toUpperCase(),
+                                style: AppTypography.eyebrowMono(
+                                  color: tokens.horizon ? const Color(0xFFB8EBD8) : tokens.textMuted,
+                                  fontSize: 11,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                s.tripName,
+                                style: AppTypography.tripTitle(
+                                  color: tokens.horizon ? const Color(0xFFF5F6F2) : tokens.textPrimary,
+                                  fontSize: 24,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                [
+                                  if ((s.destination ?? '').isNotEmpty) s.destination!,
+                                  if (s.startDate.isNotEmpty) formatDateRange(s.startDate, s.endDate),
+                                ].join(' · '),
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: tokens.horizon ? const Color(0xFFD5E6DF) : tokens.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        LayoutBuilder(
+                          builder: (_, c) {
+                            final count = (c.maxWidth / 9).floor();
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 1),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: List.generate(
+                                  count,
+                                  (_) => Container(width: 5, height: 1, color: tokens.borderColor),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: _Stat(label: l10n.shareTravelers, value: '${s.memberCount}'),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: _Stat(label: l10n.shareExpenses, value: '${s.expenseCount}'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 12),
-                  // Money lives on the Ember surface, same as the in-app summary.
+                  // Money lives on the Hero surface, same as the in-app summary.
                   if (spend.isEmpty)
                     const AppCard(
                       key: Key('share-no-spend'),

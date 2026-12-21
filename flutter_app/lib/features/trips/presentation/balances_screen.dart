@@ -370,22 +370,70 @@ Widget? _horizonStats(BuildContext context, List<TripNetPosition> positions) {
     ),
   );
   final l10n = context.l10n;
+  final net = owed - owe;
+  final tripCount = {for (final p in open) p.tripId}.length;
   return Padding(
     padding: const EdgeInsets.only(bottom: 16),
-    child: Row(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        card(
-          'horizon-stat-owed',
-          l10n.horizonOwedToYou,
-          owed > 0 ? '+${fmt(owed)}' : fmt(0),
-          owed > 0 ? t.colorSuccess : t.textPrimary,
-        ),
-        const SizedBox(width: 10),
-        card(
-          'horizon-stat-owe',
-          l10n.horizonYouOwe,
-          owe > 0 ? '−${fmt(owe)}' : fmt(0),
-          owe > 0 ? t.colorDanger : t.textPrimary,
+        if (currency != null) ...[
+          Container(
+            key: const Key('horizon-global-net-hero'),
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+            decoration: BoxDecoration(
+              color: const Color(0xFF0E2924),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  tripCount == 1 ? 'OVERALL NET · 1 TRIP' : 'OVERALL NET · $tripCount TRIPS',
+                  style: const TextStyle(
+                    fontFamily: AppTypography.fontMono,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.0,
+                    color: Color(0xFFB8EBD8),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    net.abs() < 0.005 ? fmt(0) : '${net > 0 ? '+' : '−'}${fmt(net.abs())}',
+                    style: const TextStyle(
+                      fontFamily: AppTypography.fontMono,
+                      fontFeatures: AppTypography.tabularFigures,
+                      fontSize: 32,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFFF5F6F2),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+        Row(
+          children: [
+            card(
+              'horizon-stat-owed',
+              l10n.horizonOwedToYou,
+              owed > 0 ? '+${fmt(owed)}' : fmt(0),
+              owed > 0 ? t.colorSuccess : t.textPrimary,
+            ),
+            const SizedBox(width: 10),
+            card(
+              'horizon-stat-owe',
+              l10n.horizonYouOwe,
+              owe > 0 ? '−${fmt(owe)}' : fmt(0),
+              owe > 0 ? t.colorDanger : t.textPrimary,
+            ),
+          ],
         ),
       ],
     ),

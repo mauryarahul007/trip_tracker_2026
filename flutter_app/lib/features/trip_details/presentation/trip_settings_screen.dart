@@ -20,7 +20,8 @@ import '../../../shared/widgets/confirm_dialog.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/undo_snackbar.dart';
 import '../../../core/settings/app_settings.dart' show geotagExpensesPrefProvider;
-import '../../expenses/application/expenses_providers.dart' show tripExpensesProvider, tripMembersProvider;
+import '../../expenses/application/expenses_providers.dart'
+    show recycledExpensesProvider, tripCategoriesProvider, tripExpensesProvider, tripMembersProvider;
 import '../../expenses/presentation/closeout_sheet.dart';
 import '../../notifications/application/notification_prefs_providers.dart';
 import '../../settings/presentation/settings_widgets.dart';
@@ -60,8 +61,9 @@ class TripSettingsScreen extends ConsumerWidget {
     );
   }
 
-  /// Horizon ("Trip settings" mockup): one card of trip rules, a card for Categories and Recycle bin, Trip state as
-  /// tappable rows (Freeze, Archive, Close trip opens Close out) and a red Delete trip card at the end.
+  /// Option A: Ticket Header & Scope-Grouped Rules — perforated trip-stub identity header with status/owner
+  /// pills, explicit TRIP RULES vs THIS PHONE ONLY vs SETUP & RECOVERY vs OWNER LIFECYCLE sections, live counts
+  /// on Categories & Recycle bin, and an outlined destructive Delete trip card.
   Widget _horizon(
     BuildContext context,
     WidgetRef ref,
@@ -85,24 +87,140 @@ class TripSettingsScreen extends ConsumerWidget {
         : l10n.horizonCurrencyMixed(base, foreign.keys.join(', '), foreign.values.fold(0, (a, b) => a + b));
     final geotagFlag = ref.watch(flagProvider(('enableGeotagging', null))).value ?? true;
     final people = ref.watch(tripMembersProvider(tripId)).value?.length ?? 0;
+    final catCount = ref.watch(tripCategoriesProvider(tripId)).length;
+    final binCount = (ref.watch(recycledExpensesProvider(tripId)).value ?? const []).length;
+    final (statusLabel, statusColor) = trip.archived
+        ? ('ARCHIVED', t.textMuted)
+        : trip.closed
+        ? ('CLOSED', t.colorSuccess)
+        : trip.frozen
+        ? ('FROZEN', t.colorWarning)
+        : ('LIVE', t.primaryAccent);
+    Widget chip(String text, Color color) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: color.withValues(alpha: 0.45)),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontFamily: AppTypography.fontMono,
+          fontSize: 10,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.6,
+          color: color,
+        ),
+      ),
+    );
     return ListView(
       padding: const EdgeInsets.only(bottom: 32),
       children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+          child: Container(
+            key: const Key('trip-settings-hero'),
+            decoration: BoxDecoration(
+              color: t.bgSurface,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: t.borderColor),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle),
+                          ),
+                          const SizedBox(width: 6),
+                          chip(statusLabel, statusColor),
+                          if (isOwner) ...[const SizedBox(width: 6), chip('OWNER', t.textSecondary)],
+                          const Spacer(),
+                          Text(
+                            base,
+                            style: TextStyle(
+                              fontFamily: AppTypography.fontMono,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                              color: t.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        trip.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontFamily: AppTypography.fontTitle,
+                          fontSize: 19,
+                          fontWeight: FontWeight.w800,
+                          color: t.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        [
+                          if (trip.startDate.isNotEmpty) '${trip.startDate} → ${trip.endDate}',
+                          '$people ${people == 1 ? 'member' : 'members'}',
+                        ].join(' · '),
+                        style: TextStyle(fontSize: 12.5, color: t.textSecondary),
+                      ),
+                    ],
+                  ),
+                ),
+                LayoutBuilder(
+                  builder: (_, c) {
+                    final count = (c.maxWidth / 9).floor();
+                    return Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: List.generate(count, (_) => Container(width: 5, height: 1, color: t.borderColor)),
+                    );
+                  },
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+                  child: Text(
+                    foreign.isEmpty
+                        ? 'Single-currency trip ($base)'
+                        : 'Mixed currencies · $currencySub',
+                    style: TextStyle(fontFamily: AppTypography.fontMono, fontSize: 10.5, color: t.textMuted),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
         SettingsSection(
-          title: '',
+          title: 'Trip rules',
           children: [
             SettingsTile(
               key: const Key('trip-currency'),
               icon: Icons.account_balance_wallet_outlined,
               title: l10n.horizonCurrency,
               subtitle: currencySub,
+              trailing: foreign.isNotEmpty
+                  ? SettingsBadge('+${foreign.length} FX')
+                  : SettingsBadge(base),
             ),
             if (simplify)
               SettingsSwitchTile(
                 key: const Key('trip-simplify'),
                 icon: Icons.balance_rounded,
                 title: 'Simplify debts',
-                subtitle: l10n.horizonFewestPayments,
+                subtitle: trip.simplifyDebts
+                    ? '${l10n.horizonFewestPayments} · fewer transfers'
+                    : 'Show direct member-to-member balances',
                 value: trip.simplifyDebts,
                 onChanged: isOwner ? (v) => repo.setSimplifyDebts(tripId, v) : null,
               ),
@@ -114,21 +232,14 @@ class TripSettingsScreen extends ConsumerWidget {
                 subtitle: trip.approvalThreshold == null
                     ? l10n.approvalOff
                     : l10n.approvalOn(formatMoney(context, trip.approvalThreshold!, base)),
+                trailing: trip.approvalThreshold != null ? const SettingsBadge('ON') : null,
                 onTap: isOwner ? () => _threshold(context, ref, trip) : null,
-              ),
-            if (geotagFlag)
-              SettingsSwitchTile(
-                key: const Key('trip-geotag'),
-                icon: Icons.location_on_outlined,
-                title: 'Geotag expenses',
-                subtitle: l10n.horizonGeotagSub,
-                value: ref.watch(geotagExpensesPrefProvider),
-                onChanged: (v) => ref.read(geotagExpensesPrefProvider.notifier).set(v),
               ),
             SettingsSwitchTile(
               key: const Key('trip-mute'),
               icon: Icons.notifications_none_rounded,
               title: 'Mute this trip',
+              subtitle: muted ? 'Notifications paused for you' : 'Receive trip alerts',
               value: muted,
               onChanged: (v) async {
                 await ref.read(notificationPrefsRepositoryProvider).setTripMuted(tripId, v);
@@ -137,32 +248,51 @@ class TripSettingsScreen extends ConsumerWidget {
             ),
           ],
         ),
+        if (geotagFlag)
+          SettingsSection(
+            title: 'This phone only',
+            children: [
+              SettingsSwitchTile(
+                key: const Key('trip-geotag'),
+                icon: Icons.location_on_outlined,
+                title: 'Geotag expenses',
+                subtitle: '${l10n.horizonGeotagSub} · Device setting',
+                value: ref.watch(geotagExpensesPrefProvider),
+                onChanged: (v) => ref.read(geotagExpensesPrefProvider.notifier).set(v),
+              ),
+            ],
+          ),
         SettingsSection(
-          title: '',
+          title: 'Setup & recovery',
           children: [
             SettingsTile(
               key: const Key('trip-categories'),
               icon: Icons.sell_outlined,
               title: 'Categories',
+              subtitle: 'Manage labels and tile tints',
+              trailing: SettingsBadge('$catCount'),
               onTap: () => context.push('/trip/$tripId/categories'),
             ),
             SettingsTile(
               key: const Key('trip-recycle'),
               icon: Icons.delete_outline_rounded,
               title: 'Recycle bin',
+              subtitle: binCount == 0 ? 'Nothing deleted' : 'Restorable for 24 hours',
+              trailing: SettingsBadge(binCount == 0 ? '0' : '$binCount'),
               onTap: () => context.push('/trip/$tripId/recycle-bin'),
             ),
           ],
         ),
         if (isOwner) ...[
           SettingsSection(
-            title: 'Trip state',
+            title: 'Owner lifecycle',
             children: [
               SettingsTile(
                 key: const Key('trip-freeze'),
                 icon: Icons.ac_unit_rounded,
                 title: 'Freeze trip',
                 subtitle: trip.frozen ? l10n.horizonFrozenSub : l10n.horizonFreezeSub,
+                trailing: trip.frozen ? const SettingsBadge('ON') : null,
                 onTap: () => _state(context, ref, trip.frozen ? 'Trip unfrozen' : 'Trip frozen', frozen: !trip.frozen),
               ),
               SettingsTile(
@@ -193,7 +323,7 @@ class TripSettingsScreen extends ConsumerWidget {
               clipBehavior: Clip.antiAlias,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(t.radiusMd),
-                side: BorderSide(color: t.borderColor),
+                side: BorderSide(color: t.colorDanger.withValues(alpha: 0.45)),
               ),
               child: SettingsTile(
                 key: const Key('trip-delete'),

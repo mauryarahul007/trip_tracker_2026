@@ -209,14 +209,22 @@ class _RecycleBinScreenState extends ConsumerState<RecycleBinScreen> {
                                       ),
                                       if (recycleBinExpiryLabel(e.deletedAt, now) case final expiry?)
                                         Padding(
-                                          padding: const EdgeInsets.only(top: 2),
-                                          child: Text(
-                                            expiry,
-                                            key: Key('bin-expiry-${e.id}'),
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w600,
-                                              color: tokens.colorWarning,
+                                          padding: const EdgeInsets.only(top: 4),
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                            decoration: BoxDecoration(
+                                              color: tokens.colorWarning.withValues(alpha: 0.14),
+                                              borderRadius: BorderRadius.circular(99),
+                                            ),
+                                            child: Text(
+                                              expiry,
+                                              key: Key('bin-expiry-${e.id}'),
+                                              style: TextStyle(
+                                                fontFamily: AppTypography.fontMono,
+                                                fontSize: 10.5,
+                                                fontWeight: FontWeight.w700,
+                                                color: tokens.colorWarning,
+                                              ),
                                             ),
                                           ),
                                         ),

@@ -704,7 +704,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                     ),
                 ] else ...[
-                  // Horizon puts Appearance first (theme picker on top, as in the mockup).
+                  // Option A: Editorial Passport List — clear section headers separating
+                  // account-wide preferences from active trip shortcuts.
                   if (tripId != null && !tokens.horizon)
                     SettingsSection(title: 'This Trip', children: _tripRows(ref, tripId)),
                   SettingsSection(
@@ -721,11 +722,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ],
                   ),
                   if (tokens.horizon) ...[
-                    // Horizon ("Me" mockup): notifications, default currency and the lock in one card under
-                    // Appearance, then storage and archive, with no section headers.
                     SettingsSection(
                       key: const Key('settings-me-card'),
-                      title: '',
+                      title: 'Preferences',
                       children: [
                         // The Alerts tab is the inbox under Horizon, so only the preferences row stays here.
                         ..._notificationRows(ref).where((w) => w.key != const Key('settings-inbox')),
@@ -733,7 +732,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         if (biometricFlag) ..._securityRows(ref),
                       ],
                     ),
-                    SettingsSection(title: '', children: _dataSectionRows(ref)),
+                    SettingsSection(title: 'Data & Backup', children: _dataSectionRows(ref)),
                     if (tripId != null) SettingsSection(title: 'This Trip', children: _tripRows(ref, tripId)),
                   ] else ...[
                     SettingsSection(title: 'Notifications', children: _notificationRows(ref)),

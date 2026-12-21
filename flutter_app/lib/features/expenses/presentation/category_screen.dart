@@ -150,7 +150,50 @@ class CategoryScreen extends ConsumerWidget {
         key: const Key('cat-list'),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          if (builtIn.isNotEmpty) card(builtIn),
+          if (builtIn.isNotEmpty) ...[
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                'CALM PASSPORT TINTS',
+                style: sectionLabelStyle(context),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final c in builtIn.take(6))
+                    () {
+                      final tint =
+                          categoryTileTint(t, id: c.id, name: c.name) ??
+                          BentoTint(
+                            Color(categoryColorArgb(c.id)).withValues(alpha: 0.14),
+                            Color(categoryColorArgb(c.id)),
+                          );
+                      return Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: tint.bg,
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                        child: Text(
+                          '${c.name} · ${counts[c.id] ?? 0}',
+                          style: TextStyle(
+                            fontFamily: AppTypography.fontMono,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            color: tint.accent,
+                          ),
+                        ),
+                      );
+                    }(),
+                ],
+              ),
+            ),
+            card(builtIn),
+          ],
           if (custom.isNotEmpty) ...[
             Padding(
               padding: const EdgeInsets.only(top: 20, bottom: 8),

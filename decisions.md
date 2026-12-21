@@ -6405,4 +6405,16 @@ This document logs all meaningful technical decisions, library choices, design p
   - **Flag Cleanup (`173` → `160`, `-13` flags):** Retired 13 zero-conflict 2-file Default-ON flags (`enableDesktopRail`, `enableVisualTravelTimeline`, `enableExpenseTypeFilter`, `enableMapCollapsedByDefault`, `enableQuickTripCreate`, `enableTravelerPassBack`, `enableHorizonHubWidgets`, `enableHorizonHubPin`, `enablePackingAssistant`, `enableMemberMoneyRow`, `enableTripCardQuickAdd`, `enableTripActivityLog`, `enableOnboardingArt`), regenerated fixtures, and updated `featureFlags.test.ts` (`160` total, `core` pack `46`). Preserved `enableMultiTripAnalytics` after confirming its reference in `src/components/admin/AdminAnalyticsPage.tsx:73`.
 * **Trade-offs Accepted:** `BUG-306` remains open for device observation because the original auto-captured stack trace omitted file/line numbers beyond `RepaintBoundary`. The 4 Phase A opt-in flags, 25 tested 2-file flags, multi-surface shell flags, and 58 Default-OFF flags remain live until explicitly reviewed/approved.
 
+---
+
+## 347. Flutter Main Settings Option A, Trip Settings Option A, and Wave 5 Screen Upgrades (v3.126.0)
+
+* **Context:** Following a Flutter-wide page audit and Google Stitch exploration (`projects/11092132281039135773`, 14 new mobile screens), Main Settings lacked clear section labels under Horizon, Trip Settings lacked a trip identity header, scope labels (device-wide Geotagging vs trip-wide rules), and live Categories/Recycle bin counts, and five secondary screens had not yet received Calm Passport polish.
+* **Decision:** Implement the approved **Flutter-only** directions (`Option A` for both Main Settings and Trip Settings, plus Wave 5 polish across Global Balances, Storage & Data, Category Manager, Recycle Bin, and Share Trip) without modifying Web UI or feature flags:
+  - **Main Settings (`settings_screen.dart`):** Added explicit section headers (`Appearance`, `Preferences`, `Data & Backup`, `This Trip`, `Help & About`, `Account`) separating account-wide vs active-trip settings while preserving `Key('settings-search')` and existing keys.
+  - **Trip Settings (`trip_settings_screen.dart`):** Added perforated trip-stub identity header (`Key('trip-settings-hero')` with `LIVE`/`FROZEN`/`CLOSED`/`ARCHIVED` + `OWNER` pills), scope-grouped sections (`Trip rules`, `This phone only`, `Setup & recovery` with live count badges, `Owner lifecycle`), inline fewer-transfers note on `Simplify debts`, and an outlined red `Delete trip` card.
+  - **Wave 5 Polish:** `balances_screen.dart` (`horizon-global-net-hero` matte Night-Green card), `storage_data_screen.dart` (`Preferences & cleanup` header + cache size badge), `category_screen.dart` (`CALM PASSPORT TINTS` preview chips), `recycle_bin_screen.dart` (monospace amber expiry countdown pill), and `share_screen.dart` (perforated boarding-pass ticket card). `notifications_screen.dart` already matched the target layout and was left unchanged.
+* **Trade-offs Accepted:** Search bar in Main Settings stays visible directly under the profile card so existing `settings-search` widget tests and quick lookup continue working seamlessly.
+
+
 

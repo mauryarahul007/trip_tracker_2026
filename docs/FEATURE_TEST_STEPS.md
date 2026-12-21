@@ -6612,3 +6612,15 @@ Pass: no amount is shown without the space on those screens, and no row shows an
 - Retired 13 flags (`enableTripCardQuickAdd`, `enableTripActivityLog`, `enableOnboardingArt`, `enablePackingAssistant`, `enableMapCollapsedByDefault`, `enableMemberMoneyRow`, etc.) no longer appear in Ops Deck Flags console and stay always ON by design.
 - `enableMultiTripAnalytics` remains present (referenced by `AdminAnalyticsPage.tsx:73`).
 
+---
+
+## FLUTTER-SETTINGS-OPT-A-AND-WAVE5 — Main & Trip Settings Option A + Wave 5 Screens (v3.126.0)
+
+**Shipped:** v3.126.0 (`3.126.0+984`). Flutter-only (`flutter_app/`).
+
+### Manual Checks
+1. **Main Settings (Me):** Verify explicit section headers (`APPEARANCE`, `PREFERENCES`, `DATA & BACKUP`, `THIS TRIP`, `HELP & ABOUT`, `ACCOUNT`), theme swatches, storage/sync pills on profile header, and working search.
+2. **Trip Settings:** Open any trip → `Trip settings`. Verify perforated trip-stub header (`LIVE`/`FROZEN`/`CLOSED`, `OWNER` badge, dates, member count, base/FX summary), separated **`THIS PHONE ONLY`** Geotag row, live count badges on **Categories** & **Recycle bin**, and outlined red **Delete trip** card.
+3. **Wave 5 Screens:** Check Global **Balances** (`OVERALL NET · N TRIPS` Night-Green card above `Owed to you` / `You owe`), **Storage & data** (`Preferences & cleanup` + cache size badge), **Categories** (`CALM PASSPORT TINTS` pills), **Recycle bin** (amber mono expiry pill), and **Share Trip** (perforated Night-Green boarding pass).
+4. **Version:** Settings → About & Legal shows `Version 3.126.0 (984)`.
+
