@@ -1,5 +1,7 @@
 # Unpushed Changes — Export & Release Handoff
 
+> **SUPERSEDED (2026-12-21):** everything in sections 1–2 below was committed and pushed as `4e9aa4b6` (`v3.124.0`); `main` == `origin/main`. This file is kept as a record. Current open work is tracked in [PENDING_FLAGS_AND_STITCH_UI.md](PENDING_FLAGS_AND_STITCH_UI.md).
+
 **Exported:** 2026-12-21  
 **Branch:** `main`  
 **Remote:** `https://github.com/mauryarahul007/trip_tracker_2026.git`  

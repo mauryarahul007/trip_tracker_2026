@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/format/money.dart';
 import '../../../../l10n/l10n_ext.dart';
 import '../../../../shared/theme/app_tokens.dart';
-import '../../../../data/providers.dart';
 import '../../../trip_details/application/trip_nav.dart';
 import '../../application/settle_nudge_providers.dart';
 
@@ -17,7 +16,6 @@ class SettleNudgeBanner extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!(ref.watch(flagProvider(('enableSettleNudge', tripId))).value ?? true)) return const SizedBox.shrink();
     final t = ref.watch(settleNudgeProvider(tripId));
     final trip = ref.watch(tripProvider(tripId)).value;
     if (t == null || trip == null) return const SizedBox.shrink();

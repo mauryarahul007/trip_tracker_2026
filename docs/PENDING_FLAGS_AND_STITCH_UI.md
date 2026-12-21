@@ -1,11 +1,11 @@
 # Pending Feature Flag Cleanup & Stitch UI Build Tracker
 
 **Last updated:** 2026-12-21  
-**Baseline commit (`origin/main`):** `285e079e` (`v3.123.0`)  
+**Baseline commit (`origin/main`):** `4e9aa4b6` (`v3.124.0`)  
 **Google Stitch project:** `projects/11092132281039135773` (*"Flutter UI for trip tracker"*)  
 **Target scope:** Shared flag registry (`src/types/admin.ts`, `src/utils/featureFlags.ts` → `node scripts/export-golden-fixtures.mjs`), Flutter app (`flutter_app/`), and Web app (`src/`).
 
-> All changes since `285e079e` are **local and uncommitted** — nothing has been committed or pushed to GitHub (`origin/main`).
+> Everything listed as "Done (local)" below shipped in `4e9aa4b6` (`v3.124.0`), which is on `origin/main`. Work after that commit is local and uncommitted until you say "commit and push".
 
 ---
 
@@ -14,14 +14,14 @@
 | Metric | Count |
 | --- | ---: |
 | Starting registry (before cleanup) | `237` |
-| Retired so far (local, uncommitted) | `25` |
+| Retired so far (shipped in `v3.124.0`) | `25` |
 | **Current live registry** | **`212`** |
 | — Default **ON** | `154` |
 | — Default **OFF** | `58` |
 | — Dead flags (0 production refs) | `0` |
 | Target lean registry | `~35–50` |
 
-### Retired Already (25 flags — local)
+### Retired Already (25 flags — shipped in `v3.124.0`)
 - **Dead flags (2):** `enableLifecycleNudges`, `enableWeatherItineraryNudges`
 - **Batch 1 — Single-file Default-ON (11):** `cycleDestinationCovers`, `enableProgressiveNextUp`, `enableSpendWhoOwesWhom`, `enableAdvancedLocationSearch`, `enableSpendSectionChips`, `enableJumpToToday`, `enableSavedOfflineToast`, `enableGroupSpend`, `enablePassSorting`, `enableChecklistCategoryProgress`, `enableNotificationInboxPolish`
 - **Batch 2 — 1–2 file Default-ON (12):** `enableTripsAppBarDiet`, `enableTidyMembers`, `enableLastSyncedCaption`, `enableOfflineFeedback`, `enableSettingsSearch`, `enableSettingsDataHub`, `enableSkeletonLoaders`, `enableShapedSkeletons`, `enableDeepLinkedTabs`, `enablePendingDots`, `enableHapticsSetting`, `enableSettingsSegmentedLists`
@@ -139,18 +139,19 @@ Evaluate each group: **Promote to Default ON**, **Keep as Operational Toggle / E
 
 ---
 
-## 4. Pending Pre-Existing Test Cleanup (11 stale assertions)
+## 4. Test Cleanup (11 stale assertions — fixed locally, step 1 of the ship plan)
 
-| Test File | Count | Reason |
-| --- | ---: | --- |
-| `flutter_app/test/features/horizon_screens_test.dart` | `4` | Expect legacy `_buildCalm` keys (`horizon-position-*`, `ledger-list`) instead of `progressFlow` |
-| `flutter_app/test/features/ux_batch3_test.dart` | `4` | Expect removed `Key('tab-menu')` (`receipt gallery` ×2, `expense history` ×2) |
-| `flutter_app/test/features/ui_polish_test.dart` | `3` | Expect removed `Key('tab-menu')` (`jump to today`), `Key('notes-fab')`, and `Key('checklist-empty')` |
+All 11 were stale test setup, not app bugs. Fixed in tests only:
 
-Also note one pre-existing analyzer info:
-- `flutter_app/lib/features/trips/presentation/trips_screen.dart:766` (`prefer_const_constructors`).
+| Test file | Count | Cause | Fix |
+| --- | ---: | --- | --- |
+| `test/features/ux_batch3_test.dart` | `4` | The router redirect reads `enableHorizonUi` once, before any screen watches it. `flagProvider` is auto-dispose, so it saw "not loaded", fell back to the registry default (ON) and sent `/expenses` to `/ledger`, so `tab-menu` never rendered | `seedTrip` (`test/support/seed.dart`) now holds the trip's `enableHorizonUi` flag open |
+| `test/features/ui_polish_test.dart` | `3` | Same redirect for `jump to today`; `notes-fab` and `checklist-empty` tests assumed Notes opens on Checklist, but it opens on Passes | Same `seedTrip` fix; tests now select the Checklist pane first |
+| `test/features/horizon_screens_test.dart` | `4` | Trip Home hero is the Stitch progress flow: no `horizon-position-eyebrow/why/settle/receipt`, no settle plan or Simplify toggle on Home | Assertions moved to `horizon-hero-settle`, `horizon-hero-who`, `horizon-position-progress`, `YOU PAID`/`YOUR SHARE` |
 
----
+Analyzer is clean (`flutter analyze`: 0 issues), including the old `trips_screen.dart:766` info.
+
+**Product note:** the Simplified/Direct debt toggle (`horizon-simplify-toggle`) is no longer reachable from Trip Home (`progressHome` hides the settle plan). Confirm that is intended.
 
 ## 5. Build, Deploy & Git Checklist
 

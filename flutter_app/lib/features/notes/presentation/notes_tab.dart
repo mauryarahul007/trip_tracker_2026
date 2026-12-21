@@ -132,7 +132,7 @@ class _NotesTabState extends ConsumerState<NotesTab> {
     final itineraryOn = _flag('enableItineraryPlanner');
     final itineraryItems = ref.watch(tripItineraryProvider(widget.tripId));
     final passesOn = _flag('enableTravelPasses');
-    final tidyOn = _flag('enableTidyNotes');
+    const tidyOn = true;
     final packing = _flag('enablePackingAssistant');
     final unread = ref.watch(chatUnreadProvider(widget.tripId));
     if (!showChat && _pane == 'chat') _pane = 'checklist';
@@ -251,13 +251,13 @@ class _NotesTabState extends ConsumerState<NotesTab> {
 
   bool get _guardOn => ref.read(flagProvider(('enablePersistentExpenseDraft', widget.tripId))).value ?? true;
 
-  /// One floating Add per pane: Ops Deck `enableContextFab`, and always under Calm Passport.
+  /// One floating Add per pane (always on).
   bool get _calm => ref.watch(compassFlagProvider((calmPassportFlag, widget.tripId)));
 
   /// The Compass dock owns the one primary Add (centre button), so no pane FAB on top of it.
   bool get _compassDockAdd => !_calm && ref.watch(compassFlagProvider((compassNavFlag, widget.tripId)));
 
-  bool get _contextFab => !_compassDockAdd && (_flag('enableContextFab') || _calm);
+  bool get _contextFab => !_compassDockAdd;
 
   bool _flag(String key) => ref.watch(flagProvider((key, widget.tripId))).value ?? (defaultFeatureFlags[key] ?? false);
 
@@ -447,7 +447,7 @@ class _NotesTabState extends ConsumerState<NotesTab> {
         : const <ChecklistItem>[];
     return ListView(
       key: const Key('checklist'),
-      padding: EdgeInsets.fromLTRB(16, 4, 16, _flag('enableContextFab') ? 88 : 32), // clear of the floating Add
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 88), // clear of the floating Add
       children: [
         if (t.horizon)
           // Horizon ("Plans, checklist" mockup): title and count over one progress bar.
@@ -645,11 +645,7 @@ class _NotesTabState extends ConsumerState<NotesTab> {
                     showCheckmark: false,
                     shape: const StadiumBorder(),
                     key: Key('check-cat-$c'),
-                    label: Text(
-                      c == 'documents'
-                          ? 'Docs'
-                          : '${c[0].toUpperCase()}${c.substring(1)}',
-                    ),
+                    label: Text(c == 'documents' ? 'Docs' : '${c[0].toUpperCase()}${c.substring(1)}'),
                     selected: _category == c,
                     onSelected: (_) => setState(() => _category = c),
                   ),
@@ -795,9 +791,7 @@ class _NotesTabState extends ConsumerState<NotesTab> {
             curve: AppMotion.enter,
             alignment: Alignment.topCenter,
             child: _doneOpen
-                ? Column(
-                    children: [for (final item in finished) _checkRow(context, items, item, members)],
-                  )
+                ? Column(children: [for (final item in finished) _checkRow(context, items, item, members)])
                 : const SizedBox.shrink(),
           ),
         ],
@@ -1002,14 +996,12 @@ class _NotesTabState extends ConsumerState<NotesTab> {
 
   Widget _notes(BuildContext context, List<TripNote> notes) {
     final l10n = context.l10n;
-    final quick = _flag('enableNotesQuickCapture');
-    final tidy = _flag('enableTidyNotes');
     final fab = _contextFab; // the floating Add note button is on screen: no second one in the page
     if (notes.isEmpty) {
       return ListView(
-        padding: quick ? const EdgeInsets.fromLTRB(16, 8, 16, 0) : null,
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
         children: [
-          if (quick) _quickCapture(notes),
+          _quickCapture(notes),
           if (_flag('enableCoachEmptyStates'))
             EmptyState(
               key: const Key('notes-empty'),
@@ -1039,8 +1031,8 @@ class _NotesTabState extends ConsumerState<NotesTab> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
-        if (quick) _quickCapture(notes),
-        for (final n in tidy ? [...notes.where((x) => x.isPinned), ...notes.where((x) => !x.isPinned)] : notes)
+        _quickCapture(notes),
+        for (final n in [...notes.where((x) => x.isPinned), ...notes.where((x) => !x.isPinned)])
           Container(
             key: n.id == _focusNoteId ? _focusNoteKey : null,
             decoration: n.id == _focusNoteId
@@ -1052,7 +1044,7 @@ class _NotesTabState extends ConsumerState<NotesTab> {
             child: _NoteCard(
               key: Key('note-${n.id}'),
               note: n,
-              tidy: tidy,
+              tidy: true,
               onPin: () => _saveNotes([for (final x in notes) x.id == n.id ? x.copyWith(isPinned: !x.isPinned) : x]),
               onDelete: () => _deleteNote(context, notes, n),
               onContent: (text) =>

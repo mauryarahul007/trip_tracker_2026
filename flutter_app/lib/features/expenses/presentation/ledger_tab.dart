@@ -392,7 +392,7 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
     // person (the list below can show more, smaller payments in Per person, never a different "settled").
     final outstanding = groupLedger.flows.fold<double>(0, (a, t) => a + t.amount);
     // The Groups / People switch is for the Who paid card only; it is a view, not a trip setting.
-    final viewSwitchOn = _flag(ref, 'enableSettlementViewSwitch', id) && groupLedger.hasGroups;
+    final viewSwitchOn = groupLedger.hasGroups;
     final baseTransfers = result.transfers; // settlements stay grouped; the Who paid switch is analytics only
     bool isMe(String node) => mine != null && (node == 'member:$mine' || node == myGroup?.id);
     // Your own payments lead the list: what you must pay first, then what is coming to you.
@@ -405,9 +405,7 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
     final compassMoney = ref.watch(compassFlagProvider((compassMoneyFlag, id)));
     // Compass pages: say "settled" once (the pass stamp) and drop blocks that only repeat it.
     final calm = ref.watch(compassFlagProvider((compassTripPagesFlag, id)));
-    final balanceBarsOn = _flag(ref, 'enableBalanceBars', id) || ref.watch(compassFlagProvider((compassMoneyFlag, id)));
-    final celebrateOn =
-        _flag(ref, 'enableSettledCelebration', id) && tripSettled && hasSpend && result.balances.isNotEmpty;
+    final celebrateOn = tripSettled && hasSpend && result.balances.isNotEmpty;
     final becameSettled = _wasSettled == false && tripSettled;
     _wasSettled = tripSettled;
     if (becameSettled && celebrateOn) {
@@ -437,7 +435,7 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
         : (heroBalance > 0 ? tokens.colorSuccess : tokens.colorDanger);
     final counts = ref.watch(tripSettlementCountsProvider(id));
     final upgradesOn = _flag(ref, 'enableSummaryUpgrades', id);
-    final flipOn = iAmIn && upgradesOn && _flag(ref, 'enableYouPaidVsShare', id);
+    final flipOn = iAmIn && upgradesOn;
     // Settle-up status on the back of the pass instead of You paid / Your share.
     final statusPassOn = flipOn && _flag(ref, 'enableSettleStatusPass', id);
     final totals = computeTotals(
@@ -455,7 +453,7 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
     final groupRows = groupSpendOn ? spendByGroup(spend.paid, spend.share, groups, names) : const <SpendRow>[];
     final showGroups = groupSpendOn && !_personView; // follows the page switch
     // The ring shows the same rows as the bars below it: people, or groups when Groups is chosen.
-    final ringOn = _flag(ref, 'enableSpendRing', id);
+    const ringOn = true;
     final ringRows = showGroups
         ? [for (final r in groupRows) (id: r.id, name: r.name, paid: r.paid, memberId: null as String?)]
         : [for (final e in paidList) (id: e.key, name: names[e.key] ?? '?', paid: e.value, memberId: e.key as String?)];
@@ -468,17 +466,16 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
       for (final t in transfers)
         if (isMe(t.from)) t,
     ];
-    final nextOn = _flag(ref, 'enableSummaryNextAction', id) && iAmIn && transfers.isNotEmpty;
+    final nextOn = iAmIn && transfers.isNotEmpty;
     final nextPay = myPays.firstOrNull;
     final owedToMe = [
       for (final t in transfers)
         if (isMe(t.to)) t,
     ];
     ref.watch(flagProvider(('enableUndoSettlement', id))); // loaded before Settle all reads it
-    final settleAllOn = _flag(ref, 'enableSettleAll', id) && iAmIn && myPays.length >= 2;
-    final timelineOn = _flag(ref, 'enableDailyTimeline', id);
+    final settleAllOn = iAmIn && myPays.length >= 2;
     final allDays = spendByDay(ref.watch(tripExpensesProvider(id)).value ?? const <Expense>[]);
-    final days = timelineOn ? allDays : const <DaySpend>[];
+    final days = allDays;
     final recentDays = days.length > 14 ? days.sublist(days.length - 14) : days;
     final dayMax = recentDays.fold<double>(0, (m, d) => d.total > m ? d.total : m);
     final budgetOn = _flag(ref, 'enableTripBudget', id);
@@ -491,7 +488,6 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
     };
     final tripAccent = _flag(ref, 'enableTripAccent', id) ? ref.watch(tripAccentProvider(id)).value : null;
     // Plan and suggestions: where the budget stands and a few tips from the trip's own numbers.
-    final suggestionsOn = _flag(ref, 'enableTripSuggestions', id);
     final burnRateOn = _flag(ref, 'enableBurnRateInsight', id);
     final burn = trip.startDate.isEmpty
         ? null
@@ -501,29 +497,27 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
     final paidTotal = paid.values.fold<double>(0, (a, b) => a + b);
     final topPayerEntry = paid.entries.isEmpty ? null : paid.entries.reduce((a, b) => b.value > a.value ? b : a);
     final biggest = allDays.isEmpty ? null : allDays.reduce((a, b) => b.total > a.total ? b : a);
-    final tips = suggestionsOn
-        ? buildSuggestions(
-            totalSpent: totals.totalSpent,
-            budget: budget,
-            projectedTotal: burn?.projectedTotal,
-            topCategory: totals.top == null ? null : (name: totals.top!.name, percent: totals.top!.percentage),
-            topPayer: topPayerEntry == null || paidTotal <= 0
-                ? null
-                : (name: names[topPayerEntry.key] ?? '?', percent: topPayerEntry.value * 100 / paidTotal),
-            openPayments: transfers.length,
-            biggestDay: biggest == null ? null : (date: biggest.date, total: biggest.total),
-            dayCount: allDays.length,
-            memberCount: trip.memberIds.length,
-          )
-        : const <Suggestion>[];
+    final tips = buildSuggestions(
+      totalSpent: totals.totalSpent,
+      budget: budget,
+      projectedTotal: burn?.projectedTotal,
+      topCategory: totals.top == null ? null : (name: totals.top!.name, percent: totals.top!.percentage),
+      topPayer: topPayerEntry == null || paidTotal <= 0
+          ? null
+          : (name: names[topPayerEntry.key] ?? '?', percent: topPayerEntry.value * 100 / paidTotal),
+      openPayments: transfers.length,
+      biggestDay: biggest == null ? null : (date: biggest.date, total: biggest.total),
+      dayCount: allDays.length,
+      memberCount: trip.memberIds.length,
+    );
+
     final planOn = budgetOn || tips.isNotEmpty;
     // Today card and the trip-over prompt.
     final nowDt = ref.read(nowProvider)();
     final phase = tripStatus(trip.startDate, trip.endDate, nowDt).phase;
-    final todayOn = _flag(ref, 'enableTodayCard', id) && (phase == TripPhase.active || phase == TripPhase.upcoming);
+    final todayOn = phase == TripPhase.active || phase == TripPhase.upcoming;
     final upNext = todayOn ? nextPass(trip.passes, nowDt) : null;
-    final closeoutOn =
-        _flag(ref, 'enableCloseoutPrompt', id) && phase == TripPhase.ended && !trip.closed && !trip.archived;
+    final closeoutOn = phase == TripPhase.ended && !trip.closed && !trip.archived;
 
     Widget moneyCard(IconData icon, BentoTone tone, String label, double amount, Key key) {
       final split = _splitMoney(formatMoney(context, amount, cur));
@@ -586,11 +580,10 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
     final numberTabs = <(String, String)>[
       if (cats.isNotEmpty) ('categories', l10n.numbersTabCategories),
       if (paidList.isNotEmpty) ('people', l10n.numbersTabPeople),
-      if (timelineOn && recentDays.isNotEmpty) ('days', l10n.numbersTabDays),
-      if (cats.isNotEmpty || (timelineOn && recentDays.isNotEmpty)) ('details', l10n.numbersTabDetails),
+      if (recentDays.isNotEmpty) ('days', l10n.numbersTabDays),
+      if (cats.isNotEmpty || recentDays.isNotEmpty) ('details', l10n.numbersTabDetails),
     ];
     final numbersTab = numberTabs.any((t) => t.$1 == _numbersTab) ? _numbersTab : (numberTabs.firstOrNull?.$1 ?? '');
-    final chartsOn = ref.watch(flagProvider(('enableInteractiveCharts', id))).value ?? true;
     final pickedCat = _donutSel != null && _donutSel! < cats.length ? cats[_donutSel!] : null;
     List<Widget> numbersBody() => switch (numbersTab) {
       'categories' => [
@@ -607,7 +600,7 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
             centerLabel: pickedCat == null ? l10n.expTotalSpent : pickedCat.name,
             centerValue: formatMoney(context, pickedCat == null ? totals.totalSpent : pickedCat.amount, cur),
             selectedIndex: pickedCat == null ? null : _donutSel,
-            onSegmentTap: chartsOn ? (i) => setState(() => _donutSel = i == _donutSel ? null : i) : null,
+            onSegmentTap: (i) => setState(() => _donutSel = i == _donutSel ? null : i),
           ),
         ),
         const SizedBox(height: 12),
@@ -622,12 +615,12 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
                 key: Key('donut-badge-${cats[i].id}'),
                 label: '${cats[i].name} ${cats[i].percentage.round()}%',
                 color: Color(categoryColorArgb(cats[i].id)),
-                selected: chartsOn && _donutSel == i,
-                onTap: chartsOn ? () => setState(() => _donutSel = _donutSel == i ? null : i) : null,
+                selected: _donutSel == i,
+                onTap: () => setState(() => _donutSel = _donutSel == i ? null : i),
               ),
           ],
         ),
-        if (chartsOn && pickedCat != null)
+        if (pickedCat != null)
           Wrap(
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -977,7 +970,7 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
               ),
             ),
         ],
-        if (timelineOn && recentDays.isNotEmpty) ...[
+        if (recentDays.isNotEmpty) ...[
           Text(
             l10n.ledDayByDay,
             style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: tokens.textSecondary),
@@ -1033,14 +1026,13 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
     };
 
     final numbersActions = <Widget>[
-      if (_flag(ref, 'enableShareSummaryImage', id))
-        IconButton(
-          key: const Key('share-summary'),
-          tooltip: l10n.ledShareSummary,
-          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-          icon: const Icon(Icons.ios_share_rounded, size: 20),
-          onPressed: () => _shareSummary(trip, totals.totalSpent, totals.averageCost, transfers),
-        ),
+      IconButton(
+        key: const Key('share-summary'),
+        tooltip: l10n.ledShareSummary,
+        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+        icon: const Icon(Icons.ios_share_rounded, size: 20),
+        onPressed: () => _shareSummary(trip, totals.totalSpent, totals.averageCost, transfers),
+      ),
       if (_flag(ref, 'enableSpendInsights', id))
         IconButton(
           key: const Key('open-insights'),
@@ -1171,10 +1163,10 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
             onTap: () => _editBudget(context, budget),
           ),
         if (!progressHome && tripSettled && hasSpend)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: Center(
-              child: StatusStamp(key: const Key('home-settled-stamp'), settled: true, text: 'Settled up'),
+              child: StatusStamp(key: Key('home-settled-stamp'), settled: true, text: 'Settled up'),
             ),
           ),
         if (!progressHome && ordered.isNotEmpty)
@@ -1459,7 +1451,7 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
             return 'Updated ${diff ~/ 86400000}d ago';
           }
 
-          VoidCallback? explainTap() => iAmIn && _flag(ref, 'enableBalanceExplainer', id)
+          VoidCallback? explainTap() => iAmIn
               ? () => _showBalanceExplainer(
                   context,
                   l10n,
@@ -1507,9 +1499,7 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
             detailItems: progressFlow ? progressDetailItems : calmDetailItems,
             whoItems: calmWhoItems,
             settleLabel: showHeroSettle ? l10n.horizonSettleUp : '',
-            onSettle: showHeroSettle && openHorizonSettle != null
-                ? () => unawaited(openHorizonSettle!())
-                : null,
+            onSettle: showHeroSettle && openHorizonSettle != null ? () => unawaited(openHorizonSettle!()) : null,
             onWhy: calmDesk && !progressFlow && (calmDetailItems.isNotEmpty || calmDetail.isNotEmpty)
                 ? explainTap()
                 : null,
@@ -1629,14 +1619,12 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
                         formatMoney(context, groupDiff.abs(), cur),
                       )
                     : null,
-                onExplain: _flag(ref, 'enableBalanceExplainer', id)
-                    ? () => _showBalanceExplainer(
-                        context,
-                        l10n,
-                        cur,
-                        myBalanceLines(ref.read(tripExpensesProvider(id)).value ?? const <Expense>[], mine!),
-                      )
-                    : null,
+                onExplain: () => _showBalanceExplainer(
+                  context,
+                  l10n,
+                  cur,
+                  myBalanceLines(ref.read(tripExpensesProvider(id)).value ?? const <Expense>[], mine!),
+                ),
               );
             },
             chipLabel: statusPassOn ? l10n.ledSettleStatus : l10n.ledYourShare,
@@ -1727,7 +1715,7 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
       // Horizon puts You paid / Your share inside the position hero.
       if (tokens.horizon)
         const SizedBox.shrink()
-      else if (iAmIn && !flipOn && _flag(ref, 'enableYouPaidVsShare', id))
+      else if (iAmIn && !flipOn)
         _paidVsShareStrip(
           context: context,
           tokens: tokens,
@@ -1735,14 +1723,12 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
           cur: cur,
           paid: spend.paid[mine] ?? 0.0,
           share: spend.share[mine] ?? 0.0,
-          explain: _flag(ref, 'enableBalanceExplainer', id)
-              ? () => _showBalanceExplainer(
-                  context,
-                  l10n,
-                  cur,
-                  myBalanceLines(ref.read(tripExpensesProvider(id)).value ?? const <Expense>[], mine),
-                )
-              : null,
+          explain: () => _showBalanceExplainer(
+            context,
+            l10n,
+            cur,
+            myBalanceLines(ref.read(tripExpensesProvider(id)).value ?? const <Expense>[], mine),
+          ),
         )
       else if (iAmIn && !flipOn)
         Padding(
@@ -1786,15 +1772,11 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
       if (hideFolds)
         HorizonHomeGlanceTiles(
           numbersValue: formatMoney(context, totals.totalSpent, cur),
-          expenseCount: (loaded ?? const <Expense>[])
-              .where((e) => e.deletedAt == null && !e.isSettlement)
-              .length,
+          expenseCount: (loaded ?? const <Expense>[]).where((e) => e.deletedAt == null && !e.isSettlement).length,
           sharePercent: mine != null && totals.totalSpent > 0.005
               ? ((spend.share[mine] ?? 0.0) / totals.totalSpent * 100).clamp(0.0, 100.0)
               : null,
-          categoryFractions: [
-            for (final c in totals.categories.take(5)) c.percentage / 100.0,
-          ],
+          categoryFractions: [for (final c in totals.categories.take(5)) c.percentage / 100.0],
           categoryColors: [
             for (final c in totals.categories.take(5))
               categoryTileTint(tokens, id: c.id)?.accent ?? tokens.primaryAccent,
@@ -1833,8 +1815,7 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
           l10n.ledWhoPays,
           subtitle: allEven ? l10n.ledAllSettled : l10n.ledProgressLeft(transfers.length),
           [
-            if (balanceBarsOn && !allEven)
-              BalanceBars(balances: result.balances, format: (v) => formatMoney(context, v, cur)),
+            if (!allEven) BalanceBars(balances: result.balances, format: (v) => formatMoney(context, v, cur)),
             if (canToggle)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
@@ -1951,266 +1932,277 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
       if (celebration != null && compactSummaryOn && !widget.numbersOnly) celebration,
       // 3. Trip analytics: totals, where the money went, who paid, and each person's balance.
       if (!hideFolds)
-      section(
-        'analytics',
-        l10n.ledNumbers,
-        actions: numbersActions,
-        alwaysOpen: widget.numbersOnly,
-        subtitle: formatMoney(context, totals.totalSpent, cur),
-        [
-          if (upgradesOn)
-            AtAGlanceGrid(
-              total: formatMoney(context, totals.totalSpent, cur),
-              perHead: formatMoney(context, totals.averageCost, cur),
-              topCategory: totals.top?.name,
-              topSpender: paidList.isEmpty ? null : names[paidList.first.key],
-            ),
-          if (planOn)
-            Padding(
-              padding: const EdgeInsets.only(top: 6, bottom: 16),
-              child: BentoTile(
-                key: const Key('plan-card'),
-                tone: BentoTone.lilac,
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    BentoTile.eyebrow(context, BentoTone.lilac, l10n.planTitle),
-                    if (budgetOn) ...[
-                      const SizedBox(height: 10),
-                      InkWell(
-                        key: const Key('budget-card'),
-                        borderRadius: BorderRadius.circular(12),
-                        onTap: () => _editBudget(context, budget),
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minHeight: 48),
-                          child: budget <= 0
-                              ? Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 6),
-                                  child: Row(
-                                    children: [
-                                      const Icon(Icons.savings_outlined),
-                                      const SizedBox(width: 10),
-                                      Expanded(
-                                        child: Text(
-                                          l10n.ledBudgetSet,
-                                          style: const TextStyle(fontWeight: FontWeight.w700),
-                                        ),
-                                      ),
-                                      Icon(Icons.chevron_right_rounded, color: tokens.textMuted),
-                                    ],
-                                  ),
-                                )
-                              : Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
+        section(
+          'analytics',
+          l10n.ledNumbers,
+          actions: numbersActions,
+          alwaysOpen: widget.numbersOnly,
+          subtitle: formatMoney(context, totals.totalSpent, cur),
+          [
+            if (upgradesOn)
+              AtAGlanceGrid(
+                total: formatMoney(context, totals.totalSpent, cur),
+                perHead: formatMoney(context, totals.averageCost, cur),
+                topCategory: totals.top?.name,
+                topSpender: paidList.isEmpty ? null : names[paidList.first.key],
+              ),
+            if (planOn)
+              Padding(
+                padding: const EdgeInsets.only(top: 6, bottom: 16),
+                child: BentoTile(
+                  key: const Key('plan-card'),
+                  tone: BentoTone.lilac,
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      BentoTile.eyebrow(context, BentoTone.lilac, l10n.planTitle),
+                      if (budgetOn) ...[
+                        const SizedBox(height: 10),
+                        InkWell(
+                          key: const Key('budget-card'),
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () => _editBudget(context, budget),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 48),
+                            child: budget <= 0
+                                ? Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 6),
+                                    child: Row(
                                       children: [
+                                        const Icon(Icons.savings_outlined),
+                                        const SizedBox(width: 10),
                                         Expanded(
                                           child: Text(
-                                            l10n.ledBudgetOf(
-                                              formatMoney(context, totals.totalSpent, cur),
-                                              formatMoney(context, budget, cur),
-                                            ),
-                                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                                            l10n.ledBudgetSet,
+                                            style: const TextStyle(fontWeight: FontWeight.w700),
                                           ),
                                         ),
-                                        Icon(Icons.edit_outlined, size: 18, color: tokens.textMuted),
+                                        Icon(Icons.chevron_right_rounded, color: tokens.textMuted),
                                       ],
                                     ),
-                                    const SizedBox(height: 8),
-                                    ClipRRect(
-                                      borderRadius: BorderRadius.circular(99),
-                                      child: TweenAnimationBuilder<double>(
-                                        tween: Tween(end: budgetState.fraction),
-                                        duration: AppMotion.of(context, AppMotion.slow),
-                                        curve: Curves.easeOutCubic,
-                                        builder: (_, v, _) => LinearProgressIndicator(
-                                          key: const Key('budget-bar'),
-                                          value: v,
-                                          minHeight: 8,
-                                          backgroundColor: tokens.borderColor,
-                                          color: budgetColor,
+                                  )
+                                : Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              l10n.ledBudgetOf(
+                                                formatMoney(context, totals.totalSpent, cur),
+                                                formatMoney(context, budget, cur),
+                                              ),
+                                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                                            ),
+                                          ),
+                                          Icon(Icons.edit_outlined, size: 18, color: tokens.textMuted),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 8),
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(99),
+                                        child: TweenAnimationBuilder<double>(
+                                          tween: Tween(end: budgetState.fraction),
+                                          duration: AppMotion.of(context, AppMotion.slow),
+                                          curve: Curves.easeOutCubic,
+                                          builder: (_, v, _) => LinearProgressIndicator(
+                                            key: const Key('budget-bar'),
+                                            value: v,
+                                            minHeight: 8,
+                                            backgroundColor: tokens.borderColor,
+                                            color: budgetColor,
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      key: const Key('budget-status'),
-                                      budgetState.remaining >= 0
-                                          ? l10n.ledBudgetLeft(formatMoney(context, budgetState.remaining, cur))
-                                          : l10n.ledBudgetOver(formatMoney(context, -budgetState.remaining, cur)),
-                                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: budgetColor),
-                                    ),
-                                    if (allowance != null)
+                                      const SizedBox(height: 6),
                                       Text(
-                                        key: const Key('budget-daily'),
-                                        l10n.planDaily(formatMoney(context, allowance, cur), daysLeft),
-                                        style: TextStyle(fontSize: 12, color: tokens.textSecondary),
+                                        key: const Key('budget-status'),
+                                        budgetState.remaining >= 0
+                                            ? l10n.ledBudgetLeft(formatMoney(context, budgetState.remaining, cur))
+                                            : l10n.ledBudgetOver(formatMoney(context, -budgetState.remaining, cur)),
+                                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: budgetColor),
                                       ),
-                                    if (burn != null)
+                                      if (allowance != null)
+                                        Text(
+                                          key: const Key('budget-daily'),
+                                          l10n.planDaily(formatMoney(context, allowance, cur), daysLeft),
+                                          style: TextStyle(fontSize: 12, color: tokens.textSecondary),
+                                        ),
+                                      if (burn != null)
+                                        Text(
+                                          l10n.planPace(formatMoney(context, burn.projectedTotal, cur)),
+                                          style: TextStyle(fontSize: 12, color: tokens.textSecondary),
+                                        ),
                                       Text(
-                                        l10n.planPace(formatMoney(context, burn.projectedTotal, cur)),
-                                        style: TextStyle(fontSize: 12, color: tokens.textSecondary),
+                                        l10n.ledBudgetLocal,
+                                        style: TextStyle(fontSize: 11, color: tokens.textMuted),
                                       ),
-                                    Text(l10n.ledBudgetLocal, style: TextStyle(fontSize: 11, color: tokens.textMuted)),
-                                  ],
-                                ),
+                                    ],
+                                  ),
+                          ),
                         ),
-                      ),
-                    ],
-                    if (burnRateOn && burn != null) ...[
-                      const SizedBox(height: 10),
-                      Container(
-                        key: const Key('burn-rate-pace-card'),
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: tokens.tones[BentoTone.butter].bg,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: AppColors.accentOrange.withValues(alpha: 0.3)),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'PACE · DAY ${burn.daysElapsed} OF ${burn.daysTotal}',
-                              style: const TextStyle(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 0.8,
-                                color: AppColors.accentOrange,
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              'At this pace, ~${formatMoney(context, burn.projectedTotal, cur)} by trip end',
-                              style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: tokens.textPrimary),
-                            ),
-                            Text(
-                              '${formatMoney(context, burn.dailyAverage, cur)}/day average so far',
-                              style: TextStyle(fontSize: 12, color: tokens.textSecondary),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                    if (suggestionsOn && tips.isNotEmpty) ...[
-                      if (budgetOn) Divider(height: 22, color: tokens.borderColor),
-                      if (!budgetOn) const SizedBox(height: 8),
-                      for (final (i, s) in tips.indexed)
-                        Padding(
-                          key: Key('suggestion-$i'),
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Row(
+                      ],
+                      if (burnRateOn && burn != null) ...[
+                        const SizedBox(height: 10),
+                        Container(
+                          key: const Key('burn-rate-pace-card'),
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          decoration: BoxDecoration(
+                            color: tokens.tones[BentoTone.butter].bg,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: AppColors.accentOrange.withValues(alpha: 0.3)),
+                          ),
+                          child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Padding(
-                                padding: const EdgeInsets.only(top: 1, right: 10),
-                                child: Icon(Icons.lightbulb_outline_rounded, size: 18, color: tokens.textSecondary),
-                              ),
-                              Expanded(
-                                child: Text(
-                                  suggestionText(l10n, context, s, cur),
-                                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, height: 1.3),
+                              Text(
+                                'PACE · DAY ${burn.daysElapsed} OF ${burn.daysTotal}',
+                                style: const TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.8,
+                                  color: AppColors.accentOrange,
                                 ),
                               ),
-                              if (s.kind == SuggestionKind.setBudget && budgetOn)
-                                TextButton(
-                                  style: TextButton.styleFrom(foregroundColor: tokens.textPrimary),
-                                  key: const Key('suggestion-set-budget'),
-                                  onPressed: () => _editBudget(context, budget),
-                                  child: Text(l10n.ledBudgetAction),
+                              const SizedBox(height: 3),
+                              Text(
+                                'At this pace, ~${formatMoney(context, burn.projectedTotal, cur)} by trip end',
+                                style: TextStyle(
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: tokens.textPrimary,
                                 ),
+                              ),
+                              Text(
+                                '${formatMoney(context, burn.dailyAverage, cur)}/day average so far',
+                                style: TextStyle(fontSize: 12, color: tokens.textSecondary),
+                              ),
                             ],
                           ),
                         ),
+                      ],
+                      if (tips.isNotEmpty) ...[
+                        if (budgetOn) Divider(height: 22, color: tokens.borderColor),
+                        if (!budgetOn) const SizedBox(height: 8),
+                        for (final (i, s) in tips.indexed)
+                          Padding(
+                            key: Key('suggestion-$i'),
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 1, right: 10),
+                                  child: Icon(Icons.lightbulb_outline_rounded, size: 18, color: tokens.textSecondary),
+                                ),
+                                Expanded(
+                                  child: Text(
+                                    suggestionText(l10n, context, s, cur),
+                                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, height: 1.3),
+                                  ),
+                                ),
+                                if (s.kind == SuggestionKind.setBudget && budgetOn)
+                                  TextButton(
+                                    style: TextButton.styleFrom(foregroundColor: tokens.textPrimary),
+                                    key: const Key('suggestion-set-budget'),
+                                    onPressed: () => _editBudget(context, budget),
+                                    child: Text(l10n.ledBudgetAction),
+                                  ),
+                              ],
+                            ),
+                          ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
-            ),
-          // Headline numbers in one card.
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: BentoTile(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-              child: IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final (i, cell) in [
-                      (l10n.expTotalSpent, formatMoney(context, totals.totalSpent, cur), const Key('stat-total')),
-                      (l10n.expPerPerson, formatMoney(context, totals.averageCost, cur), const Key('stat-avg')),
-                      if (totals.top != null)
-                        (
-                          l10n.expTopCategory,
-                          '${totals.top!.name} ${totals.top!.percentage.round()}%',
-                          const Key('stat-top'),
-                        ),
-                    ].indexed) ...[
-                      if (i > 0) VerticalDivider(width: 17, thickness: 1, color: tokens.borderColor),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              cell.$1,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: tokens.textSecondary),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              cell.$2,
-                              key: cell.$3,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              // Money in mono; the top-category cell is a name + percent, so it keeps the title face.
-                              style: cell.$3 == const Key('stat-top')
-                                  ? AppTypography.tripTitle(color: tokens.textPrimary, fontSize: 16)
-                                  : AppTypography.moneyInline(
-                                      color: tokens.textPrimary,
-                                      fontSize: 16,
-                                    ).copyWith(fontWeight: FontWeight.w800),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ),
-          if (numberTabs.length > 1)
+            // Headline numbers in one card.
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final tab in numberTabs)
-                    ChoiceChip(
-                      key: Key('numbers-tab-${tab.$1}'),
-                      showCheckmark: false,
-                      shape: const StadiumBorder(),
-                      label: Text(tab.$2),
-                      selected: numbersTab == tab.$1,
-                      onSelected: (_) => setState(() => _numbersTab = tab.$1),
-                    ),
-                ],
+              child: BentoTile(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (i, cell) in [
+                        (l10n.expTotalSpent, formatMoney(context, totals.totalSpent, cur), const Key('stat-total')),
+                        (l10n.expPerPerson, formatMoney(context, totals.averageCost, cur), const Key('stat-avg')),
+                        if (totals.top != null)
+                          (
+                            l10n.expTopCategory,
+                            '${totals.top!.name} ${totals.top!.percentage.round()}%',
+                            const Key('stat-top'),
+                          ),
+                      ].indexed) ...[
+                        if (i > 0) VerticalDivider(width: 17, thickness: 1, color: tokens.borderColor),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                cell.$1,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: tokens.textSecondary,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                cell.$2,
+                                key: cell.$3,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                // Money in mono; the top-category cell is a name + percent, so it keeps the title face.
+                                style: cell.$3 == const Key('stat-top')
+                                    ? AppTypography.tripTitle(color: tokens.textPrimary, fontSize: 16)
+                                    : AppTypography.moneyInline(
+                                        color: tokens.textPrimary,
+                                        fontSize: 16,
+                                      ).copyWith(fontWeight: FontWeight.w800),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
               ),
             ),
-          AnimatedSwitcher(
-            duration: AppMotion.of(context, AppMotion.fast),
-            child: Column(
-              key: ValueKey(numbersTab),
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: numbersBody(),
+            if (numberTabs.length > 1)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final tab in numberTabs)
+                      ChoiceChip(
+                        key: Key('numbers-tab-${tab.$1}'),
+                        showCheckmark: false,
+                        shape: const StadiumBorder(),
+                        label: Text(tab.$2),
+                        selected: numbersTab == tab.$1,
+                        onSelected: (_) => setState(() => _numbersTab = tab.$1),
+                      ),
+                  ],
+                ),
+              ),
+            AnimatedSwitcher(
+              duration: AppMotion.of(context, AppMotion.fast),
+              child: Column(
+                key: ValueKey(numbersTab),
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: numbersBody(),
+              ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
       if (history && !hideFolds && !widget.numbersOnly)
         section('history', l10n.ledHistory, [
           if (settlements.isEmpty)
@@ -2254,7 +2246,7 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
             ),
         ]),
     ];
-    final twoPaneOn = !widget.embedded && !widget.numbersOnly && _flag(ref, 'enableSummaryTwoPane', id);
+    final twoPaneOn = !widget.embedded && !widget.numbersOnly;
     final padding = EdgeInsets.fromLTRB(pad, 8, pad, widget.embedded ? 8 : 120);
     if (widget.embedded) {
       return Padding(

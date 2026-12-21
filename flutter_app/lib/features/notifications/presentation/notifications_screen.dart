@@ -124,11 +124,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     const polish = true;
     Widget chip(Key key, String label, bool selected, VoidCallback onTap) =>
         _QuietChip(key: key, label: label, selected: selected, onTap: onTap);
-    final dayGroups = ref.watch(flagProvider(('enableNotificationDayGroups', null))).value ?? true;
+    const dayGroups = true;
     final nowDt = ref.read(nowProvider)();
-    final actionsOn =
-        (ref.watch(flagProvider(('enableNotificationActions', null))).value ?? true) &&
-        (ref.watch(flagProvider(('enableSettlementConfirmation', null))).value ?? false);
+    final actionsOn = ref.watch(flagProvider(('enableSettlementConfirmation', null))).value ?? false;
     final allExpenses = actionsOn
         ? (ref.watch(allActiveExpensesProvider).value ?? const <Expense>[])
         : const <Expense>[];

@@ -120,19 +120,6 @@ void main() {
       expect(find.text('Settlement recorded'), findsOneWidget);
     });
 
-    testApp('flag off: a partial settle keeps the plain snack', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enablePartialSettleCoach'});
-      final s = await seedTrip(tester);
-      await addExpense(tester, s, amount: 60, split: [s.me, s.ben]);
-      await openSettle(tester, s);
-      await tester.enterText(key('settle-amount'), '10');
-      await settle(tester, rounds: 2);
-      await tester.tap(key('settle-confirm'));
-      await settle(tester, rounds: 14);
-      expect(key('settle-rest'), findsNothing);
-      expect(find.textContaining('still to settle'), findsNothing);
-      expect(find.text('Settlement recorded'), findsOneWidget);
-    });
   });
 
   group('15 clone last from the Add dial', () {

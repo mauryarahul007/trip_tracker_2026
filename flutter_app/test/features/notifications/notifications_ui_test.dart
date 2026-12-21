@@ -199,22 +199,6 @@ void main() {
     expect(find.byKey(const Key('notif-day-Oct 6')), findsOneWidget); // an older day gets its own header
   });
 
-  testApp('no day headers with the flag off', (tester) async {
-    await pumpApp(tester, user: asha, flagsOff: {'enableNotificationDayGroups'});
-    final s = await seedTrip(tester);
-    await insert(
-      tester,
-      'a',
-      'member_joined',
-      tripId: s.tripId,
-      at: DateTime.now().toUtc().toIso8601String(),
-      data: '{"type":"member_joined","memberName":"Diana"}',
-    );
-    containerOf(tester).read(routerProvider).go('/notifications');
-    await settle(tester, rounds: 12);
-    expect(find.byKey(const Key('notif-day-Today')), findsNothing);
-  });
-
   Future<void> settlementNotice(WidgetTester tester) async {
     final s = await seedTrip(tester);
     await addExpense(
@@ -250,14 +234,4 @@ void main() {
     expect(find.byKey(const Key('notif-confirm-conf')), findsNothing);
   });
 
-  testApp('no Confirm button with its own flag off', (tester) async {
-    await pumpApp(
-      tester,
-      user: asha,
-      flagsOn: {'enableSettlementConfirmation'},
-      flagsOff: {'enableNotificationActions'},
-    );
-    await settlementNotice(tester);
-    expect(find.byKey(const Key('notif-confirm-conf')), findsNothing);
-  });
 }

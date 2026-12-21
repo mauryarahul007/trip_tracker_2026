@@ -59,8 +59,8 @@ class FormFlags {
   bool get duplicateDetector => _f('enableDuplicateDetector');
   bool get cloneLast => _f('enableCloneLastExpense');
   bool get rememberSplit => _f('enableRememberDefaultSplit');
-  bool get smartDefaults => _f('enableSmartExpenseDefaults');
-  bool get saveAndAddAnother => _f('enableSaveAndAddAnother');
+  bool get smartDefaults => true;
+  bool get saveAndAddAnother => true;
   bool get amountKeypad => _f('enableAmountKeypad');
   bool get dockedKeypad => amountKeypad && _f('enableDockedKeypad');
   bool get persistentDraft => _f('enablePersistentExpenseDraft');
@@ -71,7 +71,7 @@ class FormFlags {
   bool get compactForm => _f('enableCompactExpenseForm');
   bool get explain => _f('enableExplainThisNumber');
   bool get approvalThreshold => _f('enableExpenseApprovalThreshold');
-  bool get quickAmounts => _f('enableQuickAmounts');
+  bool get quickAmounts => true;
   bool get personalExpense => _f('enableExpenseExclusion');
   bool get chatCards => _f('enableInChatEventCards') && _f('enableTripChat');
 
@@ -86,8 +86,6 @@ class FormFlags {
     'enableDuplicateDetector',
     'enableCloneLastExpense',
     'enableRememberDefaultSplit',
-    'enableSmartExpenseDefaults',
-    'enableSaveAndAddAnother',
     'enableAmountKeypad',
     'enableDockedKeypad',
     'enablePersistentExpenseDraft',
@@ -101,7 +99,6 @@ class FormFlags {
     'enableInChatEventCards',
     'enableTripChat',
     'enableExpenseExclusion',
-    'enableQuickAmounts',
   ];
 }
 

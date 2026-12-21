@@ -62,12 +62,4 @@ void main() {
     expect(containerOf(tester).read(expenseFiltersProvider(s.tripId)).categoryId, 'cat-transport');
   });
 
-  testApp('with its flag off the badges and donut are display only', (tester) async {
-    await openCategories(tester, flagsOff: {'enableInteractiveCharts'});
-    await tester.tap(key('donut-badge-cat-food'));
-    await settle(tester, rounds: 4);
-    expect(key('donut-clear-selection'), findsNothing);
-    expect(key('donut-see-expenses'), findsNothing);
-    expect(donutTotal, findsOneWidget);
-  });
 }

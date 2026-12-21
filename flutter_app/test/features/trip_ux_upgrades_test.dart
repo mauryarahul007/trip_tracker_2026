@@ -95,14 +95,6 @@ void main() {
     expect(find.text('Confirm settlement'), findsOneWidget);
   });
 
-  testApp('next action is gone with its flag off', (tester) async {
-    await pumpApp(tester, user: asha, flagsOff: {'enableSummaryNextAction'});
-    final s = await seedTrip(tester);
-    await addExpense(tester, s, amount: 60, paidBy: s.ben, split: [s.me, s.ben]);
-    await openLedger(tester, s);
-    expect(key('next-action'), findsNothing);
-  });
-
   testApp('notes quick capture saves a note on done; absent with the flag off', (tester) async {
     await pumpApp(tester, user: asha);
     final s = await seedTrip(tester);
@@ -115,15 +107,6 @@ void main() {
     final notes = containerOf(tester).read(tripProvider(s.tripId)).value!.notes;
     expect(notes.single.title, 'Buy sunscreen');
     expect(tester.widget<TextField>(key('note-quick')).controller!.text, isEmpty);
-  });
-
-  testApp('notes quick capture box is absent with its flag off', (tester) async {
-    await pumpApp(tester, user: asha, flagsOff: {'enableNotesQuickCapture'});
-    final s = await seedTrip(tester);
-    await openTab(tester, s, 'notes');
-    await tester.tap(find.descendant(of: key('notes-panes'), matching: find.text('Notes')));
-    await settle(tester, rounds: 4);
-    expect(key('note-quick'), findsNothing);
   });
 
   for (final who in [(asha, 'owner'), (const AuthUser(id: 'u2', email: 'ben@b.c', provider: 'email'), 'member')]) {
@@ -166,20 +149,6 @@ void main() {
     await addExpense(tester, s, amount: 90);
     await openLedger(tester, s);
     expect(key('settle-view-toggle'), findsNothing); // no groups
-  });
-
-  testApp('flag off: groups still drive the list but there is no switch', (tester) async {
-    await pumpApp(tester, user: asha, flagsOff: {'enableSettlementViewSwitch'});
-    final s = await seedTrip(tester);
-    await real(
-      tester,
-      () => containerOf(tester).read(memberRepositoryProvider).createGroup(s.tripId, 'Duo', [s.ben, s.cara]),
-    );
-    await addExpense(tester, s, amount: 90);
-    await openLedger(tester, s);
-    expect(key('settle-view-toggle'), findsNothing);
-    await toText(tester, find.text('Duo pays Asha'));
-    expect(find.text('Duo pays Asha'), findsOneWidget);
   });
 
   testApp('back from Settings opened inside a trip returns to the trip, then to the trips list', (tester) async {

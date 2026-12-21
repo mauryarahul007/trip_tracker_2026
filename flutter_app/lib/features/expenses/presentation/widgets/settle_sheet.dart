@@ -212,7 +212,7 @@ class SettleSheetState extends ConsumerState<SettleSheet> {
     final repo = ref.read(expenseRepositoryProvider);
     final userId = ref.read(authStateProvider).userId ?? '';
     final undoOn = ref.read(flagProvider(('enableUndoSettlement', widget.tripId))).value ?? false;
-    final coachOn = ref.read(flagProvider(('enablePartialSettleCoach', widget.tripId))).value ?? true;
+    const coachOn = true;
     // Partial = less than the full open amount (same threshold the sheet's partial wording uses).
     final paid = _value ?? 0;
     final isPartial = paid > 0 && paid < widget.transfer.amount - 0.01;
@@ -346,12 +346,11 @@ class SettleSheetState extends ConsumerState<SettleSheet> {
     final partial = v != null && v > 0 && v < t.amount - 0.01;
     final dateNote = ref.watch(flagProvider(('enableSettlementDateNote', widget.tripId))).value ?? false;
     ref.watch(flagProvider(('enableUndoSettlement', widget.tripId))); // loaded before Confirm reads it
-    ref.watch(flagProvider(('enablePartialSettleCoach', widget.tripId)));
     final upiOn = ref.watch(flagProvider(('enableUpiPayments', widget.tripId))).value ?? false;
     final globalRailsOn = ref.watch(flagProvider(('enableGlobalPaymentRails', widget.tripId))).value ?? true;
     final payRailsOn = upiOn || globalRailsOn;
     final shareOn = ref.watch(flagProvider(('enableWhatsAppSettlementShare', widget.tripId))).value ?? false;
-    final roundingOn = ref.watch(flagProvider(('enableSettleRounding', widget.tripId))).value ?? true;
+    const roundingOn = true;
     final compactSummaryOn = ref.watch(flagProvider(('enableCompactSummary', widget.tripId))).value ?? true;
     final round = roundDownToClean(t.amount);
     final calm = ref.watch(compassFlagProvider((compassTripPagesFlag, widget.tripId)));

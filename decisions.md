@@ -6374,4 +6374,12 @@ This document logs all meaningful technical decisions, library choices, design p
   - **Tracking docs:** Added `docs/PENDING_FLAGS_AND_STITCH_UI.md` and `docs/UNPUSHED_CHANGES_EXPORT.md`.
 * **Trade-offs Accepted:** Large overlapping UI/shell flags (`enableHorizonUi` 47 files, `enableWebCalmDesk` 19 files, etc.) and 11 pre-existing stale Flutter widget test assertions (`tab-menu`, `notes-fab`, `checklist-empty`, and 4 legacy `Calm desk` `/ledger` assertions) are documented for follow-up rather than bundled into a risky bulk refactor.
 
+---
+
+## 344. Flag Cleanup Phase A (212 → 173) and Flutter test-harness repair (v3.124.1)
+
+* **Context:** After v3.124.0, 43 Default-ON flags were each read in a single Flutter file (`docs/PENDING_FLAGS_AND_STITCH_UI.md`, Phase A). Eleven Flutter widget tests were also failing for stale-setup reasons, which made a green baseline impossible.
+* **Decision:** Bake **39** of the 43 flags ON and remove them from the shared registry (`src/types/admin.ts`, `src/utils/featureFlags.ts`, golden fixtures, `flag_defaults.g.dart`). Four were deliberately kept: `enableGuestJoin` and `enableTripPolls` (read through shared constants), `enableTripGetStarted` and `enableJoinCodePreview` (forced OFF by the widget-test harness; baking them needs a wider test rewrite). Per-flag OFF tests were deleted (they asserted behaviour that no longer exists); mixed tests were reduced to what is still true (`no ring with a single payer`, `flag off: the budget card is gone`).
+* **Test repair:** the 11 failures were stale setup, not app bugs. `flagProvider` auto-disposes, so the router's one-time `ref.read` of `enableHorizonUi` saw "not loaded" and used the registry default (ON), redirecting `/expenses` to `/ledger`; `seedTrip` now holds that flag open. Notes tests select the Checklist pane first (the page opens on Passes). Horizon Home tests moved to the Stitch progress-hero keys.
+* **Trade-offs Accepted:** Ops Deck can no longer disable these 39 features per trip or per person; they were all ON in production. The Simplified/Direct debt toggle is not reachable from the Stitch progress Home (`progressHome`), which was already true in v3.124.0 and is now explicit in the tests. `pubspec.yaml` version is still `3.114.0+981`; nothing reads it.
 

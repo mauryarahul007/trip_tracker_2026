@@ -459,16 +459,6 @@ void main() {
       expect(find.byKey(const Key('trip-stack')), findsOneWidget);
     });
 
-    testApp('flag off: no switch, and a saved "cards" choice is ignored', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableTripCardStack'}, prefsExtra: {'trips_view_mode': 'cards'});
-      final c = containerOf(tester);
-      await seedTrip(tester, c, 'Goa Weekend', start: '2026-12-01', end: '2026-12-04');
-      await settle(tester);
-      expect(find.byKey(const Key('trips-view-toggle')), findsNothing);
-      expect(find.byKey(const Key('trip-stack')), findsNothing);
-      expect(find.text('Goa Weekend'), findsOneWidget); // still listed
-    });
-
     testApp('the blurred backdrop shows the top trip photo', (tester) async {
       await pumpApp(
         tester,

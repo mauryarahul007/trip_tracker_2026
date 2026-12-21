@@ -164,12 +164,6 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('stale age flag OFF: no relative age line', (tester) async {
-      await staleAgeScenario(tester, flagsOff: const {'enableLiveLocationStaleAge'});
-      expect(find.byKey(const Key('live-updated')), findsNothing);
-      await tester.pumpWidget(const SizedBox());
-    });
-
     testWidgets('renders ended state when token is invalid or expired', (tester) async {
       final fakeRepo = FakeLocationShareRepository();
 

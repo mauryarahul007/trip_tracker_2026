@@ -129,14 +129,6 @@ void main() {
       expect(key('form-error'), findsNothing);
     });
 
-    testApp('save and add another is hidden when the flag is off or when editing', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableSaveAndAddAnother'});
-      final s = await seedTrip(tester);
-      await openForm(tester, s);
-      expect(key('save-and-add'), findsNothing);
-      expect(key('save'), findsOneWidget);
-    });
-
     testApp('validation messages are the web wording, in the web order', (tester) async {
       await pumpApp(tester, user: asha);
       final s = await seedTrip(tester);
@@ -195,22 +187,6 @@ void main() {
       final cats = [for (final e in (await expensesOf(tester, s)).cast<Expense>()) e.category];
       expect(cats, everyElement('cat-shopping'));
       expect(cats.length, 2);
-    });
-
-    testApp('smart defaults off: the next expense starts from the standard category', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableSmartExpenseDefaults'});
-      final s = await seedTrip(tester);
-      await openForm(tester, s);
-      await typeTitle(tester, 'Hotel booking');
-      await tap(tester, key('cat-cat-shopping'));
-      await typeAmount(tester, '40');
-      await save(tester);
-      await openForm(tester, s);
-      await typeTitle(tester, 'zzq');
-      await typeAmount(tester, '40');
-      await save(tester);
-      final cats = [for (final e in (await expensesOf(tester, s)).cast<Expense>()) e.category];
-      expect(cats, contains('cat-food'));
     });
 
     testApp('the amount field only accepts calculator characters', (tester) async {

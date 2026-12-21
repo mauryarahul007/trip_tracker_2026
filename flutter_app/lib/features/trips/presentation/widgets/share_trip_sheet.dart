@@ -383,7 +383,7 @@ class _ShareTripSheetState extends ConsumerState<ShareTripSheet> {
     final now = ref.read(nowProvider)();
     final code = trip.joinCode;
     final joinLink = code.isEmpty ? '' : buildCanonicalJoinLink(code);
-    final inviteCardOn = ref.watch(flagProvider(('enableInviteCard', widget.tripId))).value ?? true;
+    const inviteCardOn = true;
     final link = _link ?? _fromTrip(trip);
     final active = link?.isActive(now) ?? false;
     // Same Ops Deck flag as the web's ShareTripModal (per-trip overrides apply).

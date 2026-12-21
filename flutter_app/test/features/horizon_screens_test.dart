@@ -139,26 +139,25 @@ void main() {
       expect(find.text('₹ 90.00'), findsWidgets); // you paid and the trip total
     });
 
-    testApp('Calm desk Balances hero: status eyebrow, unsigned figure, 2-col paid/share + Why, Settle CTA', (
+    testApp('Calm desk Balances hero: progress ring, status line, paid/share, who + Settle CTA', (
       tester,
     ) async {
       await pumpApp(
         tester,
         user: asha,
-        flagsOn: {'enableHorizonUi', 'enableWebTealTheme', 'enableWebCalmDesk', 'enableBalanceExplainer'},
+        flagsOn: {'enableHorizonUi', 'enableWebTealTheme', 'enableWebCalmDesk'},
       );
       final s = await seedTrip(tester);
       await addExpense(tester, s, amount: 90);
       await go(tester, '/trip/${s.tripId}/ledger');
       await settle(tester);
-      expect(tester.widget<Text>(find.byKey(const Key('horizon-position-eyebrow'))).data, 'Owed to you');
-      expect(tester.widget<Text>(find.byKey(const Key('horizon-position-amount'))).data, '₹ 60.00');
-      expect(find.byKey(const Key('horizon-position-who')), findsOneWidget);
-      expect(find.byKey(const Key('horizon-position-why')), findsOneWidget);
-      expect(find.byKey(const Key('horizon-position-settle')), findsOneWidget);
-      expect(find.text('You paid'), findsOneWidget);
-      expect(find.text('Your share'), findsOneWidget);
-      expect(find.text('Why'), findsOneWidget);
+      // Trip Home hero is the Stitch progress flow: ring + status line, You paid / Your share, who + Settle up.
+      expect(tester.widget<Text>(find.byKey(const Key('horizon-position-settled'))).data, 'Owed to you · ₹ 60.00');
+      expect(tester.widget<Text>(find.byKey(const Key('horizon-position-progress'))).data, '0%');
+      expect(find.byKey(const Key('horizon-hero-who')), findsOneWidget);
+      expect(find.byKey(const Key('horizon-hero-settle')), findsOneWidget);
+      expect(find.text('YOU PAID'), findsOneWidget); // metric labels are set in caps
+      expect(find.text('YOUR SHARE'), findsOneWidget);
     });
 
     testWidgets('Calm desk Balances hero handles large 7-8 digit amounts at 360px phone width without overflow', (
@@ -245,22 +244,13 @@ void main() {
       await go(tester, '/trip/${s.tripId}/ledger');
       await settle(tester);
 
-      // Quieter hierarchy: quiet Simplified/Direct toggle in Settle plan header, Trip numbers collapsed by default.
-      await tester.scrollUntilVisible(
-        find.byKey(const Key('horizon-simplify-toggle')),
-        200,
-        scrollable: find.descendant(of: find.byKey(const Key('ledger-list')), matching: find.byType(Scrollable)),
-      );
-      expect(find.byKey(const Key('horizon-simplify-toggle')), findsOneWidget);
-      expect(find.text('Simplified'), findsOneWidget);
+      // Trip Home is the progress flow: hero + glance tiles only. The settle plan (and its Simplified/Direct toggle)
+      // no longer sits on Home, so the Settle up CTA in the hero is the way in.
+      expect(find.byKey(const Key('horizon-simplify-toggle')), findsNothing);
       expect(find.byKey(const Key('spend-donut')), findsNothing);
 
-      await tester.tap(find.byKey(const Key('horizon-simplify-toggle')));
-      await settle(tester);
-      expect(find.text('Direct'), findsOneWidget);
-
       // Open step-through settle sheet from hero CTA.
-      await tester.tap(find.byKey(const Key('horizon-position-settle')));
+      await tester.tap(find.byKey(const Key('horizon-hero-settle')));
       await settle(tester);
       expect(find.byKey(const Key('horizon-settle-step-sheet')), findsOneWidget);
       expect(find.byKey(const Key('horizon-settle-list')), findsNothing);
@@ -281,9 +271,9 @@ void main() {
 
       await tester.tap(find.byKey(const Key('settle-step-pay')));
       await settle(tester);
-      // Step sheet stays open with remaining 20.00 and hero shows transient receipt.
+      // Step sheet stays open with the remaining 20.00. (The progress hero on Home has no transient receipt line.)
       expect(find.byKey(const Key('horizon-settle-step-sheet')), findsOneWidget);
-      expect(find.byKey(const Key('horizon-position-receipt')), findsOneWidget);
+      expect(find.byKey(const Key('horizon-position-receipt')), findsNothing);
       expect(tester.widget<TextField>(find.byKey(const Key('settle-step-amount'))).controller?.text, '20.00');
     });
 
@@ -299,7 +289,7 @@ void main() {
       await go(tester, '/trip/${s.tripId}/ledger');
       await settle(tester);
 
-      await tester.tap(find.byKey(const Key('horizon-position-settle')));
+      await tester.tap(find.byKey(const Key('horizon-hero-settle')));
       await settle(tester);
       expect(find.byKey(const Key('horizon-settle-step-sheet')), findsOneWidget);
       expect(find.byKey(const Key('settle-step-upi')), findsOneWidget);

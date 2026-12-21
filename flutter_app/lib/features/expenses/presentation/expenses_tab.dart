@@ -422,8 +422,8 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
     final compactActive = _flag(ref, 'enableCompactLedgerView', id) && _compact;
     final quickChips = _flag(ref, 'enableExpenseQuickFilterChips', id);
     final personalOn = _flag(ref, 'enableExpenseExclusion', id);
-    final savedOn = _flag(ref, 'enableSavedFilters', id);
-    final saved = savedOn ? ref.watch(savedFiltersProvider(id)) : const <SavedFilter>[];
+    const savedOn = true;
+    final saved = ref.watch(savedFiltersProvider(id));
     final receiptsOn = _flag(ref, 'enableReceiptGallery', id);
     final binOn = _flag(ref, 'enableRecycleBin', id);
 
@@ -1251,9 +1251,7 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
     final spendScroll = CustomScrollView(
       controller: widget.embedded ? null : _scroll,
       shrinkWrap: widget.embedded,
-      physics: widget.embedded
-          ? const NeverScrollableScrollPhysics()
-          : const AlwaysScrollableScrollPhysics(),
+      physics: widget.embedded ? const NeverScrollableScrollPhysics() : const AlwaysScrollableScrollPhysics(),
       slivers: [
         header,
         if (wide && shown.isNotEmpty) const SliverToBoxAdapter(child: _TableHead()),
@@ -1318,11 +1316,7 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
                           const SizedBox(width: 6),
                           Text(
                             'All balances cleared.',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: tokens.colorSuccess,
-                            ),
+                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: tokens.colorSuccess),
                           ),
                         ],
                       ),
@@ -1373,7 +1367,7 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
                 ),
               ),
             ),
-              ],
+        ],
         if (_flag(ref, 'enableCrossTripSearch', id) && filters.query.trim().length >= 2)
           SliverToBoxAdapter(
             child: _OtherTrips(tripId: id, query: filters.query.trim()),
@@ -1387,9 +1381,7 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
     final list = Stack(
       children: [
         AppPullToRefresh(onRefresh: ref.read(refreshTripsProvider), child: spendScroll),
-        if (!widget.embedded &&
-            _away &&
-            dayGroups.any((g) => g.date == _today(ref)))
+        if (!widget.embedded && _away && dayGroups.any((g) => g.date == _today(ref)))
           Positioned(
             top: 8,
             left: 0,

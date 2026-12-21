@@ -27,15 +27,6 @@ void main() {
     );
   });
 
-  testApp('trip card money and avatars are gone with the flag off', (tester) async {
-    await pumpApp(tester, user: asha, flagsOff: {'enableTripListMoney'});
-    final s = await seedTrip(tester);
-    await addExpense(tester, s, amount: 90);
-    await home(tester);
-    expect(key('trip-avatars'), findsNothing);
-    expect(key('trip-money'), findsNothing);
-  });
-
   testApp('trips are grouped under a section header; a one-time swipe tip can be dismissed for good', (tester) async {
     final app = await pumpApp(tester, user: asha);
     await seedTrip(tester);
@@ -46,14 +37,6 @@ void main() {
     await settle(tester, rounds: 4);
     expect(key('hint-trips-swipe'), findsNothing);
     expect(app.prefs.getBool('hint.trips-swipe'), isTrue);
-  });
-
-  testApp('sections and tips are absent with their flags off', (tester) async {
-    await pumpApp(tester, user: asha, flagsOff: {'enableTripListSections', 'enableCoachHints'});
-    await seedTrip(tester);
-    await home(tester);
-    expect(find.byWidgetPredicate((w) => w.key.toString().contains("'trip-section-")), findsNothing);
-    expect(key('hint-trips-swipe'), findsNothing);
   });
 
   String ymd(DateTime d) => d.toIso8601String().substring(0, 10);
@@ -155,14 +138,6 @@ void main() {
     expect(find.byType(TripTile), findsOneWidget);
   });
 
-  testApp('tiles are off with their flag: only compact rows, no toggle', (tester) async {
-    await pumpApp(tester, user: asha, flagsOff: {'enableTripGridTiles'});
-    await tripOn(tester, 'Later Trip', 10, 14);
-    await home(tester);
-    expect(find.byType(TripTile), findsNothing);
-    expect(key('trips-layout-toggle'), findsNothing);
-  });
-
   testApp('search also lists expenses and notes found inside trips, and opens the right tab', (tester) async {
     await pumpApp(tester, user: asha);
     final s = await seedTrip(tester);
@@ -180,16 +155,4 @@ void main() {
     expect(key('trip-title'), findsOneWidget); // opened the trip
   });
 
-  testApp('search stays trip-only with its flag off', (tester) async {
-    await pumpApp(tester, user: asha, flagsOff: {'enableGlobalSearch'});
-    final s = await seedTrip(tester);
-    await addExpense(tester, s, title: 'Moped rental', amount: 400);
-    await home(tester);
-    await tester.tap(key('trips-search-toggle'));
-    await settle(tester, rounds: 4);
-    await tester.enterText(find.byType(TextField).first, 'moped');
-    await settle(tester, rounds: 6);
-    expect(key('search-hits'), findsNothing);
-    expect(find.text('No trips match your search.'), findsOneWidget);
-  });
 }

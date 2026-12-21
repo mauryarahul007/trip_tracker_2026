@@ -141,15 +141,6 @@ void main() {
       expect(app.prefs.getStringList('trips.pinned'), isEmpty);
     });
 
-    testApp('no Pin option with its flag off', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableTripPins'});
-      await tripAt(tester, 'Sooner Trip', 5);
-      await goTo(tester, '/');
-      await tester.longPress(find.text('Sooner Trip'));
-      await settle(tester, rounds: 6);
-      expect(key('stack-menu-pin'), findsNothing);
-      expect(key('stack-menu-open'), findsOneWidget);
-    });
   });
 
   group('receipt gallery', () {
@@ -233,11 +224,10 @@ void main() {
       expect(containerOf(tester).read(expenseFiltersProvider(s.tripId)).memberId, s.ben);
     });
 
-    testApp('no ring with its flag off or with a single payer', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableSpendRing'});
+    testApp('no ring with a single payer', (tester) async {
+      await pumpApp(tester, user: asha);
       final s = await seedTrip(tester);
       await addExpense(tester, s, title: 'Hotel', amount: 90);
-      await addExpense(tester, s, title: 'Taxi', amount: 30, paidBy: s.ben, userId: 'u2');
       await goTo(tester, '/trip/${s.tripId}/ledger');
       await tester.scrollUntilVisible(
         key('numbers-tab-people'),
@@ -522,13 +512,6 @@ void main() {
       expect(find.text('Edited'), findsOneWidget);
     });
 
-    testApp('no history line with its flag off', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableExpenseHistory'});
-      final s = await seedTrip(tester);
-      await addExpense(tester, s, title: 'Moped', amount: 300);
-      await openDetail(tester, s, 'Moped');
-      expect(find.text('Added'), findsNothing);
-    });
   });
 
   group('pending sync dot', () {
@@ -616,12 +599,6 @@ void main() {
       expect(trip.checklist, isEmpty);
     });
 
-    testApp('no template chips with the flag off', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableTripTemplates'});
-      await tester.tap(key('dock-center'));
-      await settle(tester);
-      expect(key('template-roadtrip'), findsNothing);
-    });
   });
 
   group('two panes on wide screens', () {
@@ -651,13 +628,6 @@ void main() {
       expect(key('ledger-list'), findsOneWidget);
     });
 
-    testApp('flag off: one column even when wide', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableSummaryTwoPane'});
-      wide(tester);
-      final s = await seedTrip(tester);
-      await goTo(tester, '/trip/${s.tripId}/ledger');
-      expect(key('ledger-two-pane'), findsNothing);
-    });
   });
 
   group('invite card', () {
@@ -707,16 +677,6 @@ void main() {
       expect(app.shareService.pngs.single, startsWith('invite_'));
     });
 
-    testApp('no invite picture button with the flag off', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableInviteCard'});
-      final s = await seedTrip(tester);
-      await giveJoinCode(tester, s.tripId);
-      await goTo(tester, '/trip/${s.tripId}/ledger');
-      await tripMenu(tester, 'action-share');
-      await settle(tester, rounds: 8);
-      expect(find.byKey(const Key('join-code')), findsOneWidget); // the sheet is open
-      expect(key('share-invite-card'), findsNothing);
-    });
   });
 
   group('app icon shortcuts', () {
@@ -749,13 +709,5 @@ void main() {
       expect(key('trip-title'), findsNothing);
     });
 
-    testApp('flag off: even with a trip, the shortcut only opens home', (tester) async {
-      final app = await pumpApp(tester, user: asha, flagsOff: {'enableAppShortcuts'});
-      await seedTrip(tester);
-      await settle(tester, rounds: 6);
-      app.links.controller.add(Uri.parse('com.triptracker.app://shortcut/latest-trip'));
-      await settle(tester, rounds: 12);
-      expect(key('trip-title'), findsNothing);
-    });
   });
 }

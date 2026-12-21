@@ -11573,5 +11573,167 @@
     "resolvedBy": "claude-cli",
     "resolvedAt": "2026-12-07T06:30:58.472Z",
     "resolutionNote": "Fixed in ae3f04f4 (v3.118.1): trips.budget + set_trip_budget (migration 0125), web and Flutter read/save the budget on the trip."
+  },
+  {
+    "id": "BUG-372",
+    "title": "Flutter widget tests landed on Home instead of Spend when per-trip Horizon flag was not loaded",
+    "description": "11 Flutter widget tests (ux_batch3, ui_polish, horizon_screens) failed. Router redirect read enableHorizonUi once via ref.read before any screen watched it; flagProvider auto-disposes so it saw 'not loaded' and used the registry default (ON), redirecting /expenses to /ledger. Also Notes opens on Passes (tests assumed Checklist) and Horizon Home tests used pre-Stitch hero keys. Test-only; app behaviour unchanged.",
+    "severity": "medium",
+    "category": "ui-ux",
+    "status": "open",
+    "foundBy": "claude-cli",
+    "environment": {
+      "platform": "flutter",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Navigate to application",
+      "Perform action that triggers bug"
+    ],
+    "expectedBehavior": "Tests with enableHorizonUi forced OFF render the Calm Spend layout",
+    "actualBehavior": "Redirected to /ledger; tab-menu, notes-fab, checklist-empty and horizon-position-* keys not found",
+    "diagnostics": {},
+    "createdAt": "2026-12-21T00:22:40.865Z",
+    "updatedAt": "2026-12-21T00:22:40.865Z"
+  },
+  {
+    "id": "BUG-373",
+    "title": "Flag parity test and Staff sign-in test asserted pre-cleanup values",
+    "description": "flags_and_auth_test.dart hardcoded 237 flags (registry already 212 after v3.124.0) and boarding_login_test.dart tapped the old 'Unlock Ops Deck' label that became 'Sign in to Ops Deck'. Test-only.",
+    "severity": "low",
+    "category": "general",
+    "status": "open",
+    "foundBy": "claude-cli",
+    "environment": {
+      "platform": "flutter",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Navigate to application",
+      "Perform action that triggers bug"
+    ],
+    "expectedBehavior": "Parity test follows the registry size; Staff sign-in test taps the current label",
+    "actualBehavior": "Both failed on main after v3.124.0",
+    "diagnostics": {},
+    "createdAt": "2026-12-21T00:22:41.227Z",
+    "updatedAt": "2026-12-21T00:22:41.227Z"
+  },
+  {
+    "id": "BUG-374",
+    "title": "Receipt scanner modal overflows by 76px and its OCR flow tests fail",
+    "description": "receipt_ocr_flow_test.dart (parses text input and applies parsed data; scan camera/photo runs OCR gateway) fails: RenderFlex overflowed by 76 pixels on the bottom in receipt_ocr_modal.dart:184 Column, so the Apply button (btn_apply_receipt) is not reachable. Present on main before the Phase A flag cleanup. Likely introduced by the Stitch dark-pine line-item cards.",
+    "severity": "medium",
+    "category": "receipts-camera",
+    "status": "open",
+    "foundBy": "claude-cli",
+    "environment": {
+      "platform": "flutter",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Open Add expense",
+      "Scan receipt",
+      "Paste text and parse"
+    ],
+    "expectedBehavior": "Receipt modal lays out without overflow and Apply is tappable",
+    "actualBehavior": "76px bottom overflow; btn_apply_receipt off-screen; 2 tests fail",
+    "diagnostics": {},
+    "createdAt": "2026-12-21T00:22:41.480Z",
+    "updatedAt": "2026-12-21T00:22:41.480Z"
+  },
+  {
+    "id": "BUG-375",
+    "title": "Member delete tests cannot find the delete button in the member sheet",
+    "description": "member_delete_test.dart (2 tests) fails at ensureVisible(member-delete-<id>): no element. Present on main before Phase A. Either the members sheet changed or the test setup no longer reaches the sheet.",
+    "severity": "low",
+    "category": "ui-ux",
+    "status": "open",
+    "foundBy": "claude-cli",
+    "environment": {
+      "platform": "flutter",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Navigate to application",
+      "Perform action that triggers bug"
+    ],
+    "expectedBehavior": "member-delete-<id> and Archive options are reachable with enableMemberDelete on",
+    "actualBehavior": "Bad state: No element",
+    "diagnostics": {},
+    "createdAt": "2026-12-21T00:22:41.727Z",
+    "updatedAt": "2026-12-21T00:22:41.727Z"
+  },
+  {
+    "id": "BUG-376",
+    "title": "Horizon itinerary tests cannot find horizon-itinerary view",
+    "description": "horizon_itinerary_test.dart (3 tests: one day at a time, tapping a stop, Add bill) fails: Found 0 widgets with key 'horizon-itinerary'. Present on main before Phase A. Likely the Stitch itinerary rewrite or itinerary route changed.",
+    "severity": "low",
+    "category": "ui-ux",
+    "status": "open",
+    "foundBy": "claude-cli",
+    "environment": {
+      "platform": "flutter",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Navigate to application",
+      "Perform action that triggers bug"
+    ],
+    "expectedBehavior": "Itinerary pane renders under enableHorizonUi + enableItineraryPlanner",
+    "actualBehavior": "horizon-itinerary key missing",
+    "diagnostics": {},
+    "createdAt": "2026-12-21T00:22:41.973Z",
+    "updatedAt": "2026-12-21T00:22:41.974Z"
+  },
+  {
+    "id": "BUG-377",
+    "title": "Notes and checklist tests in phase8_test fail on current Notes layout",
+    "description": "phase8_test.dart (4 tests: checklist add/tick/edit/delete, ticking in any order, packing suggestions + linked note + manual pass, many passes get own pane) fail on main before Phase A. Notes now opens on Passes and the checklist quick-add composer was added in Stitch Wave 2.",
+    "severity": "low",
+    "category": "ui-ux",
+    "status": "open",
+    "foundBy": "claude-cli",
+    "environment": {
+      "platform": "flutter",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Navigate to application",
+      "Perform action that triggers bug"
+    ],
+    "expectedBehavior": "Tests drive the current Notes panes and checklist composer",
+    "actualBehavior": "4 tests fail",
+    "diagnostics": {},
+    "createdAt": "2026-12-21T00:22:42.233Z",
+    "updatedAt": "2026-12-21T00:22:42.233Z"
+  },
+  {
+    "id": "BUG-378",
+    "title": "Map peek test opens a trip sheet that Horizon no longer renders",
+    "description": "map_peek_test.dart 'Horizon opens the trip full with no map peek even if the peek flag is on' calls sheetProgress() which finds no TripContentSheet under Horizon. Present on main before Phase A.",
+    "severity": "low",
+    "category": "navigation",
+    "status": "open",
+    "foundBy": "claude-cli",
+    "environment": {
+      "platform": "flutter",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Navigate to application",
+      "Perform action that triggers bug"
+    ],
+    "expectedBehavior": "Test asserts Horizon opens full without a TripContentSheet lookup",
+    "actualBehavior": "Bad state: No element",
+    "diagnostics": {},
+    "createdAt": "2026-12-21T00:22:42.491Z",
+    "updatedAt": "2026-12-21T00:22:42.492Z"
   }
 ]

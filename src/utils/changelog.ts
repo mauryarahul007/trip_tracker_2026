@@ -9,6 +9,13 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.124.1',
+    date: '2026-12-21',
+    changes: [
+      'Simplified the Flutter app by making 39 long-standing, already-on features permanent (trip card stack, grid tiles, pins, Settle all, Today card, quick amounts, and more), so they load faster and cannot be switched off by mistake.',
+    ],
+  },
+  {
     version: '3.124.0',
     date: '2026-12-21',
     changes: [

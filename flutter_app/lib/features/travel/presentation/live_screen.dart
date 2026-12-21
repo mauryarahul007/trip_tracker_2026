@@ -6,8 +6,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/clock.dart';
 import '../../../core/platform/motion.dart';
-import '../../../data/providers.dart' show flagProvider;
-import '../../../domain/logic/flag_defaults.g.dart' show defaultFeatureFlags;
 
 import '../../../core/platform/external_launcher.dart';
 import '../../../core/platform/haptics.dart';
@@ -287,10 +285,8 @@ class _LiveScreenState extends ConsumerState<LiveScreen> with SingleTickerProvid
 
     final loc = _location!;
     final mapGateway = ref.watch(mapGatewayProvider);
-    // Flag ON: "Updated Xm ago" from last successful poll (warns when polls go stale). Flag OFF: no age line.
-    final staleAgeOn =
-        ref.watch(flagProvider(('enableLiveLocationStaleAge', null))).value ??
-        (defaultFeatureFlags['enableLiveLocationStaleAge'] ?? false);
+    // "Updated Xm ago" from the last successful poll (warns when polls go stale).
+    const staleAgeOn = true;
     final now = ref.read(nowProvider)();
     final polledAt = _lastPollAt;
     final showPollAge = staleAgeOn && polledAt != null;

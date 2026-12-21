@@ -65,15 +65,6 @@ void main() {
     expect(key('balance-bar-${s.ben}'), findsOneWidget);
   });
 
-  testApp('balance bars are hidden with the flag off', (tester) async {
-    await pumpApp(tester, user: asha, flagsOff: {'enableBalanceBars'});
-    final s = await seedTrip(tester);
-    await addExpense(tester, s, amount: 90);
-    await openLedger(tester, s);
-    expect(key('balance-bars'), findsNothing);
-    expect(find.text('Ben pays Asha'), findsOneWidget); // the transfer rows are unchanged
-  });
-
   testApp("someone who is square but others still owe: stamped NOT SETTLED, not 'all square'", (tester) async {
     await pumpApp(tester, user: asha);
     final s = await seedTrip(tester);
@@ -115,15 +106,6 @@ void main() {
     await tester.tap(key('paid-vs-share'));
     await settle(tester, rounds: 4);
     expect(key('balance-explainer'), findsOneWidget);
-  });
-
-  testApp('flag off: the To receive / To pay tiles come back', (tester) async {
-    await pumpApp(tester, user: asha, flagsOff: {'enableYouPaidVsShare'});
-    final s = await seedTrip(tester);
-    await addExpense(tester, s, amount: 90);
-    await openLedger(tester, s);
-    expect(key('paid-vs-share'), findsNothing);
-    expect(key('money-receive'), findsOneWidget);
   });
 
   group('who may flip Fewest / Per person', () {

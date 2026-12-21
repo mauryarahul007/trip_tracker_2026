@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:trip_tracker/core/flags/compass_flags.dart' show horizonUiFlag;
 import 'package:trip_tracker/data/local/app_database.dart';
 import 'package:trip_tracker/data/providers.dart';
 import 'package:trip_tracker/domain/logic/expense_form_logic.dart';
@@ -36,6 +37,10 @@ Future<Seed> seedTrip(WidgetTester tester, {String owner = 'u1', String base = '
           creatorName: 'Asha',
         ),
   );
+  // The router redirect reads this flag once, before any screen watches it. flagProvider is auto-dispose, so an
+  // unwatched read sees "not loaded" and falls back to the registry default (ON) and redirects /expenses to /ledger.
+  // Hold it open so tests that force Horizon off get the layout they ask for.
+  c.listen(flagProvider((horizonUiFlag, id)), (_, _) {});
   final db = c.read(appDatabaseProvider);
   final me = (await real(tester, () => db.select(db.membersTable).get())).single.id;
   final ben = await real(tester, () => c.read(memberRepositoryProvider).addMember(id, 'Ben', linkedUserId: 'u2'));

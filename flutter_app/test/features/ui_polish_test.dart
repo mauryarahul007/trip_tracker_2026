@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:trip_tracker/app/router.dart';
 import 'package:trip_tracker/core/clock.dart';
 import 'package:trip_tracker/domain/logic/expense_form_logic.dart' show todayDateString;
-import 'package:trip_tracker/core/platform/haptics.dart';
 import 'package:trip_tracker/shared/theme/app_theme.dart';
 import 'package:trip_tracker/shared/theme/app_tokens.dart';
 
@@ -56,6 +55,9 @@ void main() {
       await pumpApp(tester, user: asha);
       final s = await seedTrip(tester);
       await goTo(tester, '/trip/${s.tripId}/notes');
+      // The page opens on the first pane (Passes); pick Checklist, where Add item lives.
+      await tester.tap(find.descendant(of: key('notes-panes'), matching: find.text('Checklist')));
+      await settle(tester, rounds: 4);
       expect(key('notes-fab'), findsOneWidget);
       await tester.tap(find.descendant(of: key('notes-panes'), matching: find.text('Notes')));
       await settle(tester, rounds: 4);
@@ -68,14 +70,6 @@ void main() {
       expect(key('member-add'), findsOneWidget);
     });
 
-    testApp('flag off: no floating buttons on Notes or Members', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableContextFab'});
-      final s = await seedTrip(tester);
-      await goTo(tester, '/trip/${s.tripId}/notes');
-      expect(key('notes-fab'), findsNothing);
-      await goTo(tester, '/trip/${s.tripId}/members');
-      expect(key('members-fab'), findsNothing);
-    });
   });
 
   group('jump to today', () {
@@ -137,13 +131,6 @@ void main() {
       expect(key('quick-amount-80.0'), findsNothing); // the chips step aside once there is an amount
     });
 
-    testApp('flag off: no chips', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableQuickAmounts'});
-      final s = await seedTrip(tester);
-      await addExpense(tester, s, amount: 250);
-      await openForm(tester, s);
-      expect(key('quick-amount-250.0'), findsNothing);
-    });
   });
 
   group('friendly empty states', () {
@@ -151,6 +138,9 @@ void main() {
       await pumpApp(tester, user: asha);
       final s = await seedTrip(tester);
       await goTo(tester, '/trip/${s.tripId}/notes');
+      // The page opens on the first pane (Passes); pick Checklist, where Add item lives.
+      await tester.tap(find.descendant(of: key('notes-panes'), matching: find.text('Checklist')));
+      await settle(tester, rounds: 4);
       expect(key('checklist-empty'), findsOneWidget);
       await tester.tap(find.descendant(of: key('notes-panes'), matching: find.text('Notes')));
       await settle(tester, rounds: 4);
@@ -162,6 +152,9 @@ void main() {
       await pumpApp(tester, user: asha, flagsOff: {'enableCoachEmptyStates'});
       final s = await seedTrip(tester);
       await goTo(tester, '/trip/${s.tripId}/notes');
+      // The page opens on the first pane (Passes); pick Checklist, where Add item lives.
+      await tester.tap(find.descendant(of: key('notes-panes'), matching: find.text('Checklist')));
+      await settle(tester, rounds: 4);
       expect(key('checklist-empty'), findsNothing);
     });
   });

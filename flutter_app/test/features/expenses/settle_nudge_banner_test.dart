@@ -46,8 +46,4 @@ void main() {
     expect(key('settle-nudge'), findsNothing);
   });
 
-  testApp('flag off: no banner', (tester) async {
-    await _quietTripWhereIOwe(tester, flagsOff: {'enableSettleNudge'});
-    expect(key('settle-nudge'), findsNothing);
-  });
 }

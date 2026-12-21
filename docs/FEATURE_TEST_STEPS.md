@@ -21,6 +21,8 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
+| 2026-12-21 | 3.124.1 | FLAG-CLEANUP-PHASE-A | [Flag Cleanup Phase A (212 → 173): 39 always-on flags baked in](#flag-cleanup-phase-a--flag-cleanup-phase-a-212--173-39-always-on-flags-baked-in) |
+| 2026-12-21 | 3.124.0 | FLAG-CLEANUP-AND-OPS-DECK-REWRITE | [Flag Cleanup (237 → 212), Ops Deck Executive Console, & Stitch Waves 2–4](#flag-cleanup-and-ops-deck-rewrite--flag-cleanup-237--212-ops-deck-executive-console--stitch-waves-24) |
 | 2026-12-19 | unreleased | FLUTTER-STITCH-CALM-UPGRADES | [Flutter Stitch Calm Passport Upgrades (Hero Settle, Sync Pill, Stub Cards, Unified Add Sheet)](#flutter-stitch-calm-upgrades--flutter-stitch-calm-passport-upgrades) |
 | 2026-12-19 | unreleased | FLUTTER-CALM-STUDIO-POLISH | [Flutter Calm Studio Hybrid UI Polish (4-tab Home, Itinerary, Checklist, Chat, Dock)](#flutter-calm-studio-polish--flutter-calm-studio-hybrid-ui-polish) |
 | 2026-12-12 | unreleased | FLUTTER-SPEND-EXPAND-ALL | [Flutter Horizon Spend: visible Expand / Collapse all](#flutter-spend-expand-all--flutter-horizon-spend-visible-expand--collapse-all) |
@@ -6548,3 +6550,28 @@ Pass: no amount is shown without the space on those screens, and no row shows an
 ### Negative Checks
 - Turn `enableHorizonUi` OFF: falls back to legacy non-Horizon theme picker, checklist card, and expense detail layout.
 - Retired flags (`enableTripsAppBarDiet`, `enableSettingsDataHub`, `enableSkeletonLoaders`, etc.) are now always ON by design and no longer appear in the Ops Deck Flags console.
+
+---
+
+## FLAG-CLEANUP-PHASE-A — Flag Cleanup Phase A (212 → 173): 39 always-on flags baked in
+
+**Shipped:** v3.124.1. Flutter app only (`flutter_app/`) plus the shared flag registry (`src/types/admin.ts`, `src/utils/featureFlags.ts`). No new flags; no web UI change.
+
+### Summary
+- Retired **39 feature flags** (`212` → `173`). Each was Default-ON and read in a single Flutter file, so the feature is now always ON and the Ops Deck can no longer switch it OFF: `enableAppShortcuts`, `enableBalanceBars`, `enableBalanceExplainer`, `enableCloseoutPrompt`, `enableCoachHints`, `enableContextFab`, `enableDailyTimeline`, `enableExpenseHistory`, `enableGlobalSearch`, `enableInteractiveCharts`, `enableInviteCard`, `enableLiveLocationStaleAge`, `enableNotesQuickCapture`, `enableNotificationActions`, `enableNotificationDayGroups`, `enablePartialSettleCoach`, `enableQuickAmounts`, `enableSaveAndAddAnother`, `enableSavedFilters`, `enableSettleAll`, `enableSettleNudge`, `enableSettleRounding`, `enableSettledCelebration`, `enableSettlementViewSwitch`, `enableShareSummaryImage`, `enableSmartExpenseDefaults`, `enableSpendRing`, `enableSummaryNextAction`, `enableSummaryTwoPane`, `enableTidyNotes`, `enableTodayCard`, `enableTripCardStack`, `enableTripGridTiles`, `enableTripListMoney`, `enableTripListSections`, `enableTripPins`, `enableTripSuggestions`, `enableTripTemplates`, `enableYouPaidVsShare`.
+- Flags still read through shared constants or forced OFF in tests were kept for a later pass: `enableGuestJoin`, `enableTripPolls`, `enableTripGetStarted`, `enableJoinCodePreview`.
+- Travelers should see **no change**: all of these were already ON in production.
+
+### Manual Checks
+1. **Trips home:** trip card stack, grid tiles toggle, sections (Active / Upcoming / Past), pin option in the trip menu, money line + avatars on cards, search box, and the swipe tip all appear.
+2. **Trip Summary:** Settle all (when you owe 2+), Today card on a live trip, wrap-up prompt on an ended trip, Spend ring (2+ payers), balance bars, Who paid / People-Groups switch (when groups exist), daily timeline, Share summary icon, suggestions on the Plan card.
+3. **Add expense:** quick-amount chips, Save & add another, smart category default, settle sheet "round down" option, partial-settle snack with "Settle rest".
+4. **Notes:** floating Add on Notes and Checklist, quick-capture box on Notes, pinned notes first, note menu.
+5. **Other:** Notifications grouped by day with action buttons, expense history line in the detail sheet, invite picture in Share sheet, template chips in Create Trip, "Updated Xm ago" on Live location, app-icon shortcuts open the latest trip, one-time coach hints.
+
+### Negative Checks
+- Ops Deck → Flags: none of the 39 retired keys is listed any more (173 flags total).
+- Turn `enableTripBudget` OFF: the budget card on Summary is gone (this flag was not retired).
+- Turn `enableHorizonUi` OFF in a test build: Spend tab and Notes tab fall back to the legacy layouts.
+
+**Pass:** every item in Manual Checks is visible with no flag changes, and the Flags console shows 173 flags.

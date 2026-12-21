@@ -45,7 +45,7 @@ void main() {
     });
 
     testApp('money flag: Balances keeps the settlement pass and drops the yellow close-out card', (tester) async {
-      await pumpApp(tester, user: asha, flagsOn: {...compassOn, 'enableCloseoutPrompt'});
+      await pumpApp(tester, user: asha, flagsOn: {...compassOn});
       final s = await seedTrip(tester);
       await addExpense(tester, s);
       await goTo(tester, '/trip/${s.tripId}/ledger');
@@ -55,7 +55,7 @@ void main() {
     });
 
     testApp('compass money off: the close-out card is still there', (tester) async {
-      await pumpApp(tester, user: asha, flagsOn: {'enableCloseoutPrompt'});
+      await pumpApp(tester, user: asha, flagsOn: const {});
       final s = await seedTrip(tester);
       await addExpense(tester, s);
       await goTo(tester, '/trip/${s.tripId}/ledger');

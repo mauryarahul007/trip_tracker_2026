@@ -90,11 +90,10 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
   final _hidden = <String>{};
   DateTime? _lastBackPress;
 
-  // Filled in build() for the cards below (flag `enableTripListMoney`); empty when the flag is off.
+  // Filled in build() for the cards below.
   var _membersByTrip = <String, List<Member>>{};
   var _expensesByTrip = <String, List<Expense>>{};
   var _groupsByTrip = <String, List<Group>>{};
-  var _moneyOn = false;
   var _pastFolded = false;
   Set<String> _pendingIds = const {};
 
@@ -148,8 +147,7 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
     setState(() {});
   }
 
-  Key _hitKey(SearchHit h, int index) =>
-      Key('hit-${h.kind.name}-${h.itemId ?? '${h.tripId}-$index'}');
+  Key _hitKey(SearchHit h, int index) => Key('hit-${h.kind.name}-${h.itemId ?? '${h.tripId}-$index'}');
 
   /// `enableSearchDeepLink` (and global search) is ON; set in build() so tap handlers never watch.
   var _deepLinkOn = false;
@@ -261,7 +259,7 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
             title: Text(l10n.tripsStackOpen),
             onTap: () => Navigator.of(sheetCtx).pop('open'),
           ),
-          if (_flagOn('enableTripPins') && !t.archived)
+          if (!t.archived)
             ListTile(
               key: const Key('stack-menu-pin'),
               leading: Icon(ref.read(pinnedTripsProvider).contains(t.id) ? Icons.push_pin : Icons.push_pin_outlined),
@@ -299,40 +297,36 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
     }
   }
 
-  /// Your money line and colour for a trip, and who is on it (empty when `enableTripListMoney` is off).
+  /// Your money line and colour for a trip, and who is on it.
   ({String? money, Color? color, List<String> names}) _facts(Trip t) {
     final tokens = context.tokens;
     final members = _membersByTrip[t.id] ?? const <Member>[];
     String? money;
     Color? moneyColor;
-    if (_moneyOn) {
-      final pos = myTripNet(
-        ref.read(authStateProvider).userId,
-        t,
-        members,
-        _expensesByTrip[t.id] ?? const <Expense>[],
-        _groupsByTrip[t.id] ?? const <Group>[],
-      );
-      final net = pos.net;
-      if (net != null) {
-        final l10n = context.l10n;
-        if (net.abs() < 0.01) {
-          money = l10n.tripMoneySettled;
-        } else if (net > 0) {
-          money = l10n.tripMoneyOwed(formatMoney(context, net, pos.currency));
-          moneyColor = tokens.colorSuccess;
-        } else {
-          money = l10n.tripMoneyOwe(formatMoney(context, -net, pos.currency));
-          moneyColor = tokens.colorDanger;
-        }
+    final pos = myTripNet(
+      ref.read(authStateProvider).userId,
+      t,
+      members,
+      _expensesByTrip[t.id] ?? const <Expense>[],
+      _groupsByTrip[t.id] ?? const <Group>[],
+    );
+    final net = pos.net;
+    if (net != null) {
+      final l10n = context.l10n;
+      if (net.abs() < 0.01) {
+        money = l10n.tripMoneySettled;
+      } else if (net > 0) {
+        money = l10n.tripMoneyOwed(formatMoney(context, net, pos.currency));
+        moneyColor = tokens.colorSuccess;
+      } else {
+        money = l10n.tripMoneyOwe(formatMoney(context, -net, pos.currency));
+        moneyColor = tokens.colorDanger;
       }
     }
-    final names = _moneyOn
-        ? [
-            for (final m in members)
-              if (!m.archived) m.name,
-          ]
-        : const <String>[];
+    final names = [
+      for (final m in members)
+        if (!m.archived) m.name,
+    ];
     return (money: money, color: moneyColor, names: names);
   }
 
@@ -763,7 +757,7 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
               ),
               HorizonQuickActions(actions: actions),
               if (upcoming.isNotEmpty) ...[
-                HorizonSectionTitle('Coming up'),
+                const HorizonSectionTitle('Coming up'),
                 for (final t in upcoming) _horizonRow(t, owner(t)),
               ],
               if (pastSettled.isNotEmpty)
@@ -1128,35 +1122,29 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
     final auth = ref.watch(authStateProvider);
     final sort = ref.watch(tripSortProvider);
     final horizon = ref.watch(horizonNavProvider);
-    final stackOn =
-        ref.watch(flagProvider(('enableTripCardStack', null))).value ??
-        (defaultFeatureFlags['enableTripCardStack'] ?? true);
+    const stackOn = true;
     final cards = !tokens.horizon && stackOn && ref.watch(tripsViewProvider) == TripsView.cards;
-    _moneyOn = _flagOn('enableTripListMoney');
-    final sectionsOn = _flagOn('enableTripListSections');
+    const sectionsOn = true;
     final overviewOn = _flagOn('enableTripsOverview');
-    final gridOn = _flagOn('enableTripGridTiles');
-    final searchOn = _flagOn('enableGlobalSearch');
+    const gridOn = true;
+    const searchOn = true;
     _deepLinkOn = searchOn && _flagOn('enableSearchDeepLink');
     _pendingIds = ref.watch(pendingTripIdsProvider);
-    final pinnedOn = _flagOn('enableTripPins');
-    final pinnedIds = pinnedOn ? ref.watch(pinnedTripsProvider) : const <String>{};
+    final pinnedIds = ref.watch(pinnedTripsProvider);
     final query = ref.watch(tripSearchProvider);
     final grid = !tokens.horizon && gridOn && ref.watch(tripsLayoutProvider) == TripsLayout.grid;
-    if (_moneyOn || overviewOn || searchOn || tokens.horizon) {
-      _membersByTrip = {};
-      for (final m in ref.watch(allMembersProvider).value ?? const <Member>[]) {
-        final id = m.tripId;
-        if (id != null) (_membersByTrip[id] ??= []).add(m);
-      }
-      _expensesByTrip = {};
-      for (final e in ref.watch(allActiveExpensesProvider).value ?? const <Expense>[]) {
-        (_expensesByTrip[e.tripId] ??= []).add(e);
-      }
-      _groupsByTrip = {
-        for (final id in _membersByTrip.keys) id: ref.watch(tripGroupsProvider(id)).value ?? const <Group>[],
-      };
+    _membersByTrip = {};
+    for (final m in ref.watch(allMembersProvider).value ?? const <Member>[]) {
+      final id = m.tripId;
+      if (id != null) (_membersByTrip[id] ??= []).add(m);
     }
+    _expensesByTrip = {};
+    for (final e in ref.watch(allActiveExpensesProvider).value ?? const <Expense>[]) {
+      (_expensesByTrip[e.tripId] ??= []).add(e);
+    }
+    _groupsByTrip = {
+      for (final id in _membersByTrip.keys) id: ref.watch(tripGroupsProvider(id)).value ?? const <Group>[],
+    };
 
     return PopScope(
       canPop: false,
@@ -1339,9 +1327,7 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                             visualDensity: VisualDensity.compact,
                             constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
                             icon: Icon(Icons.close_rounded, size: 20, color: tokens.textSecondary),
-                            onPressed: _searchCtrl.text.isEmpty
-                                ? () => _setSearchOpen(false)
-                                : _clearHomeSearch,
+                            onPressed: _searchCtrl.text.isEmpty ? () => _setSearchOpen(false) : _clearHomeSearch,
                           ),
                           onChanged: ref.read(tripSearchProvider.notifier).set,
                         ),

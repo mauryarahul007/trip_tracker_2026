@@ -220,7 +220,7 @@ class ExpenseDetailSheet extends ConsumerWidget {
     final canApprove = approvalOn && e.approvalStatus == 'pending_approval' && uid != null && e.createdByUserId != uid;
     final base = trip.baseCurrency;
 
-    final historyOn = _flag(ref, 'enableExpenseHistory', tripId);
+    const historyOn = true;
     final history = expenseHistory(
       createdByUserId: e.createdByUserId,
       createdAt: e.createdAt,
@@ -808,10 +808,7 @@ class _HorizonDetailState extends ConsumerState<_HorizonDetail> {
                 padding: const EdgeInsets.only(bottom: 14),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: List.generate(
-                    count,
-                    (_) => Container(width: 5, height: 1.2, color: t.borderColor),
-                  ),
+                  children: List.generate(count, (_) => Container(width: 5, height: 1.2, color: t.borderColor)),
                 ),
               );
             },

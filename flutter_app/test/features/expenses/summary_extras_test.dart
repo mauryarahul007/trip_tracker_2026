@@ -72,21 +72,14 @@ void main() {
     expect(key('settle-all'), findsNothing);
   });
 
-  testApp('flag off: settle all, budget, day-by-day and share summary are gone', (tester) async {
-    await pumpApp(
-      tester,
-      user: asha,
-      flagsOff: {'enableSettleAll', 'enableTripBudget', 'enableDailyTimeline', 'enableShareSummaryImage'},
-    );
+  testApp('flag off: the budget card is gone', (tester) async {
+    await pumpApp(tester, user: asha, flagsOff: {'enableTripBudget'});
     final s = await seedTrip(tester);
     await addExpense(tester, s, amount: 60, paidBy: s.ben, split: [s.me, s.ben]);
     await addExpense(tester, s, amount: 60, paidBy: s.cara, split: [s.me, s.cara]);
     await openLedger(tester, s);
-    expect(key('settle-all'), findsNothing);
     await reveal(tester, 'open-insights');
     expect(key('budget-card'), findsNothing);
-    expect(key('day-timeline'), findsNothing);
-    expect(key('share-summary'), findsNothing);
   });
 
   testApp('a budget saved only on this phone (before server sync) is uploaded to the trip once', (tester) async {
@@ -175,16 +168,6 @@ void main() {
     },
   );
 
-  testApp('tips are gone with their flag off; the budget still shows', (tester) async {
-    await pumpApp(tester, user: asha, flagsOff: {'enableTripSuggestions'});
-    final s = await seedTrip(tester);
-    await addExpense(tester, s, amount: 90);
-    await openLedger(tester, s);
-    await reveal(tester, 'plan-card');
-    expect(key('suggestion-0'), findsNothing);
-    expect(key('budget-card'), findsOneWidget);
-  });
-
   testApp('the Groups / People switch in Trip numbers drives Who paid only, never Who pays whom', (tester) async {
     await pumpApp(tester, user: asha);
     final s = await seedTrip(tester);
@@ -248,13 +231,6 @@ void main() {
     expect(key('closeout-prompt'), findsNothing); // the trip is not over
   });
 
-  testApp('today card is absent for a finished trip and with its flag off', (tester) async {
-    await pumpApp(tester, user: asha, flagsOff: {'enableTodayCard'});
-    final id = await liveTrip(tester);
-    await openLive(tester, id);
-    expect(key('today-card'), findsNothing);
-  });
-
   testApp('a finished trip shows the wrap-up prompt with the settle step; off with its flag', (tester) async {
     await pumpApp(tester, user: asha);
     final s = await seedTrip(tester); // dated in the past
@@ -271,13 +247,6 @@ void main() {
   testApp('the wrap-up prompt is gone once the trip is settled', (tester) async {
     await pumpApp(tester, user: asha);
     final s = await seedTrip(tester); // dated in the past, nothing owed
-    await openLedger(tester, s);
-    expect(key('closeout-prompt'), findsNothing);
-  });
-
-  testApp('no wrap-up prompt with its flag off', (tester) async {
-    await pumpApp(tester, user: asha, flagsOff: {'enableCloseoutPrompt'});
-    final s = await seedTrip(tester);
     await openLedger(tester, s);
     expect(key('closeout-prompt'), findsNothing);
   });
@@ -304,14 +273,6 @@ void main() {
     await settle(tester, rounds: 4);
     expect(key('settled-celebration'), findsOneWidget);
     expect(key('celebrate-share'), findsOneWidget);
-  });
-
-  testApp('no celebration with its flag off', (tester) async {
-    await pumpApp(tester, user: asha, flagsOff: {'enableSettledCelebration'});
-    final s = await seedTrip(tester);
-    await addExpense(tester, s, amount: 50, split: [s.me]); // paid by and for Asha: square
-    await openLedger(tester, s);
-    expect(key('settled-celebration'), findsNothing);
   });
 
   testApp('a trip with no payments owed from the start also shows it', (tester) async {
@@ -365,12 +326,4 @@ void main() {
     expect(key('settle-round'), findsNothing);
   });
 
-  testApp('round option is hidden with its flag off', (tester) async {
-    await pumpApp(tester, user: asha, flagsOff: {'enableSettleRounding'});
-    final s = await seedTrip(tester);
-    await addExpense(tester, s, amount: 574, split: [s.me, s.ben]);
-    await openLedger(tester, s);
-    await openSettleSheet(tester);
-    expect(key('settle-round'), findsNothing);
-  });
 }

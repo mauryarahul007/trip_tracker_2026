@@ -5,7 +5,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/links/signup_attribution.dart';
-import '../data/providers.dart' show flagProvider;
 import '../domain/logic/deep_links.dart';
 import '../domain/logic/latest_trip.dart';
 import '../domain/models/trip.dart';
@@ -83,10 +82,9 @@ class _DeepLinkListenerState extends ConsumerState<DeepLinkListener> {
   /// Icon shortcuts: open the latest trip, or its Add expense form. With no trip (or the flag off) just the home screen.
   Future<void> _shortcut(String action) async {
     final router = ref.read(routerProvider);
-    final on = await _valueOf(flagProvider(('enableAppShortcuts', null)), wait: const Duration(seconds: 1)) ?? true;
-    final trips = on ? (await _valueOf(tripsProvider) ?? const <Trip>[]) : const <Trip>[];
+    final trips = await _valueOf(tripsProvider) ?? const <Trip>[];
     if (!mounted) return;
-    final id = on ? latestTripId(trips, DateTime.now()) : null;
+    final id = latestTripId(trips, DateTime.now());
     if (id == null) {
       router.go('/');
       return;

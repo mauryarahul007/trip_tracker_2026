@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/storage/prefs.dart';
-import '../../data/providers.dart';
 import '../theme/app_tokens.dart';
 
 /// A one-time tip. Shows until dismissed (remembered on this device) and only while `enableCoachHints` is on.
@@ -22,8 +21,7 @@ class _CoachHintState extends ConsumerState<CoachHint> {
 
   @override
   Widget build(BuildContext context) {
-    final on = ref.watch(flagProvider(('enableCoachHints', null))).value ?? true;
-    if (_gone || !on) return const SizedBox.shrink();
+    if (_gone) return const SizedBox.shrink();
     final t = context.tokens;
     return Container(
       key: Key('hint-${widget.hintKey}'),

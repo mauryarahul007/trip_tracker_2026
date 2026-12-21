@@ -147,7 +147,7 @@ class _CreateTripSheetState extends ConsumerState<CreateTripSheet> {
     }
     final budget = double.tryParse(_budget.text.trim().replaceAll(',', ''));
     if (budget != null && budget > 0) await ref.read(tripBudgetProvider(id).notifier).set(budget);
-    if (_template != null && (ref.read(flagProvider(('enableTripTemplates', null))).value ?? true)) {
+    if (_template != null) {
       await _applyTemplate(id, tripTemplateById(_template));
     }
     if (mounted) Navigator.of(context).pop(id);
@@ -631,7 +631,7 @@ class _CreateTripSheetState extends ConsumerState<CreateTripSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final templatesOn = ref.watch(flagProvider(('enableTripTemplates', null))).value ?? true;
+    const templatesOn = true;
     if (context.tokens.horizon && ref.watch(calmDeskProvider(null))) return _calmDesk(context, templatesOn);
     if (context.tokens.horizon) return _horizon(context, templatesOn);
     return DiscardGuard(

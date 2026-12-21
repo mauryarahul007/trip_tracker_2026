@@ -206,16 +206,6 @@ void main() {
       expect(key('saved-filter-Mine'), findsNothing);
     });
 
-    testApp('flag off: no save chip', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableSavedFilters'});
-      final s = await seedTrip(tester);
-      await addExpense(tester, s);
-      await goTo(tester, '/trip/${s.tripId}/expenses');
-      await revealChips(tester);
-      await tester.tap(key('chip-personal'));
-      await settle(tester, rounds: 4);
-      expect(key('save-filter'), findsNothing);
-    });
   });
 
   group('undo a recorded payment', () {

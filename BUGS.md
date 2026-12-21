@@ -9,8 +9,8 @@
 
 | Metric | Count | Status Notes |
 | :--- | :--- | :--- |
-| **Total Tracked** | **371** | All recorded bugs across sessions |
-| **🟢 Open** | **0** | No critical blockers, 0 High |
+| **Total Tracked** | **378** | All recorded bugs across sessions |
+| **🟢 Open** | **7** | No critical blockers, 0 High |
 | **🟡 In Progress** | **1** | Active investigation or fix |
 | **✅ Resolved** | **312** | Verified & closed |
 | **⚪ Won't Fix** | **58** | Expected behavior / deferred |
@@ -21,6 +21,13 @@
 
 | ID | Severity | Category | Title | Found By | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| **[BUG-372](#bug-372)** | 🟡 Medium | `ui-ux` | Flutter widget tests landed on Home instead of Spend when per-trip Horizon flag was not loaded | `claude-cli` | 🟢 Open |
+| **[BUG-373](#bug-373)** | ⚪ Low | `general` | Flag parity test and Staff sign-in test asserted pre-cleanup values | `claude-cli` | 🟢 Open |
+| **[BUG-374](#bug-374)** | 🟡 Medium | `receipts-camera` | Receipt scanner modal overflows by 76px and its OCR flow tests fail | `claude-cli` | 🟢 Open |
+| **[BUG-375](#bug-375)** | ⚪ Low | `ui-ux` | Member delete tests cannot find the delete button in the member sheet | `claude-cli` | 🟢 Open |
+| **[BUG-376](#bug-376)** | ⚪ Low | `ui-ux` | Horizon itinerary tests cannot find horizon-itinerary view | `claude-cli` | 🟢 Open |
+| **[BUG-377](#bug-377)** | ⚪ Low | `ui-ux` | Notes and checklist tests in phase8_test fail on current Notes layout | `claude-cli` | 🟢 Open |
+| **[BUG-378](#bug-378)** | ⚪ Low | `navigation` | Map peek test opens a trip sheet that Horizon no longer renders | `claude-cli` | 🟢 Open |
 | **[BUG-306](#bug-306)** | 🔴 **CRITICAL** | `general` | Multiple widgets used the same GlobalKey.
 The key [GlobalKey#f5f63] was used by multiple widgets. The parents of those widgets were:
 - Repai | `auto-crash-handler` | 🟡 In Progress |
@@ -28,6 +35,133 @@ The key [GlobalKey#f5f63] was used by multiple widgets. The parents of those wid
 ---
 
 ## 📖 Detailed Active Bug Specs
+
+### BUG-372: Flutter widget tests landed on Home instead of Spend when per-trip Horizon flag was not loaded
+
+- **Severity**: `MEDIUM` | **Category**: `ui-ux` | **Status**: `open`
+- **Found By**: `claude-cli` on 12/21/2026 (flutter)
+
+**Description**:
+11 Flutter widget tests (ux_batch3, ui_polish, horizon_screens) failed. Router redirect read enableHorizonUi once via ref.read before any screen watched it; flagProvider auto-disposes so it saw 'not loaded' and used the registry default (ON), redirecting /expenses to /ledger. Also Notes opens on Passes (tests assumed Checklist) and Horizon Home tests used pre-Stitch hero keys. Test-only; app behaviour unchanged.
+
+**Steps to Reproduce**:
+1. Navigate to application
+2. Perform action that triggers bug
+
+**Expected**: Tests with enableHorizonUi forced OFF render the Calm Spend layout
+
+**Actual**: Redirected to /ledger; tab-menu, notes-fab, checklist-empty and horizon-position-* keys not found
+
+---
+
+### BUG-373: Flag parity test and Staff sign-in test asserted pre-cleanup values
+
+- **Severity**: `LOW` | **Category**: `general` | **Status**: `open`
+- **Found By**: `claude-cli` on 12/21/2026 (flutter)
+
+**Description**:
+flags_and_auth_test.dart hardcoded 237 flags (registry already 212 after v3.124.0) and boarding_login_test.dart tapped the old 'Unlock Ops Deck' label that became 'Sign in to Ops Deck'. Test-only.
+
+**Steps to Reproduce**:
+1. Navigate to application
+2. Perform action that triggers bug
+
+**Expected**: Parity test follows the registry size; Staff sign-in test taps the current label
+
+**Actual**: Both failed on main after v3.124.0
+
+---
+
+### BUG-374: Receipt scanner modal overflows by 76px and its OCR flow tests fail
+
+- **Severity**: `MEDIUM` | **Category**: `receipts-camera` | **Status**: `open`
+- **Found By**: `claude-cli` on 12/21/2026 (flutter)
+
+**Description**:
+receipt_ocr_flow_test.dart (parses text input and applies parsed data; scan camera/photo runs OCR gateway) fails: RenderFlex overflowed by 76 pixels on the bottom in receipt_ocr_modal.dart:184 Column, so the Apply button (btn_apply_receipt) is not reachable. Present on main before the Phase A flag cleanup. Likely introduced by the Stitch dark-pine line-item cards.
+
+**Steps to Reproduce**:
+1. Open Add expense
+2. Scan receipt
+3. Paste text and parse
+
+**Expected**: Receipt modal lays out without overflow and Apply is tappable
+
+**Actual**: 76px bottom overflow; btn_apply_receipt off-screen; 2 tests fail
+
+---
+
+### BUG-375: Member delete tests cannot find the delete button in the member sheet
+
+- **Severity**: `LOW` | **Category**: `ui-ux` | **Status**: `open`
+- **Found By**: `claude-cli` on 12/21/2026 (flutter)
+
+**Description**:
+member_delete_test.dart (2 tests) fails at ensureVisible(member-delete-<id>): no element. Present on main before Phase A. Either the members sheet changed or the test setup no longer reaches the sheet.
+
+**Steps to Reproduce**:
+1. Navigate to application
+2. Perform action that triggers bug
+
+**Expected**: member-delete-<id> and Archive options are reachable with enableMemberDelete on
+
+**Actual**: Bad state: No element
+
+---
+
+### BUG-376: Horizon itinerary tests cannot find horizon-itinerary view
+
+- **Severity**: `LOW` | **Category**: `ui-ux` | **Status**: `open`
+- **Found By**: `claude-cli` on 12/21/2026 (flutter)
+
+**Description**:
+horizon_itinerary_test.dart (3 tests: one day at a time, tapping a stop, Add bill) fails: Found 0 widgets with key 'horizon-itinerary'. Present on main before Phase A. Likely the Stitch itinerary rewrite or itinerary route changed.
+
+**Steps to Reproduce**:
+1. Navigate to application
+2. Perform action that triggers bug
+
+**Expected**: Itinerary pane renders under enableHorizonUi + enableItineraryPlanner
+
+**Actual**: horizon-itinerary key missing
+
+---
+
+### BUG-377: Notes and checklist tests in phase8_test fail on current Notes layout
+
+- **Severity**: `LOW` | **Category**: `ui-ux` | **Status**: `open`
+- **Found By**: `claude-cli` on 12/21/2026 (flutter)
+
+**Description**:
+phase8_test.dart (4 tests: checklist add/tick/edit/delete, ticking in any order, packing suggestions + linked note + manual pass, many passes get own pane) fail on main before Phase A. Notes now opens on Passes and the checklist quick-add composer was added in Stitch Wave 2.
+
+**Steps to Reproduce**:
+1. Navigate to application
+2. Perform action that triggers bug
+
+**Expected**: Tests drive the current Notes panes and checklist composer
+
+**Actual**: 4 tests fail
+
+---
+
+### BUG-378: Map peek test opens a trip sheet that Horizon no longer renders
+
+- **Severity**: `LOW` | **Category**: `navigation` | **Status**: `open`
+- **Found By**: `claude-cli` on 12/21/2026 (flutter)
+
+**Description**:
+map_peek_test.dart 'Horizon opens the trip full with no map peek even if the peek flag is on' calls sheetProgress() which finds no TripContentSheet under Horizon. Present on main before Phase A.
+
+**Steps to Reproduce**:
+1. Navigate to application
+2. Perform action that triggers bug
+
+**Expected**: Test asserts Horizon opens full without a TripContentSheet lookup
+
+**Actual**: Bad state: No element
+
+---
 
 ### BUG-306: Multiple widgets used the same GlobalKey.
 The key [GlobalKey#f5f63] was used by multiple widgets. The parents of those widgets were:

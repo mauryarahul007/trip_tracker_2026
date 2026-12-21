@@ -49,12 +49,6 @@ void main() {
     expect(notesOf(tester, s), hasLength(2));
   });
 
-  testApp('flag off: plain note cards, no menu', (tester) async {
-    await setup(tester, flagsOff: {'enableTidyNotes'});
-    expect(key('note-n1'), findsOneWidget);
-    expect(key('note-menu-n1'), findsNothing);
-  });
-
   testApp('one Add control per pane: the floating button, not a second one in the page', (tester) async {
     await setup(tester);
     expect(key('notes-fab'), findsOneWidget);
@@ -65,9 +59,4 @@ void main() {
     expect(key('check-add'), findsNothing);
   });
 
-  testApp('floating Add off: the in-page buttons come back', (tester) async {
-    await setup(tester, flagsOff: {'enableContextFab'});
-    expect(key('notes-fab'), findsNothing);
-    expect(key('note-add'), findsOneWidget);
-  });
 }
