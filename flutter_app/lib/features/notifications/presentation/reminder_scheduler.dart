@@ -69,6 +69,7 @@ class _ReminderSchedulerState extends ConsumerState<ReminderScheduler> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(flagProvider(('enableQuietHours', null))); // keep warm for the quiet-hours check in _run()
     ref.listen(tripsProvider, (_, _) => _schedule());
     ref.listen(passRemindersEnabledProvider, (_, _) => _schedule());
     ref.listen(quietHoursProvider, (_, _) => _schedule());

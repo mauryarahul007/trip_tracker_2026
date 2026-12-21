@@ -11763,7 +11763,7 @@
     "description": "Same pattern as BUG-375: flagProvider is a stream, so a ref.read before any widget watches it returns no value and uses the fallback. Candidates, not yet verified as misbehaving: enableExtendedUndo, enableReminderStatus, enableSaveConfirmation, enablePersistentExpenseDraft, enableScrollCompressDock, enableTripSwitcher, enableQuietHours, enableGrowthTelemetry.",
     "severity": "low",
     "category": "general",
-    "status": "open",
+    "status": "resolved",
     "foundBy": "claude-cli",
     "environment": {
       "platform": "flutter",
@@ -11778,6 +11778,9 @@
     "actualBehavior": "First read may use the fallback value",
     "diagnostics": {},
     "createdAt": "2026-12-21T06:02:28.058Z",
-    "updatedAt": "2026-12-21T06:02:28.059Z"
+    "updatedAt": "2026-12-21T12:26:57.670Z",
+    "resolvedBy": "claude-cli",
+    "resolvedAt": "2026-12-21T12:26:57.668Z",
+    "resolutionNote": "Verified 7 of the 8 listed candidates already have a keep-warm watch or an equivalent guard (enableExtendedUndo, enableReminderStatus, enableSaveConfirmation, enablePersistentExpenseDraft, enableScrollCompressDock, enableTripSwitcher, enableGrowthTelemetry) and are not affected. The 8th, enableQuietHours, was a real instance of the BUG-375 pattern: flutter_app/lib/features/notifications/presentation/reminder_scheduler.dart line 45 did ref.read(flagProvider(('enableQuietHours', null))) inside the debounced background _run(), but nothing ever watched that flag key before then (only notification_prefs_screen.dart watches it, and only if the user has opened that screen), so pass-reminder scheduling at app start used the stale AsyncLoading fallback (false) for quiet hours. Fixed by adding ref.watch(flagProvider(('enableQuietHours', null))); // keep warm for the quiet-hours check in _run() to ReminderScheduler.build() at reminder_scheduler.dart:45-46, mirroring the same keep-warm convention already used for enableTripSwitcher/enableScrollCompressDock in trip_shell_screen.dart and enableExtendedUndo in members_tab.dart/notifications_screen.dart. No Flutter/Dart toolchain is available in this container to run flutter analyze, so this was verified by careful manual read/grep of every call site and Flutter's ConsumerState lifecycle rather than a compiler."
   }
 ]

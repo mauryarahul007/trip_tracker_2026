@@ -10,9 +10,9 @@
 | Metric | Count | Status Notes |
 | :--- | :--- | :--- |
 | **Total Tracked** | **379** | All recorded bugs across sessions |
-| **🟢 Open** | **1** | No critical blockers, 0 High |
+| **🟢 Open** | **0** | No critical blockers, 0 High |
 | **🟡 In Progress** | **1** | Active investigation or fix |
-| **✅ Resolved** | **319** | Verified & closed |
+| **✅ Resolved** | **320** | Verified & closed |
 | **⚪ Won't Fix** | **58** | Expected behavior / deferred |
 
 ---
@@ -21,7 +21,6 @@
 
 | ID | Severity | Category | Title | Found By | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **[BUG-379](#bug-379)** | ⚪ Low | `general` | Audit flags read with ref.read before anything watches them | `claude-cli` | 🟢 Open |
 | **[BUG-306](#bug-306)** | 🔴 **CRITICAL** | `general` | Multiple widgets used the same GlobalKey.
 The key [GlobalKey#f5f63] was used by multiple widgets. The parents of those widgets were:
 - Repai | `auto-crash-handler` | 🟡 In Progress |
@@ -29,24 +28,6 @@ The key [GlobalKey#f5f63] was used by multiple widgets. The parents of those wid
 ---
 
 ## 📖 Detailed Active Bug Specs
-
-### BUG-379: Audit flags read with ref.read before anything watches them
-
-- **Severity**: `LOW` | **Category**: `general` | **Status**: `open`
-- **Found By**: `claude-cli` on 12/21/2026 (flutter)
-
-**Description**:
-Same pattern as BUG-375: flagProvider is a stream, so a ref.read before any widget watches it returns no value and uses the fallback. Candidates, not yet verified as misbehaving: enableExtendedUndo, enableReminderStatus, enableSaveConfirmation, enablePersistentExpenseDraft, enableScrollCompressDock, enableTripSwitcher, enableQuietHours, enableGrowthTelemetry.
-
-**Steps to Reproduce**:
-1. Navigate to application
-2. Perform action that triggers bug
-
-**Expected**: Flags read at tap time are already loaded
-
-**Actual**: First read may use the fallback value
-
----
 
 ### BUG-306: Multiple widgets used the same GlobalKey.
 The key [GlobalKey#f5f63] was used by multiple widgets. The parents of those widgets were:
@@ -458,6 +439,7 @@ The ListTile is wrapped in a DecoratedBox that has a background color. Because L
 | **BUG-376** | Horizon itinerary tests cannot find horizon-itinerary view | `ui-ux` | `low` | `claude-cli` | `claude-cli` | Fixed in 8349ffe0 (v3.124.2): Test-only: Horizon itinerary tests use the shipped navigation (legacyNav false) and open /itinerary. |
 | **BUG-377** | Notes and checklist tests in phase8_test fail on current Notes layout | `ui-ux` | `low` | `claude-cli` | `claude-cli` | Fixed in 8349ffe0 (v3.124.2): Test-only: phase8 tests select the Checklist pane first. |
 | **BUG-378** | Map peek test opens a trip sheet that Horizon no longer renders | `navigation` | `low` | `claude-cli` | `claude-cli` | Fixed in 8349ffe0 (v3.124.2): Test-only: map peek test now navigates to the trip before reading the sheet. |
+| **BUG-379** | Audit flags read with ref.read before anything watches them | `general` | `low` | `claude-cli` | `claude-cli` | Verified 7 of the 8 listed candidates already have a keep-warm watch or an equivalent guard (enableExtendedUndo, enableReminderStatus, enableSaveConfirmation, enablePersistentExpenseDraft, enableScrollCompressDock, enableTripSwitcher, enableGrowthTelemetry) and are not affected. The 8th, enableQuietHours, was a real instance of the BUG-375 pattern: flutter_app/lib/features/notifications/presentation/reminder_scheduler.dart line 45 did ref.read(flagProvider(('enableQuietHours', null))) inside the debounced background _run(), but nothing ever watched that flag key before then (only notification_prefs_screen.dart watches it, and only if the user has opened that screen), so pass-reminder scheduling at app start used the stale AsyncLoading fallback (false) for quiet hours. Fixed by adding ref.watch(flagProvider(('enableQuietHours', null))); // keep warm for the quiet-hours check in _run() to ReminderScheduler.build() at reminder_scheduler.dart:45-46, mirroring the same keep-warm convention already used for enableTripSwitcher/enableScrollCompressDock in trip_shell_screen.dart and enableExtendedUndo in members_tab.dart/notifications_screen.dart. No Flutter/Dart toolchain is available in this container to run flutter analyze, so this was verified by careful manual read/grep of every call site and Flutter's ConsumerState lifecycle rather than a compiler. |
 
 ---
 
