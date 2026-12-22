@@ -19,6 +19,7 @@ import '../../../expenses/application/expenses_providers.dart';
 import '../../application/itinerary_providers.dart';
 import 'itinerary_activity_sheet.dart';
 import 'itinerary_expense_sync.dart';
+import '../../../../shared/widgets/smooth_rows.dart';
 
 const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -270,11 +271,21 @@ class _HorizonItineraryDaysState extends ConsumerState<HorizonItineraryDays> {
                     else ...[
                       if (anytime.isNotEmpty) ...[
                         const _Eyebrow('ANYTIME'),
-                        for (final i in anytime) _stop(i, time: null, next: false, last: true),
+                        SmoothColumn<ItineraryTimelineItem>(
+                          key: ValueKey('anytime-${day.date}'),
+                          items: anytime,
+                          idOf: (i) => i.id,
+                          builder: (_, i, _, _) => _stop(i, time: null, next: false, last: true),
+                        ),
                         if (timed.isNotEmpty) const SizedBox(height: 8),
                       ],
-                      for (final (n, i) in timed.indexed)
-                        _stop(i, time: _timeOf(i), next: i.id == nextId, last: n == timed.length - 1),
+                      SmoothColumn<ItineraryTimelineItem>(
+                        key: ValueKey('timed-${day.date}'),
+                        items: timed,
+                        idOf: (i) => i.id,
+                        builder: (_, i, n, _) =>
+                            _stop(i, time: _timeOf(i), next: i.id == nextId, last: n >= timed.length - 1),
+                      ),
                       const SizedBox(height: 6),
                       InkWell(
                         key: const Key('itin-add-ghost'),
@@ -580,7 +591,8 @@ class _StopCard extends StatelessWidget {
           ].join(' · ')
         : (item.location?.trim().isNotEmpty == true ? item.location!.trim() : (item.notes?.trim() ?? ''));
     final cost = item.activityData?.costEstimate ?? item.amount;
-    return Opacity(
+    return AnimatedOpacity(
+      duration: AppMotion.of(context, AppMotion.base),
       opacity: done ? 0.55 : 1,
       child: Material(
         color: t.bgSurface,
@@ -600,7 +612,11 @@ class _StopCard extends StatelessWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(color: tint.bg, borderRadius: BorderRadius.circular(12)),
-                  child: Icon(done ? Icons.check_rounded : icon, size: 20, color: tint.accent),
+                  child: AnimatedSwitcher(
+                    duration: AppMotion.of(context, AppMotion.base),
+                    transitionBuilder: (child, a) => ScaleTransition(scale: a, child: child),
+                    child: Icon(done ? Icons.check_rounded : icon, key: ValueKey(done), size: 20, color: tint.accent),
+                  ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(

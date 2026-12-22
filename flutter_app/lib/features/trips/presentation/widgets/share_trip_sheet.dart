@@ -21,6 +21,7 @@ import '../../../../shared/widgets/cached_photo.dart';
 import '../../../../domain/logic/trip_utilities.dart' show formatDateRange;
 import '../../application/trips_providers.dart' show tripCoverKey, tripCoverProvider;
 import 'invite_card.dart';
+import '../../../../shared/widgets/loading_placeholder.dart';
 
 String shareLinkFor(String token) => '$canonicalAppOrigin/share/$token';
 
@@ -376,7 +377,7 @@ class _ShareTripSheetState extends ConsumerState<ShareTripSheet> {
     final tokens = context.tokens;
     final trip = ref.watch(tripProvider(widget.tripId)).value;
     if (trip == null) {
-      return const SizedBox(height: 120, child: Center(child: CircularProgressIndicator()));
+      return const LoadingPlaceholder(rows: 3);
     }
     final auth = ref.watch(authRepositoryProvider).currentUser;
     final canManage = trip.ownerId == auth?.id;

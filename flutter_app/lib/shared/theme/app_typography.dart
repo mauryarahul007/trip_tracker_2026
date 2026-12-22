@@ -9,6 +9,7 @@ class AppTypography {
   static const String fontSerif = 'Playfair Display';
 
   /// Bento type scale: titles and big numerals in Bricolage Grotesque, body and labels in Figtree.
+  // Every base style uses fixed-width digits, and inline styles inherit it, so amounts line up and do not jiggle.
   static TextTheme createTextTheme(Color textPrimary, Color textSecondary, Color textMuted) {
     return TextTheme(
       displayLarge: TextStyle(
@@ -17,7 +18,7 @@ class AppTypography {
         fontWeight: FontWeight.w800,
         letterSpacing: -1.0,
         height: 1.05,
-        color: textPrimary,
+        color: textPrimary, fontFeatures: tabularFigures,
       ),
       displayMedium: TextStyle(
         fontFamily: fontTitle,
@@ -25,33 +26,33 @@ class AppTypography {
         fontWeight: FontWeight.w800,
         letterSpacing: -0.8,
         height: 1.1,
-        color: textPrimary,
+        color: textPrimary, fontFeatures: tabularFigures,
       ),
       headlineMedium: TextStyle(
         fontFamily: fontTitle,
         fontSize: 26,
         fontWeight: FontWeight.w800,
         letterSpacing: -0.5,
-        color: textPrimary,
+        color: textPrimary, fontFeatures: tabularFigures,
       ),
       titleLarge: TextStyle(
         fontFamily: fontTitle,
         fontSize: 20,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.3,
-        color: textPrimary,
+        color: textPrimary, fontFeatures: tabularFigures,
       ),
-      titleMedium: TextStyle(fontFamily: fontTitle, fontSize: 16, fontWeight: FontWeight.w700, color: textPrimary),
-      bodyLarge: TextStyle(fontFamily: fontBody, fontSize: 16, fontWeight: FontWeight.normal, color: textPrimary),
-      bodyMedium: TextStyle(fontFamily: fontBody, fontSize: 14, fontWeight: FontWeight.normal, color: textSecondary),
-      labelLarge: TextStyle(fontFamily: fontBody, fontSize: 14, fontWeight: FontWeight.w600, color: textPrimary),
-      labelMedium: TextStyle(fontFamily: fontBody, fontSize: 12, fontWeight: FontWeight.w500, color: textMuted),
+      titleMedium: TextStyle(fontFamily: fontTitle, fontSize: 16, fontWeight: FontWeight.w700, color: textPrimary, fontFeatures: tabularFigures),
+      bodyLarge: TextStyle(fontFamily: fontBody, fontSize: 16, fontWeight: FontWeight.normal, color: textPrimary, fontFeatures: tabularFigures),
+      bodyMedium: TextStyle(fontFamily: fontBody, fontSize: 14, fontWeight: FontWeight.normal, color: textSecondary, fontFeatures: tabularFigures),
+      labelLarge: TextStyle(fontFamily: fontBody, fontSize: 14, fontWeight: FontWeight.w600, color: textPrimary, fontFeatures: tabularFigures),
+      labelMedium: TextStyle(fontFamily: fontBody, fontSize: 12, fontWeight: FontWeight.w500, color: textMuted, fontFeatures: tabularFigures),
       labelSmall: TextStyle(
         fontFamily: fontBody,
         fontSize: 12,
         fontWeight: FontWeight.w700,
         letterSpacing: 0.7,
-        color: textMuted,
+        color: textMuted, fontFeatures: tabularFigures,
       ),
     );
   }

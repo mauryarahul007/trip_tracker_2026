@@ -120,6 +120,7 @@ const Map<String, bool> defaultFeatureFlags = {
   'enableSettlementDateNote': true,
   'enableSettlementHistory': false,
   'enableSimplifyDebtsToggle': true,
+  'enableSmoothUi': true,
   'enableSpendInsights': true,
   'enableSplitExclusionDefaults': false,
   'enableSplitwiseImport': false,
@@ -753,6 +754,11 @@ const Map<String, ({String label, String pack, String description})> flagMeta = 
     description:
         'Allow trip members to toggle between greedy debt flow minimization and direct bilateral reimbursement.',
   ),
+  'enableSmoothUi': (
+    label: 'Smooth lists and loading (phone app)',
+    pack: 'core',
+    description: 'Flutter app only. ON: new rows on Home, Checklist and Itinerary slide in and deleted rows collapse, ticking an item animates, sheets and screens that are loading show a placeholder shaped like their content instead of a spinner, and switching trips shows a page placeholder. OFF: rows appear and disappear instantly and those places show a spinner as before. Does not change balances, saved data, how long loading takes, or the web app. Steady-width digits and photo sizing apply either way.',
+  ),
   'enableSpendInsights': (
     label: 'Spend Insights Screen (Flutter)',
     pack: 'core',
@@ -997,6 +1003,7 @@ const Map<String, List<String>> consumerPacks = {
     'enableWebCalmDesk',
     'enableWebTripHome',
     'enableNameOnlyMembers',
+    'enableSmoothUi',
     'enableLoginRefresh',
     'enableJoinCodePreview',
     'enableNotificationTypePrefs',

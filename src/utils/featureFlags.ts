@@ -42,6 +42,7 @@ export const CONSUMER_PACKS: ConsumerPackDef[] = [
       'enableWebCalmDesk',
       'enableWebTripHome',
       'enableNameOnlyMembers',
+      'enableSmoothUi',
       'enableLoginRefresh',
       'enableJoinCodePreview',
       'enableNotificationTypePrefs',
@@ -917,6 +918,15 @@ export const FEATURE_FLAGS_META: Record<FeatureFlagKey, FeatureFlagMeta> = {
     pack: 'core',
     defaultEnabledForUsers: true,
   },
+  enableSmoothUi: {
+    key: 'enableSmoothUi',
+    label: 'Smooth lists and loading (phone app)',
+    description:
+      'Flutter app only. ON: new rows on Home, Checklist and Itinerary slide in and deleted rows collapse, ticking an item animates, sheets and screens that are loading show a placeholder shaped like their content instead of a spinner, and switching trips shows a page placeholder. OFF: rows appear and disappear instantly and those places show a spinner as before. Does not change balances, saved data, how long loading takes, or the web app. Steady-width digits and photo sizing apply either way.',
+    category: 'core',
+    pack: 'core',
+    defaultEnabledForUsers: true,
+  },
   enableNameOnlyMembers: {
     key: 'enableNameOnlyMembers',
     label: 'Add members by name only',
@@ -1534,6 +1544,7 @@ export const DEFAULT_FEATURE_FLAGS: Record<FeatureFlagKey, boolean> = {
   enableWebCalmDesk: true,
   enableWebTripHome: true,
   enableNameOnlyMembers: true,
+  enableSmoothUi: true,
   enableJoinCodePreview: true,
   enableRemindEveryone: true,
   enableReminderStatus: true,

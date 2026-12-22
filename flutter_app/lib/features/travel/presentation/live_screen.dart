@@ -19,6 +19,7 @@ import '../../../shared/theme/app_tokens.dart';
 import '../../../shared/widgets/app_avatar.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_scaffold.dart';
+import '../../../shared/widgets/loading_placeholder.dart';
 
 class LiveScreen extends ConsumerStatefulWidget {
   const LiveScreen({super.key, required this.token});
@@ -199,16 +200,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> with SingleTickerProvid
 
   Widget _buildBody(BuildContext context, AppTokens tokens) {
     if (_isLoading) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CircularProgressIndicator(color: tokens.primaryAccent),
-            const SizedBox(height: 16),
-            Text('Connecting to live radar...', style: TextStyle(fontSize: 14, color: tokens.textSecondary)),
-          ],
-        ),
-      );
+      return const Align(alignment: Alignment.topCenter, child: LoadingPlaceholder(rows: 3, height: 240));
     }
 
     // Network / server failure: not the same as an ended share, so say so and let the viewer retry.

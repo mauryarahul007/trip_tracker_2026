@@ -11,6 +11,7 @@ import '../../../domain/logic/global_search.dart';
 import '../../../domain/models/trip.dart';
 import '../../notifications/application/activity_focus.dart';
 import '../domain/trip_tabs.dart';
+import '../../../shared/widgets/loading_placeholder.dart';
 
 /// The trip being viewed, live from local storage (null once deleted).
 final tripProvider = StreamProvider.family<Trip?, String>((ref, id) => ref.watch(tripRepositoryProvider).watchTrip(id));
@@ -103,13 +104,12 @@ void openTripFresh(BuildContext context, String tripId, {String? tab, String? na
       builder: (_) => Material(
         key: const Key('trip-switch-cover'),
         color: theme.scaffoldBackgroundColor,
-        child: Center(
+        child: SafeArea(
           child: Column(
-            mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 3)),
               const SizedBox(height: 16),
               Text(name == null ? 'Switching trip…' : 'Switching to $name…', style: theme.textTheme.titleMedium),
+              const LoadingPlaceholder(rows: 5, height: 120),
             ],
           ),
         ),

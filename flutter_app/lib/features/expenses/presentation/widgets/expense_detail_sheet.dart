@@ -35,6 +35,7 @@ import '../../../notifications/application/activity_focus.dart';
 import '../../application/expenses_providers.dart';
 import '../../application/money_providers.dart';
 import 'expense_row.dart' show RefundChip;
+import '../../../../shared/widgets/loading_placeholder.dart';
 
 final expenseProvider = StreamProvider.family<Expense?, String>(
   (ref, id) => ref.watch(expenseRepositoryProvider).watchExpense(id),
@@ -191,7 +192,7 @@ class ExpenseDetailSheet extends ConsumerWidget {
     final e = ref.watch(expenseProvider(expenseId)).value;
     final trip = ref.watch(tripProvider(tripId)).value;
     if (e == null || trip == null) {
-      return const SizedBox(height: 120, child: Center(child: CircularProgressIndicator()));
+      return const LoadingPlaceholder(rows: 3);
     }
 
     final members = {for (final m in ref.watch(tripMembersProvider(tripId)).value ?? const <Member>[]) m.id: m};
@@ -1064,6 +1065,7 @@ class _ReceiptPreview extends ConsumerWidget {
                     )
                   : Image.file(
                       File(preview),
+                      cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round(),
                       key: const Key('detail-receipt'),
                       height: 160,
                       width: double.infinity,

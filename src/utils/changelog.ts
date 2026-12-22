@@ -9,6 +9,15 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.129.0',
+    date: '2026-12-22',
+    changes: [
+      'Phone app: new rows slide in and deleted ones collapse, and ticking an item animates.',
+      'Phone app: placeholders replace spinners while content loads, and an import no longer greys out every Trip tools option.',
+      'Phone app: amounts line up with fixed-width digits, and small photo previews load lighter.',
+    ],
+  },
+  {
     version: '3.128.0',
     date: '2026-12-22',
     changes: [

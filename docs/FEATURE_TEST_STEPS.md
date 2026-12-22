@@ -21,6 +21,7 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
+| 2026-12-22 | 3.129.0 | FLUTTER-SMOOTH-UI | [Flutter: smooth rows, loading placeholders, non-blocking Trip tools](#flutter-smooth-ui) |
 | 2026-12-22 | 3.128.0 | WEB-NAME-ONLY-MEMBERS | [Add members by name only; email fills in on join](#web-name-only-members) |
 | 2026-12-22 | 3.128.0 | WEB-FLUTTER-PARITY | [Web catches up with the Flutter UI (Trip Home, dock, Trip settings, itinerary from expenses)](#web-flutter-parity--web-catches-up-with-the-flutter-ui) |
 | 2026-12-21 | 3.124.2 | FLUTTER-MEMBER-DELETE-LOAD | [Flutter member menu: Delete shows on first open](#flutter-member-delete-load--flutter-member-menu-delete-shows-on-first-open) |
@@ -6706,4 +6707,21 @@ Flags: `enableNameOnlyMembers` ON (default). Apply `supabase/migrations/0126_mem
 **Negative:** flag OFF: the Gmail field is back and required; typing a name fills no address.
 
 **Pass:** all of the above, no console errors.
+
+## FLUTTER-SMOOTH-UI
+
+Flags: `enableSmoothUi` ON (default). Turn the phone's "remove animations" OFF.
+
+1. Home: add an expense: its row slides in. Delete one from its menu: it collapses. Swipe to delete: it goes once, with no second flicker.
+2. Home: change a filter or search: the list redraws at once, with no animation. A long ledger scrolls as smoothly as before.
+3. Checklist: tick an item: it fades out of the list and appears under Done. Add and delete an item. Untick one quickly after ticking.
+4. Itinerary: mark a stop done: the icon pops to a check and the card fades. Delete a stop.
+5. Open an expense, Share trip, Close out and a live-location link on a slow connection: placeholder rows, not a spinner.
+6. Switch trips from the header: a placeholder page with "Switching to <name>…".
+7. Trip tools: start an import: only the two import rows wait and the running one says "Importing…". Export still works.
+8. Amounts keep their width while counting up. Attach a photo offline: thumbnails look sharp.
+
+**Negative:** flag OFF, or "remove animations" ON: rows appear and vanish instantly. Flag OFF: spinners are back and an import greys out every Trip tools row.
+
+**Pass:** all of the above, no errors in the log.
 

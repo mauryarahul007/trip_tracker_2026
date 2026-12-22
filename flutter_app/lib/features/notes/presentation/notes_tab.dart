@@ -48,6 +48,7 @@ import '../../trip_details/application/trip_nav.dart';
 import 'pass_card.dart';
 import '../application/itinerary_providers.dart';
 import 'widgets/day_itinerary_view.dart';
+import '../../../shared/widgets/smooth_rows.dart';
 
 const _categories = ['packing', 'prep', 'documents', 'medical', 'general'];
 
@@ -763,7 +764,12 @@ class _NotesTabState extends ConsumerState<NotesTab> {
           ),
           const SizedBox(height: 6),
         ],
-        for (final item in todo) _checkRow(context, items, item, members),
+        SmoothColumn<ChecklistItem>(
+          key: ValueKey('todo-$_category-$packing'),
+          items: todo,
+          idOf: (i) => i.id,
+          builder: (_, item, _, _) => _checkRow(context, items, item, members),
+        ),
         if (finished.isNotEmpty) ...[
           const SizedBox(height: 12),
           InkWell(
@@ -792,7 +798,11 @@ class _NotesTabState extends ConsumerState<NotesTab> {
             curve: AppMotion.enter,
             alignment: Alignment.topCenter,
             child: _doneOpen
-                ? Column(children: [for (final item in finished) _checkRow(context, items, item, members)])
+                ? SmoothColumn<ChecklistItem>(
+                    items: finished,
+                    idOf: (i) => i.id,
+                    builder: (_, item, _, _) => _checkRow(context, items, item, members),
+                  )
                 : const SizedBox.shrink(),
           ),
         ],
@@ -885,7 +895,8 @@ class _NotesTabState extends ConsumerState<NotesTab> {
 
     return Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: Opacity(
+      child: AnimatedOpacity(
+        duration: AppMotion.of(context, AppMotion.fast),
         opacity: done ? 0.6 : 1,
         child: BentoTile(
           key: Key('check-${item.id}'),

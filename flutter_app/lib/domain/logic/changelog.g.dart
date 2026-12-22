@@ -8,6 +8,11 @@ class ChangelogEntry {
 }
 
 const List<ChangelogEntry> changelogEntries = [
+  ChangelogEntry('3.129.0', '2026-12-22', [
+    'Phone app: new rows slide in and deleted ones collapse, and ticking an item animates.',
+    'Phone app: placeholders replace spinners while content loads, and an import no longer greys out every Trip tools option.',
+    'Phone app: amounts line up with fixed-width digits, and small photo previews load lighter.',
+  ]),
   ChangelogEntry('3.128.0', '2026-12-22', [
     'Web: trip Home, Itinerary, Checklist, Chat and Trip settings now look and work like the phone app.',
     'Web: add a person with just their name. Their email appears when they join with Google, and trip admins can tap a member to edit.',
@@ -58,8 +63,5 @@ const List<ChangelogEntry> changelogEntries = [
   ]),
   ChangelogEntry('3.118.1', '2026-12-07', [
     'Your trip budget is now saved with the trip, so it stays after reinstalling the app or clearing the browser, and everyone on the trip sees the same budget.',
-  ]),
-  ChangelogEntry('3.118.0', '2026-12-07', [
-    'Opening a trip now shows the route map for a moment, then the trip page slides up to full screen on its own. Touch the screen to keep the map in view.',
   ]),
 ];

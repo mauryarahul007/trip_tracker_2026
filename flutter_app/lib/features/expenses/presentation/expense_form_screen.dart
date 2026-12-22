@@ -1892,6 +1892,7 @@ class _FormReceiptThumbnail extends ConsumerWidget {
     } else if (resolved != null && File(resolved.replaceFirst('file://', '')).existsSync()) {
       imageWidget = Image.file(
         File(resolved.replaceFirst('file://', '')),
+        cacheWidth: (128 * MediaQuery.devicePixelRatioOf(context)).round(),
         key: const Key('receipt-preview'),
         width: 64,
         height: 64,

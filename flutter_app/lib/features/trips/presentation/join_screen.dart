@@ -17,6 +17,7 @@ import '../../auth/application/auth_messages.dart';
 import '../../auth/application/social_sign_in.dart';
 import '../../../domain/repositories/repositories.dart';
 import '../application/join_controller.dart';
+import '../../../shared/widgets/loading_placeholder.dart';
 
 String _cooldown(int sec) => sec >= 60 ? '${sec ~/ 60}m ${sec % 60}s' : '${sec}s';
 
@@ -127,13 +128,7 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
     final Widget content = switch (state.status) {
       // Loading sits inside the same card shell as every other join state, so the screen doesn't jump on load.
       JoinStatus.loading || JoinStatus.claiming => card([
-        Center(
-          child: SizedBox(
-            width: 28,
-            height: 28,
-            child: CircularProgressIndicator(strokeWidth: 3, color: tokens.primaryAccent),
-          ),
-        ),
+        const LoadingPlaceholder(rows: 2, height: 28, header: false),
         const SizedBox(height: 16),
         Semantics(
           liveRegion: true,

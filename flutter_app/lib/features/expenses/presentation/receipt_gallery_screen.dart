@@ -69,10 +69,17 @@ class ReceiptGalleryScreen extends ConsumerWidget {
   }
 }
 
-Widget _photo(String preview, {BoxFit fit = BoxFit.cover, Key? key}) => preview.startsWith('http')
-    ? Image(image: CachedPhotoProvider(preview), key: key, fit: fit, errorBuilder: (_, _, _) => const _Broken())
+/// [cacheWidth] (device px) keeps a grid tile from decoding the photo at full size; the large viewer passes none.
+Widget _photo(String preview, {BoxFit fit = BoxFit.cover, Key? key, int? cacheWidth}) => preview.startsWith('http')
+    ? Image(
+        image: ResizeImage.resizeIfNeeded(cacheWidth, null, CachedPhotoProvider(preview)),
+        key: key,
+        fit: fit,
+        errorBuilder: (_, _, _) => const _Broken(),
+      )
     : Image.file(
         File(preview.replaceFirst('file://', '')),
+        cacheWidth: cacheWidth,
         key: key,
         fit: fit,
         errorBuilder: (_, _, _) => const _Broken(),
@@ -112,7 +119,7 @@ class _ReceiptTile extends ConsumerWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              if (preview == null) const Center(child: Icon(Icons.image_not_supported_outlined)) else _photo(preview),
+              if (preview == null) const Center(child: Icon(Icons.image_not_supported_outlined)) else _photo(preview, cacheWidth: (240 * MediaQuery.devicePixelRatioOf(context)).round()),
               Positioned(
                 left: 0,
                 right: 0,

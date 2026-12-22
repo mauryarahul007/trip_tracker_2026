@@ -48,6 +48,11 @@ class TripToolsSheet extends ConsumerStatefulWidget {
 class _TripToolsSheetState extends ConsumerState<TripToolsSheet> {
   String? _message;
   bool _busy = false;
+  String? _importing;
+
+  /// While an import runs only the import rows wait (`enableSmoothUi`); off, every row does, as before.
+  bool _waits({bool import = false}) =>
+      _busy && (import || !(ref.watch(flagProvider(('enableSmoothUi', null))).value ?? true));
 
   Future<void> _exportCsv() async {
     final trip = ref.read(tripProvider(widget.tripId)).value;
@@ -103,7 +108,10 @@ class _TripToolsSheetState extends ConsumerState<TripToolsSheet> {
       currency: previewTrip.baseCurrency,
     );
     if (!confirmed || !mounted) return;
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _importing = 'json';
+    });
     var n = 0;
     final trip = ref.read(tripProvider(widget.tripId)).value;
     final mine = ref.read(myMemberIdProvider(widget.tripId));
@@ -174,7 +182,10 @@ class _TripToolsSheetState extends ConsumerState<TripToolsSheet> {
       currency: trip.baseCurrency,
     );
     if (!confirmed || !mounted) return;
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _importing = 'splitwise';
+    });
     var n = 0;
     for (final row in parsed.rows) {
       if (row.isPayment || row.cost <= 0) continue;
@@ -230,7 +241,7 @@ class _TripToolsSheetState extends ConsumerState<TripToolsSheet> {
           icon: Icons.menu_book_rounded,
           title: 'Traveler Passport',
           subtitle: 'Your stamps',
-          onTap: _busy ? null : () => TravelerPassportModal.show(context),
+          onTap: _waits() ? null : () => TravelerPassportModal.show(context),
         ),
       if (achievements)
         SettingsTile(
@@ -238,7 +249,7 @@ class _TripToolsSheetState extends ConsumerState<TripToolsSheet> {
           icon: Icons.emoji_events_outlined,
           title: 'Achievements',
           subtitle: 'Badges and pins',
-          onTap: _busy ? null : () => AchievementBadgeModal.show(context, tripId: widget.tripId),
+          onTap: _waits() ? null : () => AchievementBadgeModal.show(context, tripId: widget.tripId),
         ),
       if (ics)
         SettingsTile(
@@ -246,7 +257,7 @@ class _TripToolsSheetState extends ConsumerState<TripToolsSheet> {
           icon: Icons.calendar_month_rounded,
           title: 'Add to calendar',
           subtitle: '.ics file',
-          onTap: _busy ? null : _exportIcs,
+          onTap: _waits() ? null : _exportIcs,
         ),
     ];
     return SingleChildScrollView(
@@ -276,36 +287,36 @@ class _TripToolsSheetState extends ConsumerState<TripToolsSheet> {
                 icon: Icons.download_rounded,
                 title: 'Export spreadsheet',
                 subtitle: 'CSV of all expenses',
-                onTap: _busy ? null : _exportCsv,
+                onTap: _waits() ? null : _exportCsv,
               ),
               SettingsTile(
                 key: const Key('export-json'),
                 icon: Icons.description_outlined,
                 title: 'Full trip as JSON',
                 subtitle: 'Backup to restore later',
-                onTap: _busy ? null : _exportJson,
+                onTap: _waits() ? null : _exportJson,
               ),
               SettingsTile(
                 key: const Key('import-json'),
                 icon: Icons.upload_rounded,
                 title: l10n.toolsImportJson,
-                subtitle: 'Merges into this trip',
-                onTap: _busy ? null : _importJson,
+                subtitle: _busy && _importing == 'json' ? 'Importing…' : 'Merges into this trip',
+                onTap: _waits(import: true) ? null : _importJson,
               ),
               if (splitwise)
                 SettingsTile(
                   key: const Key('import-splitwise'),
                   icon: Icons.swap_horiz_rounded,
                   title: 'Import a group',
-                  subtitle: 'Bring Splitwise or CSV across',
-                  onTap: _busy ? null : _importSplitwise,
+                  subtitle: _busy && _importing == 'splitwise' ? 'Importing…' : 'Bring Splitwise or CSV across',
+                  onTap: _waits(import: true) ? null : _importSplitwise,
                 ),
               SettingsTile(
                 key: const Key('offline-snapshot'),
                 icon: Icons.cloud_off_rounded,
                 title: 'Offline snapshot',
                 subtitle: 'A copy for no-signal days',
-                onTap: _busy ? null : () => OfflineSnapshotModal.show(context, tripId: widget.tripId),
+                onTap: _waits() ? null : () => OfflineSnapshotModal.show(context, tripId: widget.tripId),
               ),
             ],
           ),
@@ -319,7 +330,7 @@ class _TripToolsSheetState extends ConsumerState<TripToolsSheet> {
                 child: InkWell(
                   key: const Key('trip-wrapped'),
                   borderRadius: BorderRadius.circular(t.radiusMd),
-                  onTap: _busy ? null : () => TripWrappedModal.show(context, tripId: widget.tripId),
+                  onTap: _waits() ? null : () => TripWrappedModal.show(context, tripId: widget.tripId),
                   child: const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                     child: Row(
@@ -399,7 +410,7 @@ class _TripToolsSheetState extends ConsumerState<TripToolsSheet> {
           caption: 'Your trip in 5 cards',
           icon: Icons.auto_awesome_rounded,
           gradient: AppTokens.duskGradient,
-          onTap: _busy ? null : () => TripWrappedModal.show(context, tripId: widget.tripId),
+          onTap: _waits() ? null : () => TripWrappedModal.show(context, tripId: widget.tripId),
         ),
       if (passport)
         _ToolTile(
@@ -408,7 +419,7 @@ class _TripToolsSheetState extends ConsumerState<TripToolsSheet> {
           caption: 'Your stamps',
           icon: Icons.menu_book_rounded,
           gradient: AppTokens.nightSkyGradient,
-          onTap: _busy ? null : () => TravelerPassportModal.show(context),
+          onTap: _waits() ? null : () => TravelerPassportModal.show(context),
         ),
       if (achievements)
         _ToolTile(
@@ -417,7 +428,7 @@ class _TripToolsSheetState extends ConsumerState<TripToolsSheet> {
           caption: 'Badges and pins',
           icon: Icons.emoji_events_outlined,
           gradient: AppTokens.emberGradient,
-          onTap: _busy ? null : () => AchievementBadgeModal.show(context, tripId: widget.tripId),
+          onTap: _waits() ? null : () => AchievementBadgeModal.show(context, tripId: widget.tripId),
         ),
       if (icsExport)
         _ToolTile(
@@ -426,7 +437,7 @@ class _TripToolsSheetState extends ConsumerState<TripToolsSheet> {
           caption: '.ics file',
           icon: Icons.calendar_month_rounded,
           gradient: AppTokens.slateGradient,
-          onTap: _busy ? null : _exportIcs,
+          onTap: _waits() ? null : _exportIcs,
         ),
     ];
 
@@ -471,36 +482,36 @@ class _TripToolsSheetState extends ConsumerState<TripToolsSheet> {
                 icon: Icons.download_rounded,
                 title: l10n.toolsExportCsv,
                 subtitle: 'Spreadsheet of all expenses',
-                onTap: _busy ? null : _exportCsv,
+                onTap: _waits() ? null : _exportCsv,
               ),
               SettingsTile(
                 key: const Key('export-json'),
                 icon: Icons.inventory_2_outlined,
                 title: l10n.toolsExportJson,
                 subtitle: 'Full trip as JSON',
-                onTap: _busy ? null : _exportJson,
+                onTap: _waits() ? null : _exportJson,
               ),
               SettingsTile(
                 key: const Key('offline-snapshot'),
                 icon: Icons.cloud_off_rounded,
                 title: 'Offline Snapshot (.triptracker)',
                 subtitle: 'A copy for no-signal days',
-                onTap: _busy ? null : () => OfflineSnapshotModal.show(context, tripId: widget.tripId),
+                onTap: _waits() ? null : () => OfflineSnapshotModal.show(context, tripId: widget.tripId),
               ),
               SettingsTile(
                 key: const Key('import-json'),
                 icon: Icons.upload_rounded,
                 title: l10n.toolsImportJson,
-                subtitle: 'Merges into this trip',
-                onTap: _busy ? null : _importJson,
+                subtitle: _busy && _importing == 'json' ? 'Importing…' : 'Merges into this trip',
+                onTap: _waits(import: true) ? null : _importJson,
               ),
               if (splitwise)
                 SettingsTile(
                   key: const Key('import-splitwise'),
                   icon: Icons.swap_horiz_rounded,
                   title: l10n.toolsSplitwise,
-                  subtitle: 'Bring an existing group across',
-                  onTap: _busy ? null : _importSplitwise,
+                  subtitle: _busy && _importing == 'splitwise' ? 'Importing…' : 'Bring an existing group across',
+                  onTap: _waits(import: true) ? null : _importSplitwise,
                 ),
             ],
           ),

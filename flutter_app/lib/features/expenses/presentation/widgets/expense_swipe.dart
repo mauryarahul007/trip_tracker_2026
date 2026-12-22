@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/platform/haptics.dart';
 import '../../../../l10n/l10n_ext.dart';
 import '../../../../shared/theme/app_tokens.dart';
+import '../../../../shared/widgets/smooth_rows.dart';
 
 /// Swipe left to delete. Swipe right toggles Personal (out of / back in the trip totals) when [onTogglePersonal] is
 /// given, else edits (settlements can't be edited). Right swipes spring back; delete removes the row (caller hides it).
@@ -74,7 +75,10 @@ class ExpenseSwipe extends StatelessWidget {
             }
             return true;
           },
-          onDismissed: (_) => onDelete(),
+          onDismissed: (_) {
+            RowMotion.swiped = true;
+            onDelete();
+          },
           child: child,
         ),
         // 28px edges: horizontal drags here change tabs (web EDGE_ZONE_PX).

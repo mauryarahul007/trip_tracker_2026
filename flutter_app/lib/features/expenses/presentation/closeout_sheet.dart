@@ -14,6 +14,7 @@ import '../../travel/presentation/traveler_passport_modal.dart';
 import '../../travel/presentation/trip_wrapped_modal.dart';
 import '../../trip_details/application/trip_nav.dart';
 import '../application/expenses_providers.dart';
+import '../../../shared/widgets/loading_placeholder.dart';
 
 /// Lock the trip (web `closeTrip`). Pulse is asked when its flag is on; the
 /// answer is not stored (the trip model has no pulse column yet).
@@ -198,7 +199,7 @@ class _CloseoutSheetState extends ConsumerState<CloseoutSheet> {
     final trip = ref.watch(tripProvider(widget.tripId)).value;
     final result = ref.watch(tripSettlementProvider(widget.tripId));
     if (trip == null || result == null) {
-      return const SizedBox(height: 80, child: Center(child: CircularProgressIndicator()));
+      return const LoadingPlaceholder(rows: 3, height: 80);
     }
     final transfers = result.transfers;
     final settled = transfers.isEmpty;

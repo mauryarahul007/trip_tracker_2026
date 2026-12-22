@@ -6448,3 +6448,11 @@ This document logs all meaningful technical decisions, library choices, design p
 * **Context:** The web trip screens had fallen behind Flutter. Web also required a Gmail address to add a member and guessed `name@gmail.com`, which the 0116 autolink trigger could link to a stranger. Neither app wrote a member's email when they joined.
 * **Decision:** Rebuild web Home, Itinerary, Checklist, Chat and Trip settings to match Flutter behind `enableWebTripHome`. Add members by name behind `enableNameOnlyMembers`. Fill `members.email` from the joiner's profile in the database (migration `0126`, applied to production 2026-12-22), skipping guest placeholder addresses, so both apps and every join path get it. Tap a member row to edit.
 * **Trade-offs Accepted:** With `enableWebTripHome` ON the web checklist loses search, swipe, multi-select and hide-completed, and the itinerary loses filters, sort and collapse controls. Trip participants can see the emails of people who join. Previously guessed addresses are left in place, as they cannot be told apart from real ones.
+
+---
+
+## 351. Flutter Smooth Rows, Loading Placeholders, Non-blocking Trip Tools (v3.129.0)
+
+* **Context:** Rows jumped in and out of lists, several sheets showed a bare spinner, and an import greyed out every Trip tools option.
+* **Decision:** Behind `enableSmoothUi`: a small in-house `SmoothSliverRows` / `SmoothColumn` (no new package; Home stays lazy), `LoadingPlaceholder` in place of spinners, and only the import rows wait during an import. Fixed-width digits are set on the base text theme and local photo previews are decoded at display size, both without a flag.
+* **Trade-offs Accepted:** A whole day group still appears and disappears without animation. Trip switching still ignores taps briefly. Changes of more than three rows redraw without animating. Not yet visually confirmed on a device at release. Six Flutter tests that already failed on v3.128.0 are left as they are.

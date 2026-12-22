@@ -56,6 +56,7 @@ import 'widgets/expense_swipe.dart';
 import 'widgets/expense_selection_bar.dart';
 import 'widgets/settle_sheet.dart' show settleTransferForExpense, showSettleSheet;
 import '../../../core/platform/motion.dart';
+import '../../../shared/widgets/smooth_rows.dart';
 
 const _pageSize = 50;
 const _compactPrefKey = 'tt-compact-ledger';
@@ -717,10 +718,11 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
       final todayGroupDate = isSettlement
           ? null
           : groups.where((g) => g.date == today && g.expenses.isNotEmpty).firstOrNull?.date;
-      SliverList listFor(DayGroup g) => SliverList.builder(
-        itemCount: g.expenses.length,
-        itemBuilder: (_, i) {
-          final e = g.expenses[i];
+      Widget listFor(DayGroup g) => SmoothSliverRows<Expense>(
+        key: ValueKey('rows-${isSettlement ? 's' : 'e'}-${g.date}'),
+        items: g.expenses,
+        idOf: (e) => e.id,
+        builder: (_, e, i, removing) {
           if (isSettlement && !wide) {
             return _SettlementFeedTile(
               expense: e,
@@ -731,7 +733,7 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
             );
           }
           final row = rowFor(e, lastInGroup: i == g.expenses.length - 1, firstInGroup: i == 0);
-          return !isSettlement && i == 0 && g.date == todayGroupDate && g == groups.firstWhere((x) => x.date == todayGroupDate)
+          return !removing && !isSettlement && i == 0 && g.date == todayGroupDate && g == groups.firstWhere((x) => x.date == todayGroupDate)
               ? KeyedSubtree(key: _todayKey, child: row)
               : row;
         },

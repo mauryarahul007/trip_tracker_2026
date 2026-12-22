@@ -88,6 +88,7 @@ export type FeatureFlagKey =
   | 'enableWebCalmDesk'
   | 'enableWebTripHome'
   | 'enableNameOnlyMembers'
+  | 'enableSmoothUi'
   | 'enableLoginRefresh'
   | 'enableJoinCodePreview'
   | 'enableRemindEveryone'
