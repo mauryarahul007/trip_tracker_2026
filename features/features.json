@@ -3852,5 +3852,21 @@
     "shippedAt": "2026-12-22T13:16:40.097Z",
     "shippedBy": "claude-cli",
     "shippedNote": "v3.128.0, commit d063fd2c"
+  },
+  {
+    "id": "FEAT-242",
+    "title": "Flutter: smoother lists and loading",
+    "description": "Rows slide in and collapse, placeholders replace spinners, an import no longer greys out every Trip tools option, fixed-width digits, lighter photo previews. Flag: enableSmoothUi.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "claude-cli",
+    "environment": {
+      "platform": "flutter"
+    },
+    "createdAt": "2026-12-22T16:36:45.658Z",
+    "updatedAt": "2026-12-22T16:36:45.658Z",
+    "shippedAt": "2026-12-22T16:36:45.658Z",
+    "shippedBy": "claude-cli",
+    "shippedNote": "v3.129.0, commit 9d6946a3"
   }
 ]
