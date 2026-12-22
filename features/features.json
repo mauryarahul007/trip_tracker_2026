@@ -3820,5 +3820,37 @@
     "shippedBy": "claude-cli",
     "shippedAt": "2026-12-12T15:03:41.423Z",
     "shippedNote": "Shipped in fcb33fe5 (v3.121.0)."
+  },
+  {
+    "id": "FEAT-240",
+    "title": "Web trip screens match the Flutter app",
+    "description": "Web Home, dock, Itinerary, Checklist, Chat and Trip settings follow the Flutter layout. Flag: enableWebTripHome.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "claude-cli",
+    "environment": {
+      "platform": "web"
+    },
+    "createdAt": "2026-12-22T13:16:30.741Z",
+    "updatedAt": "2026-12-22T13:16:40.027Z",
+    "shippedAt": "2026-12-22T13:16:40.027Z",
+    "shippedBy": "claude-cli",
+    "shippedNote": "v3.128.0, commit d063fd2c"
+  },
+  {
+    "id": "FEAT-241",
+    "title": "Add members by name only; email fills in on join",
+    "description": "Add member asks for a name; the email is filled when they join (migration 0126). Flag: enableNameOnlyMembers.",
+    "category": "general",
+    "status": "shipped",
+    "requestedBy": "claude-cli",
+    "environment": {
+      "platform": "web"
+    },
+    "createdAt": "2026-12-22T13:16:30.833Z",
+    "updatedAt": "2026-12-22T13:16:40.097Z",
+    "shippedAt": "2026-12-22T13:16:40.097Z",
+    "shippedBy": "claude-cli",
+    "shippedNote": "v3.128.0, commit d063fd2c"
   }
 ]

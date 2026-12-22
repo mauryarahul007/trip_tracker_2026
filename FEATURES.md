@@ -9,11 +9,11 @@
 
 | Metric | Count |
 | :--- | :--- |
-| **Total Tracked** | **239** |
+| **Total Tracked** | **241** |
 | **💡 Requested** | **4** |
 | **📋 Planned** | **0** |
 | **🟡 In Progress** | **0** |
-| **✅ Shipped** | **235** |
+| **✅ Shipped** | **237** |
 | **⚪ Won't Do** | **0** |
 
 ---
@@ -308,6 +308,8 @@ Automatic Android APK build from main (Flutter merged into main)
 | **FEAT-237** | Settled trips use the same Balances hero | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in b26c8c58 (v3.119.1). |
 | **FEAT-238** | Calm desk polish wave 2 and Material chips on Add expense | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in 47d2259f (v3.120.0). |
 | **FEAT-239** | Flutter Calm parity, web-style Create New Trip, and back to trips list | `ui-ux` | `claude-cli` | `claude-cli` | Shipped in fcb33fe5 (v3.121.0). |
+| **FEAT-240** | Web trip screens match the Flutter app | `ui-ux` | `claude-cli` | `claude-cli` | v3.128.0, commit d063fd2c |
+| **FEAT-241** | Add members by name only; email fills in on join | `general` | `claude-cli` | `claude-cli` | v3.128.0, commit d063fd2c |
 
 ---
 

@@ -11782,5 +11782,135 @@
     "resolvedBy": "claude-cli",
     "resolvedAt": "2026-12-21T12:26:57.668Z",
     "resolutionNote": "Verified 7 of the 8 listed candidates already have a keep-warm watch or an equivalent guard (enableExtendedUndo, enableReminderStatus, enableSaveConfirmation, enablePersistentExpenseDraft, enableScrollCompressDock, enableTripSwitcher, enableGrowthTelemetry) and are not affected. The 8th, enableQuietHours, was a real instance of the BUG-375 pattern: flutter_app/lib/features/notifications/presentation/reminder_scheduler.dart line 45 did ref.read(flagProvider(('enableQuietHours', null))) inside the debounced background _run(), but nothing ever watched that flag key before then (only notification_prefs_screen.dart watches it, and only if the user has opened that screen), so pass-reminder scheduling at app start used the stale AsyncLoading fallback (false) for quiet hours. Fixed by adding ref.watch(flagProvider(('enableQuietHours', null))); // keep warm for the quiet-hours check in _run() to ReminderScheduler.build() at reminder_scheduler.dart:45-46, mirroring the same keep-warm convention already used for enableTripSwitcher/enableScrollCompressDock in trip_shell_screen.dart and enableExtendedUndo in members_tab.dart/notifications_screen.dart. No Flutter/Dart toolchain is available in this container to run flutter analyze, so this was verified by careful manual read/grep of every call site and Flutter's ConsumerState lifecycle rather than a compiler."
+  },
+  {
+    "id": "BUG-380",
+    "title": "Editing a member's email on web did not save",
+    "description": "The edit form accepted an email but updateMember dropped it.",
+    "severity": "medium",
+    "category": "general",
+    "status": "resolved",
+    "foundBy": "claude-cli",
+    "environment": {
+      "platform": "web",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Navigate to application",
+      "Perform action that triggers bug"
+    ],
+    "expectedBehavior": "",
+    "actualBehavior": "",
+    "diagnostics": {},
+    "createdAt": "2026-12-22T13:16:30.920Z",
+    "updatedAt": "2026-12-22T13:16:40.223Z",
+    "resolvedBy": "claude-cli",
+    "resolvedAt": "2026-12-22T13:16:40.223Z",
+    "resolutionNote": "Fixed in commit d063fd2c (v3.128.0). updateMember now saves the email, online and through the offline queue."
+  },
+  {
+    "id": "BUG-381",
+    "title": "Web guessed a Gmail address from a member's name",
+    "description": "Add member filled name@gmail.com, which the autolink trigger could link to an unrelated account.",
+    "severity": "high",
+    "category": "general",
+    "status": "resolved",
+    "foundBy": "claude-cli",
+    "environment": {
+      "platform": "web",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Navigate to application",
+      "Perform action that triggers bug"
+    ],
+    "expectedBehavior": "",
+    "actualBehavior": "",
+    "diagnostics": {},
+    "createdAt": "2026-12-22T13:16:31.132Z",
+    "updatedAt": "2026-12-22T13:16:40.372Z",
+    "resolvedBy": "claude-cli",
+    "resolvedAt": "2026-12-22T13:16:40.372Z",
+    "resolutionNote": "Fixed in commit d063fd2c (v3.128.0). Add member asks for the name only; no address is generated."
+  },
+  {
+    "id": "BUG-382",
+    "title": "Member email stayed empty after joining a trip",
+    "description": "Claiming or joining set linked_user_id but never the email, on web and Flutter.",
+    "severity": "medium",
+    "category": "general",
+    "status": "resolved",
+    "foundBy": "claude-cli",
+    "environment": {
+      "platform": "web",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Navigate to application",
+      "Perform action that triggers bug"
+    ],
+    "expectedBehavior": "",
+    "actualBehavior": "",
+    "diagnostics": {},
+    "createdAt": "2026-12-22T13:16:31.343Z",
+    "updatedAt": "2026-12-22T13:16:40.513Z",
+    "resolvedBy": "claude-cli",
+    "resolvedAt": "2026-12-22T13:16:40.513Z",
+    "resolutionNote": "Fixed in commit d063fd2c (v3.128.0). Migration 0126 fills the email from the profile; applied to production."
+  },
+  {
+    "id": "BUG-383",
+    "title": "Web member list had no way to edit a member",
+    "description": "The Horizon people list had no edit action.",
+    "severity": "low",
+    "category": "general",
+    "status": "resolved",
+    "foundBy": "claude-cli",
+    "environment": {
+      "platform": "web",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Navigate to application",
+      "Perform action that triggers bug"
+    ],
+    "expectedBehavior": "",
+    "actualBehavior": "",
+    "diagnostics": {},
+    "createdAt": "2026-12-22T13:16:31.557Z",
+    "updatedAt": "2026-12-22T13:16:40.652Z",
+    "resolvedBy": "claude-cli",
+    "resolvedAt": "2026-12-22T13:16:40.652Z",
+    "resolutionNote": "Fixed in commit d063fd2c (v3.128.0). Tapping a member row opens the edit form for trip admins."
+  },
+  {
+    "id": "BUG-384",
+    "title": "Web dock overlapped the Settings sheet",
+    "description": "The bottom dock covered the lower part of Settings.",
+    "severity": "low",
+    "category": "general",
+    "status": "resolved",
+    "foundBy": "claude-cli",
+    "environment": {
+      "platform": "web",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Navigate to application",
+      "Perform action that triggers bug"
+    ],
+    "expectedBehavior": "",
+    "actualBehavior": "",
+    "diagnostics": {},
+    "createdAt": "2026-12-22T13:16:31.772Z",
+    "updatedAt": "2026-12-22T13:16:40.793Z",
+    "resolvedBy": "claude-cli",
+    "resolvedAt": "2026-12-22T13:16:40.792Z",
+    "resolutionNote": "Fixed in commit d063fd2c (v3.128.0). Layout corrected."
   }
 ]

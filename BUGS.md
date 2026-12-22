@@ -9,10 +9,10 @@
 
 | Metric | Count | Status Notes |
 | :--- | :--- | :--- |
-| **Total Tracked** | **379** | All recorded bugs across sessions |
+| **Total Tracked** | **384** | All recorded bugs across sessions |
 | **🟢 Open** | **0** | No critical blockers, 0 High |
 | **🟡 In Progress** | **1** | Active investigation or fix |
-| **✅ Resolved** | **320** | Verified & closed |
+| **✅ Resolved** | **325** | Verified & closed |
 | **⚪ Won't Fix** | **58** | Expected behavior / deferred |
 
 ---
@@ -440,6 +440,11 @@ The ListTile is wrapped in a DecoratedBox that has a background color. Because L
 | **BUG-377** | Notes and checklist tests in phase8_test fail on current Notes layout | `ui-ux` | `low` | `claude-cli` | `claude-cli` | Fixed in 8349ffe0 (v3.124.2): Test-only: phase8 tests select the Checklist pane first. |
 | **BUG-378** | Map peek test opens a trip sheet that Horizon no longer renders | `navigation` | `low` | `claude-cli` | `claude-cli` | Fixed in 8349ffe0 (v3.124.2): Test-only: map peek test now navigates to the trip before reading the sheet. |
 | **BUG-379** | Audit flags read with ref.read before anything watches them | `general` | `low` | `claude-cli` | `claude-cli` | Verified 7 of the 8 listed candidates already have a keep-warm watch or an equivalent guard (enableExtendedUndo, enableReminderStatus, enableSaveConfirmation, enablePersistentExpenseDraft, enableScrollCompressDock, enableTripSwitcher, enableGrowthTelemetry) and are not affected. The 8th, enableQuietHours, was a real instance of the BUG-375 pattern: flutter_app/lib/features/notifications/presentation/reminder_scheduler.dart line 45 did ref.read(flagProvider(('enableQuietHours', null))) inside the debounced background _run(), but nothing ever watched that flag key before then (only notification_prefs_screen.dart watches it, and only if the user has opened that screen), so pass-reminder scheduling at app start used the stale AsyncLoading fallback (false) for quiet hours. Fixed by adding ref.watch(flagProvider(('enableQuietHours', null))); // keep warm for the quiet-hours check in _run() to ReminderScheduler.build() at reminder_scheduler.dart:45-46, mirroring the same keep-warm convention already used for enableTripSwitcher/enableScrollCompressDock in trip_shell_screen.dart and enableExtendedUndo in members_tab.dart/notifications_screen.dart. No Flutter/Dart toolchain is available in this container to run flutter analyze, so this was verified by careful manual read/grep of every call site and Flutter's ConsumerState lifecycle rather than a compiler. |
+| **BUG-380** | Editing a member's email on web did not save | `general` | `medium` | `claude-cli` | `claude-cli` | Fixed in commit d063fd2c (v3.128.0). updateMember now saves the email, online and through the offline queue. |
+| **BUG-381** | Web guessed a Gmail address from a member's name | `general` | `high` | `claude-cli` | `claude-cli` | Fixed in commit d063fd2c (v3.128.0). Add member asks for the name only; no address is generated. |
+| **BUG-382** | Member email stayed empty after joining a trip | `general` | `medium` | `claude-cli` | `claude-cli` | Fixed in commit d063fd2c (v3.128.0). Migration 0126 fills the email from the profile; applied to production. |
+| **BUG-383** | Web member list had no way to edit a member | `general` | `low` | `claude-cli` | `claude-cli` | Fixed in commit d063fd2c (v3.128.0). Tapping a member row opens the edit form for trip admins. |
+| **BUG-384** | Web dock overlapped the Settings sheet | `general` | `low` | `claude-cli` | `claude-cli` | Fixed in commit d063fd2c (v3.128.0). Layout corrected. |
 
 ---
 
