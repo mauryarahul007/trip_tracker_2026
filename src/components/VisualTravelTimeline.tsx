@@ -22,6 +22,7 @@ import {
   formatTimeDisplay,
   getDirectionsUrl,
 } from '../utils/itineraryTimeline';
+import { isItineraryEligible, itinerarySyncMessage } from '../utils/itineraryFromExpenses';
 import { useTripStore } from '../store/tripStore';
 import { ItineraryActivityModal } from './ItineraryActivityModal';
 
@@ -160,10 +161,21 @@ export function VisualTravelTimeline({
   const updateItineraryItem = useTripStore((s) => s.updateItineraryItem);
   const deleteItineraryItem = useTripStore((s) => s.deleteItineraryItem);
   const toggleItineraryItem = useTripStore((s) => s.toggleItineraryItem);
+  const syncFromExpenses = useTripStore((s) => s.syncItineraryFromExpenses);
+  const [syncMessage, setSyncMessage] = useState('');
 
   const activeActivities = useMemo(() => {
     return itinerary || trip?.itinerary || [];
   }, [itinerary, trip?.itinerary]);
+
+  const hasLinkedStops = activeActivities.some((a) => a.linkedExpenseId);
+  const canSync = Boolean(trip?.id) && (hasLinkedStops || actualExpenses.some(isItineraryEligible));
+  const expenseById = useMemo(() => new Map(actualExpenses.map((e) => [e.id, e])), [actualExpenses]);
+  const handleSync = async () => {
+    if (!trip?.id) return;
+    triggerHaptic('light');
+    setSyncMessage(itinerarySyncMessage(await syncFromExpenses(trip.id)));
+  };
 
   // Build unified Day-by-Day timeline
   const dayGroups = useMemo(() => {
@@ -322,6 +334,12 @@ export function VisualTravelTimeline({
             <span>{sortOrder === 'asc' ? 'Day 1 → End' : 'Latest First'}</span>
           </button>
 
+          {canSync && (
+            <button type="button" className="vtt-sort-btn" data-testid="itinerary-sync" onClick={() => void handleSync()}>
+              <span>{hasLinkedStops ? 'Refresh from expenses' : 'Build from expenses'}</span>
+            </button>
+          )}
+
           {dayGroups.length > 0 && (
             <button
               type="button"
@@ -345,6 +363,12 @@ export function VisualTravelTimeline({
         </div>
       </div>
 
+      {syncMessage && (
+        <p className="vtt-sync-message" role="status" data-testid="itinerary-sync-message">
+          {syncMessage}
+        </p>
+      )}
+
       {/* Main Spine Timeline Feed */}
       <div className="vtt-spine-track">
         {dayGroups.length === 0 ? (
@@ -359,7 +383,10 @@ export function VisualTravelTimeline({
               group.totalSpend > avgDailySpend * 1.5 &&
               group.expenses.length > 1;
 
+            // A stop built from a bill stands in for it, so the day does not list the same spend twice.
+            const linkedIds = new Set(group.activities.map((a) => a.linkedExpenseId));
             const visibleItems = group.items.filter((item) => {
+              if (filterKind === 'all' && item.kind === 'expense' && linkedIds.has(item.id)) return false;
               if (filterKind === 'activities') return item.kind === 'activity';
               if (filterKind === 'expenses') return item.kind === 'expense';
               if (filterKind === 'passes') return item.kind === 'pass';
@@ -377,7 +404,7 @@ export function VisualTravelTimeline({
               .filter(Boolean);
             const previewShown = previewTitles.slice(0, 2);
             const previewMore = previewTitles.length - previewShown.length;
-            const billCount = visibleItems.filter((i) => i.kind === 'expense').length;
+            const billCount = filterKind === 'all' || filterKind === 'expenses' ? group.expenses.length : 0;
             const dayLabel = group.dayNumber ? `Day ${group.dayNumber}` : 'Travel Day';
 
             return (
@@ -464,6 +491,8 @@ export function VisualTravelTimeline({
                       <h3 className="vtt-day-title">
                         {dayLabel}
                         <span className="vtt-day-date"> · {group.dateLabel}</span>
+                        {trip?.startDate && group.date < trip.startDate ? <span className="vtt-day-tag">Pre</span> : null}
+                        {trip?.endDate && group.date > trip.endDate ? <span className="vtt-day-tag">Post</span> : null}
                       </h3>
                       {group.totalSpend > 0 && (
                         <div className="vtt-day-spend-wrap">
@@ -553,6 +582,7 @@ export function VisualTravelTimeline({
                       if (item.kind === 'activity') {
                         const act = item.data;
                         const emoji = CATEGORY_EMOJIS[act.category || 'activity'] || '🎟️';
+                        const bill = act.linkedExpenseId ? expenseById.get(act.linkedExpenseId) : undefined;
 
                         return (
                           <div
@@ -624,7 +654,18 @@ export function VisualTravelTimeline({
                                   <IconMapPin size={11} /> Directions
                                 </a>
                               )}
-                              {onAddExpenseForDate && (
+                              {bill && (
+                                <button
+                                  type="button"
+                                  className="vtt-action-btn-pill money"
+                                  data-testid="itinerary-linked-bill"
+                                  onClick={() => onReviewExpense(bill)}
+                                  title="Open the expense"
+                                >
+                                  {formatAmount(bill.amount, symbol)}
+                                </button>
+                              )}
+                              {onAddExpenseForDate && !bill && (
                                 <button
                                   type="button"
                                   className="vtt-action-btn-pill"

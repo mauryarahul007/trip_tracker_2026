@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect, type PointerEvent, type ReactNode } from 'react';
+import { useRef, useState, useEffect, type PointerEvent, type ReactNode, type CSSProperties } from 'react';
 import { triggerHaptic } from '../utils/haptics';
 
 import {
@@ -52,11 +52,13 @@ interface Props {
   // isn't fought.
   forceFull?: boolean;
   startFull?: boolean;
+  // Each new value drops the sheet to half so the map shows (the trip menu's Map entry).
+  peekRequest?: number;
 }
 
 // Draggable bottom sheet over the map backdrop. Default snap is half-map
 // (50vh). When startFull is set, it opens covering the map; swipe down to peek.
-export function TripContentSheet({ children, onExpandedChange, onFullChange, onDraggingChange, forceFull, startFull = false }: Props) {
+export function TripContentSheet({ children, onExpandedChange, onFullChange, onDraggingChange, forceFull, startFull = false, peekRequest = 0 }: Props) {
   const initialTop = startFull ? SHEET_FULL_TOP : SHEET_COLLAPSED_TOP;
   const [topPercent, setTopPercent] = useState(initialTop);
 
@@ -97,6 +99,25 @@ export function TripContentSheet({ children, onExpandedChange, onFullChange, onD
     onFullChange?.(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [forceFull]);
+
+  // A sheet that opens full must say so, or the tall header stays over the top of the page.
+  useEffect(() => {
+    if (!startFull) return;
+    onExpandedChange?.(true);
+    onFullChange?.(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const peeked = useRef(false);
+  useEffect(() => {
+    // Back to 0 after a peek means the map was left, so the sheet covers it again.
+    if (!peekRequest && !peeked.current) return;
+    peeked.current = peekRequest > 0;
+    updateTopPercent(peekRequest ? SHEET_COLLAPSED_TOP : SHEET_FULL_TOP);
+    onExpandedChange?.(!peekRequest);
+    onFullChange?.(!peekRequest);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [peekRequest]);
 
   const setDragging = (dragging: boolean) => {
     isDraggingRef.current = dragging;
@@ -319,7 +340,8 @@ export function TripContentSheet({ children, onExpandedChange, onFullChange, onD
         role="region"
         aria-label="Trip content sheet"
         className={`trip-sheet${topPercent === SHEET_FULL_TOP ? ' full' : ''}`}
-        style={{ transform: sheetTranslate(topPercent) }}
+        // The part pushed below the screen; .tab-pane pads by it so the last rows stay reachable.
+        style={{ transform: sheetTranslate(topPercent), '--sheet-offset': `${topPercent}vh` } as CSSProperties}
       >
         <div
           role="button"

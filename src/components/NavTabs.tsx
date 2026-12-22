@@ -7,6 +7,22 @@ import { IconBell, IconLayers } from './Icons';
 
 type Tab = 'chat' | 'expenses' | 'ledger' | 'members' | 'notes' | 'settings' | 'hub' | 'activity';
 
+// The Material outlined icons the Flutter dock uses.
+const DOCK_PATHS = {
+  home: 'M4 10.5 12 4l8 6.5V20h-5v-6h-6v6H4z',
+  ticket: 'M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM15 7v2M15 11v2M15 15v2',
+  checklist: 'M3 7l2 2 4-4M3 16l2 2 4-4M13 8h8M13 17h8',
+  chat: 'M4 4h16v13H8l-4 4z',
+} as const;
+
+function DockIcon({ name }: { name: keyof typeof DOCK_PATHS }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+      <path d={DOCK_PATHS[name]} />
+    </svg>
+  );
+}
+
 type Props = {
   activeTab: Tab;
   setActiveTab: (tab: Tab) => void;
@@ -31,6 +47,13 @@ type Props = {
   /** Horizon dock (flag `enableHorizonUi`): Balances, Spend, raised centre Add, Chat, Hub.
    * Activity moves to the header bell. Takes precedence over calmMode when both would apply. */
   horizonMode?: boolean;
+  /** Flag `enableWebTripHome`: Home, Itinerary, Add, Checklist, Chat. */
+  tripHome?: {
+    notesView: string;
+    onOpenNotes: (view: 'itinerary' | 'checklist') => void;
+    itinerary: boolean;
+    checklist: boolean;
+  };
   activityUnreadCount?: number;
   /** Calm / Horizon dock: whether trip chat gets its own dock slot. */
   chatEnabled?: boolean;
@@ -70,6 +93,7 @@ export function NavTabs({
   chatUnreadCount = 0,
   calmMode = false,
   horizonMode = false,
+  tripHome,
   activityUnreadCount = 0,
   chatEnabled = false,
   isSubpageOrModalOpen = false,
@@ -114,7 +138,7 @@ export function NavTabs({
       return;
     }
     setPillStyle({ left: activeBtn.offsetLeft, width: activeBtn.offsetWidth });
-  }, [activeTab, polish]);
+  }, [activeTab, polish, tripHome?.notesView]);
 
   const hasNotesOrPassesTab = showNotesTab ?? (isNotesEnabled || isPassesEnabled);
 
@@ -281,7 +305,7 @@ export function NavTabs({
     <>
       <nav
         ref={navRef}
-        className={`nav-tabs ${polish ? 'nav-polish' : ''} ${rail ? 'nav-rail' : ''} ${polish && isLowEndDevice() ? 'nav-solid' : ''} ${horizonMode ? `horizon-nav ${chatEnabled ? 'has-chat' : ''}` : calmMode ? `calm-nav ${chatEnabled ? 'has-chat' : ''}` : isChatFirstNav ? 'has-chat-nav' : ''} ${hasNotesOrPassesTab ? 'has-notes' : 'no-notes'} ${isHidden ? 'is-hidden' : ''}`}
+        className={`nav-tabs ${polish ? 'nav-polish' : ''} ${rail ? 'nav-rail' : ''} ${polish && isLowEndDevice() ? 'nav-solid' : ''} ${horizonMode ? `horizon-nav ${tripHome ? 'flutter-dock' : ''} ${chatEnabled ? 'has-chat' : ''}` : calmMode ? `calm-nav ${chatEnabled ? 'has-chat' : ''}` : isChatFirstNav ? 'has-chat-nav' : ''} ${hasNotesOrPassesTab ? 'has-notes' : 'no-notes'} ${isHidden ? 'is-hidden' : ''}`}
         role="tablist"
         aria-label="Trip navigation tabs"
       >
@@ -301,7 +325,78 @@ export function NavTabs({
           />
         )}
 
-        {horizonMode || calmMode ? (
+        {tripHome ? (
+          <>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'expenses'}
+              data-tab="expenses"
+              className={`nav-tab-item ${activeTab === 'expenses' ? 'active' : ''}`}
+              onClick={() => goTo('expenses')}
+              aria-label="Home"
+            >
+              <span className="nav-tab-icon"><DockIcon name="home" /></span>
+              <span>Home</span>
+            </button>
+
+            {tripHome.itinerary && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'notes' && (tripHome.notesView === 'itinerary' || tripHome.notesView === 'passes')}
+                data-tab={tripHome.notesView === 'itinerary' ? 'notes' : 'itinerary'}
+                className={`nav-tab-item ${activeTab === 'notes' && (tripHome.notesView === 'itinerary' || tripHome.notesView === 'passes') ? 'active' : ''}`}
+                onPointerDown={prefetchNotes}
+                onClick={() => tripHome.onOpenNotes('itinerary')}
+                aria-label="Itinerary"
+              >
+                <span className="nav-tab-icon"><DockIcon name="ticket" /></span>
+                <span>Itinerary</span>
+              </button>
+            )}
+
+            {!isSubpageOrModalOpen && renderFab(false)}
+
+            {tripHome.checklist && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'notes' && tripHome.notesView !== 'itinerary' && tripHome.notesView !== 'passes'}
+                data-tab={tripHome.notesView !== 'itinerary' ? 'notes' : 'checklist'}
+                className={`nav-tab-item ${activeTab === 'notes' && tripHome.notesView !== 'itinerary' && tripHome.notesView !== 'passes' ? 'active' : ''}`}
+                onPointerDown={prefetchNotes}
+                onClick={() => tripHome.onOpenNotes('checklist')}
+                aria-label="Checklist"
+              >
+                <span className="nav-tab-icon"><DockIcon name="checklist" /></span>
+                <span>Checklist</span>
+              </button>
+            )}
+
+            {chatEnabled && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'chat'}
+                data-tab="chat"
+                className={`nav-tab-item ${activeTab === 'chat' ? 'active' : ''}`}
+                onClick={() => goTo('chat')}
+                onMouseEnter={prefetchChat}
+                aria-label={chatHasUnread ? 'Chat, unread' : 'Chat'}
+              >
+                <span className="nav-tab-icon"><DockIcon name="chat" /></span>
+                <span>Chat</span>
+                {chatHasUnread &&
+                  (polish && chatUnreadCount > 0 ? (
+                    <span className="nav-tab-badge" aria-label={`${chatUnreadCount} unread`}>{chatUnreadCount > 99 ? '99+' : chatUnreadCount}</span>
+                  ) : (
+                    <span className="nav-tab-badge nav-tab-badge-dot" aria-hidden="true" />
+                  ))}
+              </button>
+            )}
+          </>
+        ) : horizonMode || calmMode ? (
           <>
             {/* Balances tab -- the 'expenses' tab key renders BalancesSettlements/SummaryAttentionStrip
                 (see App.tsx's "Summary" pane); legacy naming is inverted from what it sounds like. */}

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { netAmount } from '../utils/refunds';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
@@ -21,6 +22,7 @@ import {
 import { BoardingPassHeroCard } from './BoardingPassHeroCard';
 import { HorizonPositionHero } from './HorizonPositionHero';
 import { HorizonBudgetPace } from './HorizonBudgetPace';
+import { HorizonHomeHero } from './HorizonHomeHero';
 import { HorizonSettlePlan, type HorizonPlanRowModel } from './HorizonSettlePlan';
 import { memberCashAndShare } from '../utils/passBackStub';
 import { horizonSettleOrder } from '../utils/rowImpact';
@@ -84,6 +86,8 @@ type Props = {
   // pre-filtered to transactions involving them.
   onMemberClick?: (memberId: string) => void;
   /** When true, open the settle sheet once (chat money chip). */
+  /** Trip Home only: cards placed between the hero and the settle plan. */
+  homeSlot?: ReactNode;
   openSettleRequest?: boolean;
   onOpenSettleRequestConsumed?: () => void;
 };
@@ -475,8 +479,19 @@ function TransferRow({
                 if (/^\d*\.?\d*$/.test(v)) onCustomChange(v);
               }}
             />
+            <div className="horizon-settle-step-quick">
+              <button type="button" className="filter-chip" data-testid="settle-full" onClick={() => onCustomChange('')}>
+                Full
+              </button>
+              <button type="button" className="filter-chip" data-testid="settle-half" onClick={() => onCustomChange((t.amount / 2).toFixed(2))}>
+                Half
+              </button>
+            </div>
             <p className="horizon-settle-step-partial-hint">Rest stays open.</p>
           </div>
+        ) : null}
+        {stepMode && !canSettle ? (
+          <p className="horizon-settle-step-partial-hint">Only the trip admin or the people in this payment can record it.</p>
         ) : null}
         {(mine || stepMode) && canSettle ? (
           <div className="horizon-settle-actions" onClick={(e) => e.stopPropagation()}>
@@ -1093,6 +1108,7 @@ export function BalancesSettlements({
   onOpenSquadBadges,
   onMemberClick,
   openSettleRequest = false,
+  homeSlot,
   onOpenSettleRequestConsumed,
 }: Props) {
   const canSettleTransfer = (t: Transfer) => {
@@ -1325,6 +1341,7 @@ export function BalancesSettlements({
           (!t.to.startsWith('group:') && t.toMemberId === myMemberId),
       )
     : [];
+  const homeMode = Boolean(homeSlot) && showFlutterSettlePlan && calmDesk;
   const showHeroSettle = calmDesk && iAmIn && !iAmSquare && mySettleTransfers.length > 0;
   const calmSettledChrome = calmDesk && (isFullySettled || (iAmSquare && orderedTransfers.length === 0));
 
@@ -1427,8 +1444,20 @@ export function BalancesSettlements({
       />
 
       {/* Horizon position hero, or Calm boarding-pass flip card */}
-      <div ref={heroRef} style={{ marginTop: 'var(--space-4)' }}>
-        {isHorizonUi ? (
+      <div ref={heroRef} style={{ marginTop: homeMode ? 0 : 'var(--space-4)' }}>
+        {homeMode ? (
+          <HorizonHomeHero
+            eyebrow={horizonEyebrow}
+            amount={formatAmount(Math.abs(heroBalance), currencySymbol)}
+            tone={horizonTone}
+            settled={isFullySettled || iAmSquare}
+            progress={isFullySettled ? 1 : settledSoFar / (settledSoFar + totalOutstanding)}
+            stats={calmDetailItems}
+            crew={(trip.memberIds || []).map((id) => members[id]?.name).filter((n): n is string => Boolean(n))}
+            who={calmWhoItems}
+            onSettle={showHeroSettle ? openSettleSheet : undefined}
+          />
+        ) : isHorizonUi ? (
           <HorizonPositionHero
             eyebrow={horizonEyebrow}
             amount={horizonAmount}
@@ -1466,13 +1495,15 @@ export function BalancesSettlements({
             settledSoFar={settledSoFar}
           />
         )}
-        {isHorizonUi && isWebVisualPolish && isTripBudgetEnabled ? (
+        {!homeMode && isHorizonUi && isWebVisualPolish && isTripBudgetEnabled ? (
           <HorizonBudgetPace trip={trip} expenses={activeTripExpenses} quiet={calmSettledChrome} />
         ) : null}
+        {homeSlot}
       </div>
 
       {/* 1. Suggested Settlements — Horizon "Settle up" or Calm "Who owes who" */}
-      <section className="settlements-section" style={{ marginTop: '20px' }} aria-label={isHorizonUi ? 'Settle up' : 'Who owes who settlements'}>
+      {/* Home mode hides this list; it stays mounted because the Settle up sheet is portalled from it. */}
+      <section className="settlements-section" style={{ marginTop: '20px', display: homeMode ? 'none' : undefined }} aria-label={isHorizonUi ? 'Settle up' : 'Who owes who settlements'}>
         {!showFlutterSettlePlan ? (
         <div
           style={{

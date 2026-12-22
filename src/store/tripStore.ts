@@ -1,3 +1,4 @@
+import { syncItineraryFromExpenses, type ItinerarySyncResult } from '../utils/itineraryFromExpenses';
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import type { Member, Group, Expense, Category, TripState, ExpenseLocation, Trip, TripStop, ChecklistItem, TripNote, MemberRole, ItemizedReceiptConfig, TravelPass, TripFxConfig, ItineraryItem } from '../types';
@@ -338,6 +339,8 @@ interface TripStore extends TripState {
   updateItineraryItem: (tripId: string, itemId: string, patch: Partial<Omit<ItineraryItem, 'id' | 'createdAt'>>) => Promise<void>;
   deleteItineraryItem: (tripId: string, itemId: string) => Promise<void>;
   toggleItineraryItem: (tripId: string, itemId: string) => Promise<void>;
+  /** Builds or refreshes expense-linked stops from this trip's expenses. */
+  syncItineraryFromExpenses: (tripId: string) => Promise<ItinerarySyncResult>;
 
   // Checklist & Notes Actions
   addChecklistItem: (tripId: string, item: Omit<ChecklistItem, 'id' | 'createdAt' | 'updatedAt'>) => Promise<void>;
@@ -368,7 +371,7 @@ interface TripStore extends TripState {
   // Member Actions
   addMember: (name: string, linkedUserId?: string | null, email?: string | null) => Promise<void>;
   toggleArchiveMember: (id: string) => Promise<void>;
-  updateMember: (id: string, name: string, dates?: { joinDate?: string | null; leaveDate?: string | null }) => Promise<void>;
+  updateMember: (id: string, name: string, dates?: { joinDate?: string | null; leaveDate?: string | null }, email?: string | null) => Promise<void>;
   deleteMember: (id: string) => Promise<void>;
   setMemberAdminRole: (memberId: string, isAdmin: boolean) => Promise<void>;
   setMemberRole: (memberId: string, role: MemberRole) => Promise<void>;
@@ -1668,9 +1671,10 @@ export const useTripStore = create<TripStore>()(
             invalidatePreviousMembersCache();
             set((state) => ({ members: { ...state.members, [tempId]: member } }));
           } else if (item.type === 'updateMember') {
-            const { id, name, join_date, leave_date } = item.payload;
+            const { id, name, email, join_date, leave_date } = item.payload;
             await updateMemberRow(id, {
               name,
+              ...(email !== undefined ? { email } : {}),
               ...(join_date !== undefined ? { join_date } : {}),
               ...(leave_date !== undefined ? { leave_date } : {}),
             });
@@ -2342,6 +2346,22 @@ export const useTripStore = create<TripStore>()(
       });
     },
 
+    syncItineraryFromExpenses: async (tripId) => {
+      const trip = get().trips.find((t) => t.id === tripId);
+      const result = syncItineraryFromExpenses({
+        expenses: get().expenses.filter((e) => e.tripId === tripId),
+        existing: trip?.itinerary || [],
+        tripId,
+        now: Date.now(),
+        newId,
+      });
+      setStoredTripItinerary(tripId, result.activities);
+      set((state) => ({
+        trips: state.trips.map((t) => (t.id === tripId ? { ...t, itinerary: result.activities } : t)),
+      }));
+      return result;
+    },
+
     addChecklistItem: async (tripId, itemData) => {
       const id = newId();
       const now = Date.now();
@@ -2882,18 +2902,22 @@ export const useTripStore = create<TripStore>()(
       }
     },
 
-    updateMember: async (id, name, dates) => {
+    updateMember: async (id, name, dates, email) => {
       const member = get().members[id];
       if (!member) return;
+      const nextEmail = email === undefined ? undefined : email?.trim().toLowerCase() || null;
+      const emailChanged = nextEmail !== undefined && nextEmail !== (member.email || null);
       const nextMember = {
         ...member,
         name,
+        ...(emailChanged ? { email: nextEmail } : {}),
         ...(dates?.joinDate !== undefined ? { joinDate: dates.joinDate } : {}),
         ...(dates?.leaveDate !== undefined ? { leaveDate: dates.leaveDate } : {}),
       };
       set((state) => ({ members: { ...state.members, [id]: nextMember }, storageError: null }));
 
-      const patch: { name: string; join_date?: string | null; leave_date?: string | null } = { name };
+      const patch: { name: string; email?: string | null; join_date?: string | null; leave_date?: string | null } = { name };
+      if (emailChanged) patch.email = nextEmail;
       if (dates?.joinDate !== undefined) patch.join_date = dates.joinDate;
       if (dates?.leaveDate !== undefined) patch.leave_date = dates.leaveDate;
 

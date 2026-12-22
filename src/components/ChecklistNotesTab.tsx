@@ -1,4 +1,7 @@
 import React, { useState, useMemo, useEffect, lazy, Suspense } from 'react';
+import { FlutterItinerary } from './FlutterItinerary';
+import { FlutterChecklist } from './FlutterChecklist';
+import { MaterialIcon } from './FlutterGlyph';
 import { useTripStore } from '../store/tripStore';
 import type { Trip, Member, TripNote, ChecklistItem, Category, Expense } from '../types';
 import { VisualTravelTimeline } from './VisualTravelTimeline';
@@ -49,6 +52,9 @@ type Props = {
   // fight a later manual tab switch.
   initialViewMode?: ViewMode | null;
   onInitialViewModeConsumed?: () => void;
+  onViewModeChange?: (view: ViewMode) => void;
+  /** Trip Home dock: Itinerary has its own slot, so it is not also a segment here. */
+  separateItinerary?: boolean;
   onChatViewActiveChange?: (active: boolean) => void;
   onChatComposerFocusChange?: (focused: boolean) => void;
   // App.tsx owns the single global ConfirmDialog instance; threaded down so
@@ -418,6 +424,8 @@ export function ChecklistNotesTab({
   isAdmin,
   initialViewMode,
   onInitialViewModeConsumed,
+  onViewModeChange,
+  separateItinerary = false,
   onChatViewActiveChange,
   onChatComposerFocusChange,
   onRequestConfirm,
@@ -506,6 +514,10 @@ export function ChecklistNotesTab({
     onInitialViewModeConsumed?.();
   }, [initialViewMode, isChatSubTabEnabled, onInitialViewModeConsumed]);
 
+  useEffect(() => {
+    onViewModeChange?.(viewMode);
+  }, [viewMode, onViewModeChange]);
+
   // Forces the sheet fully open as soon as the Chat sub-tab becomes active,
   // NOT on input focus -- resizing the sheet synchronously inside a focus
   // event confused iOS Safari/Chrome into cancelling the keyboard entirely
@@ -538,6 +550,7 @@ export function ChecklistNotesTab({
   }, [liveTrip.destination, liveTrip.name, isPackingEnabled]);
 
   // Quick Add Checklist item state
+  const [quickNote, setQuickNote] = useState('');
   const [quickItemText, setQuickItemText] = useState('');
   const [quickItemCategory, setQuickItemCategory] = useState<Exclude<ChecklistCategory, 'all'>>('packing');
   const [quickItemAssignee, setQuickItemAssignee] = useState<string>('');
@@ -777,7 +790,7 @@ export function ChecklistNotesTab({
     setEditingChecklistItem(item);
     setEditItemText(item.text);
     setEditItemCategory((item.category as Exclude<ChecklistCategory, 'all'>) || 'packing');
-    setEditItemAssignee(item.assignedTo || '');
+    setEditItemAssignee(members.find((m) => m.id === (item.assignedToMemberId || item.assignedTo))?.name || item.assignedTo || '');
     setEditItemCompleted(Boolean(item.completed));
     setIsChecklistModalOpen(true);
   };
@@ -791,6 +804,7 @@ export function ChecklistNotesTab({
       text: editItemText.trim(),
       category: editItemCategory,
       assignedTo: editItemAssignee || undefined,
+      assignedToMemberId: members.find((m) => m.name === editItemAssignee)?.id ?? null,
       completed: editItemCompleted,
     });
     setIsChecklistModalOpen(false);
@@ -931,6 +945,30 @@ export function ChecklistNotesTab({
           }
         }
 
+        if (separateItinerary) {
+          // Flutter splits these into two tabs, each with its own two-part switch.
+          const pair: ViewMode[] = viewMode === 'itinerary' || viewMode === 'passes' ? ['itinerary', 'passes'] : ['checklist', 'notes'];
+          const two = pair.flatMap((id) => segments.filter((s) => s.id === id));
+          if (two.length < 2 || viewMode === 'chat') return null;
+          return (
+            <div className="fl-seg" role="tablist">
+              {two.map((segment) => (
+                <button
+                  key={segment.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={viewMode === segment.id}
+                  onClick={() => {
+                    triggerHaptic('light');
+                    setViewMode(segment.id);
+                  }}
+                >
+                  {segment.id === 'itinerary' ? `Itinerary (${(liveTrip.itinerary || []).length})` : segment.id === 'checklist' ? `Checklist (${totalCount})` : segment.id === 'passes' ? 'Passes' : 'Notes'}
+                </button>
+              ))}
+            </div>
+          );
+        }
         if (segments.length < 2) return null;
 
         return (
@@ -969,7 +1007,16 @@ export function ChecklistNotesTab({
       })()}
 
       {/* ITINERARY & SCHEDULE VIEW */}
-      {viewMode === 'itinerary' && isItineraryEnabled && (
+      {separateItinerary && viewMode === 'itinerary' && isItineraryEnabled && (
+        <FlutterItinerary
+          trip={liveTrip}
+          expenses={expenses || []}
+          onReviewExpense={onReviewExpense || (() => {})}
+          onAddExpenseForDate={onAddExpenseForDate}
+          onRequestConfirm={onRequestConfirm}
+        />
+      )}
+      {!separateItinerary && viewMode === 'itinerary' && isItineraryEnabled && (
         <div className="tab-pane-fade-in" style={{ padding: '0 4px 24px' }}>
           <VisualTravelTimeline
             trip={liveTrip}
@@ -1032,7 +1079,7 @@ export function ChecklistNotesTab({
       )}
 
       {/* Instant In-Tab Search Bar (for Checklist & Notes) */}
-      {viewMode !== 'passes' && viewMode !== 'chat' && viewMode !== 'itinerary' && isNotesEnabled && (checklist.length > 0 || notes.length > 0) && (
+      {!separateItinerary && viewMode !== 'passes' && viewMode !== 'chat' && viewMode !== 'itinerary' && isNotesEnabled && (checklist.length > 0 || notes.length > 0) && (
         <div style={{ marginBottom: '12px' }}>
           <div className="input-icon-wrap" style={{ position: 'relative', width: '100%' }}>
             <IconSearch
@@ -1097,7 +1144,23 @@ export function ChecklistNotesTab({
       )}
 
       {/* 1. CHECKLIST VIEW */}
-      {viewMode === 'checklist' && isNotesEnabled && (
+      {separateItinerary && viewMode === 'checklist' && isNotesEnabled && (
+        <FlutterChecklist
+          items={checklist}
+          members={members}
+          onToggle={(id) => void handleToggleChecklist(id)}
+          onAdd={(text, category) => void addChecklistItem(liveTrip.id, { text, completed: false, category })}
+          onEdit={handleOpenEditChecklistModal}
+          onMove={(from, to) => {
+            const next = [...checklist];
+            next.splice(to, 0, ...next.splice(from, 1));
+            reorderChecklistItems(liveTrip.id, next);
+          }}
+          onDelete={(id) => void handleDeleteChecklist(id)}
+          onSuggest={isPackingEnabled ? () => setIsPackingAssistantOpen(true) : undefined}
+        />
+      )}
+      {!separateItinerary && viewMode === 'checklist' && isNotesEnabled && (
         <div className="checklist-container">
           {/* Smart Assistant Ambient Suggestion Card when checklist is empty */}
           {totalCount === 0 && isPackingEnabled && (
@@ -1553,7 +1616,32 @@ export function ChecklistNotesTab({
       )}
 
       {/* 2. NOTES VIEW */}
-      {viewMode === 'notes' && isNotesEnabled && (
+      {separateItinerary && viewMode === 'notes' && isNotesEnabled && (
+        <>
+          <form
+            className="fl-add"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const content = quickNote.trim();
+              if (!content) return;
+              void addTripNote(liveTrip.id, { title: content.slice(0, 40), content, category: 'general', pinned: false, isPinned: false });
+              setQuickNote('');
+            }}
+          >
+            <MaterialIcon name="note" size={19} />
+            <input value={quickNote} onChange={(e) => setQuickNote(e.target.value)} placeholder="Quick note, press done to save" aria-label="Quick note" enterKeyHint="done" />
+          </form>
+          {notes.length === 0 && (
+            <div className="fl-notes-empty">
+              <i><MaterialIcon name="note" size={30} /></i>
+              <strong>No notes yet</strong>
+              <span>Keep tickets, hotel details and ideas here. Everyone on the trip can read them.</span>
+              <button type="button" className="fl-tonal" onClick={handleOpenNewNoteModal}>Add note</button>
+            </div>
+          )}
+        </>
+      )}
+      {viewMode === 'notes' && isNotesEnabled && !(separateItinerary && notes.length === 0) && (
         <div className="notes-container">
           {/* Header Action Bar */}
           <div className="notes-action-bar">

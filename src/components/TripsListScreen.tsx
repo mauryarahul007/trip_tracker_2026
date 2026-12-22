@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { tripStub } from '../utils/tripStub';
 import { useNavigate } from 'react-router-dom';
 import type { Trip, Member, TripStop } from '../types';
 import { IconArchive, IconMapPin, IconSearch, IconPlus, IconEdit, IconTrash, IconCopy, IconRefresh, IconLayers, IconList, IconQrCode, IconX, IconShield, IconSparkles, IconPlane, IconZap, IconSun, IconCar, IconHome } from './Icons';
@@ -222,6 +223,7 @@ function LuxuryGridTripCard({
   };
 
   const isPastQuiet = calmDesk && statusLabel === 'Past';
+  const stub = calmDesk ? tripStub(trip, statusLabel, personalNet) : null;
   const spendTitle = isBudgetSet
     ? `Budget: ${formatAmount(tripBudget!, currencySymbol)} · Spent ${formatAmount(totalSpent, currencySymbol)}`
     : `Total logged expenses: ${formatAmount(totalSpent, currencySymbol)}`;
@@ -292,6 +294,12 @@ function LuxuryGridTripCard({
           )}
         </div>
       </div>
+      {stub ? (
+        <div className="concept2-card-stub" data-testid="trip-card-stub">
+          <span>{stub.label}</span>
+          {stub.stamp ? <span className="concept2-card-stub-stamp">{stub.stamp}</span> : null}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -391,6 +399,8 @@ export function TripsListScreen({
   const isFeatureEnabled = useTripStore((s) => s.isFeatureEnabled);
   const isHorizonUi = isFeatureEnabled('enableHorizonUi', { userId: userId || undefined });
   const calmDesk = isFeatureEnabled('enableWebCalmDesk', { userId: userId || undefined });
+  const showHeaderJoin =
+    isHorizonUi && calmDesk && trips.length > 0 && isFeatureEnabled('enableWebTealTheme', { userId: userId || undefined });
   const [deskWide, setDeskWide] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1100px)').matches,
   );
@@ -958,6 +968,16 @@ export function TripsListScreen({
           </div>
 
           <div className="home-header-right">
+            {showHeaderJoin && (
+              <button
+                type="button"
+                className="home-header-join"
+                data-testid="home-header-join"
+                onClick={() => { triggerHaptic('light'); setShowJoinTrip(true); }}
+              >
+                Join
+              </button>
+            )}
             {onOpenCommandPalette && (
               <button
                 type="button"

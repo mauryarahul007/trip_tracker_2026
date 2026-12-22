@@ -96,6 +96,8 @@ type Props = {
   initialTemplate?: ExpenseFormTemplate;
   currentMemberId?: string | null;
   onOpenFxRates?: () => void;
+  /** Copies the trip's last expense into this form; omitted when there is nothing to copy. */
+  onCloneLast?: () => void;
 };
 
 export function ExpenseForm({
@@ -109,7 +111,9 @@ export function ExpenseForm({
   initialTemplate,
   currentMemberId = null,
   onOpenFxRates,
+  onCloneLast,
 }: Props) {
+  const dateInputRef = useRef<HTMLInputElement>(null);
   const currencySymbol = getCurrencySymbol(trip?.baseCurrency || '');
 
   // Local Form States
@@ -1387,10 +1391,40 @@ export function ExpenseForm({
             : splitMode === 'percentage'
               ? `% · ${splitCount}`
               : 'Split';
+    const eachText = equalShare != null ? `${formatAmount(equalShare, sym)} each` : null;
+    const splitSentence =
+      splitMode === 'equal'
+        ? `Split equally (${splitCount})`
+        : splitMode === 'custom'
+          ? `Split by shares (${splitCount})`
+          : splitMode === 'exact'
+            ? `Exact split (${splitCount})`
+            : splitMode === 'percentage'
+              ? `Split by % (${splitCount})`
+              : `Custom split (${splitCount})`;
+    const paidBySentence =
+      payerMode === 'multiple' || !payerMember
+        ? payerChipLabel
+        : payerMember.id === currentMemberId
+          ? 'Paid by You'
+          : `Paid by ${payerMember.name}`;
     const sharePreview =
-      equalShare != null && splitSelectedIds.length > 1
-        ? `${formatAmount(equalShare, sym)} each`
-        : null;
+      splitCount <= 1
+        ? null
+        : calmDesk
+          ? [paidBySentence, splitSentence, eachText].filter(Boolean).join(' · ')
+          : eachText;
+    const openSplit = () => {
+      triggerHaptic('light');
+      if (splitMode === 'itemized') setHorizonDetails(true);
+      else setShowHorizonSplit(true);
+    };
+    const dateChipLabel = (() => {
+      const d = new Date(`${date}T00:00:00`);
+      if (Number.isNaN(d.getTime())) return date;
+      const short = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      return date === getTodayDateString() ? `Today, ${short}` : short;
+    })();
     const subLine = currencyConversion
       ? `≈ ${formatAmount(currencyConversion.convertedAmount, getCurrencySymbol(baseCurrency))} · ${baseCurrency}`
       : null;
@@ -1527,6 +1561,7 @@ export function ExpenseForm({
                 setHorizonPick('category');
               }}
               sharePreview={sharePreview}
+              onAdjustSplit={calmDesk && splitCount > 1 ? openSplit : undefined}
               chips={[
                 {
                   key: 'horizon-chip-payer',
@@ -1554,12 +1589,27 @@ export function ExpenseForm({
                       />
                     </svg>
                   ),
-                  onClick: () => {
-                    triggerHaptic('light');
-                    if (splitMode === 'itemized') setHorizonDetails(true);
-                    else setShowHorizonSplit(true);
-                  },
+                  onClick: openSplit,
                 },
+                ...(calmDesk
+                  ? [
+                      {
+                        key: 'horizon-chip-date',
+                        label: dateChipLabel,
+                        secondary: true,
+                        onClick: () => {
+                          triggerHaptic('light');
+                          const input = dateInputRef.current;
+                          if (!input) return;
+                          try {
+                            input.showPicker();
+                          } catch {
+                            setHorizonDetails(true);
+                          }
+                        },
+                      },
+                    ]
+                  : []),
                 ...(enableReceiptUpload
                   ? [
                       {
@@ -1569,6 +1619,19 @@ export function ExpenseForm({
                         onClick: () => {
                           triggerHaptic('light');
                           setHorizonDetails(true);
+                        },
+                      },
+                    ]
+                  : []),
+                ...(calmDesk && onCloneLast
+                  ? [
+                      {
+                        key: 'horizon-chip-clone',
+                        label: 'Clone last',
+                        secondary: true,
+                        onClick: () => {
+                          triggerHaptic('light');
+                          onCloneLast();
                         },
                       },
                     ]
@@ -1590,6 +1653,17 @@ export function ExpenseForm({
               saving={isSubmitting}
             />
           )}
+          <input
+            ref={dateInputRef}
+            type="date"
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden="true"
+            value={date}
+            onChange={(e) => {
+              if (e.target.value) setDate(e.target.value);
+            }}
+          />
           {horizonPick ? (
             <div className="horizon-pick-sheet" role="dialog" aria-modal="true">
               <div className="horizon-pick-sheet-scrim" onClick={() => setHorizonPick(null)} />
@@ -3270,6 +3344,7 @@ export function ExpenseForm({
         onClose={() => setIsReceiptScannerOpen(false)}
         currencySymbol={getCurrencySymbol(selectedCurrency)}
         defaultMemberIds={visibleMembers.map((m) => m.id)}
+        members={visibleMembers}
         onApplyReceipt={(config, detectedTotal, receiptBase64) => {
           if (config.items && config.items.length > 0) {
             setReceiptItems(config.items);

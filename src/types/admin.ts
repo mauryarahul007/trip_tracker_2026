@@ -86,6 +86,8 @@ export type FeatureFlagKey =
   | 'enableWebVisualPolish'
   | 'enableWebTealTheme'
   | 'enableWebCalmDesk'
+  | 'enableWebTripHome'
+  | 'enableNameOnlyMembers'
   | 'enableLoginRefresh'
   | 'enableJoinCodePreview'
   | 'enableRemindEveryone'

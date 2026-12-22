@@ -1,3 +1,4 @@
+import { formatDate } from '../utils/dateRange';
 import { useRef, useState, useEffect } from 'react';
 import type { Category, Expense, Member, Trip } from '../types';
 import { getReceiptSignedUrl } from '../services/tripApi';
@@ -363,7 +364,7 @@ export function ExpenseReviewModal({ expense, members, categories, trip, canMana
               <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', display: 'block', marginBottom: '2px' }}>
                 Date & Category
               </span>
-              <span>{expense.date} • {categories.find(c => c.id === expense.category)?.name || 'Misc'}</span>
+              <span>{formatDate(expense.date)} • {categories.find(c => c.id === expense.category)?.name || 'Misc'}</span>
             </div>
           </div>
 
@@ -525,7 +526,8 @@ export function ExpenseReviewModal({ expense, members, categories, trip, canMana
                 }
 
                 return (
-                  <div key={memId} style={{
+                  <div key={memId} className="expense-share-row" style={{
+                    ['--share' as string]: `${expense.amount ? Math.min(100, Math.max(0, (share / expense.amount) * 100)) : 0}%`,
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
@@ -586,7 +588,7 @@ export function ExpenseReviewModal({ expense, members, categories, trip, canMana
                   }}
                 />
                 <div style={{ marginTop: '8px', fontFamily: 'var(--font-family-title)', fontStyle: 'italic', fontSize: '13px', color: '#334155' }}>
-                  {expense.title} · {expense.date}
+                  {expense.title} · {formatDate(expense.date)}
                 </div>
               </div>
             </div>

@@ -1,3 +1,4 @@
+import { categoryTint } from '../../utils/categoryTint';
 import { useState, type FormEvent } from 'react';
 import type { Category, Expense } from '../../types';
 import type { ConfirmRequest } from '../ConfirmDialog';
@@ -158,7 +159,9 @@ export function SettingsCategoriesScreen({
                   onClick={() => setExpandedCategoryId(isExpanded ? null : cat.id)}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: 1 }}>
-                    <CategoryIcon categoryId={cat.id} fallbackEmoji={cat.icon} size={18} />
+                    <span className="category-tint" data-tint={categoryTint(cat.id, cat.name) ?? undefined}>
+                      <CategoryIcon categoryId={cat.id} fallbackEmoji={cat.icon} size={18} />
+                    </span>
                     <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                       <span style={{ color: 'var(--text-primary)', fontWeight: 500, fontSize: '14.5px' }}>{cat.name}</span>
                       <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>

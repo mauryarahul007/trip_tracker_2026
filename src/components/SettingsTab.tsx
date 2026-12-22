@@ -48,6 +48,9 @@ type Props = {
   onOpenLiveLocationShare?: () => void;
   onOpenTripWrapped?: () => void;
   isSurfaceVisible?: boolean;
+  initialSubScreen?: 'categories' | 'recycle-bin' | null;
+  onReturnToTripSettings?: () => void;
+  onOpenTripSettings?: () => void;
 };
 
 export function SettingsTab({
@@ -93,6 +96,9 @@ export function SettingsTab({
   onOpenLiveLocationShare,
   onOpenTripWrapped,
   isSurfaceVisible = true,
+  initialSubScreen,
+  onReturnToTripSettings,
+  onOpenTripSettings,
 }: Props) {
   return (
     <SettingsView
@@ -139,6 +145,9 @@ export function SettingsTab({
       onOpenLiveLocationShare={onOpenLiveLocationShare}
       onOpenTripWrapped={onOpenTripWrapped}
       isSurfaceVisible={isSurfaceVisible}
+      initialSubScreen={initialSubScreen ?? null}
+      onReturnToTripSettings={onReturnToTripSettings}
+      onOpenTripSettings={onOpenTripSettings}
     />
   );
 }

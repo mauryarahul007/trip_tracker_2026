@@ -133,8 +133,9 @@ export function MembersGroupsTab({
   const dateRangeMembershipEnabled = useTripStore((s) => s.isFeatureEnabled('enableDateRangeMembership'));
   // Member Form State
   const [newMemberName, setNewMemberName] = React.useState('');
+  // Flag ON: adding asks for the name only; the email arrives when they join.
+  const nameOnly = useTripStore((s) => s.isFeatureEnabled('enableNameOnlyMembers', { tripId: s.activeTripId || undefined }));
   const [newMemberEmail, setNewMemberEmail] = React.useState('');
-  const [emailManuallyEdited, setEmailManuallyEdited] = React.useState(false);
   const [isCheckingEmail, setIsCheckingEmail] = React.useState(false);
   const [resolvedProfile, setResolvedProfile] = React.useState<{ id: string; display_name: string | null; avatar_url: string | null } | null>(null);
   const [editingMember, setEditingMember] = React.useState<Member | null>(null);
@@ -452,7 +453,6 @@ export function MembersGroupsTab({
     setEditingMember(null);
     setNewMemberName('');
     setNewMemberEmail('');
-    setEmailManuallyEdited(false);
     setResolvedProfile(null);
     setSelectedLinkedUserId(null);
     setMemberFormError('');
@@ -463,7 +463,6 @@ export function MembersGroupsTab({
     setEditingMember(null);
     setNewMemberName('');
     setNewMemberEmail('');
-    setEmailManuallyEdited(false);
     setResolvedProfile(null);
     setSelectedLinkedUserId(null);
     setMemberFormError('');
@@ -482,7 +481,6 @@ export function MembersGroupsTab({
     setEditingMember(null);
     setNewMemberName('');
     setNewMemberEmail('');
-    setEmailManuallyEdited(false);
     setResolvedProfile(null);
     setSelectedLinkedUserId(null);
     setMemberFormError('');
@@ -508,7 +506,7 @@ export function MembersGroupsTab({
     setMemberFormError('');
     setIsSavingMember(true);
     let res: { success: boolean; error?: string };
-    const emailToUse = suggestion.email || `${suggestion.name.toLowerCase().replace(/[^a-z0-9._%+-]/g, '')}@gmail.com`;
+    const emailToUse = suggestion.email || null;
     try {
       res = await onSaveMember(suggestion.name, null, suggestion.linkedUserId || null, undefined, emailToUse);
     } finally {
@@ -517,7 +515,6 @@ export function MembersGroupsTab({
     if (res.success) {
       setNewMemberName('');
       setNewMemberEmail('');
-      setEmailManuallyEdited(false);
       setResolvedProfile(null);
       setSelectedLinkedUserId(null);
       setEditingMember(null);
@@ -542,7 +539,7 @@ export function MembersGroupsTab({
       return;
     }
 
-    if (!editingMember) {
+    if (!editingMember && !nameOnly) {
       if (!emailTrimmed) {
         setMemberFormError('Gmail address is mandatory.');
         return;
@@ -552,7 +549,7 @@ export function MembersGroupsTab({
         setMemberFormError('Only @gmail.com addresses are supported right now.');
         return;
       }
-    } else if (emailTrimmed) {
+    } else if (emailTrimmed && emailTrimmed !== editingMember?.email?.toLowerCase()) {
       const gmailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/i;
       if (!gmailRegex.test(emailTrimmed)) {
         setMemberFormError('Only @gmail.com addresses are supported right now.');
@@ -567,10 +564,12 @@ export function MembersGroupsTab({
 
     setIsDropdownOpen(false);
     // If exact match exists in DB, automatically inherit their linkedUserId
-    const linkedIdToUse =
-      resolvedProfile?.id ||
-      selectedLinkedUserId ||
-      (matchingExistingPerson ? matchingExistingPerson.linkedUserId : null);
+    // Name only: a typed name never links an account by itself, only a picked suggestion does.
+    const linkedIdToUse = nameOnly
+      ? selectedLinkedUserId
+      : resolvedProfile?.id ||
+        selectedLinkedUserId ||
+        (matchingExistingPerson ? matchingExistingPerson.linkedUserId : null);
 
     setIsSavingMember(true);
     try {
@@ -581,12 +580,11 @@ export function MembersGroupsTab({
         editingMember && dateRangeMembershipEnabled
           ? { joinDate: memberJoinDate || null, leaveDate: memberLeaveDate || null }
           : undefined,
-        editingMember ? (editingMember.email || emailTrimmed || null) : emailTrimmed
+        editingMember ? emailTrimmed || null : nameOnly ? null : emailTrimmed
       );
       if (res.success) {
         setNewMemberName('');
         setNewMemberEmail('');
-        setEmailManuallyEdited(false);
         setResolvedProfile(null);
         setSelectedLinkedUserId(null);
         setEditingMember(null);
@@ -613,7 +611,6 @@ export function MembersGroupsTab({
     setEditingMember(member);
     setNewMemberName(member.name);
     setNewMemberEmail(member.email || '');
-    setEmailManuallyEdited(Boolean(member.email));
     setResolvedProfile(null);
     setSelectedLinkedUserId(member.linkedUserId || null);
     setMemberJoinDate(member.joinDate || '');
@@ -627,7 +624,6 @@ export function MembersGroupsTab({
     setIsDropdownOpen(false);
     setNewMemberName('');
     setNewMemberEmail('');
-    setEmailManuallyEdited(false);
     setResolvedProfile(null);
     setSelectedLinkedUserId(null);
     setEditingMember(null);
@@ -846,10 +842,6 @@ export function MembersGroupsTab({
                 if (!editingMember) {
                   setIsDropdownOpen(true);
                   setHighlightedIndex(-1);
-                  if (!emailManuallyEdited) {
-                    const sanitized = val.toLowerCase().replace(/[^a-z0-9._%+-]/g, '');
-                    setNewMemberEmail(sanitized ? `${sanitized}@gmail.com` : '');
-                  }
                 }
               }}
               onKeyDown={handleKeyDown}
@@ -997,7 +989,7 @@ export function MembersGroupsTab({
               </div>
             )}
 
-            {!duplicateTripMember && matchingExistingPerson && (
+            {!nameOnly && !duplicateTripMember && matchingExistingPerson && (
               <div
                 style={{
                   marginTop: '6px',
@@ -1018,6 +1010,11 @@ export function MembersGroupsTab({
             )}
           </div>
 
+          {!editingMember && nameOnly ? (
+            <span style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '8px', display: 'block' }}>
+              They pick up their email when they join with Google.
+            </span>
+          ) : (
           <div className="form-group" style={{ marginTop: '12px' }}>
             <label className="form-label" htmlFor="member-gmail">
               Gmail Address {!editingMember && <span style={{ color: 'var(--color-danger)' }}>*</span>}
@@ -1032,7 +1029,6 @@ export function MembersGroupsTab({
                 value={newMemberEmail}
                 autoComplete="off"
                 onChange={(e) => {
-                  setEmailManuallyEdited(true);
                   setNewMemberEmail(e.target.value);
                 }}
               />
@@ -1074,6 +1070,7 @@ export function MembersGroupsTab({
               </div>
             )}
           </div>
+          )}
           {editingMember && dateRangeMembershipEnabled && (
             <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
               <div className="form-group" style={{ flex: 1 }}>
@@ -1160,6 +1157,14 @@ export function MembersGroupsTab({
                   : `${balance > 0 ? '+' : '−'}${formatAmount(Math.abs(balance), currencySymbol)}`;
                 return (
                   <li key={member.id} className="horizon-people-row" data-testid={`member-${member.id}`}>
+                    {isAdmin && !isTripClosedOrArchived && (
+                      <button
+                        type="button"
+                        className="horizon-people-edit"
+                        aria-label={`Edit ${member.name}`}
+                        onClick={() => { triggerHaptic('light'); handleStartEditMemberLocal(member); }}
+                      />
+                    )}
                     {member.avatarUrl ? (
                       <img src={member.avatarUrl} alt="" className="horizon-people-avatar" loading="lazy" decoding="async" />
                     ) : (

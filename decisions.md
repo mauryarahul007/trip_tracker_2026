@@ -6440,3 +6440,11 @@ This document logs all meaningful technical decisions, library choices, design p
 
 
 
+
+---
+
+## 350. Web Matches the Flutter Trip Screens; Members Added by Name Only (v3.128.0)
+
+* **Context:** The web trip screens had fallen behind Flutter. Web also required a Gmail address to add a member and guessed `name@gmail.com`, which the 0116 autolink trigger could link to a stranger. Neither app wrote a member's email when they joined.
+* **Decision:** Rebuild web Home, Itinerary, Checklist, Chat and Trip settings to match Flutter behind `enableWebTripHome`. Add members by name behind `enableNameOnlyMembers`. Fill `members.email` from the joiner's profile in the database (migration `0126`, applied to production 2026-12-22), skipping guest placeholder addresses, so both apps and every join path get it. Tap a member row to edit.
+* **Trade-offs Accepted:** With `enableWebTripHome` ON the web checklist loses search, swipe, multi-select and hide-completed, and the itinerary loses filters, sort and collapse controls. Trip participants can see the emails of people who join. Previously guessed addresses are left in place, as they cannot be told apart from real ones.

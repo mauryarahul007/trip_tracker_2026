@@ -14,6 +14,9 @@ import { isRefund } from '../utils/refunds';
 import { isSettlementExpense } from '../utils/settlement';
 import { horizonRowImpactLabel, rowImpact } from '../utils/rowImpact';
 import { horizonSpendDayLabel } from '../utils/horizonSpendDay';
+import { categoryTint } from '../utils/categoryTint';
+import { isDayKeyCollapsed } from '../utils/dayCollapse';
+import { cumulativeByDate } from '../utils/cumulativeSpend';
 import { usePullToRefresh } from '../utils/usePullToRefresh';
 import { PullToRefreshIndicator } from './PullToRefreshIndicator';
 import { useTripStore } from '../store/tripStore';
@@ -215,6 +218,7 @@ export function ExpenseList({
   const visualPolish =
     isHorizonUi && isFeatureEnabled('enableWebVisualPolish', { tripId: trip?.id });
   const calmDesk = isFeatureEnabled('enableWebCalmDesk', { tripId: trip?.id });
+  const calmTiles = calmDesk && isFeatureEnabled('enableWebTealTheme', { tripId: trip?.id });
   const compactLedgerPref = useCompactLedgerView();
   const compactLedgerActive = isFeatureEnabled('enableCompactLedgerView', { tripId: trip?.id }) && compactLedgerPref;
   const isTimelineFeatureEnabled = true;
@@ -310,6 +314,8 @@ export function ExpenseList({
   const DEFAULT_EXPANDED_DAYS = isSearchingOrFiltered ? 999 : 3;
 
   const [collapseOverrides, setCollapseOverrides] = useState<Record<string, boolean>>({});
+  /** Last Collapse all / Expand all; null until used. */
+  const [bulkCollapsed, setBulkCollapsed] = useState<boolean | null>(null);
   /** Who-owes footer — follows Expand/Collapse all as a side effect, but does not drive the button label. */
   const [whoOwesOpen, setWhoOwesOpen] = useState(false);
   const showWhoOwes = Boolean(trip);
@@ -317,6 +323,7 @@ export function ExpenseList({
   // Trip change: fresh expand state (avoid carrying overrides across trips).
   useEffect(() => {
     setCollapseOverrides({});
+    setBulkCollapsed(null);
     setWhoOwesOpen(false);
     setVisibleCount(50);
   }, [trip?.id]);
@@ -326,6 +333,7 @@ export function ExpenseList({
     setVisibleCount(50);
     if (search.trim() || hasActiveFilters || filterExcludedOnly) {
       setCollapseOverrides({});
+      setBulkCollapsed(null);
     }
   }, [filterCategory, filterMember, filterDateFrom, filterDateTo, search, filterAmountMin, filterAmountMax, filterRelation, filterLocation, filterExcludedOnly, hasActiveFilters]);
 
@@ -373,7 +381,7 @@ export function ExpenseList({
   const isDayCollapsedByDefault = (groupIndex: number) => groupIndex >= DEFAULT_EXPANDED_DAYS;
   // Horizon polish defaults days open; Expand/Collapse / header tap set overrides.
   const isDayCollapsed = (date: string, groupIndex: number) =>
-    collapseOverrides[date] ?? (visualPolish ? false : isDayCollapsedByDefault(groupIndex));
+    isDayKeyCollapsed(collapseOverrides, bulkCollapsed, date, visualPolish ? false : isDayCollapsedByDefault(groupIndex));
   const toggleDay = (date: string, groupIndex: number) => {
     triggerHaptic('light');
     const currentlyCollapsed = isDayCollapsed(date, groupIndex);
@@ -392,18 +400,8 @@ export function ExpenseList({
   const toggleAllDays = () => {
     triggerHaptic('light');
     const nextCollapsed = allDaysExpanded;
-    setCollapseOverrides(() => {
-      const next: Record<string, boolean> = {};
-      dayGroups.forEach((g) => {
-        next[g.date] = nextCollapsed;
-      });
-      if (!showWhoOwes) {
-        settlementGroups.forEach((g) => {
-          next[`settlement:${g.date}`] = nextCollapsed;
-        });
-      }
-      return next;
-    });
+    setBulkCollapsed(nextCollapsed);
+    setCollapseOverrides({});
     if (showWhoOwes) setWhoOwesOpen(!nextCollapsed);
   };
 
@@ -449,6 +447,7 @@ export function ExpenseList({
     const visibleSplitMembers = splitMembers.slice(0, 4);
     const overflowSplitCount = splitMembers.length - visibleSplitMembers.length;
     const categoryAccentColor = needsReview ? 'var(--color-warning)' : getCatColor(exp.category, 0);
+    const tint = calmTiles && !needsReview ? categoryTint(cat?.id, cat?.name) : null;
 
     // Shown only when it differs from the full amount --
     // otherwise it's just noise repeating the line total.
@@ -495,7 +494,7 @@ export function ExpenseList({
             style={{
               display: 'flex', flexDirection: 'column', gap: compactLedgerActive ? '4px' : '6px',
               padding: compactLedgerActive ? '7px 12px' : '12px 14px',
-              borderLeft: `3.5px solid ${categoryAccentColor}`,
+              borderLeft: `3.5px solid ${tint ? 'transparent' : categoryAccentColor}`,
               background: needsReview ? 'rgba(185, 138, 62, 0.07)' : undefined,
             }}
           >
@@ -536,6 +535,13 @@ export function ExpenseList({
                   justifyContent: 'center',
                   flexShrink: 0,
                   transition: 'all 0.2s ease',
+                  ...(tint && {
+                    borderRadius: '12px',
+                    background: `var(--calm-tile-${tint}-bg)`,
+                    border: 'none',
+                    boxShadow: 'none',
+                    color: `var(--calm-tile-${tint}-accent)`,
+                  }),
                 }}
               >
                 <CategoryIcon categoryId={cat?.id || ''} fallbackEmoji={cat?.icon || '🏷️'} size={compactLedgerActive ? 13 : 16} />
@@ -777,10 +783,10 @@ export function ExpenseList({
             <span className="horizon-spend-day-label-text">{groupLabel}</span>
             {calmDesk ? (
               <span className="horizon-spend-day-totals">
-                <span className="horizon-spend-day-total amount-mono">{formatAmount(groupTotal, currencySymbol)}</span>
+                <span className="horizon-spend-day-total amount-mono">Day {formatAmount(groupTotal, currencySymbol)}</span>
                 {typeof opts?.cumulativeThroughDay === 'number' ? (
                   <span className="horizon-spend-day-cum amount-mono" title="Trip spend through this day">
-                    {formatAmount(opts.cumulativeThroughDay, currencySymbol)}
+                    Total {formatAmount(opts.cumulativeThroughDay, currencySymbol)}
                   </span>
                 ) : null}
               </span>
@@ -1574,15 +1580,11 @@ export function ExpenseList({
             </div>
           )}
           {(() => {
-            let running = 0;
+            const running = calmDesk ? cumulativeByDate(filteredActualExpenses) : {};
             return dayGroups.map((group, groupIdx) => {
-              const dayTotal = group.expenses
-                .filter((e) => !e.excludeFromTotals)
-                .reduce((sum, e) => sum + e.amount, 0);
-              running += dayTotal;
               return renderDayGroupCard(group, groupIdx, {
                 showBurn: true,
-                cumulativeThroughDay: calmDesk ? running : undefined,
+                cumulativeThroughDay: running[group.date],
               });
             });
           })()}

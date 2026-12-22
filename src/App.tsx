@@ -44,6 +44,10 @@ import { TripContentSheet } from './components/TripContentSheet';
 import { AnalyticsTab } from './components/AnalyticsTab';
 import { ExpenseList } from './components/ExpenseList';
 import { OfflineTravelBanner } from './components/OfflineTravelBanner';
+import { closeTripConfirm } from './utils/closeTripConfirm';
+import { TripHomeHeader } from './components/TripHomeHeader';
+import { TripSettingsScreen } from './components/TripSettingsScreen';
+import { TripHomeCards } from './components/TripHomeCards';
 import { SummaryAttentionStrip } from './components/SummaryAttentionStrip';
 import { PulseLoader } from './components/PulseLoader';
 import { getReduceMotionPref } from './utils/reduceMotionPref';
@@ -387,17 +391,54 @@ export default function App() {
     isTripChatEnabled,
     isChatFirstNav,
   });
+  // Flag `enableWebTripHome`: Flutter's trip Home and dock, on top of the existing tab keys.
+  const tripHomeOn =
+    isHorizonUi && isFeatureEnabled('enableWebTripHome', { tripId: activeTripId || undefined, userId: userId || undefined });
+  const [notesView, setNotesView] = useState<string>('checklist');
+  const [showTripNumbers, setShowTripNumbers] = useState(false);
+  useHistoryBack(showTripNumbers, () => setShowTripNumbers(false));
   const currentTabOrder = useMemo(
-    () => isHorizonUi
+    () => tripHomeOn
+      ? (isTripChatEnabled ? ['expenses', 'chat'] : ['expenses']) as Tab[]
+      : isHorizonUi
       ? horizonDockTabs({ chatEnabled: isTripChatEnabled })
       : isCalmPassportUi
         ? calmDockTabs({ chatEnabled: isTripChatEnabled })
         : visibleTripTabs({ isChatFirstNav, showNotesTab }),
-    [isHorizonUi, isCalmPassportUi, isTripChatEnabled, isChatFirstNav, showNotesTab],
+    [tripHomeOn, isHorizonUi, isCalmPassportUi, isTripChatEnabled, isChatFirstNav, showNotesTab],
   );
 
   const [activeTab, setActiveTabRaw] = useState<Tab>('expenses');
+  useEffect(() => setShowTripNumbers(false), [activeTripId, activeTab]);
+  useEffect(() => {
+    if (activeTab !== 'settings') setSettingsSubScreen(null);
+  }, [activeTab]);
+  // The tab to go back to while a Settings sub-screen opened from Trip settings is showing.
+  const [tripSettingsReturn, setTripSettingsReturn] = useState<Tab | null>(null);
+  // Leaving the Settings sub-screen any other way also drops the Trip settings waiting behind it.
+  // Keyed on having been on the tab: the animated tab switch lands a render after the state above.
+  const wasOnSettingsRef = useRef(false);
+  useEffect(() => {
+    const left = wasOnSettingsRef.current && activeTab !== 'settings';
+    wasOnSettingsRef.current = activeTab === 'settings';
+    if (left && tripSettingsReturn) {
+      setTripSettingsReturn(null);
+      setShowTripSettings(false);
+    }
+  }, [activeTab, tripSettingsReturn]);
+  const [mapShown, setMapShown] = useState(false);
+  useEffect(() => setMapShown(false), [activeTripId, activeTab]);
+  // The trip tabs that mirror Flutter: plain top bar, full screen, no map behind.
+  const flatTrip = tripHomeOn && (activeTab === 'expenses' || activeTab === 'notes' || activeTab === 'chat') && !showTripNumbers && !mapShown;
+  const flatHome = flatTrip && activeTab === 'expenses';
   const activeTabRef = useRef(activeTab);
+  // Tab first, sub-screen second, so Back closes the sub-screen before it touches the tab.
+  const openFromTripSettings = (screen: 'categories' | 'recycle-bin') => {
+    setTripSettingsReturn(activeTabRef.current);
+    setHasVisitedSettings(true);
+    setActiveTab('settings');
+    window.setTimeout(() => setSettingsSubScreen(screen), 250);
+  };
   activeTabRef.current = activeTab;
 
   // enableTabBackHistory: each tab switch leaves a back-step behind, so the
@@ -429,7 +470,7 @@ export default function App() {
   // the Notes pane (currently just chat) rather than a top-level Tab --
   // consumed once by ChecklistNotesTab via onInitialViewModeConsumed so it
   // doesn't override a later manual sub-tab switch.
-  const [pendingNotesView, setPendingNotesView] = useState<'chat' | null>(null);
+  const [pendingNotesView, setPendingNotesView] = useState<'chat' | 'itinerary' | 'checklist' | null>(null);
 
   // At its default 50%-collapsed state, TripContentSheet only covers the
   // bottom half of the screen -- the map fills the rest. An iOS keyboard
@@ -994,6 +1035,7 @@ export default function App() {
   const [bypassEnvWarning, setBypassEnvWarning] = useState(false);
   const isSuperadmin = useTripStore((s) => s.isSuperadmin);
   const setTripMuted = useTripStore((s) => s.setTripMuted);
+  const freezeTrip = useTripStore((s) => s.freezeTrip);
   const isActiveTripMuted = useTripStore((s) =>
     activeTripId ? s.isTripMuted(activeTripId) : false
   );
@@ -1007,6 +1049,8 @@ export default function App() {
   const [showTripWrapped, setShowTripWrapped] = useState(false);
   const [showCloseout, setShowCloseout] = useState(false);
   const [showTripActionSheet, setShowTripActionSheet] = useState(false);
+  const [showTripSettings, setShowTripSettings] = useState(false);
+  const [settingsSubScreen, setSettingsSubScreen] = useState<'categories' | 'recycle-bin' | null>(null);
   const [showAchievements, setShowAchievements] = useState(false);
   const [showRouteModal, setShowRouteModal] = useState(false);
   const [showShortcutsModal, setShowShortcutsModal] = useState(false);
@@ -1280,7 +1324,9 @@ export default function App() {
   // Map peek then auto-expand (flag enableMapPeekThenExpand): a trip opens with the sheet at half over the live
   // map, holds 1.2s once the map has drawn, then slides the sheet to full. Expands anyway after 4s when the map is
   // slow. Any touch, click or wheel during the peek cancels it. Data saver keeps the map off, so no peek there.
-  const mapPeekOn = Boolean(activeTrip) && !dataSaverActive &&
+  // Trip Home opens full screen like the app; the trip menu's Map entry brings the map back.
+  const [mapRequest, setMapRequest] = useState(0);
+  const mapPeekOn = Boolean(activeTrip) && !dataSaverActive && !tripHomeOn &&
     isFeatureEnabled('enableMapPeekThenExpand', { tripId: activeTrip?.id, userId: userId || undefined });
   const sheetStartFull =
     (true || dataSaverActive) && !mapPeekOn;
@@ -1819,11 +1865,11 @@ export default function App() {
     }
 
     if (id) {
-      await updateMember(id, nameTrimmed, dates);
+      await updateMember(id, nameTrimmed, dates, email);
     } else {
       // If linkedUserId wasn't explicitly passed, look up if an existing member with this name has a linkedUserId
       let finalLinkedUserId = linkedUserId || null;
-      if (!finalLinkedUserId) {
+      if (!finalLinkedUserId && !isFeatureEnabled('enableNameOnlyMembers', { tripId: activeTripId || undefined, userId: userId || undefined })) {
         const existingPerson = Object.values(members).find(
           (m) => m.name.trim().toLowerCase() === nameLower && m.linkedUserId
         );
@@ -2846,7 +2892,7 @@ export default function App() {
         />
       ) : (
         /* Screen 2: Active Trip Dashboard */
-        <div id="main-content" tabIndex={-1} className="trip-dashboard-container fade-in" style={{ position: 'relative' }}>
+        <div id="main-content" tabIndex={-1} className={`trip-dashboard-container fade-in${flatTrip ? ' is-flat-home' : ''}`} style={{ position: 'relative' }}>
           {dataSaverActive && !mapRevealedThisSession ? (
             <div className="trip-map-hero trip-map-hero-data-saver">
               <button
@@ -3113,9 +3159,28 @@ export default function App() {
           <TripContentSheet
             key={sheetStartFull ? 'map-full' : 'map-half'}
             startFull={sheetStartFull}
-            onFullChange={setSheetFull}
+            peekRequest={mapShown ? mapRequest : 0}
+            onFullChange={(full: boolean) => {
+              setSheetFull(full);
+              if (full) setMapShown(false);
+            }}
             forceFull={chatViewActive || activeTab === 'chat' || mapPeekExpand}
           >
+          {flatTrip && activeTrip && (
+            <TripHomeHeader
+              title={activeTrip.name}
+              dates={activeTrip.startDate ? formatDateRange(activeTrip.startDate, activeTrip.endDate || activeTrip.startDate) : ''}
+              syncLabel={isMissingSupabaseEnv ? 'On this device' : syncStatusLabel === 'Saved' ? (isOnline ? 'All synced' : 'Offline') : syncStatusLabel}
+              syncOk={syncStatus === 'synced'}
+              onSync={handleSyncClick}
+              people={activeTab === 'expenses' ? undefined : visibleMembers.map((m) => m.name)}
+              onPeople={() => setActiveTab('members')}
+              onBack={() => void selectTrip(null)}
+              onInvite={() => setShowShareTrip(true)}
+              bell={<NotificationsBellButton />}
+              onMore={() => setShowTripActionSheet(true)}
+            />
+          )}
           <main className="app-main" ref={setSwipeHost}>
             {/* View Switching Tab Content */}
             {(isChatFirstNav || (isDockUi && isTripChatEnabled)) && (
@@ -3171,7 +3236,16 @@ export default function App() {
             >
               <TabErrorBoundary label="Summary">
               <div className="fade-in">
-                {activeTrip && (
+                {tripHomeOn && showTripNumbers ? (
+                  <div data-testid="trip-numbers">
+                    <button type="button" className="secondary-btn trip-numbers-back" onClick={() => setShowTripNumbers(false)}>
+                      ← Back to Home
+                    </button>
+                    <h2 className="trip-numbers-title">Trip numbers</h2>
+                    {analyticsNode}
+                  </div>
+                ) : (<>
+                {activeTrip && !flatHome && (
                   <SummaryAttentionStrip
                     trip={activeTrip}
                     myMemberId={myMemberId}
@@ -3191,7 +3265,7 @@ export default function App() {
                     }}
                   />
                 )}
-                {activeTrip && !activeTrip.closed && activeTrip.endDate && isFeatureEnabled('enableTripCloseout', { tripId: activeTrip.id, userId: userId || undefined }) && activeTrip.endDate < new Date().toISOString().slice(0, 10) && (
+                {!tripHomeOn && activeTrip && !activeTrip.closed && activeTrip.endDate && isFeatureEnabled('enableTripCloseout', { tripId: activeTrip.id, userId: userId || undefined }) && activeTrip.endDate < new Date().toISOString().slice(0, 10) && (
                   <button
                     type="button"
                     className="secondary-btn"
@@ -3233,9 +3307,29 @@ export default function App() {
                     }}
                     openSettleRequest={pendingOpenSettle}
                     onOpenSettleRequestConsumed={() => setPendingOpenSettle(false)}
+                    homeSlot={
+                      tripHomeOn ? (
+                        <TripHomeCards
+                          expenses={nonSettlementExpenses}
+                          settlements={activeTripExpenses.filter((e) => isSettlementExpense(e))}
+                          members={members}
+                          categories={categories}
+                          currencySymbol={getCurrencySymbol(activeTrip.baseCurrency)}
+                          myMemberId={myMemberId}
+                          totalSpent={totalSpent}
+                          openCount={transfers.length}
+                          onOpenNumbers={() => setShowTripNumbers(true)}
+                          onReview={setSelectedReviewExpense}
+                          onOpenFilters={() => {
+                            setActiveTab('ledger');
+                            setShowExpenseFilterDrawer(true);
+                          }}
+                        />
+                      ) : undefined
+                    }
                   />
                 )}
-                {compactSummaryOn ? (
+                {tripHomeOn ? null : compactSummaryOn ? (
                   <details
                     className="summary-breakdown"
                     open={breakdownOpen}
@@ -3252,6 +3346,7 @@ export default function App() {
                     {breakdownOpen && analyticsNode}
                   </details>
                 ) : analyticsNode}
+                </>)}
                 </>)}
               </div>
               </TabErrorBoundary>
@@ -3385,12 +3480,14 @@ export default function App() {
                     trip={activeTrip}
                     members={visibleMembers}
                     categories={categories}
-                    expenses={expenses}
+                    expenses={activeTripExpenses}
                     myMemberId={myMemberId}
                     userId={userId}
                     isAdmin={isAdmin}
                     initialViewMode={pendingNotesView}
                     onInitialViewModeConsumed={() => setPendingNotesView(null)}
+                    onViewModeChange={setNotesView}
+                    separateItinerary={tripHomeOn}
                     onChatViewActiveChange={setChatViewActive}
                     onChatComposerFocusChange={setChatComposerFocused}
                     onRequestConfirm={setConfirmRequest}
@@ -3641,6 +3738,17 @@ export default function App() {
                 }
                 onOpenTripWrapped={isFeatureEnabled('enableTripWrapped', { tripId: activeTrip?.id, userId: userId || undefined }) ? () => setShowTripWrapped(true) : undefined}
                 isSurfaceVisible={activeTab === 'settings'}
+                initialSubScreen={settingsSubScreen}
+                onReturnToTripSettings={
+                  tripSettingsReturn
+                    ? () => {
+                        setSettingsSubScreen(null);
+                        setActiveTab(tripSettingsReturn);
+                        setTripSettingsReturn(null);
+                      }
+                    : undefined
+                }
+                onOpenTripSettings={tripHomeOn ? () => setShowTripSettings(true) : undefined}
               />
               </Suspense>
               )}
@@ -3694,6 +3802,20 @@ export default function App() {
             isHidden={chatComposerFocused && (activeTab === 'notes' || activeTab === 'chat')}
             calmMode={isCalmPassportUi && !isHorizonUi}
             horizonMode={isHorizonUi}
+            tripHome={
+              tripHomeOn
+                ? {
+                    notesView,
+                    onOpenNotes: (view) => {
+                      setNotesView(view);
+                      setPendingNotesView(view);
+                      setActiveTab('notes');
+                    },
+                    itinerary: showNotesTab && isFeatureEnabled('enableItineraryPlanner', { tripId: activeTrip?.id, userId: userId || undefined }),
+                    checklist: showNotesTab,
+                  }
+                : undefined
+            }
             chatEnabled={isTripChatEnabled}
             activityUnreadCount={tripActivityUnreadCount}
             polish={isNavPolish}
@@ -3750,6 +3872,13 @@ export default function App() {
             categories={categories}
             editingExpense={editingExpense}
             initialTemplate={expenseTemplate}
+            onCloneLast={
+              !editingExpense && !expenseTemplate
+                && isFeatureEnabled('enableCloneLastExpense', { tripId: activeTrip?.id, userId: userId || undefined })
+                && getLatestNonSettlementExpense(activeTripExpenses, activeTripId)
+                ? handleCloneLastExpense
+                : undefined
+            }
             onSave={handleSaveExpense}
             onCancel={handleCancelExpenseForm}
             onOpenFxRates={
@@ -3798,6 +3927,17 @@ export default function App() {
                   },
                 ]
               : []),
+            ...(tripHomeOn
+              ? [
+                  { id: 'home-trip-settings', label: 'Trip settings', subtitle: 'Rules, recovery, freeze and close', icon: <IconSettings size={18} />, onClick: () => setShowTripSettings(true) },
+                  { id: 'home-map', label: 'Map', subtitle: 'Route and stops', icon: <IconMapPin size={18} />, onClick: () => { setMapShown(true); setMapRequest((n) => n + 1); } },
+                  { id: 'home-search', label: 'Search', subtitle: 'Search and quick actions', icon: <IconSearch size={18} />, onClick: () => setShowCommandPalette(true) },
+                  { id: 'home-activity', label: 'Activity', subtitle: 'What changed on this trip', icon: <IconActivity size={18} />, onClick: () => setActiveTab('activity') },
+                  { id: 'home-people', label: 'People', subtitle: 'Travelers, groups and roles', icon: <IconMembers size={18} />, onClick: () => setActiveTab('members') },
+                  { id: 'home-spend', label: 'All expenses', subtitle: 'Search, filter and edit every expense', icon: <IconReceipt size={18} />, onClick: () => setActiveTab('ledger') },
+                  { id: 'home-hub', label: 'Trip Hub', subtitle: 'Plans, receipts, insights and more', icon: <IconLayers size={18} />, onClick: () => setActiveTab('hub') },
+                ]
+              : []),
             {
               id: 'mute',
               label: isActiveTripMuted ? 'Unmute Trip Alerts' : 'Mute Trip Alerts',
@@ -3844,6 +3984,80 @@ export default function App() {
               },
             },
           ]}
+        />
+      )}
+
+      {showTripSettings && activeTrip && tripHomeOn && (
+        <TripSettingsScreen
+          trip={activeTrip}
+          userId={userId}
+          memberCount={visibleMembers.length}
+          categoryCount={categories.length}
+          deletedCount={deletedExpenses.filter((e) => e.tripId === activeTrip.id).length}
+          foreignCurrencies={[...new Set(activeTripExpenses.map((e) => e.currency).filter((c): c is string => Boolean(c) && c !== activeTrip.baseCurrency))]}
+          muted={isActiveTripMuted}
+          hidden={tripSettingsReturn !== null}
+          canClose={isAdmin || isSuperadmin || !activeTrip.ownerId}
+          unsettledLabel={transfers.length ? `${formatAmount(settlementCloseout.totalOutstanding, getCurrencySymbol(activeTrip.baseCurrency))} still unsettled` : undefined}
+          onBack={() => setShowTripSettings(false)}
+          onToggleFreeze={() => {
+            const { id, frozen } = activeTrip;
+            void freezeTrip(id, !frozen).then(() => {
+              if (useTripStore.getState().trips.find((t) => t.id === id)?.frozen === !frozen) {
+                stageExtendedUndo({
+                  message: frozen ? 'Trip unfrozen' : 'Trip frozen',
+                  undoLabel: frozen ? 'Undo unfreeze' : 'Undo freeze',
+                  onUndo: () => void freezeTrip(id, Boolean(frozen)),
+                });
+              }
+            });
+          }}
+          onOpenCategories={
+            isFeatureEnabled('enableKeywordTagging')
+              ? () => {
+                  openFromTripSettings('categories');
+                }
+              : undefined
+          }
+          onOpenRecycleBin={
+            isFeatureEnabled('enableRecycleBin')
+              ? () => {
+                  openFromTripSettings('recycle-bin');
+                }
+              : undefined
+          }
+          onOpenExchangeRates={
+            isFeatureEnabled('enableCurrencyFx', { tripId: activeTrip.id, userId: userId || undefined })
+              ? () => {
+                  setShowTripSettings(false);
+                  setShowFxRates(true);
+                }
+              : undefined
+          }
+          onCloseTrip={() => {
+            setShowTripSettings(false);
+            if (isFeatureEnabled('enableTripCloseout', { tripId: activeTrip.id, userId: userId || undefined })) {
+              setShowCloseout(true);
+              return;
+            }
+            const id = activeTrip.id;
+            setConfirmRequest(
+              closeTripConfirm(
+                settlementCloseout,
+                getCurrencySymbol(activeTrip.baseCurrency),
+                () => void closeTrip(id, true),
+                () => setActiveTab('expenses')
+              )
+            );
+          }}
+          onArchive={() => {
+            setShowTripSettings(false);
+            handleArchiveTrip(activeTrip);
+          }}
+          onDelete={() => {
+            setShowTripSettings(false);
+            handleDeleteTrip(activeTrip);
+          }}
         />
       )}
 

@@ -21,6 +21,8 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
+| 2026-12-22 | 3.128.0 | WEB-NAME-ONLY-MEMBERS | [Add members by name only; email fills in on join](#web-name-only-members) |
+| 2026-12-22 | 3.128.0 | WEB-FLUTTER-PARITY | [Web catches up with the Flutter UI (Trip Home, dock, Trip settings, itinerary from expenses)](#web-flutter-parity--web-catches-up-with-the-flutter-ui) |
 | 2026-12-21 | 3.124.2 | FLUTTER-MEMBER-DELETE-LOAD | [Flutter member menu: Delete shows on first open](#flutter-member-delete-load--flutter-member-menu-delete-shows-on-first-open) |
 | 2026-12-21 | 3.124.1 | FLAG-CLEANUP-PHASE-A | [Flag Cleanup Phase A (212 → 173): 39 always-on flags baked in](#flag-cleanup-phase-a--flag-cleanup-phase-a-212--173-39-always-on-flags-baked-in) |
 | 2026-12-21 | 3.124.0 | FLAG-CLEANUP-AND-OPS-DECK-REWRITE | [Flag Cleanup (237 → 212), Ops Deck Executive Console, & Stitch Waves 2–4](#flag-cleanup-and-ops-deck-rewrite--flag-cleanup-237--212-ops-deck-executive-console--stitch-waves-24) |
@@ -6623,4 +6625,85 @@ Pass: no amount is shown without the space on those screens, and no row shows an
 2. **Trip Settings:** Open any trip → `Trip settings`. Verify perforated trip-stub header (`LIVE`/`FROZEN`/`CLOSED`, `OWNER` badge, dates, member count, base/FX summary), separated **`THIS PHONE ONLY`** Geotag row, live count badges on **Categories** & **Recycle bin**, and outlined red **Delete trip** card.
 3. **Wave 5 Screens:** Check Global **Balances** (`OVERALL NET · N TRIPS` Night-Green card above `Owed to you` / `You owe`), **Storage & data** (`Preferences & cleanup` + cache size badge), **Categories** (`CALM PASSPORT TINTS` pills), **Recycle bin** (amber mono expiry pill), and **Share Trip** (perforated Night-Green boarding pass).
 4. **Version:** Settings → About & Legal shows `Version 3.126.0 (984)`.
+
+---
+
+## WEB-FLUTTER-PARITY — Web catches up with the Flutter UI
+
+**Shipped:** unreleased. Web only (`src/`).
+
+**Flags:** `enableWebTripHome` (Core, default ON; needs `enableHorizonUi`). Look changes also need `enableWebCalmDesk` and `enableWebTealTheme` (both ON). Itinerary building needs `enableItineraryPlanner`.
+
+### Manual checks (phone width, a trip you own)
+1. **Dock:** shows Home, Itinerary, +, Checklist, Chat. Itinerary and Checklist each open without a segmented switch to the other.
+2. **Home** (matches Flutter): opens full screen. Green card with ring and %, status, You paid / Your share, travelers, and Settle up (only when you owe or are owed). Then Total Spend and Settlements tiles, Spend grouped by day (5 rows; View more / Show less), Settlements history, Jump to Top. Trip name menu, Map drops the sheet to show the route. A trip with no expenses shows the start card.
+3. **Trip Numbers:** tap Total Spend. Spend breakdown opens; "Back to Home" and switching tabs both close it.
+4. **Settlements:** tap the Settlements tile; the list scrolls to the history. In the Settle up steps, on a payment you are part of, **Half** fills half the amount and **Full** clears back to the whole amount.
+5. **Trip name menu:** has Trip settings, People, All expenses and Trip Hub.
+6. **Trip settings:** stub header shows status, Owner, dates, members, currencies. Simplify debts and Mute toggle. Categories and Recycle bin open the right screens. As owner, Freeze, Archive, Close and Delete work, and Delete offers Undo. As a non-owner, the owner section is absent and Simplify debts is disabled.
+7. **Spend:** category tiles are tinted, day headers read "Day ..." and "Total ...", totals grow from the oldest day to the newest. Tap Collapse all, then Load more: the new days stay collapsed.
+8. **Add expense:** split sentence under the amount, Adjust opens the split, date chip opens a date picker, Clone last copies the previous expense.
+9. **Trips list:** Join pill in the header; upcoming trips with a checklist show "X/Y packed" or Ready; past settled trips show Settled.
+10. **Itinerary:** "Build from expenses" adds stops; a linked stop shows an amount button that opens the bill. Editing that expense then "Refresh from expenses" updates the stop. Days outside the trip dates are tagged Pre or Post. Another trip's bills never appear.
+11. **Expense detail:** each person's row is shaded in proportion to their share.
+12. **Receipt scanner** (two or more people): each line has name chips; turning one off changes that line's split, and the last name cannot be turned off.
+13. **Categories** (needs `enableKeywordTagging`): icons have pastel tiles.
+14. Repeat 1, 2 and 6 in dark mode.
+
+### Negative checks
+- `enableWebTripHome` OFF: the old dock (Balances / Spend) returns; no Home tiles, no Trip settings entry in the menu.
+- `enableItineraryPlanner` OFF: no Itinerary or build button.
+- `enableKeywordTagging` / `enableRecycleBin` OFF: Trip settings has no Categories / Recycle bin row.
+- `enableSimplifyDebtsToggle`, `enableExpenseApprovalThreshold`, `enableGeotagging` OFF: the matching Trip settings row is gone.
+
+### Pass criteria
+All manual and negative checks pass with no console errors.
+
+### Follow-up fixes
+15. **Freeze Undo:** Trip settings, Freeze trip. An Undo toast shows above the screen; Undo restores the previous state. Same for Unfreeze.
+16. **Back:** open Categories or Recycle bin from Trip settings. The back button reads "Trip settings" and returns there; so does the phone's Back (check on a production build: the dev server's double effects can need a second press on the first visit). Opened from Settings, Back still reads "Settings" / "Trip Tools".
+17. **Dates:** expense detail reads like "22 Dec 2026".
+18. **Settle steps:** as a non-admin, a payment you are not part of says who can record it.
+19. **Local mode** (no server configured): the Settings profile card reads "Saved on this device".
+20. **Trip controls:** Settings, This Trip has a "Trip settings" row and no Geotag or Close trip rows. A non-owner trip admin sees Close trip (only) under Trip lifecycle. Closing with money owed still warns first.
+
+**Negative:** with `enableWebTripHome` OFF, Settings shows its own Geotag and Close trip rows again.
+
+### Dock and sheet position
+21. On Home tap the Settlements tile: the list scrolls to the settlements history; the dock stays at the bottom and the sheet does not move.
+22. With the sheet at half height on a desktop browser (narrow window), mouse-wheel to the end of Settings, Home and Spend: the last row can be scrolled clear of the dock.
+23. Drag the sheet between half, 80% and full: no jump, Chat composer stays visible, map still shows at half.
+
+### Flutter-matched Home (`enableWebTripHome`, `enableHorizonUi`, `enableWebCalmDesk` ON)
+24. Open a trip on a phone-width screen. Top bar: back, trip name with dates and sync pill, invite, bell, more. No map and no drag handle.
+25. On a trip whose end date has passed with money owed: no "This trip is over" card on Home. Close trip is still in Trip settings (owner or admin only) and warns before closing.
+26. Spending: tap a category chip, then All. Search filters by title; the filter button opens the filter drawer. Collapse all and Expand all work; View more shows the rest.
+27. More menu, Map: the map appears with the list at half height. Switch to Itinerary, then Home: both are full screen again.
+28. Repeat 24 and 26 in dark mode.
+
+**Negative:** with `enableWebTripHome` OFF, the trip shows the old header, map sheet and Balances screen.
+
+### Flutter-matched Itinerary, Checklist, Chat, Trip settings (`enableWebTripHome` ON)
+29. Itinerary: switch Itinerary (N) / Passes. Pick a day in the strip. Tap a stop: Directions, Add bill, Mark done, Edit, Delete (two taps to confirm). "Build from expenses" adds stops. The "Spent" row opens that day's bills.
+30. Checklist: progress card and category bars update when you tick. Chips filter. Add with Enter or the arrow. The more button gives Edit, Move up/down, Delete. Reassign an item made on the phone app and check the new name shows on both.
+31. Notes: type in Quick note and press Enter. With no notes, the empty state shows.
+32. Chat: flat page, white and mint bubbles with sender and time inside, date chip, round send button. Long-press actions and reactions still work.
+33. Trip settings: back chevron, icon rows, Owner lifecycle for the owner only.
+
+**Negative:** with `enableWebTripHome` OFF, the previous itinerary timeline, checklist (with search and swipe) and chat styling return.
+
+## WEB-NAME-ONLY-MEMBERS
+
+Flags: `enableNameOnlyMembers` ON (default). Apply `supabase/migrations/0126_member_email_on_claim.sql` first.
+
+1. Members, Add member: only a name field and "They pick up their email when they join with Google." Add "Test Person": it appears with no email.
+2. Type the name of someone from another trip without picking the suggestion: the new member is not linked.
+3. Pick a suggestion instead: that member is linked and keeps their email.
+4. On a second Google account, join with the trip code and claim the name. On the first account the member now shows that Gmail.
+5. Join by code as a new name: the new member also shows the email. A guest join shows none.
+6. As trip admin, tap a member row to edit (non-admins and closed trips: tapping does nothing). Add or change the Gmail, save, reload, and it is still there. Rename a member whose email is not Gmail: saving works.
+
+**Negative:** flag OFF: the Gmail field is back and required; typing a name fills no address.
+
+**Pass:** all of the above, no console errors.
 

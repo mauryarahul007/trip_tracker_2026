@@ -22,6 +22,13 @@ export function formatDateRange(start: string, end: string): string {
   return `${sDay} ${sMonth} – ${eDay} ${eMonth}`;
 }
 
+// "2026-12-22" -> "22 Dec 2026". Unparseable input comes back unchanged.
+export function formatDate(iso: string): string {
+  const d = new Date(`${iso}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return iso;
+  return `${d.getDate()} ${d.toLocaleDateString('en-US', { month: 'short' })} ${d.getFullYear()}`;
+}
+
 // Which day of the trip a date falls on ("Day 1" = tripStartDate), the way
 // travelers actually remember their spending rather than by raw calendar
 // date. Returns null when the expense predates the trip or the dates don't

@@ -1,3 +1,5 @@
+import { closeTripConfirm } from '../utils/closeTripConfirm';
+import { isMissingSupabaseEnv } from '../services/supabaseClient';
 import React, { useState, useEffect, useLayoutEffect, useRef, lazy, Suspense } from 'react';
 import type { Category, Expense, Trip } from '../types';
 import type { ConfirmRequest } from './ConfirmDialog';
@@ -127,6 +129,10 @@ interface SettingsViewProps {
   /** False when the in-trip Settings tab is mounted but hidden (other tab active). */
   isSurfaceVisible?: boolean;
   initialSubScreen?: SubScreen;
+  /** Set when a sub-screen was opened from Trip settings: Back returns there. */
+  onReturnToTripSettings?: () => void;
+  /** When set, trip-only controls live in Trip settings and this page just links to it. */
+  onOpenTripSettings?: () => void;
   baseCurrency?: string;
   onClose?: () => void;
   onRequestConfirm?: (req: ConfirmRequest) => void;
@@ -176,6 +182,8 @@ export function SettingsView({
   hasActiveTrip = true,
   isSurfaceVisible = true,
   initialSubScreen = null,
+  onReturnToTripSettings,
+  onOpenTripSettings,
   onClose,
   onRequestConfirm,
   onOpenShareTrip,
@@ -294,6 +302,7 @@ export function SettingsView({
   };
 
   const getParentTitle = (): string => {
+    if (onReturnToTripSettings && screenStack.length === 1) return 'Trip settings';
     if (screenStack.length > 1) {
       return getScreenTitle(screenStack[screenStack.length - 2]);
     }
@@ -381,36 +390,8 @@ export function SettingsView({
         onOpenCloseout();
         return;
       }
-      if (settlementSummary.isFullySettled) {
-        onRequestConfirm({
-          title: 'Close & Lock Trip',
-          message: "All balances are settled! This locks the trip so no new expenses or members can be added. Existing data remains safe and viewable.",
-          confirmLabel: 'Close Trip',
-          onConfirm: () => closeTrip(activeTrip.id, true),
-        });
-      } else {
-        const formattedAmount = formatAmount(settlementSummary.totalOutstanding, currencySymbol);
-        const memberCountText = `${settlementSummary.unsettledMemberCount} member${settlementSummary.unsettledMemberCount === 1 ? '' : 's'}`;
-
-        if (onNavigateToBalances) {
-          onRequestConfirm({
-            title: 'Outstanding Balances Remain',
-            message: `There is still ${formattedAmount} in unsettled balances across ${memberCountText}. We recommend reviewing and settling debts before closing. You can review balances now, or lock the trip if already settled off-app.`,
-            confirmLabel: 'Review & Settle',
-            onConfirm: () => onNavigateToBalances(),
-            tertiaryLabel: 'Close & Lock Anyway',
-            onTertiary: () => closeTrip(activeTrip.id, true),
-          });
-        } else {
-          onRequestConfirm({
-            title: 'Close Trip with Unsettled Balances',
-            message: `There is still ${formattedAmount} in unsettled balances across ${memberCountText}. Are you sure you want to lock this trip?`,
-            confirmLabel: 'Close & Lock Anyway',
-            danger: true,
-            onConfirm: () => closeTrip(activeTrip.id, true),
-          });
-        }
-      }
+      const id = activeTrip.id;
+      onRequestConfirm(closeTripConfirm(settlementSummary, currencySymbol, () => void closeTrip(id, true), onNavigateToBalances));
     } else {
       closeTrip(activeTrip.id, true);
     }
@@ -603,6 +584,7 @@ export function SettingsView({
       return;
     }
     setSubScreen(null);
+    if (screenStack.length === 1) onReturnToTripSettings?.();
   };
 
   // One history owner for drill-downs (useHistoryStack). Do not also
@@ -1108,7 +1090,7 @@ export function SettingsView({
                       aria-hidden="true"
                     />
                     <span className="settings-sync-state-text">
-                      {isOnline ? (syncFeedback || 'Cloud Synced') : 'Offline Mode'}
+                      {isMissingSupabaseEnv ? 'Saved on this device' : isOnline ? (syncFeedback || 'Cloud Synced') : 'Offline Mode'}
                     </span>
                     {storageEstimate && (
                       <>
@@ -1281,7 +1263,16 @@ export function SettingsView({
             />
           )}
 
-          {showGeotag && (
+          {onOpenTripSettings && (showCloseTrip || showGeotag || matchesSearch('Trip settings', 'trip', 'rules', 'freeze', 'archive', 'delete')) && (
+            <SettingsCell
+              icon={<IconShield size={18} />}
+              title="Trip settings"
+              subtitle="Rules, geotagging, close and delete"
+              onClick={onOpenTripSettings}
+            />
+          )}
+
+          {!onOpenTripSettings && showGeotag && (
             <SettingsToggleRow
               icon={<IconMapPin size={18} />}
               title="Geotag expenses"
@@ -1304,7 +1295,7 @@ export function SettingsView({
             />
           )}
 
-            {showCloseTrip && (
+            {!onOpenTripSettings && showCloseTrip && (
               <SettingsCell
                 icon={<IconShield size={18} />}
                 title={closeTripTitle}

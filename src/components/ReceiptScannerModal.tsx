@@ -17,6 +17,8 @@ interface Props {
   onClose: () => void;
   currencySymbol: string;
   defaultMemberIds: string[];
+  /** Travelers who can be assigned to a line; chips show for two or more. */
+  members?: Array<{ id: string; name: string }>;
   onApplyReceipt: (config: ItemizedReceiptConfig, detectedTotal: number, receiptBase64?: string) => void;
 }
 
@@ -25,6 +27,7 @@ export function ReceiptScannerModal({
   onClose,
   currencySymbol,
   defaultMemberIds,
+  members = [],
   onApplyReceipt,
 }: Props) {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -300,8 +303,8 @@ export function ReceiptScannerModal({
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)' }}>Line Items:</div>
                 {parsedData.items.map((item, idx) => (
+                  <div key={item.id}>
                   <div
-                    key={item.id}
                     style={{
                       display: 'flex',
                       alignItems: 'center',
@@ -358,6 +361,35 @@ export function ReceiptScannerModal({
                         }}
                       />
                     </div>
+                  </div>
+                  {members.length > 1 ? (
+                    <div className="ocr-item-members" role="group" aria-label={`Who had ${item.name}`}>
+                      {members.map((m) => {
+                        const on = item.assignedMemberIds.includes(m.id);
+                        return (
+                          <button
+                            type="button"
+                            key={m.id}
+                            className={`filter-chip ${on ? 'active' : ''}`}
+                            aria-pressed={on}
+                            onClick={() => {
+                              const assignedMemberIds = on
+                                ? item.assignedMemberIds.filter((id) => id !== m.id)
+                                : [...item.assignedMemberIds, m.id];
+                              if (assignedMemberIds.length === 0) return; // someone has to pay for the line
+                              triggerHaptic('light');
+                              setParsedData({
+                                ...parsedData,
+                                items: parsedData.items.map((it, i) => (i === idx ? { ...it, assignedMemberIds } : it)),
+                              });
+                            }}
+                          >
+                            {m.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : null}
                   </div>
                 ))}
               </div>

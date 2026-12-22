@@ -40,6 +40,8 @@ export const CONSUMER_PACKS: ConsumerPackDef[] = [
       'enableWebVisualPolish',
       'enableWebTealTheme',
       'enableWebCalmDesk',
+      'enableWebTripHome',
+      'enableNameOnlyMembers',
       'enableLoginRefresh',
       'enableJoinCodePreview',
       'enableNotificationTypePrefs',
@@ -915,6 +917,24 @@ export const FEATURE_FLAGS_META: Record<FeatureFlagKey, FeatureFlagMeta> = {
     pack: 'core',
     defaultEnabledForUsers: true,
   },
+  enableNameOnlyMembers: {
+    key: 'enableNameOnlyMembers',
+    label: 'Add members by name only',
+    description:
+      'Web only. ON: Add member asks for a name, with no Gmail field, and a typed name is never linked to an account by itself (picking a past traveler from the suggestions still links them). Their email appears once they join with Google (needs migration 0126). Editing a member still has an optional Gmail field. OFF: Add member requires a Gmail address and links by matching name, as before; no address is guessed from the name. Does not remove emails already saved, control the database fill on join, or change the Flutter app.',
+    category: 'core',
+    pack: 'core',
+    defaultEnabledForUsers: true,
+  },
+  enableWebTripHome: {
+    key: 'enableWebTripHome',
+    label: 'Web trip Home and dock (matches Flutter)',
+    description:
+      'Web only (needs Horizon Blue Look). ON: the trip bottom bar is Home · Itinerary · Add · Checklist · Chat. Home matches the Flutter screen: a plain top bar (back, name and dates, sync, invite, notifications, more), no map or drag sheet, no trip-is-over banner (close the trip from Trip settings), then category chips, search, filters and collapse all over the spending list. Map, Search and Activity are in the more menu. Home shows the balance card with a settle progress ring and Settle up, Total Spend (opens trip numbers, including the budget) and Settlements tiles, spending by day with View more, settlement history and Jump to Top. The who-pays-whom list is reached through Settle up. People, All expenses and Trip Hub move into the trip name menu, which also gains a Trip settings screen (trip rules, this device, recovery, owner-only freeze, archive and delete, and close for owners and admins), and Settings shows a link to it in place of its own Geotag and Close trip rows. OFF: the Balances · Spend · Add · Chat · Hub bar and the previous Balances screen. Itinerary (day strip, one day of stops, bills folded under it, plus Passes), Checklist (progress, tinted tiles, plus Notes), Chat and Trip settings are laid out as in Flutter too; when ON the checklist has no search, swipe, multi-select or hide-completed, and the itinerary has no all-events filter, sort or collapse controls. Does not change balances, settlement maths, saved data or the Flutter app.',
+    category: 'core',
+    pack: 'core',
+    defaultEnabledForUsers: true,
+  },
   enableNavPolish: {
     key: 'enableNavPolish',
     label: 'Polished Trip Navigation Bar (Flutter + web)',
@@ -1512,6 +1532,8 @@ export const DEFAULT_FEATURE_FLAGS: Record<FeatureFlagKey, boolean> = {
   enableWebVisualPolish: true,
   enableWebTealTheme: true,
   enableWebCalmDesk: true,
+  enableWebTripHome: true,
+  enableNameOnlyMembers: true,
   enableJoinCodePreview: true,
   enableRemindEveryone: true,
   enableReminderStatus: true,

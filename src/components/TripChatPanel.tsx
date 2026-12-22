@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import {
@@ -1335,10 +1335,20 @@ export function TripChatPanel({
               return renderEventCard(message);
             }
 
+            const day = new Date(message.createdAt).toDateString();
+            const before = messages[messages.findIndex((m) => m.id === message.id) - 1];
+            const newDay = !before || new Date(before.createdAt).toDateString() !== day;
+
             return (
+              <Fragment key={message.id}>
+              {newDay && (
+                <div className="trip-chat-date">
+                  {day === new Date().toDateString() ? 'Today' : new Date(message.createdAt).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}
+                </div>
+              )}
               <div
-                key={message.id}
                 id={`msg-${message.id}`}
+                className={`trip-chat-msg${isMine ? ' is-mine' : ''}`}
                 style={{
                   alignSelf: isMine ? 'flex-end' : 'flex-start',
                   maxWidth: '82%',
@@ -1348,7 +1358,7 @@ export function TripChatPanel({
                 }}
               >
                 {!isMine && (
-                  <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--primary-accent)', paddingLeft: '10px' }}>
+                  <span className="trip-chat-sender" style={{ fontSize: '11px', fontWeight: 700, color: 'var(--primary-accent)', paddingLeft: '10px' }}>
                     {sender?.name || 'Traveler'}
                   </span>
                 )}
@@ -1359,6 +1369,7 @@ export function TripChatPanel({
                   onPointerUp={isDeleted ? undefined : handleBubblePointerUp}
                   onPointerCancel={isDeleted ? undefined : handleBubblePointerUp}
                   onContextMenu={(e) => e.preventDefault()}
+                  className="trip-chat-bubble"
                   style={{
                     padding: '8px 12px',
                     borderRadius: isMine ? '14px 14px 4px 14px' : '14px 14px 14px 4px',
@@ -1451,6 +1462,8 @@ export function TripChatPanel({
                 )}
 
                 <span
+                  className="trip-chat-time"
+                  data-sender={isMine ? undefined : sender?.name || 'Traveler'}
                   style={{
                     fontSize: '11px',
                     color: 'var(--text-muted)',
@@ -1490,6 +1503,7 @@ export function TripChatPanel({
                   )}
                 </span>
               </div>
+              </Fragment>
             );
           })
         )}
@@ -1622,7 +1636,9 @@ export function TripChatPanel({
                 ? 'Edit message...'
                 : tripbotEnabled
                   ? 'Message or @tripbot Dinner 450…'
-                  : 'Message your squad.'
+                  : isFeatureEnabled('enableWebTripHome', { tripId })
+                    ? 'Message'
+                    : 'Message your squad.'
             }
             maxLength={2000}
             className="trip-chat-input"

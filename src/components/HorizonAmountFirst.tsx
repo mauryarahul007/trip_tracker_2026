@@ -98,6 +98,8 @@ type Props = {
   chips: HorizonFormChip[];
   /** Live share line, e.g. "₹ 166.67 each" (Tricount-style). */
   sharePreview?: string | null;
+  /** Inline "Adjust" next to the split sentence. */
+  onAdjustSplit?: () => void;
   /** Horizontal select-in-place category chips. */
   categoryChips?: HorizonCategoryChip[];
   onCategoryMore?: () => void;
@@ -125,6 +127,7 @@ export function HorizonAmountFirst({
   onTitleChange,
   chips,
   sharePreview,
+  onAdjustSplit,
   categoryChips,
   onCategoryMore,
   onKey,
@@ -282,6 +285,11 @@ export function HorizonAmountFirst({
         {sharePreview ? (
           <p className="horizon-share-preview amount-mono" data-testid="horizon-share-preview">
             {sharePreview}
+            {onAdjustSplit ? (
+              <button type="button" className="horizon-share-adjust" data-testid="horizon-adjust-split" onClick={onAdjustSplit}>
+                Adjust
+              </button>
+            ) : null}
           </p>
         ) : null}
 

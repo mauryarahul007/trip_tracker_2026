@@ -523,7 +523,7 @@ export async function insertMember(tripId: string, name: string, linkedUserId?: 
 
 export async function updateMemberRow(
   id: string,
-  patch: Partial<{ name: string; archived: boolean; join_date: string | null; leave_date: string | null }>
+  patch: Partial<{ name: string; email: string | null; archived: boolean; join_date: string | null; leave_date: string | null }>
 ): Promise<void> {
   const { error } = await supabase
     .from('members')

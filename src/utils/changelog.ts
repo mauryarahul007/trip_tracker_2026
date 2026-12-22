@@ -9,6 +9,15 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.128.0',
+    date: '2026-12-22',
+    changes: [
+      'Web: trip Home, Itinerary, Checklist, Chat and Trip settings now look and work like the phone app.',
+      'Web: add a person with just their name. Their email appears when they join with Google, and trip admins can tap a member to edit.',
+      'Fixed: a changed member email now saves, and no Gmail address is guessed from a name any more.',
+    ],
+  },
+  {
     version: '3.127.1',
     date: '2026-12-21',
     changes: [
