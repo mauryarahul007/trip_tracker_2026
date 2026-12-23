@@ -108,6 +108,7 @@ type Props = {
   onSave: () => void;
   onMore: () => void;
   onCancel: () => void;
+  onRepeatLast?: () => void;
   subLine?: string | null;
   notice?: HorizonFormNotice | null;
   error?: string | null;
@@ -135,6 +136,7 @@ export function HorizonAmountFirst({
   onSave,
   onMore,
   onCancel,
+  onRepeatLast,
   subLine,
   notice,
   error,
@@ -190,7 +192,18 @@ export function HorizonAmountFirst({
         <h2 id="expense-form-title" className="horizon-amount-first-title">
           New expense
         </h2>
-        <span style={{ width: 36 }} />
+        {onRepeatLast ? (
+          <button
+            type="button"
+            className="horizon-amount-first-repeat"
+            data-testid="horizon-repeat-last"
+            onClick={onRepeatLast}
+          >
+            Repeat last
+          </button>
+        ) : (
+          <span style={{ width: 36 }} />
+        )}
       </header>
 
       <div className="horizon-amount-first-scroll">

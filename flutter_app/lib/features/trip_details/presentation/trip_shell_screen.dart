@@ -30,9 +30,6 @@ import '../../../shared/widgets/app_sheet.dart';
 import '../../chat/application/chat_providers.dart';
 import '../../expenses/application/expenses_providers.dart';
 import '../../expenses/presentation/widgets/settle_nudge_banner.dart';
-import '../../travel/maps/deferred_trip_map_hero.dart';
-import '../../travel/maps/trip_route_modal.dart';
-import '../../travel/maps/trip_route_panel.dart';
 import 'widgets/trip_content_sheet.dart';
 import 'widgets/trip_dashboard_header.dart';
 import '../../travel/presentation/live_location_share_modal.dart';
@@ -158,43 +155,9 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
   final _sheetKey = GlobalKey<TripContentSheetState>();
   final _sheetProgressNotifier = ValueNotifier<double>(0.0);
 
-  // Map peek then auto-expand (flag `enableMapPeekThenExpand`): the trip opens with the sheet at half height over
-  // the live map, holds for [_peekHold] once the map is on screen, then slides the sheet to full screen. [_peekCap]
-  // expands anyway when the map is slow or missing. Any touch while the peek is pending cancels it for good.
-  static const _peekHold = Duration(milliseconds: 1200);
-  static const _peekCap = Duration(seconds: 4);
-  bool _peekStarted = false;
-  bool _peekPending = false;
-  Timer? _peekTimer;
-  bool _sheetFull = false;
   bool _wasOffline = false;
   bool _reconnected = false;
   Timer? _reconnectTimer;
-
-  void _startPeek() {
-    if (_peekStarted) return;
-    _peekStarted = true;
-    _peekPending = true;
-    _peekTimer = Timer(_peekCap, _finishPeek);
-  }
-
-  void _onPeekMapShown() {
-    if (!_peekPending) return;
-    _peekTimer?.cancel();
-    _peekTimer = Timer(_peekHold, _finishPeek);
-  }
-
-  void _finishPeek() {
-    if (!mounted || !_peekPending) return;
-    _peekPending = false;
-    _sheetKey.currentState?.expandFull(haptic: false);
-  }
-
-  void _cancelPeek() {
-    if (!_peekPending) return;
-    _peekPending = false;
-    _peekTimer?.cancel();
-  }
 
   @override
   void initState() {
@@ -211,11 +174,14 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
     if (!(AppEnv.current.hasBackend && a.isAuthenticated && !a.isLocalOnly)) return;
     _realtime = ref.read(realtimeManagerProvider);
     unawaited(_realtime!.openTrip(widget.tripId));
+    // Home pull brings money first; opening the trip fills chat, itinerary and the recycle bin.
+    try {
+      unawaited(ref.read(tripPullSyncProvider).syncTrip(widget.tripId));
+    } catch (_) {}
   }
 
   @override
   void dispose() {
-    _peekTimer?.cancel();
     _reconnectTimer?.cancel();
     _sheetProgressNotifier.dispose();
     unawaited(_realtime?.closeTrip());
@@ -242,9 +208,6 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
           title: context.l10n.inviteSheetTitle,
           builder: (_) => ShareTripSheet(tripId: widget.tripId),
         );
-      case 'map':
-        ref.read(tripMapOpenProvider(widget.tripId).notifier).toggle();
-        _sheetKey.currentState?.toggle();
       case 'edit-trip':
         AppSheet.show<bool>(
           context: context,
@@ -378,21 +341,10 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
     final cleanBar = ref.watch(flagProvider(('enableCleanTopBar', widget.tripId))).value ?? true;
     ref.watch(flagProvider(('enableScrollCompressDock', widget.tripId))); // keep warm for scroll handler
     final wide = MediaQuery.sizeOf(context).width >= kSideNavBreakpoint && tabs.length >= 2;
-    const mapCollapsedByDefault = true;
     final calm = ref.watch(compassFlagProvider((calmPassportFlag, widget.tripId)));
     final compass = !calm && ref.watch(compassFlagProvider((compassNavFlag, widget.tripId)));
     // Horizon (enableHorizonUi): the Add button sits in the middle of the dock on every tab instead of floating.
     final horizon = calm && ref.watch(compassFlagProvider((horizonUiFlag, widget.tripId)));
-    // Skip peek only once Horizon has resolved ON so tests that force it off still get the map peek.
-    final horizonUiOn = ref.watch(flagProvider((horizonUiFlag, widget.tripId))).value == true;
-    final peekOn =
-        !horizonUiOn && !wide && (ref.watch(flagProvider(('enableMapPeekThenExpand', widget.tripId))).value ?? true);
-    if (peekOn) {
-      _startPeek();
-    } else {
-      _cancelPeek();
-    }
-    final startFull = horizonUiOn || wide || (mapCollapsedByDefault && !peekOn);
     // Horizon: a link to a trip this device does not have gets a real "can't find" page, not an empty shell.
     // Per-trip flags can't resolve without the trip, so this reads the account-wide Horizon flag.
     if (tripAsync.hasValue &&
@@ -401,15 +353,7 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
         ref.watch(compassFlagProvider((horizonUiFlag, null)))) {
       return const HorizonTripMissing();
     }
-    final mapExpanded = ref.watch(tripMapOpenProvider(widget.tripId));
     ref.watch(allTripsProvider);
-    ref.listen(tripMapOpenProvider(widget.tripId), (_, open) {
-      if (open) {
-        _sheetKey.currentState?.collapseToPeek();
-      } else {
-        _sheetKey.currentState?.expandFull();
-      }
-    });
     final dial = ref.watch(flagProvider(('enableQuickAddSpeedDial', widget.tripId))).value ?? true;
     final dock = ref.watch(dockTabsProvider(widget.tripId));
     final dockActive = dock.indexOf(
@@ -467,40 +411,15 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
       onMenu: _onMenu,
     );
 
-    final screenHeight = MediaQuery.sizeOf(context).height;
-    final backdropHeight = screenHeight * 0.55;
-
     final dashboardStack = Stack(
       fit: StackFit.expand,
       children: [
-        // 0. Continuous Backdrop Photo / Map Hero in upper 55% of viewport
-        if (trip != null && (!(horizon || horizonUiOn) || mapExpanded))
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: backdropHeight,
-            child: DeferredTripMapHero(
-              trip: trip,
-              height: backdropHeight,
-              // Collapsed-by-default / map closed: static cover only — no map engine until expanded. With map peek on,
-              // the live map runs whenever the sheet is not full screen.
-              mountMap: mapExpanded || !mapCollapsedByDefault || (peekOn && !_sheetFull),
-              skipPhotoMinimum: peekOn,
-              onShown: _onPeekMapShown,
-            ),
-          ),
-
-        // 1. Draggable Content Sheet (snaps 50% peek <-> 100% full screen)
         Positioned.fill(
           child: TripContentSheet(
             key: _sheetKey,
-            startFull: startFull,
-            hideHandle: (horizon || horizonUiOn) && !mapExpanded,
+            startFull: true,
+            hideHandle: true,
             spring: polish,
-            onFullChange: (full) {
-              if (full != _sheetFull) setState(() => _sheetFull = full);
-            },
             progressNotifier: _sheetProgressNotifier,
             headerHeight: 60.0, // 4 + 52 toolbar + 4, the squeezed header's height below the status bar
             collapsedFraction: wide ? 0.0 : 0.50,
@@ -563,24 +482,6 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
                   return <Widget>[const OfflineBanner(), SettleNudgeBanner(tripId: widget.tripId)];
                 }(),
                 if (trip != null) _TripStrip(tripId: widget.tripId, tab: currentTab.name),
-                AnimatedSize(
-                  duration: AppMotion.of(context, AppMotion.fast),
-                  curve: Curves.easeOutCubic,
-                  alignment: Alignment.topCenter,
-                  child: mapExpanded && trip != null
-                      ? TripRoutePanel(
-                          trip: trip,
-                          showStops: ref.watch(flagProvider(('enableTripHeaderActions', widget.tripId))).value ?? true,
-                          onOpen: () => showModalBottomSheet<void>(
-                            context: context,
-                            isScrollControlled: true,
-                            showDragHandle: true,
-                            useSafeArea: true,
-                            builder: (_) => TripRouteModal(trip: trip),
-                          ),
-                        )
-                      : const SizedBox(width: double.infinity),
-                ),
                 Expanded(child: widget.body),
               ],
             ),
@@ -609,74 +510,68 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _onBack();
       },
-      // Any touch during the map peek means the traveler is doing something: stop the auto-expand.
-      child: Listener(
-        behavior: HitTestBehavior.translucent,
-        onPointerDown: (_) => _cancelPeek(),
-        child: AppScaffold(
-          maxContentWidth: null,
-          safeTop: false,
-          body: NotificationListener<ScrollNotification>(
-            onNotification: (n) {
-              final compressOn =
-                  (ref.read(flagProvider(('enableScrollCompressDock', widget.tripId))).value ?? true) &&
-                  !AppMotion.reduce;
-              if (!compressOn) return false;
-              updateDockCompress(
-                n: n,
-                compressed: _dockCompressed,
-                setCompressed: (v) => setState(() => _dockCompressed = v),
-              );
-              return false;
-            },
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (wide)
-                  AppSideNav(
-                    items: navItems,
-                    currentIndex: dockActive < 0 ? 0 : dockActive,
-                    onTap: (i) => _goTab(dock[i].index),
-                    extended: MediaQuery.sizeOf(context).width >= kSideNavExtendedBreakpoint,
-                  ),
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1040), child: dashboardStack),
-                  ),
+      child: AppScaffold(
+        maxContentWidth: null,
+        safeTop: false,
+        body: NotificationListener<ScrollNotification>(
+          onNotification: (n) {
+            final compressOn =
+                (ref.read(flagProvider(('enableScrollCompressDock', widget.tripId))).value ?? true) &&
+                !AppMotion.reduce;
+            if (!compressOn) return false;
+            updateDockCompress(
+              n: n,
+              compressed: _dockCompressed,
+              setCompressed: (v) => setState(() => _dockCompressed = v),
+            );
+            return false;
+          },
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (wide)
+                AppSideNav(
+                  items: navItems,
+                  currentIndex: dockActive < 0 ? 0 : dockActive,
+                  onTap: (i) => _goTab(dock[i].index),
+                  extended: MediaQuery.sizeOf(context).width >= kSideNavExtendedBreakpoint,
                 ),
-                if (compassWebRail && currentTab == TripNavTab.expenses) CompassBalancesRail(tripId: widget.tripId),
-              ],
-            ),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1040), child: dashboardStack),
+                ),
+              ),
+              if (compassWebRail && currentTab == TripNavTab.expenses) CompassBalancesRail(tripId: widget.tripId),
+            ],
           ),
-          // Calm Passport: one floating Add expense button over the content, Balances and Spend only —
-          // other tabs have their own primary action (Add person on Members, Plans' own add per pane).
-          floatingActionButton:
-              calm && !horizon && (currentTab == TripNavTab.ledger || currentTab == TripNavTab.expenses)
-              ? CalmAddButton(
-                  label: l10n.expAdd,
-                  onTap: () => unawaited(startAddExpense(context, ref, widget.tripId, dial: dial)),
-                )
-              : null,
-          bottomNavigationBar: dock.length < 2 || wide
-              ? null
-              : _KeyboardAwareDock(
-                  enabled: polish,
-                  child: AppBottomNav(
-                    polish: polish,
-                    // Shipping chrome is the polished dock. Notch stays Labs: only when polish is off.
-                    notch: !polish && ref.watch(compassFlagProvider((notchNavFlag, widget.tripId))),
-                    compressed: _dockCompressed,
-                    currentIndex: dockActive,
-                    onTap: (i) => _goTab(dock[i].index, polish: polish),
-                    items: navItems,
-                    centerAction: compass || horizon
-                        ? () => unawaited(startAddExpense(context, ref, widget.tripId, dial: dial))
-                        : null,
-                    centerLabel: l10n.expAdd,
-                  ),
-                ),
         ),
+        // Calm Passport: one floating Add expense button over the content, Balances and Spend only —
+        // other tabs have their own primary action (Add person on Members, Plans' own add per pane).
+        floatingActionButton: calm && !horizon && (currentTab == TripNavTab.ledger || currentTab == TripNavTab.expenses)
+            ? CalmAddButton(
+                label: l10n.expAdd,
+                onTap: () => unawaited(startAddExpense(context, ref, widget.tripId, dial: dial)),
+              )
+            : null,
+        bottomNavigationBar: dock.length < 2 || wide
+            ? null
+            : _KeyboardAwareDock(
+                enabled: polish,
+                child: AppBottomNav(
+                  polish: polish,
+                  // Shipping chrome is the polished dock. Notch stays Labs: only when polish is off.
+                  notch: !polish && ref.watch(compassFlagProvider((notchNavFlag, widget.tripId))),
+                  compressed: _dockCompressed,
+                  currentIndex: dockActive,
+                  onTap: (i) => _goTab(dock[i].index, polish: polish),
+                  items: navItems,
+                  centerAction: compass || horizon
+                      ? () => unawaited(startAddExpense(context, ref, widget.tripId, dial: dial))
+                      : null,
+                  centerLabel: l10n.expAdd,
+                ),
+              ),
       ),
     );
   }

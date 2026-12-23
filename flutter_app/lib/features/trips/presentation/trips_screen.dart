@@ -547,21 +547,24 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
     final settled = n != null && n.abs() < 0.01;
     final past = status.phase != TripPhase.upcoming;
     final cur = _currencyOf(t);
-    final spent = computeTotals(
-      _expensesByTrip[t.id] ?? const <Expense>[],
-      visibleMemberCount: people,
-      categories: ref.watch(tripCategoriesProvider(t.id)),
-    ).totalSpent;
+    final expensesReady = ref.watch(allActiveExpensesProvider).hasValue;
+    final spent = expensesReady
+        ? computeTotals(
+            _expensesByTrip[t.id] ?? const <Expense>[],
+            visibleMemberCount: people,
+            categories: ref.watch(tripCategoriesProvider(t.id)),
+          ).totalSpent
+        : 0.0;
     final facts = [
       if (!past) l10n.horizonInDays(status.daysUntilStart),
       if (past && start != null) DateFormat.MMM(Localizations.localeOf(context).toString()).format(start),
       if (people > 0) l10n.horizonPeople(people),
-      if (past && settled) l10n.horizonSettledLower,
+      if (past && settled && expensesReady) l10n.horizonSettledLower,
     ];
     final calmDesk = ref.watch(calmDeskProvider(t.id));
     String? pill;
     Color? pillColor;
-    if (past && n != null) {
+    if (past && n != null && expensesReady) {
       if (settled) {
         pill = l10n.horizonSettled;
         pillColor = calmDesk ? tokens.textMuted : tokens.colorSuccess;
@@ -583,7 +586,7 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
         final packed = t.checklist.where((item) => item.completed).length;
         stubLabel = '$packed/$totalItems packed';
         if (packed == totalItems) stubBadge = 'Ready';
-      } else if (status.phase == TripPhase.ended && settled) {
+      } else if (status.phase == TripPhase.ended && settled && expensesReady) {
         stubLabel = people > 0 ? '${l10n.horizonPeople(people)} · All closed' : 'Trip closed';
         stubBadge = l10n.horizonSettled;
       }

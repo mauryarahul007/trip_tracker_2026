@@ -18,12 +18,33 @@ class FakeReader extends TripRemoteReader {
 
   List<Map<String, dynamic>> recycled = [];
   List<Map<String, dynamic>> stops = [];
+  List<Map<String, dynamic>> messages = [];
+  var messageCalls = 0;
+  var itineraryCalls = 0;
+  var recycledCalls = 0;
+  var changeCalls = 0;
+  Completer<void>? extrasGate;
 
   @override
-  Future<List<Map<String, dynamic>>> itineraryItems(String tripId) async => stops;
+  Future<List<Map<String, dynamic>>> itineraryItems(String tripId) async {
+    itineraryCalls++;
+    await extrasGate?.future;
+    return stops;
+  }
 
   @override
-  Future<List<Map<String, dynamic>>> recycledExpenses(String tripId) async => recycled;
+  Future<List<Map<String, dynamic>>> recycledExpenses(String tripId) async {
+    recycledCalls++;
+    await extrasGate?.future;
+    return recycled;
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> tripMessages(String tripId, {DateTime? since}) async {
+    messageCalls++;
+    await extrasGate?.future;
+    return messages;
+  }
 
   @override
   Future<List<String>> myTripIds() async => ids;
@@ -33,6 +54,7 @@ class FakeReader extends TripRemoteReader {
 
   @override
   Future<Map<String, dynamic>> tripChanges(String tripId, DateTime? since) async {
+    changeCalls++;
     sinceCalls.add(since);
     final snapshot = responses[tripId]!;
     await gate?.future;
@@ -295,6 +317,39 @@ void main() {
 
       final item = (await trips.watchTrip('t1').first)!.checklist.single;
       expect((item.text, item.completed), ('Card reader dongle', true));
+    });
+
+    test('home pull writes trip money before chat, itinerary and the recycle bin', () async {
+      reader.ids = ['t1'];
+      reader.responses['t1'] = changes(trip: tripRow('t1'), expenses: [expRow('e1')]);
+      reader.extrasGate = Completer<void>();
+      final done = pull.syncAll();
+      await Future<void>.delayed(Duration.zero);
+      for (var i = 0; i < 20 && (await expenses.watchActive('t1').first).isEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      expect((await expenses.watchActive('t1').first).single.id, 'e1');
+      expect(reader.messageCalls, 0);
+      expect(reader.itineraryCalls, 0);
+      reader.extrasGate!.complete();
+      await done;
+      expect(reader.messageCalls, 1);
+      expect(reader.itineraryCalls, 1);
+    });
+
+    test('home pull fetches several trips at once', () async {
+      reader.ids = ['t1', 't2'];
+      reader.responses['t1'] = changes(trip: tripRow('t1'));
+      reader.responses['t2'] = changes(trip: tripRow('t2'));
+      reader.gate = Completer<void>();
+      final done = pull.syncAll();
+      await Future<void>.delayed(Duration.zero);
+      for (var i = 0; i < 20 && reader.changeCalls < 2; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      expect(reader.changeCalls, 2);
+      reader.gate!.complete();
+      await done;
     });
 
     test('incremental sync uses cursor minus skew', () async {

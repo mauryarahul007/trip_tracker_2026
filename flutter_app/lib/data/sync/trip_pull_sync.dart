@@ -88,6 +88,9 @@ class TripPullSync {
   /// Clock-skew buffer subtracted from the stored cursor (SYNC.md §8).
   static const skew = Duration(seconds: 10);
 
+  /// Home pull fetches several trips at once so all-settled totals are not stuck behind a serial chain.
+  static const homePullConcurrency = 4;
+
   String _cursorKey(String tripId) => 'cursor:$tripId';
 
   Future<DateTime?> cursor(String tripId) async {
@@ -98,21 +101,83 @@ class TripPullSync {
   /// Syncs every visible trip; drops local trips the server no longer shows
   /// (left/removed) unless they have unsynced work. Per-trip failures are
   /// collected so one bad trip never blocks the rest.
+  ///
+  /// Money data (trip, members, expenses) lands first so the all-settled home
+  /// can paint totals. Chat, itinerary and the recycle bin follow after that.
   Future<Map<String, PullResult>> syncAll() async {
     final ids = await _reader.myTripIds();
     final results = <String, PullResult>{};
-    for (final id in ids) {
-      results[id] = await syncTrip(id);
-    }
+    await _forEachTrip(ids, (id) async {
+      results[id] = await syncTrip(id, extras: false);
+    });
     final dirty = await _outbox.dirtyIds();
     final local = await _db.select(_db.tripsTable).get();
     for (final t in local) {
       if (!ids.contains(t.id) && !dirty.contains(t.id)) await _deleteTripLocal(t.id);
     }
+    await _forEachTrip(ids, syncTripExtras);
     return results;
   }
 
-  Future<PullResult> syncTrip(String tripId) async {
+  Future<void> _forEachTrip(List<String> ids, Future<void> Function(String id) run) async {
+    for (var i = 0; i < ids.length; i += homePullConcurrency) {
+      final end = i + homePullConcurrency < ids.length ? i + homePullConcurrency : ids.length;
+      await Future.wait([for (final id in ids.sublist(i, end)) run(id)]);
+    }
+  }
+
+  /// Chat, itinerary stops, and recycle-bin rows. Safe to call when a trip opens.
+  Future<void> syncTripExtras(String tripId) async {
+    var recycled = const <Map<String, dynamic>>[];
+    try {
+      recycled = await _reader.recycledExpenses(tripId);
+    } catch (_) {}
+    var remoteMessages = const <Map<String, dynamic>>[];
+    try {
+      remoteMessages = await _reader.tripMessages(tripId);
+    } catch (_) {}
+    var remoteStops = const <Map<String, dynamic>>[];
+    try {
+      remoteStops = await _reader.itineraryItems(tripId);
+    } catch (_) {}
+    final dirty = collectDirtyIds((await _outbox.all()).map((i) => i.toQueuedOp()).toList());
+    await _db.transaction(() async {
+      for (final r in recycled) {
+        if (dirty.contains(r['id'])) continue;
+        await _db.into(_db.expensesTable).insertOnConflictUpdate(expenseToCompanion(expenseFromRow(r)));
+      }
+      for (final r in remoteStops) {
+        final item = itineraryFromRow(r);
+        if (dirty.contains(item.id)) continue;
+        await _db
+            .into(_db.itineraryTable)
+            .insertOnConflictUpdate(
+              ItineraryTableCompanion.insert(id: item.id, tripId: tripId, domainJson: jsonEncode(item.toJson())),
+            );
+      }
+      for (final r in remoteMessages) {
+        final id = r['id'] as String?;
+        if (id == null || dirty.contains(id)) continue;
+        final m = messageFromRow(r);
+        await _db
+            .into(_db.tripMessagesTable)
+            .insertOnConflictUpdate(
+              TripMessagesTableCompanion.insert(
+                id: m.id,
+                tripId: m.tripId,
+                userId: m.memberId,
+                senderName: (r['sender_name'] as String?) ?? '',
+                kind: m.eventKind ?? 'text',
+                message: m.body,
+                createdAt: DateTime.fromMillisecondsSinceEpoch(m.createdAt, isUtc: true).toIso8601String(),
+                domainJson: Value(jsonEncode(m.toJson())),
+              ),
+            );
+      }
+    });
+  }
+
+  Future<PullResult> syncTrip(String tripId, {bool extras = true}) async {
     // A fetch takes a while. If the user writes (and the push even finishes) while it is in flight, the
     // snapshot is older than local state and applying it would silently undo that write, e.g. a checklist
     // tick that flicks back. So when the queue moved during the fetch, fetch again (a few times at most).
@@ -128,19 +193,23 @@ class TripPullSync {
       res = await _reader.tripChanges(tripId, since?.subtract(skew));
       // Recycle bin: fetched best-effort; a failure must not block the main sync.
       recycled = const <Map<String, dynamic>>[];
-      try {
-        recycled = await _reader.recycledExpenses(tripId);
-      } catch (_) {}
+      if (extras) {
+        try {
+          recycled = await _reader.recycledExpenses(tripId);
+        } catch (_) {}
+      }
       if (_outbox.epoch == epoch) break;
     }
     var remoteMessages = const <Map<String, dynamic>>[];
-    try {
-      remoteMessages = await _reader.tripMessages(tripId);
-    } catch (_) {}
     var remoteStops = const <Map<String, dynamic>>[];
-    try {
-      remoteStops = await _reader.itineraryItems(tripId);
-    } catch (_) {}
+    if (extras) {
+      try {
+        remoteMessages = await _reader.tripMessages(tripId);
+      } catch (_) {}
+      try {
+        remoteStops = await _reader.itineraryItems(tripId);
+      } catch (_) {}
+    }
     final queue = (await _outbox.all()).map((i) => i.toQueuedOp()).toList();
     final dirty = collectDirtyIds(queue);
 

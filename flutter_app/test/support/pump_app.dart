@@ -156,7 +156,7 @@ Future<TestApp> pumpApp(
     flags: FakeFlags(flagsOn, {
       ...flagsOff,
       if (!flagsOn.contains('enableSummaryFocus')) 'enableSummaryFocus',
-      // Map peek opens trips at half height; older tests expect the sheet full, so peek tests opt in with flagsOn.
+      // Map peek is gone; keep the old flag off so leftover flag reads stay quiet.
       if (!flagsOn.contains('enableMapPeekThenExpand')) 'enableMapPeekThenExpand',
       // Calm teal & calm desk default ON in the registry; legacy Horizon tests opt in explicitly via flagsOn.
       if (!flagsOn.contains('enableWebTealTheme')) 'enableWebTealTheme',

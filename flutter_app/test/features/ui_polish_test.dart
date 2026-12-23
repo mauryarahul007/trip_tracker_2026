@@ -28,7 +28,7 @@ double contrast(Color a, Color b) {
 
 void main() {
   group('trip top bar', () {
-    testApp('Share, Route map, Trip settings and App settings live in one More menu', (tester) async {
+    testApp('Share, Trip settings and App settings live in one More menu', (tester) async {
       await pumpApp(tester, user: asha);
       final s = await seedTrip(tester);
       await goTo(tester, '/trip/${s.tripId}/ledger');
@@ -36,9 +36,10 @@ void main() {
       expect(find.byTooltip('Settings'), findsNothing);
       await tester.tap(key('action-trip-more'));
       await settle(tester, rounds: 4);
-      for (final k in ['action-share', 'action-trip-map', 'action-trip-settings', 'action-app-settings']) {
+      for (final k in ['action-share', 'action-trip-settings', 'action-app-settings']) {
         expect(key(k), findsOneWidget, reason: k);
       }
+      expect(key('action-trip-map'), findsNothing);
     });
 
     testApp('flag off: the older separate buttons come back', (tester) async {
@@ -46,7 +47,7 @@ void main() {
       final s = await seedTrip(tester);
       await goTo(tester, '/trip/${s.tripId}/ledger');
       expect(find.byTooltip('Share Trip'), findsOneWidget);
-      expect(key('action-trip-map'), findsOneWidget);
+      expect(key('action-trip-map'), findsNothing);
     });
   });
 
@@ -69,7 +70,6 @@ void main() {
       expect(key('members-fab'), findsNothing);
       expect(key('member-add'), findsOneWidget);
     });
-
   });
 
   group('jump to today', () {
@@ -130,7 +130,6 @@ void main() {
       expect(tester.widget<TextField>(key('amount-field')).controller!.text, '250');
       expect(key('quick-amount-80.0'), findsNothing); // the chips step aside once there is an amount
     });
-
   });
 
   group('friendly empty states', () {

@@ -16,26 +16,23 @@ Future<void> goTo(WidgetTester tester, String path) async {
 }
 
 void main() {
-  const bentoOn = {'enableCompassNav', 'enableCompassSpend', 'enableCompassMoney', 'enableBentoHub'};
-  const bentoOff = {'enableCompassNav', 'enableCompassSpend', 'enableCompassMoney'};
+  const compass = {'enableCompassNav', 'enableCompassSpend', 'enableCompassMoney'};
 
-  group('TripHubScreen Material 3 Bento Grid', () {
-    testApp('with enableBentoHub ON: renders BentoTile widgets with staggered entrance and all action keys', (
-      tester,
-    ) async {
-      await pumpApp(tester, user: asha, flagsOn: bentoOn);
+  group('TripHubScreen grouped trip page', () {
+    testApp('renders grouped rows and no bento tiles', (tester) async {
+      await pumpApp(tester, user: asha, flagsOn: compass);
       final s = await seedTrip(tester);
       await goTo(tester, '/trip/${s.tripId}/ledger');
 
-      // Navigate to Trip Hub via Compass dock
       await tester.tap(find.descendant(of: key('calm-dock'), matching: find.text('Trip')));
       await settle(tester, rounds: 14);
 
-      // Verify that BentoTile widgets are present in the hub
-      expect(find.byType(BentoTile), findsWidgets);
-      expect(find.byType(BentoEntrance), findsWidgets);
+      expect(find.byType(BentoTile), findsNothing);
+      expect(find.byType(BentoEntrance), findsNothing);
+      expect(find.text('People'), findsWidgets);
+      expect(find.text('This trip'), findsOneWidget);
+      expect(find.text('You'), findsOneWidget);
 
-      // Verify primary hub keys are all present (Route map tile removed from Hub)
       for (final k in [
         'hub-home',
         'hub-people',
@@ -44,37 +41,21 @@ void main() {
         'hub-live',
         'hub-tools',
         'hub-settings',
-        'hub-app-settings',
+        'hub-manage',
+        'hub-edit',
+        'hub-receipts',
+        'hub-insights',
       ]) {
         await tester.ensureVisible(key(k));
         expect(key(k), findsOneWidget, reason: 'Key $k should be rendered');
       }
       expect(key('hub-map'), findsNothing);
+      expect(key('hub-app-settings'), findsNothing);
 
-      // Tapping mute alerts triggers state update
       AppHaptics.level = HapticsLevel.all;
       await tester.ensureVisible(key('hub-mute'));
       await tester.tap(key('hub-mute'), warnIfMissed: false);
       await settle(tester, rounds: 4);
-    });
-
-    testApp('with enableBentoHub OFF: falls back to classic wrap without BentoEntrance', (tester) async {
-      await pumpApp(tester, user: asha, flagsOn: bentoOff);
-      final s = await seedTrip(tester);
-      await goTo(tester, '/trip/${s.tripId}/ledger');
-
-      await tester.tap(find.descendant(of: key('calm-dock'), matching: find.text('Trip')));
-      await settle(tester, rounds: 14);
-
-      // When flag is OFF, BentoEntrance should not be rendered
-      expect(find.byType(BentoEntrance), findsNothing);
-
-      // Standard hub keys remain intact; Route map is no longer on Hub.
-      expect(key('hub-people'), findsOneWidget);
-      await tester.tap(key('hub-more'));
-      await settle(tester, rounds: 4);
-      expect(key('hub-edit'), findsOneWidget);
-      expect(key('hub-map'), findsNothing);
     });
   });
 }

@@ -1064,6 +1064,15 @@ export interface Database {
         Args: { p_trip_id: string | null; p_action: string; p_details?: Record<string, unknown> };
         Returns: void;
       };
+      settle_removed_member: {
+        Args: {
+          p_trip_id: string;
+          p_member_id: string;
+          p_date: string;
+          p_entries: Array<{ from: string; to: string; amount: number; title: string }>;
+        };
+        Returns: void;
+      };
     };
   };
 }

@@ -83,6 +83,17 @@ class _NotesTabState extends ConsumerState<NotesTab> {
   Timer? _focusTimer;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      try {
+        unawaited(ref.read(tripPullSyncProvider).syncTripExtras(widget.tripId));
+      } catch (_) {}
+    });
+  }
+
+  @override
   void dispose() {
     _focusTimer?.cancel();
     _quick.dispose();

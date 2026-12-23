@@ -139,17 +139,6 @@ void openTripFresh(BuildContext context, String tripId, {String? tab, String? na
   router.go('/');
 }
 
-/// Whether the route map is open above the trip pages (toggled from the Trip hub or the trip menu).
-class TripMapOpen extends Notifier<bool> {
-  TripMapOpen(this.tripId);
-  final String tripId;
-  @override
-  bool build() => false;
-  void toggle() => state = !state;
-}
-
-final tripMapOpenProvider = NotifierProvider.family<TripMapOpen, bool, String>(TripMapOpen.new);
-
 /// Horizon trip Home: jump between the glance tiles and the Spend settlements block.
 enum TripHomeJump { none, settlements, top }
 

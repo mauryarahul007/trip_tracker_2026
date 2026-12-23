@@ -17,7 +17,7 @@ import '../../application/trip_nav.dart';
 /// the trip name.
 enum TripHeaderVariant { horizon, compass, clean, legacy }
 
-/// The trip app bar's action buttons for [variant]. [onMenu] handles the menu values: share, map, edit-trip,
+/// The trip app bar's action buttons for [variant]. [onMenu] handles the menu values: share, edit-trip,
 /// trip-settings, app-settings and location.
 List<Widget> tripHeaderActions(
   BuildContext context,
@@ -28,11 +28,8 @@ List<Widget> tripHeaderActions(
 }) {
   final l10n = context.l10n;
   final trip = ref.watch(tripProvider(tripId)).value;
-  final mapExpanded = ref.watch(tripMapOpenProvider(tripId));
   final sync = SyncButton(tripId: tripId);
-  final bell = variant == TripHeaderVariant.horizon
-      ? const SizedBox.shrink()
-      : NotificationBell(tripId: tripId);
+  final bell = variant == TripHeaderVariant.horizon ? const SizedBox.shrink() : NotificationBell(tripId: tripId);
   const locationItem = PopupMenuItem<String>(
     key: Key('action-live-location'),
     value: 'location',
@@ -41,7 +38,12 @@ List<Widget> tripHeaderActions(
 
   switch (variant) {
     case TripHeaderVariant.horizon:
-      Widget compactBtn({required Key key, required String tooltip, required IconData icon, required VoidCallback onPressed}) {
+      Widget compactBtn({
+        required Key key,
+        required String tooltip,
+        required IconData icon,
+        required VoidCallback onPressed,
+      }) {
         return IconButton(
           key: key,
           tooltip: tooltip,
@@ -96,15 +98,6 @@ List<Widget> tripHeaderActions(
               value: 'share',
               child: ListTile(leading: const Icon(AppIcons.share), title: Text(l10n.shareTripTitle)),
             ),
-            if (trip != null)
-              PopupMenuItem(
-                key: const Key('action-trip-map'),
-                value: 'map',
-                child: ListTile(
-                  leading: Icon(mapExpanded ? Icons.map : Icons.map_outlined),
-                  title: Text(l10n.tripRouteMap),
-                ),
-              ),
             if (trip != null && (ref.watch(flagProvider(('enableTripHeaderActions', tripId))).value ?? true))
               PopupMenuItem(
                 key: const Key('action-edit-trip'),
@@ -129,13 +122,6 @@ List<Widget> tripHeaderActions(
       ];
     case TripHeaderVariant.legacy:
       return [
-        if (trip != null)
-          IconButton(
-            key: const Key('action-trip-map'),
-            icon: Icon(mapExpanded ? Icons.map : Icons.map_outlined),
-            tooltip: 'Route Map',
-            onPressed: () => onMenu('map'),
-          ),
         IconButton(icon: const Icon(AppIcons.share), tooltip: l10n.shareTripTitle, onPressed: () => onMenu('share')),
         // Live location and app-level settings live in a menu so the bell and the trip gear always fit.
         PopupMenuButton<String>(

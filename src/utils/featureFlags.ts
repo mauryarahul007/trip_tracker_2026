@@ -936,7 +936,7 @@ export const FEATURE_FLAGS_META: Record<FeatureFlagKey, FeatureFlagMeta> = {
     label: 'Whole-trip itinerary (needs Horizon Blue Look)',
     description:
       'Flutter app (web to follow). ON: Itinerary is one scroll of every day with compact one-line stops, date pills that jump to a day, a next-stop bar during the trip, a short add form, and a ⋯ menu to refresh from expenses, remove stops made from expenses, or clear the plan (with Undo). OFF: the previous one-day-at-a-time timeline, with no ⋯ menu. Does not control sharing: stops are shared with the trip either way (needs migration 0127), and does not change expenses or balances.',
-    category: 'trip',
+    category: 'transit',
     pack: 'trip',
     defaultEnabledForUsers: true,
   },
@@ -945,7 +945,7 @@ export const FEATURE_FLAGS_META: Record<FeatureFlagKey, FeatureFlagMeta> = {
     label: 'All-settled home (needs Horizon Blue Look)',
     description:
       'Flutter app only. ON: when every trip is over or closed and nobody owes anything, the Trips home shows the three latest trips as memory cards with "New trip" and "Join with a code", and hides the quick-action row and the top Join code button. They return as soon as a trip is open or unpaid. OFF: the home keeps the quick-action row, with empty space under it when everything is settled. Does not change balances, settling or past trips.',
-    category: 'trip',
+    category: 'core',
     pack: 'trip',
     defaultEnabledForUsers: true,
   },
@@ -954,7 +954,7 @@ export const FEATURE_FLAGS_META: Record<FeatureFlagKey, FeatureFlagMeta> = {
     label: 'Tabbed Me and Trip settings',
     description:
       'Web and Flutter. ON: settings are split into three tabs. Me: App, This trip, Account. Trip settings: Money, For you, Manage. Close trip and Geotag show only in Trip settings. OFF: the earlier single long list on both screens. Does not add or remove any setting or change who may use it.',
-    category: 'trip',
+    category: 'core',
     pack: 'core',
     defaultEnabledForUsers: true,
   },
@@ -963,7 +963,7 @@ export const FEATURE_FLAGS_META: Record<FeatureFlagKey, FeatureFlagMeta> = {
     label: 'Who covers their share',
     description:
       'Web and Flutter. ON: archiving someone who still owes or is owed money (or trying to delete them while they are on bills) asks who takes it over: one person, everyone else equally, or leave it with them. A choice is recorded as a settlement entry, then they are archived; old bills are not changed. OFF: archive happens at once and their balance stays with them. On a payment with someone already deleted, the other person in it (or an organizer) can mark it paid or pick who covers it; the deleted person is put back as an archived "Former member" (needs a connection). Does not allow deleting someone who is on bills, and does not count as spending.',
-    category: 'trip',
+    category: 'splits',
     pack: 'trip',
     defaultEnabledForUsers: true,
   },
@@ -980,7 +980,7 @@ export const FEATURE_FLAGS_META: Record<FeatureFlagKey, FeatureFlagMeta> = {
     key: 'enableWebTripHome',
     label: 'Web trip Home and dock (matches Flutter)',
     description:
-      'Web only (needs Horizon Blue Look). ON: the trip bottom bar is Home · Itinerary · Add · Checklist · Chat. Home matches the Flutter screen: a plain top bar (back, name and dates, sync, invite, notifications, more), no map or drag sheet, no trip-is-over banner (close the trip from Trip settings), then category chips, search, filters and collapse all over the spending list. Map, Search and Activity are in the more menu. Home shows the balance card with a settle progress ring and Settle up, Total Spend (opens trip numbers, including the budget) and Settlements tiles, spending by day with View more, settlement history and Jump to Top. The who-pays-whom list is reached through Settle up. People, All expenses and Trip Hub move into the trip name menu, which also gains a Trip settings screen (trip rules, this device, recovery, owner-only freeze, archive and delete, and close for owners and admins), and Settings shows a link to it in place of its own Geotag and Close trip rows. OFF: the Balances · Spend · Add · Chat · Hub bar and the previous Balances screen. Itinerary (day strip, one day of stops, bills folded under it, plus Passes), Checklist (progress, tinted tiles, plus Notes), Chat and Trip settings are laid out as in Flutter too; when ON the checklist has no search, swipe, multi-select or hide-completed, and the itinerary has no all-events filter, sort or collapse controls. Does not change balances, settlement maths, saved data or the Flutter app.',
+      'Web only (needs Horizon Blue Look). ON: the trip bottom bar is Home · Itinerary · Add · Checklist · Chat. Home matches the Flutter screen: a plain top bar (back, name and dates, sync, invite, notifications, more), no map or drag sheet, no trip-is-over banner (close the trip from Trip settings), then category chips, search, filters and collapse all over the spending list. The more menu has Trip, Activity and Map. Trip is the trip settings page: people, invite, edit, receipts, insights, activity, map, money rules, mute, live location, tools, and close. Home shows the balance card with a settle progress ring and Settle up, Total Spend (opens trip numbers, including the budget) and Settlements tiles, spending by day with View more, settlement history and Jump to Top. The who-pays-whom list is reached through Settle up. Trip settings holds trip rules, this device, recovery, owner-only freeze, archive and delete, and close for owners and admins, and Settings shows a link to it in place of its own Geotag and Close trip rows. OFF: the Balances · Spend · Add · Chat · Hub bar and the previous Balances screen. Itinerary (day strip, one day of stops, bills folded under it, plus Passes), Checklist (progress, tinted tiles, plus Notes), Chat and Trip settings are laid out as in Flutter too; when ON the checklist has no search, swipe, multi-select or hide-completed, and the itinerary has no all-events filter, sort or collapse controls. Does not change balances, settlement maths, saved data or the Flutter app.',
     category: 'core',
     pack: 'core',
     defaultEnabledForUsers: true,

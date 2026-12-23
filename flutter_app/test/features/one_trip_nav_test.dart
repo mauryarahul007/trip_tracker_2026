@@ -142,7 +142,8 @@ void main() {
     await settle(tester, rounds: 10);
     expect(find.byKey(const Key('trip-hub')), findsOneWidget);
     expect(find.byKey(const Key('hub-plans')), findsNothing);
-    expect(find.byKey(const Key('hub-map-photos')), findsOneWidget);
+    expect(find.byKey(const Key('hub-map-photos')), findsNothing);
+    expect(find.byKey(const Key('hub-receipts')), findsOneWidget);
   });
 
   testApp('Horizon Itinerary tab has no checklist; Checklist tab has no itinerary', (tester) async {

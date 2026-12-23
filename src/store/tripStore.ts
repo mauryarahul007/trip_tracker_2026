@@ -2756,7 +2756,7 @@ export const useTripStore = create<TripStore>()(
             ...entries.map((e) => ({
               id: newId(), tripId, title: e.title, amount: e.amount, currency: trip.baseCurrency, category: 'cat-misc', date,
               paidBy: e.from, splitMode: 'exact' as const, splitMemberIds: [e.to], splitConfig: { [e.to]: e.amount },
-              resolvedShares: { [e.to]: e.amount }, isSettlement: true, createdAt: now, updatedAt: now,
+              resolvedShares: { [e.to]: e.amount }, isSettlement: true, createdByUserId: get().userId, createdAt: now, updatedAt: now,
             })),
           ],
         }));

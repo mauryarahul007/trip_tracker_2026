@@ -73,17 +73,13 @@ void main() {
     expect(find.byType(LedgerTab), findsOneWidget);
   });
 
-  testApp('the map button opens a route panel; a trip without stops says so and offers to add them', (tester) async {
+  testApp('the trip menu has no route map, and the trip opens with no map backdrop', (tester) async {
     await pumpApp(tester, user: asha);
     await openTrip(tester);
     expect(find.byKey(const Key('route-panel')), findsNothing);
-    await tripMenu(tester, 'action-trip-map');
-    await settle(tester, rounds: 8);
-    expect(find.byKey(const Key('route-panel')), findsOneWidget);
-    expect(find.text('No route yet'), findsOneWidget);
-    expect(find.byKey(const Key('route-add-stops')), findsOneWidget);
-    await tripMenu(tester, 'action-trip-map'); // toggles back off
-    await settle(tester, rounds: 8);
+    await tester.tap(find.byKey(const Key('action-trip-more')));
+    await settle(tester, rounds: 4);
+    expect(find.byKey(const Key('action-trip-map')), findsNothing);
     expect(find.byKey(const Key('route-panel')), findsNothing);
   });
 

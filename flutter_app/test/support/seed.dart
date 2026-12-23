@@ -115,7 +115,7 @@ Future<void> centre(WidgetTester tester, Finder f) async {
   await tester.pump();
 }
 
-/// Opens the trip top bar's More menu and taps [itemKey] (action-share, action-trip-map, action-trip-settings...).
+/// Opens the trip top bar's More menu and taps [itemKey] (action-share, action-trip-settings...).
 Future<void> tripMenu(WidgetTester tester, String itemKey) async {
   await tester.tap(find.byKey(const Key('action-trip-more')));
   await settle(tester, rounds: 4);

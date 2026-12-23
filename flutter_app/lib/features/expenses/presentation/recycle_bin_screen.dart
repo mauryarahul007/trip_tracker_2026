@@ -51,6 +51,17 @@ class _RecycleBinScreenState extends ConsumerState<RecycleBinScreen> {
   /// Rows restored by swipe: a dismissed Dismissible must leave the tree at once, before the stream catches up.
   final _restoring = <String>{};
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      try {
+        unawaited(ref.read(tripPullSyncProvider).syncTripExtras(widget.tripId));
+      } catch (_) {}
+    });
+  }
+
   String get tripId => widget.tripId;
 
   Future<void> _restore(Expense e) async {

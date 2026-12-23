@@ -28,6 +28,7 @@ import '../../../domain/logic/category_color.dart';
 import '../../../domain/logic/currency.dart';
 import '../application/money_providers.dart';
 import '../../../domain/logic/expense_form_logic.dart';
+import '../../../domain/logic/last_expense.dart';
 import '../../../domain/models/category.dart';
 import '../../../domain/models/expense.dart';
 import '../../../domain/models/group.dart';
@@ -51,7 +52,6 @@ import '../application/just_saved.dart';
 import '../../../app/auth_state.dart';
 import '../../../shared/widgets/undo_snackbar.dart';
 import 'receipt_ocr_modal.dart';
-import 'widgets/add_expense_fab.dart' show cloneLastCandidate;
 import 'widgets/form_sheets.dart';
 import 'widgets/settle_sheet.dart' show showSettlementChooserOrSheet;
 
@@ -154,8 +154,13 @@ class ExpenseFormScreen extends ConsumerWidget {
           onPressed: () => context.pop(),
         ),
         actions: [
-          // Horizon: "Repeat last" copies the trip's last expense in one tap (mockup: Add expense, amount).
-          if (horizon && expenseId == null && ready && flags.value?.cloneLast == true)
+          // One copy action: Repeat last fills the previous bill. Hidden until the trip has an expense.
+          if (horizon &&
+              expenseId == null &&
+              ready &&
+              flags.value?.cloneLast == true &&
+              latestNonSettlementExpense(ref.watch(tripExpensesProvider(tripId)).value ?? const <Expense>[], tripId: tripId) !=
+                  null)
             TextButton.icon(
               key: const Key('horizon-repeat-last'),
               icon: const Icon(Icons.copy_rounded, size: 16),
@@ -1329,7 +1334,6 @@ class _FormBodyState extends ConsumerState<_FormBody> {
               ),
           ]
         : null;
-    final cloneCandidate = calmDesk && !c.editing && !widget.cloneLast ? cloneLastCandidate(ref, args.tripId) : null;
     final hasOpenBalances =
         calmDesk && !c.editing && (ref.watch(tripSettlementProvider(args.tripId))?.transfers.isNotEmpty ?? false);
     final chips = [
@@ -1387,13 +1391,6 @@ class _FormBodyState extends ConsumerState<_FormBody> {
           Icon(s.receiptPath != null ? Icons.check_rounded : Icons.photo_camera_outlined, size: 16),
           s.receiptPath != null ? l10n.formReceiptAttached : l10n.formReceipt,
           () => c.pickReceipt(ReceiptSource.camera),
-        ),
-      if (cloneCandidate != null)
-        HorizonFormChip(
-          'horizon-chip-clone',
-          const Icon(Icons.history_rounded, size: 16),
-          l10n.expCloneLast,
-          () => context.pushReplacement('/trip/${args.tripId}/expenses/new?clone=1'),
         ),
     ];
     Widget? singleNotice;

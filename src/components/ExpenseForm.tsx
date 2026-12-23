@@ -1623,19 +1623,6 @@ export function ExpenseForm({
                       },
                     ]
                   : []),
-                ...(calmDesk && onCloneLast
-                  ? [
-                      {
-                        key: 'horizon-chip-clone',
-                        label: 'Clone last',
-                        secondary: true,
-                        onClick: () => {
-                          triggerHaptic('light');
-                          onCloneLast();
-                        },
-                      },
-                    ]
-                  : []),
               ]}
               onKey={handleHorizonKey}
               saveLabel={saveLabel}
@@ -1647,6 +1634,14 @@ export function ExpenseForm({
                 setHorizonDetails(true);
               }}
               onCancel={onCancel}
+              onRepeatLast={
+                onCloneLast
+                  ? () => {
+                      triggerHaptic('light');
+                      onCloneLast();
+                    }
+                  : undefined
+              }
               subLine={subLine}
               notice={horizonNotice}
               error={formError || null}

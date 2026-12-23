@@ -21,6 +21,10 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
+| 2026-12-24 | 3.134.0 | WEB-TRIP-MORE-MENU | [Web: trip ⋯ menu is Trip, Activity, Map](#web-trip-more-menu) |
+| 2026-12-24 | 3.134.0 | REPEAT-LAST-TRIP-PAGE | [Repeat last only; Hub is one Trip page (web + Flutter)](#repeat-last-trip-page) |
+| 2026-12-24 | 3.134.0 | FLUTTER-DROP-HUB-COVER-MAP | [Flutter: hub cover and Map and photos removed; expense receipts stay](#flutter-drop-hub-cover-map) |
+| 2026-12-24 | 3.134.0 | FLUTTER-ALL-SETTLED-HOME-SPEED | [Flutter: all-settled home totals load without waiting on chat](#flutter-all-settled-home-speed) |
 | 2026-12-23 | 3.129.1 | BUG-306-WRAPPED-GLOBALKEY | [Trip Wrapped GlobalKey collision crash fix](#bug-306-wrapped-globalkey) |
 | 2026-12-23 | 3.132.0 | REMOVED-MEMBER-BALANCES | [Removed members still on bills; delete blocked](#removed-member-balances) |
 | 2026-12-23 | 3.132.0 | COVER-SHARE | [Who covers their share](#cover-share-who-covers-their-share) |
@@ -6882,3 +6886,68 @@ Pass: every setting that existed before is still reachable.
 3. Delete a test trip while offline, then reconnect: it stays deleted.
 
 Pass: the phone's trip count matches the web app.
+
+---
+
+<a id="web-trip-more-menu"></a>
+## Web: trip ⋯ menu is Trip, Activity, Map
+
+Flags: `enableWebTripHome` ON (default ON) and Horizon Blue Look ON. No new flag. Web only.
+
+Prep: open a trip on Home.
+
+1. Tap the top-right ⋯. The sheet lists **Trip**, **Activity**, and **Map** only. There is no Share, Trip settings, Search, People, All expenses, Mute, Edit, Settings, or Switch trip row.
+2. Tap **Trip**. The grouped Trip page opens. This trip includes Activity and Map.
+3. From Trip, tap Activity. The trip activity list opens.
+4. Go back to Trip, tap Map. The route map opens.
+5. Header Invite still opens share. Home search still finds expenses. Back still returns to the trips list. Me on the trips list still opens app Settings.
+
+Flag OFF (`enableWebTripHome`): the older trip chrome and the previous ⋯ / name menu stay.
+
+Pass: the trip ⋯ menu is three rows, Trip is the trip settings page, and Activity and Map still open.
+
+<a id="repeat-last-trip-page"></a>
+## Repeat last only; Hub is one Trip page (web + Flutter)
+
+Flags: `enableCloneLastExpense` ON for Repeat last (default ON). Horizon Blue Look ON for the usual trip chrome. No new flag.
+
+Prep: a trip with at least one non-settlement expense, and a second empty trip.
+
+1. Open New expense on a trip that already has a bill. The header shows **Repeat last**. There is no **Clone last** chip on the form.
+2. Tap Repeat last. Title, amount, category, payer and split fill from the last bill; the date is today.
+3. Open New expense on a trip with no expenses yet. Repeat last is hidden.
+4. Open Hub / Trip (Flutter ⋯ or web ⋯ → Trip). The page shows the trip name, dates, destination and traveler count, then grouped rows: People (Members, Invite), This trip (Edit details, Receipts, Insights, Activity, Map, Money rules), You (Mute, Live location), More (Tools, Close/archive/delete). There is no bento grid, no cover photo, and no App settings row.
+5. Tap Money rules or Close, archive, delete. Trip settings opens (currency, freeze, close, archive, delete). App theme and account stay on Me / app Settings.
+6. Horizon: Checklist and Itinerary stay in the dock. Hub does not show a Plans row. With Horizon off, Plans still appears on Hub because it is not a dock tab.
+7. Receipts still lists photos attached to expenses. Adding a receipt on an expense still works.
+
+Flag OFF (`enableCloneLastExpense`): Repeat last is hidden. The rest of the Trip page stays.
+
+Pass: one copy action on New expense, and Hub is a single grouped Trip settings page on web and Flutter.
+
+<a id="flutter-drop-hub-cover-map"></a>
+## Flutter: hub cover and Map and photos removed; expense receipts stay
+
+Flags: none (a removal). Phone app. Horizon Blue Look ON for the usual Hub.
+
+1. Open a trip and tap the top-right ⋯ (or Trip / Hub). The Hub shows People, Receipts, Insights, Invite, Tools, then Live location, Trip settings, Edit trip, App settings. There is no **Map and photos** row and no destination cover photo at the top.
+2. Open **Receipts**. The gallery still lists photos attached to expenses.
+3. Add or edit an expense and attach a receipt from camera or gallery. The photo saves on the expense and appears in Receipts.
+4. Open the trip More menu (older top bar, if you turn Horizon off). There is no Route map item. The trip opens full screen with no map behind the sheet.
+
+Pass: Hub has no cover photo and no Map and photos, expense receipt attach/gallery still work.
+
+<a id="flutter-all-settled-home-speed"></a>
+## Flutter: all-settled home totals load without waiting on chat
+
+Flags: `enableAllSettledHome` ON, Horizon Blue Look ON. Phone app, Trips list. Needs a signed-in account with several past settled trips.
+
+1. Force-close the app, open it online, and land on Trips home.
+2. The all-settled cards and "N trips, zero loose ends" appear. Expand **Past trips**. Each trip's spend total and Settled pill fill in without waiting for chat or itinerary.
+3. Open one of those trips. Chat history, itinerary stops, and the recycle bin still load.
+4. Pull to refresh on Trips home. Totals stay correct and the page does not sit blank.
+5. Add an unpaid expense so someone owes money. Home leaves the all-settled layout and shows the amount owed.
+
+Flag OFF (`enableAllSettledHome`): the usual home with quick actions stays; trip totals still fill in.
+
+Pass: past-trip numbers show shortly after home opens, and opening a trip still shows chat, itinerary, and recycle-bin items.

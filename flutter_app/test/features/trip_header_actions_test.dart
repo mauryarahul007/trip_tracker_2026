@@ -22,27 +22,21 @@ void main() {
     expect(key('action-trip-map'), findsNothing);
   });
 
-  testApp('Clean bar: one More menu with share, map, settings and live location', (tester) async {
+  testApp('Clean bar: one More menu with share, settings and live location', (tester) async {
     await pumpApp(tester, user: asha);
     await _openTrip(tester);
-    expect(key('action-trip-map'), findsNothing); // inside the menu until opened
     await tester.tap(key('action-trip-more'));
     await settle(tester, rounds: 4);
-    for (final k in [
-      'action-share',
-      'action-trip-map',
-      'action-trip-settings',
-      'action-app-settings',
-      'action-live-location',
-    ]) {
+    expect(key('action-trip-map'), findsNothing);
+    for (final k in ['action-share', 'action-trip-settings', 'action-app-settings', 'action-live-location']) {
       expect(key(k), findsOneWidget, reason: k);
     }
   });
 
-  testApp('Legacy bar: loose Map, Share and Settings buttons and a smaller menu', (tester) async {
+  testApp('Legacy bar: loose Share and Settings buttons and a smaller menu', (tester) async {
     await pumpApp(tester, user: asha, flagsOff: {'enableCleanTopBar', 'enableCompassNav'});
     await _openTrip(tester);
-    expect(key('action-trip-map'), findsOneWidget);
+    expect(key('action-trip-map'), findsNothing);
     expect(find.byTooltip('Share Trip'), findsOneWidget);
     expect(find.byTooltip('Settings'), findsOneWidget);
     await tester.tap(key('action-trip-more'));

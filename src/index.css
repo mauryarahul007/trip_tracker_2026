@@ -19991,6 +19991,15 @@ body:has(.trip-budget-modal) .nav-dock-scrim {
   cursor: pointer;
   font-size: var(--text-lg);
 }
+.horizon-amount-first-repeat {
+  border: 0;
+  background: transparent;
+  color: var(--horizon-primary, var(--primary-accent));
+  font-size: var(--text-sm);
+  font-weight: 650;
+  cursor: pointer;
+  padding: 6px 0;
+}
 .horizon-amount-first-title {
   margin: 0;
   font-family: var(--horizon-font-title, var(--font-family-title));
@@ -20928,6 +20937,45 @@ body:has(.trip-budget-modal) .nav-dock-scrim {
   overflow: hidden;
   min-height: 100%;
   padding: var(--space-4) var(--space-4) 120px;
+}
+.trip-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.trip-page-identity {
+  padding: 4px 4px 0;
+}
+.trip-page-name {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+.trip-page-meta {
+  margin: 4px 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+.trip-page-section-label {
+  margin: 8px 4px;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+}
+.trip-page .horizon-hub-list-card {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+.trip-page .horizon-hub-list-card > li + li {
+  border-top: 1px solid var(--border-color);
 }
 .trip-hub-ambient-backdrop {
   position: absolute;

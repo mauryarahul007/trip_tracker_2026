@@ -185,20 +185,19 @@ void main() {
   });
 
   group('Trip menu moved into the Trip tab', () {
-    testApp('Compass nav: no top-right menu; the hub has Edit trip, App settings', (tester) async {
+    testApp('Compass nav: no top-right menu; the trip page has Edit details and Money rules', (tester) async {
       await pumpApp(tester, user: asha, flagsOn: compassOn);
       final s = await seedTrip(tester);
       await goTo(tester, '/trip/${s.tripId}/ledger');
       expect(key('action-trip-more'), findsNothing);
       await tester.tap(find.descendant(of: key('calm-dock'), matching: find.text('Trip')));
       await settle(tester, rounds: 14);
-      await tester.tap(key('hub-more')); // everything but the four daily tiles sits under More
-      await settle(tester, rounds: 4);
-      for (final k in ['hub-edit', 'hub-mute', 'hub-app-settings', 'hub-invite', 'hub-live', 'hub-settings']) {
+      for (final k in ['hub-edit', 'hub-mute', 'hub-manage', 'hub-invite', 'hub-live', 'hub-settings']) {
         await tester.ensureVisible(key(k));
         expect(key(k), findsOneWidget, reason: k);
       }
       expect(key('hub-map'), findsNothing);
+      expect(key('hub-app-settings'), findsNothing);
     });
 
     testApp('flag off: the old menu is still there', (tester) async {

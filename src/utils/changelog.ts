@@ -9,6 +9,16 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.134.0',
+    date: '2026-12-24',
+    changes: [
+      'New expense keeps one Repeat last action. The extra Clone last chip is gone.',
+      'Hub is now one Trip page: people, invite, receipts, insights, activity, map, money rules, mute, live location, tools, and close.',
+      'On the web, the trip ⋯ menu is Trip, Activity, and Map. Trip settings live on that Trip page.',
+      'Phone app: the all-settled home loads trip totals without waiting on chat, and Hub no longer shows a cover photo or Map and photos. Expense receipts still work.',
+    ],
+  },
+  {
     version: '3.133.1',
     date: '2026-12-23',
     changes: ['Fixed: a trip that had gone missing from the phone app now comes back on the next sync.'],

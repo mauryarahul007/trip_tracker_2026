@@ -92,7 +92,7 @@ import { FitHeading } from './components/FitHeading';
 import { triggerHaptic, configureHaptics } from './utils/haptics';
 import { getLatestNonSettlementExpense } from './utils/lastExpense';
 import { useEscapeKey } from './utils/useEscapeKey';
-import { IconCalendar, IconChevronLeft, IconChevronDown, IconChevronUp, IconShield, IconSearch, IconPlus, IconWallet, IconMapPin, IconCheck, IconMembers, IconClose, IconShare, IconSettings, IconBell, IconEdit, IconPieChart, IconReceipt, IconTag, IconLock, IconClipboardList, IconSparkles, IconAnalytics, IconLayers, IconAlertCircle, IconZap, IconX, IconActivity } from './components/Icons';
+import { IconCalendar, IconChevronLeft, IconChevronDown, IconChevronUp, IconShield, IconSearch, IconPlus, IconWallet, IconMapPin, IconCheck, IconMembers, IconClose, IconShare, IconSettings, IconBell, IconEdit, IconPieChart, IconReceipt, IconTag, IconLock, IconClipboardList, IconSparkles, IconAnalytics, IconLayers, IconAlertCircle, IconZap, IconX, IconActivity, IconArchive } from './components/Icons';
 import { TripStartCard } from './components/TripStartCard';
 import { DeferredTripMapHero } from './components/DeferredTripMapHero';
 import { ActionSheet } from './components/common/ActionSheet';
@@ -3696,7 +3696,7 @@ export default function App() {
                     subtitle: `${visibleMembers.length} traveler${visibleMembers.length === 1 ? '' : 's'}`,
                     onClick: () => setActiveTab('members'),
                   },
-                  ...(showNotesTab
+                  ...(showNotesTab && !tripHomeOn
                     ? [{
                         id: 'hub-plans',
                         icon: <IconClipboardList size={18} />,
@@ -3731,11 +3731,30 @@ export default function App() {
                     onClick: () => setActiveTab('expenses'),
                   },
                   {
+                    id: 'hub-activity',
+                    icon: <IconActivity size={18} />,
+                    iconGlow: 'blue',
+                    title: 'Activity',
+                    subtitle: 'What changed on this trip',
+                    onClick: () => setActiveTab('activity'),
+                  },
+                  {
+                    id: 'hub-map',
+                    icon: <IconMapPin size={18} />,
+                    iconGlow: 'emerald',
+                    title: 'Map',
+                    subtitle: 'Route and stops',
+                    onClick: () => {
+                      setMapShown(true);
+                      setMapRequest((n) => n + 1);
+                    },
+                  },
+                  {
                     id: 'hub-tools',
                     icon: <IconLayers size={18} />,
                     iconGlow: 'indigo',
                     title: 'Tools',
-                    subtitle: 'Vault, export, trip data',
+                    subtitle: 'Export, import, trip data',
                     onClick: () => {
                       setHasVisitedSettings(true);
                       setActiveTab('settings');
@@ -3745,7 +3764,7 @@ export default function App() {
                     id: 'hub-edit',
                     icon: <IconEdit size={18} />,
                     iconGlow: 'amber',
-                    title: 'Edit trip',
+                    title: 'Edit details',
                     subtitle: 'Name, dates, destination',
                     onClick: () => handleStartEditTrip(activeTrip),
                   },
@@ -3781,9 +3800,17 @@ export default function App() {
                     id: 'hub-settings',
                     icon: <IconSettings size={18} />,
                     iconGlow: 'indigo',
-                    title: 'Settings',
-                    subtitle: 'Currency, categories, data & account',
-                    onClick: () => { setHasVisitedSettings(true); setActiveTab('settings'); },
+                    title: 'Money rules',
+                    subtitle: 'Currency, split, freeze',
+                    onClick: () => setShowTripSettings(true),
+                  },
+                  {
+                    id: 'hub-manage',
+                    icon: <IconArchive size={18} />,
+                    iconGlow: 'slate',
+                    title: 'Close, archive, delete',
+                    subtitle: 'Owner actions for this trip',
+                    onClick: () => setShowTripSettings(true),
                   },
                   {
                     id: 'hub-switch-trip',
@@ -4052,84 +4079,81 @@ export default function App() {
           onClose={() => setShowTripActionSheet(false)}
           title={activeTrip.name}
           description={`${formatDateRange(activeTrip.startDate || '', activeTrip.endDate || '')} · ${visibleMembers.length} member${visibleMembers.length === 1 ? '' : 's'} · ${activeTripExpenses.length} expense${activeTripExpenses.length === 1 ? '' : 's'}`}
-          items={[
-            {
-              id: 'share',
-              label: 'Share Trip & QR Code',
-              subtitle: 'Invite travelers with join code or scannable QR',
-              icon: <IconShare size={18} />,
-              onClick: () => setShowShareTrip(true),
-            },
-            ...(activeTrip.stops && activeTrip.stops.length > 0 && isFeatureEnabled('enableRouteStops', { tripId: activeTrip.id })
+          items={
+            tripHomeOn
               ? [
+                  { id: 'home-hub', label: 'Trip', subtitle: 'People, receipts, rules, close', icon: <IconLayers size={18} />, onClick: () => setActiveTab('hub') },
+                  { id: 'home-activity', label: 'Activity', subtitle: 'What changed on this trip', icon: <IconActivity size={18} />, onClick: () => setActiveTab('activity') },
+                  { id: 'home-map', label: 'Map', subtitle: 'Route and stops', icon: <IconMapPin size={18} />, onClick: () => { setMapShown(true); setMapRequest((n) => n + 1); } },
+                ]
+              : [
                   {
-                    id: 'route-modal',
-                    label: `View ${activeTrip.stops.length} Route Stops & Map`,
-                    subtitle: 'Interactive map route, waypoints timeline & itinerary pins',
-                    icon: <IconMapPin size={18} />,
+                    id: 'share',
+                    label: 'Share Trip & QR Code',
+                    subtitle: 'Invite travelers with join code or scannable QR',
+                    icon: <IconShare size={18} />,
+                    onClick: () => setShowShareTrip(true),
+                  },
+                  ...(activeTrip.stops && activeTrip.stops.length > 0 && isFeatureEnabled('enableRouteStops', { tripId: activeTrip.id })
+                    ? [
+                        {
+                          id: 'route-modal',
+                          label: `View ${activeTrip.stops.length} Route Stops & Map`,
+                          subtitle: 'Interactive map route, waypoints timeline & itinerary pins',
+                          icon: <IconMapPin size={18} />,
+                          onClick: () => {
+                            setShowRouteModal(true);
+                          },
+                        },
+                      ]
+                    : []),
+                  {
+                    id: 'mute',
+                    label: isActiveTripMuted ? 'Unmute Trip Alerts' : 'Mute Trip Alerts',
+                    subtitle: isActiveTripMuted
+                      ? 'Turn push notifications back on for this trip'
+                      : 'Silence push notifications for this trip',
+                    icon: <IconBell size={18} />,
                     onClick: () => {
-                      setShowRouteModal(true);
+                      void setTripMuted(activeTrip.id, !isActiveTripMuted);
+                    },
+                  },
+                  {
+                    id: 'edit-trip',
+                    label: 'Edit Trip Details',
+                    subtitle: 'Name, dates, destination, and route stops',
+                    icon: <IconEdit size={18} />,
+                    onClick: () => {
+                      handleStartEditTrip(activeTrip);
+                      withViewTransition(() => {
+                        void selectTrip(null);
+                      });
+                    },
+                  },
+                  {
+                    id: 'settings',
+                    label: 'Settings',
+                    subtitle: 'Preferences, data, help, and this trip tools',
+                    icon: <IconSettings size={18} />,
+                    onClick: () => {
+                      setHasVisitedSettings(true);
+                      setActiveTab('settings');
+                    },
+                  },
+                  {
+                    id: 'switch-trip',
+                    label: 'Switch to Another Trip',
+                    subtitle: 'Return to your passport trips list',
+                    icon: <IconChevronLeft size={18} />,
+                    onClick: () => {
+                      setActiveTab('expenses');
+                      withViewTransition(() => {
+                        void selectTrip(null);
+                      });
                     },
                   },
                 ]
-              : []),
-            ...(tripHomeOn
-              ? [
-                  { id: 'home-trip-settings', label: 'Trip settings', subtitle: 'Rules, recovery, freeze and close', icon: <IconSettings size={18} />, onClick: () => setShowTripSettings(true) },
-                  { id: 'home-map', label: 'Map', subtitle: 'Route and stops', icon: <IconMapPin size={18} />, onClick: () => { setMapShown(true); setMapRequest((n) => n + 1); } },
-                  { id: 'home-search', label: 'Search', subtitle: 'Search and quick actions', icon: <IconSearch size={18} />, onClick: () => setShowCommandPalette(true) },
-                  { id: 'home-activity', label: 'Activity', subtitle: 'What changed on this trip', icon: <IconActivity size={18} />, onClick: () => setActiveTab('activity') },
-                  { id: 'home-people', label: 'People', subtitle: 'Travelers, groups and roles', icon: <IconMembers size={18} />, onClick: () => setActiveTab('members') },
-                  { id: 'home-spend', label: 'All expenses', subtitle: 'Search, filter and edit every expense', icon: <IconReceipt size={18} />, onClick: () => setActiveTab('ledger') },
-                  { id: 'home-hub', label: 'Trip Hub', subtitle: 'Plans, receipts, insights and more', icon: <IconLayers size={18} />, onClick: () => setActiveTab('hub') },
-                ]
-              : []),
-            {
-              id: 'mute',
-              label: isActiveTripMuted ? 'Unmute Trip Alerts' : 'Mute Trip Alerts',
-              subtitle: isActiveTripMuted
-                ? 'Turn push notifications back on for this trip'
-                : 'Silence push notifications for this trip',
-              icon: <IconBell size={18} />,
-              onClick: () => {
-                void setTripMuted(activeTrip.id, !isActiveTripMuted);
-              },
-            },
-            {
-              id: 'edit-trip',
-              label: 'Edit Trip Details',
-              subtitle: 'Name, dates, destination, and route stops',
-              icon: <IconEdit size={18} />,
-              onClick: () => {
-                handleStartEditTrip(activeTrip);
-                withViewTransition(() => {
-                  void selectTrip(null);
-                });
-              },
-            },
-            {
-              id: 'settings',
-              label: 'Settings',
-              subtitle: 'Preferences, data, help, and this trip tools',
-              icon: <IconSettings size={18} />,
-              onClick: () => {
-                setHasVisitedSettings(true);
-                setActiveTab('settings');
-              },
-            },
-            {
-              id: 'switch-trip',
-              label: 'Switch to Another Trip',
-              subtitle: 'Return to your passport trips list',
-              icon: <IconChevronLeft size={18} />,
-              onClick: () => {
-                setActiveTab('expenses');
-                withViewTransition(() => {
-                  void selectTrip(null);
-                });
-              },
-            },
-          ]}
+          }
         />
       )}
 
