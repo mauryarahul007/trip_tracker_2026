@@ -300,11 +300,39 @@ List<Transfer> calculateGroupInternalTransfers(List<MemberBalance> balances, Gro
   final memberNodes = group.memberIds.map((mid) {
     final b = balances.firstWhere(
       (bal) => bal.memberId == mid,
-      orElse: () => MemberBalance(memberId: mid, name: 'Deleted Member', balance: 0),
+      orElse: () => MemberBalance(memberId: mid, name: removedMemberName, balance: 0),
     );
     return SettlementNode(id: 'member:$mid', name: b.name, memberIds: [mid], balance: b.balance);
   }).toList();
   return _matchDebtorsToCreditors(memberNodes, balances);
+}
+
+const removedMemberName = 'Removed member';
+
+/// Everyone the trip's money involves: its members, plus anyone a bill still names after being removed. Leaving them
+/// out drops their share, so someone is owed money that nobody owes and the trip reads as settled.
+List<String> _ledgerIds(Trip trip, List<Expense> expenses) {
+  if (trip.memberIds.isEmpty) return const []; // members not loaded yet
+  final known = trip.memberIds.toSet();
+  final net = <String, double>{};
+  void add(String id, double amount) {
+    if (id.isNotEmpty && !known.contains(id)) net[id] = (net[id] ?? 0) + amount;
+  }
+
+  for (final e in expenses) {
+    final paid = e.paidByShares;
+    if (paid != null && paid.isNotEmpty) {
+      paid.forEach(add);
+    } else {
+      add(e.paidBy, e.amount);
+    }
+    e.resolvedShares.forEach((id, share) => add(id, -share));
+  }
+  final removed = [
+    for (final entry in net.entries)
+      if (entry.value.abs() >= 0.01) entry.key,
+  ]..sort();
+  return [...trip.memberIds, ...removed];
 }
 
 List<Transfer> calculateDirectSettlements(
@@ -385,8 +413,9 @@ List<Transfer> calculateDirectSettlements(
   final transfers = <Transfer>[];
   final processedPairs = <String>{};
 
-  for (final idA in trip.memberIds) {
-    for (final idB in trip.memberIds) {
+  final ids = _ledgerIds(trip, activeTripExpenses);
+  for (final idA in ids) {
+    for (final idB in ids) {
       if (idA == idB) continue;
       final pairKey = idA.compareTo(idB) < 0 ? '$idA:$idB' : '$idB:$idA';
       if (processedPairs.contains(pairKey)) continue;
@@ -403,8 +432,8 @@ List<Transfer> calculateDirectSettlements(
           Transfer(
             from: 'member:$idA',
             to: 'member:$idB',
-            fromLabel: memA != null ? memA.name : 'Deleted Member',
-            toLabel: memB != null ? memB.name : 'Deleted Member',
+            fromLabel: memA != null ? memA.name : removedMemberName,
+            toLabel: memB != null ? memB.name : removedMemberName,
             fromMemberId: idA,
             toMemberId: idB,
             amount: net,
@@ -417,8 +446,8 @@ List<Transfer> calculateDirectSettlements(
           Transfer(
             from: 'member:$idB',
             to: 'member:$idA',
-            fromLabel: memB != null ? memB.name : 'Deleted Member',
-            toLabel: memA != null ? memA.name : 'Deleted Member',
+            fromLabel: memB != null ? memB.name : removedMemberName,
+            toLabel: memA != null ? memA.name : removedMemberName,
             fromMemberId: idB,
             toMemberId: idA,
             amount: _roundToTwo(-net),
@@ -467,7 +496,8 @@ SettlementResult calculateSettlements(
   );
 
   final netBalances = <String, double>{};
-  for (final id in trip.memberIds) {
+  final ids = _ledgerIds(trip, activeTripExpenses);
+  for (final id in ids) {
     netBalances[id] = 0.0;
   }
 
@@ -489,11 +519,11 @@ SettlementResult calculateSettlements(
     }
   }
 
-  final balances = trip.memberIds.map((id) {
+  final balances = ids.map((id) {
     final member = members[id];
     return MemberBalance(
       memberId: id,
-      name: member != null ? member.name : 'Deleted Member',
+      name: member != null ? member.name : removedMemberName,
       balance: _roundToTwo(netBalances[id] ?? 0.0),
     );
   }).toList();

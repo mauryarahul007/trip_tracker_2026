@@ -538,7 +538,7 @@ export function ExpenseReviewModal({ expense, members, categories, trip, canMana
                     border: '1px solid var(--border-color)'
                   }}>
                     <span>
-                      {mem?.name || 'Deleted Member'}{' '}
+                      {mem?.name || 'Removed member'}{' '}
                       <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>{detailLabel}</span>
                     </span>
                     <strong className="money" style={{ color: 'var(--text-primary)' }}>

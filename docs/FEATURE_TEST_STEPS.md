@@ -22,6 +22,8 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
 | 2026-12-23 | 3.129.1 | BUG-306-WRAPPED-GLOBALKEY | [Trip Wrapped GlobalKey collision crash fix](#bug-306-wrapped-globalkey) |
+| 2026-12-23 | 3.132.0 | REMOVED-MEMBER-BALANCES | [Removed members still on bills; delete blocked](#removed-member-balances) |
+| 2026-12-23 | 3.132.0 | COVER-SHARE | [Who covers their share](#cover-share-who-covers-their-share) |
 | 2026-12-23 | 3.131.0 | FLUTTER-ALL-SETTLED-HOME | [Flutter: trip memories when everything is settled](#flutter-all-settled-home) |
 | 2026-12-23 | 3.131.0 | WEB-SHARED-ITINERARY | [Web: shared, whole-trip itinerary with reset actions](#web-shared-itinerary) |
 | 2026-12-23 | 3.130.0 | FLUTTER-SHARED-ITINERARY | [Flutter: shared, whole-trip itinerary with reset actions](#flutter-shared-itinerary) |
@@ -6814,4 +6816,37 @@ Flags: `enableAllSettledHome` ON, Horizon Blue Look ON. Phone app, Trips list.
 Flag OFF: the quick-action row stays and there are no cards.
 
 Pass: the cards only ever appear when no trip is open and no money is owed.
+
+## REMOVED-MEMBER-BALANCES
+
+Flags: none (a fix). Migration 0128. Phone app and web.
+
+1. Open a trip where a removed person is still on bills (Himachal 2). Balances lists "Removed member" with what they owe, the trip is not "100% settled", and Trips home and the Balances tab agree.
+2. Try to settle a payment from or to "Removed member": a message says to edit the bills first, and nothing is saved.
+3. Edit those bills so the removed person is not on them: the entry disappears and the amount moves to the people left.
+4. Members: try to delete someone who is on a bill. Both apps refuse and suggest Archive. Delete someone on no bill: works.
+5. Delete a whole test trip that has bills: works.
+
+Pass: no screen says settled while another shows money owed, and a member on a bill cannot be deleted.
+
+## COVER-SHARE: Who covers their share
+
+Flag: `enableCoverOnRemove` (Trip pack, default ON). Web and Flutter. Sign in as the trip organizer.
+
+1. Add an expense paid by you, split with person B, so B owes money.
+2. People: archive B (Flutter: B's "⋯" menu → Archive. Web: tap B → Archive).
+3. The popup shows the amount B owes, with: leave it with them, everyone else equally (3+ people), or one name.
+4. Cancel: nothing changes and B stays on the trip.
+5. Archive again, pick a name, confirm: B is archived, a settlement "… covers B's share" appears, and B is square.
+6. Delete that settlement: B owes the amount again. Restore B from the Archived list.
+7. Repeat with B owed money: the popup asks who receives it.
+8. Flutter: Delete on someone who is on bills shows the same popup and archives them.
+9. Someone who is square is archived with no popup.
+
+10. A trip where someone was deleted but is still on bills: Settle up → Mark paid on the "Removed member" payment. A dialog offers "Mark … as paid" or a person to cover it, for the other person in the payment (even if not the owner) and organizers; no Remind button. Needs a connection.
+11. Pick a person, Confirm: "… covers Former member's share" appears, no "Removed member" remains, and the old bills are unchanged.
+
+Flag OFF: archive happens at once, no popup, no settlement entry; web shows no Archive/Restore button on the People list.
+
+Pass: every step matches, and no old expense is edited.
 

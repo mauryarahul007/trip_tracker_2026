@@ -20,6 +20,7 @@ import '../../../../shared/widgets/app_avatar.dart';
 import '../../../trip_details/application/trip_nav.dart' show tripProvider;
 import '../../application/expenses_providers.dart';
 import '../../application/reminder_log.dart';
+import '../../../members/presentation/widgets/cover_share_actions.dart';
 import 'upi_payment_sheet.dart';
 
 /// Payments to me first, then mine, then everyone else's: the order the Horizon settle plan and sheet read in.
@@ -176,7 +177,7 @@ class HorizonSettleList extends ConsumerWidget {
             const SizedBox(height: 12),
             Row(
               children: [
-                if (toMe && onRemind != null) ...[
+                if (toMe && onRemind != null && !involvesRemovedMember(tr)) ...[
                   Expanded(
                     child: _button(
                       context,
@@ -310,7 +311,22 @@ class _HorizonSettleStepSheetState extends ConsumerState<HorizonSettleStepSheet>
       groups: ref.read(tripGroupsProvider(widget.tripId)).value ?? const [],
     );
     if (plan == null) {
-      setState(() => _error = l10n.ledAmountInvalid);
+      if (involvesRemovedMember(tr) && parsed > 0) {
+        final done = await settleRemovedMember(
+          context,
+          ref,
+          tripId: widget.tripId,
+          currency: widget.currency,
+          transfer: tr,
+          amount: parsed,
+        );
+        if (done != null) {
+          if (mounted && done) setState(() => _syncedKey = null);
+          return;
+        }
+        if (!mounted) return;
+      }
+      setState(() => _error = involvesRemovedMember(tr) ? l10n.settleRemovedMember : l10n.ledAmountInvalid);
       return;
     }
     setState(() {
@@ -361,6 +377,9 @@ class _HorizonSettleStepSheetState extends ConsumerState<HorizonSettleStepSheet>
   Widget build(BuildContext context) {
     final t = context.tokens;
     final l10n = context.l10n;
+    // Read on "Mark paid" for a removed person; watched here so they are loaded by then.
+    ref.watch(flagProvider(('enableCoverOnRemove', widget.tripId)));
+    ref.watch(isTripAdminProvider(widget.tripId));
     final result = ref.watch(tripSettlementProvider(widget.tripId));
     final me = ref.watch(myMemberIdProvider(widget.tripId));
     final membersList = ref.watch(tripMembersProvider(widget.tripId)).value ?? const <Member>[];
@@ -618,7 +637,7 @@ class _HorizonSettleStepSheetState extends ConsumerState<HorizonSettleStepSheet>
                 const SizedBox(height: 14),
                 Row(
                   children: [
-                    if (toMe && widget.onRemind != null) ...[
+                    if (toMe && widget.onRemind != null && !involvesRemovedMember(tr)) ...[
                       Expanded(
                         child: FilledButton.icon(
                           key: const Key('settle-step-remind'),

@@ -41,6 +41,7 @@ const Map<String, bool> defaultFeatureFlags = {
   'enableCompassTripPages': true,
   'enableCompassWeb': true,
   'enableContactInvite': true,
+  'enableCoverOnRemove': true,
   'enableCrossTripSearch': false,
   'enableCurrencyFx': true,
   'enableDataSaverMode': false,
@@ -353,6 +354,11 @@ const Map<String, ({String label, String pack, String description})> flagMeta = 
     label: 'Invite From Phone Contacts',
     pack: 'core',
     description: 'Pick a trip invitee from the device contact list (native only) and hand off to the system share sheet with the join link.',
+  ),
+  'enableCoverOnRemove': (
+    label: 'Who covers their share',
+    pack: 'trip',
+    description: 'Web and Flutter. ON: archiving someone who still owes or is owed money (or trying to delete them while they are on bills) asks who takes it over: one person, everyone else equally, or leave it with them. A choice is recorded as a settlement entry, then they are archived; old bills are not changed. OFF: archive happens at once and their balance stays with them. On a payment with someone already deleted, the other person in it (or an organizer) can mark it paid or pick who covers it; the deleted person is put back as an archived "Former member" (needs a connection). Does not allow deleting someone who is on bills, and does not count as spending.',
   ),
   'enableCrossTripSearch': (
     label: 'Search Across All Trips',
@@ -1034,6 +1040,7 @@ const Map<String, List<String>> consumerPacks = {
   'trip': [
     'enableItineraryBoard',
     'enableAllSettledHome',
+    'enableCoverOnRemove',
     'enableTripGetStarted',
     'enableCompassSpend',
     'enableCompassMoney',

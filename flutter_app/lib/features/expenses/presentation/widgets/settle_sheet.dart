@@ -38,6 +38,7 @@ import 'upi_payment_sheet.dart';
 import 'horizon_settle_list.dart';
 import 'summary_extras.dart' show reminderMessage;
 import '../../../../domain/models/member.dart';
+import '../../../members/presentation/widgets/cover_share_actions.dart';
 
 /// Shows a snackbar after recording a settlement, with an optional undo action.
 ///
@@ -203,7 +204,25 @@ class SettleSheetState extends ConsumerState<SettleSheet> {
       groups: ref.read(tripGroupsProvider(widget.tripId)).value ?? const [],
     );
     if (plan == null) {
-      setState(() => _error = l10n.ledAmountInvalid);
+      final paidNow = _value ?? 0;
+      if (involvesRemovedMember(widget.transfer) && paidNow > 0) {
+        final done = await settleRemovedMember(
+          context,
+          ref,
+          tripId: widget.tripId,
+          currency: widget.currency,
+          transfer: widget.transfer,
+          amount: paidNow,
+        );
+        if (done != null) {
+          if (mounted && done) Navigator.of(context).pop();
+          return;
+        }
+        if (!mounted) return;
+      }
+      setState(
+        () => _error = involvesRemovedMember(widget.transfer) ? l10n.settleRemovedMember : l10n.ledAmountInvalid,
+      );
       return;
     }
     setState(() => _busy = true);
@@ -346,6 +365,11 @@ class SettleSheetState extends ConsumerState<SettleSheet> {
     final partial = v != null && v > 0 && v < t.amount - 0.01;
     final dateNote = ref.watch(flagProvider(('enableSettlementDateNote', widget.tripId))).value ?? false;
     ref.watch(flagProvider(('enableUndoSettlement', widget.tripId))); // loaded before Confirm reads it
+    // Read on "Mark paid" for a removed person; watched here so they are loaded by then.
+    ref.watch(flagProvider(('enableCoverOnRemove', widget.tripId)));
+    ref.watch(isTripAdminProvider(widget.tripId));
+    ref.watch(tripMembersProvider(widget.tripId));
+    ref.watch(tripSettlementProvider(widget.tripId));
     final upiOn = ref.watch(flagProvider(('enableUpiPayments', widget.tripId))).value ?? false;
     final globalRailsOn = ref.watch(flagProvider(('enableGlobalPaymentRails', widget.tripId))).value ?? true;
     final payRailsOn = upiOn || globalRailsOn;

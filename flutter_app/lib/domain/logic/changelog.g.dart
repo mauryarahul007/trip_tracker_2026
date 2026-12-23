@@ -8,6 +8,12 @@ class ChangelogEntry {
 }
 
 const List<ChangelogEntry> changelogEntries = [
+  ChangelogEntry('3.132.0', '2026-12-23', [
+    'Archiving someone who still owes or is owed money now asks who covers it. Old bills stay as they are.',
+    'Settling with a person who was removed now lets you mark it paid or choose who covers it, instead of showing an error.',
+    'Fixed: a removed person\'s share no longer disappears from Settle up, so a trip is not shown as settled while money is open.',
+    'People who are on a bill can no longer be deleted, only archived.',
+  ]),
   ChangelogEntry('3.131.0', '2026-12-23', [
     'Web: the itinerary is now shared with everyone on the trip and reads as one scroll, with a next-stop bar and a menu to remove stops or clear the plan, with Undo.',
     'Phone app: when every trip is settled, the home shows your latest trips as memory cards, with New trip and Join with code.',
@@ -57,11 +63,5 @@ const List<ChangelogEntry> changelogEntries = [
     'Rebuilt the Superadmin Ops Deck into an Executive Paper Console with a 5-slot dock, Bug Ledger ticket-stubs, dark-pine stack traces with copy, upgraded Trip/User/Flag detail sheets, and inline per-trip / per-person flag overrides.',
     'Added inline Checklist quick-add with smooth Completed accordion animation, Expense Detail dashed receipt rules and proportional share bars, Receipt OCR line-item cards, and mini color swatches in the Settings Theme Picker.',
     'Retired 25 settled or dead feature flags across web and Flutter (237 to 212) to simplify maintenance and speed up runtime checks.',
-  ]),
-  ChangelogEntry('3.123.0', '2026-12-21', [
-    'Upgraded the Flutter Calm Passport UI based on Google Stitch design review across Trip Home, Trips Home, and Add Expense.',
-    'Added an inline counterparty summary and Settle up pill inside the Trip Home hero, plus a quiet single-line sync pill in the trip header.',
-    'Added perforated passport-stub footers on Trips Home rows (packing progress and settled stamps) and a one-tap Join pill in the Trips Home header.',
-    'Simplified adding expenses to 1 tap: tapping + now jumps straight to the amount-first form, with a conditional Settle up switcher, inline Date and Clone last chips, and a natural-language split preview with Adjust.',
   ]),
 ];

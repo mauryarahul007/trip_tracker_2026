@@ -174,13 +174,36 @@ function matchDebtorsToCreditors(nodes: SettlementNode[], balances: MemberBalanc
 export function calculateGroupInternalTransfers(balances: MemberBalance[], group: Group): Transfer[] {
   const memberNodes: SettlementNode[] = group.memberIds.map((mid) => {
     const b = balances.find((bal) => bal.memberId === mid);
-    return { id: `member:${mid}`, name: b ? b.name : 'Deleted Member', memberIds: [mid], balance: b ? b.balance : 0 };
+    return { id: `member:${mid}`, name: b ? b.name : REMOVED_MEMBER, memberIds: [mid], balance: b ? b.balance : 0 };
   });
   return matchDebtorsToCreditors(memberNodes, balances);
 }
 
 // Direct pairwise settlement calculation without greedy flow minimization:
 // each participant pays back the exact member who fronted the money for their share.
+export const REMOVED_MEMBER = 'Removed member';
+
+/**
+ * Everyone the trip's money involves: its members, plus anyone a bill still names after being removed. Leaving
+ * them out drops their share, so someone is owed money that nobody owes and the trip reads as settled.
+ */
+function ledgerIds(trip: Trip, expenses: Expense[]): string[] {
+  if (trip.memberIds.length === 0) return []; // members not loaded yet
+  const known = new Set(trip.memberIds);
+  const net = new Map<string, number>();
+  const add = (id: string, amount: number) => {
+    if (id && !known.has(id)) net.set(id, (net.get(id) ?? 0) + amount);
+  };
+  for (const e of expenses) {
+    const paid = Object.entries(e.paidByShares ?? {});
+    if (paid.length > 0) paid.forEach(([id, amount]) => add(id, amount));
+    else add(e.paidBy, e.amount);
+    Object.entries(e.resolvedShares).forEach(([id, share]) => add(id, -share));
+  }
+  const removed = [...net].filter(([, v]) => Math.abs(v) >= 0.01).map(([id]) => id).sort();
+  return [...trip.memberIds, ...removed];
+}
+
 export function calculateDirectSettlements(
   trip: Trip,
   members: Record<string, Member>,
@@ -253,8 +276,9 @@ export function calculateDirectSettlements(
   const transfers: Transfer[] = [];
   const processedPairs = new Set<string>();
 
-  trip.memberIds.forEach((idA) => {
-    trip.memberIds.forEach((idB) => {
+  const ids = ledgerIds(trip, activeTripExpenses);
+  ids.forEach((idA) => {
+    ids.forEach((idB) => {
       if (idA === idB) return;
       const pairKey = idA < idB ? `${idA}:${idB}` : `${idB}:${idA}`;
       if (processedPairs.has(pairKey)) return;
@@ -270,8 +294,8 @@ export function calculateDirectSettlements(
         transfers.push({
           from: `member:${idA}`,
           to: `member:${idB}`,
-          fromLabel: memA ? memA.name : 'Deleted Member',
-          toLabel: memB ? memB.name : 'Deleted Member',
+          fromLabel: memA ? memA.name : REMOVED_MEMBER,
+          toLabel: memB ? memB.name : REMOVED_MEMBER,
           fromMemberId: idA,
           toMemberId: idB,
           amount: net,
@@ -282,8 +306,8 @@ export function calculateDirectSettlements(
         transfers.push({
           from: `member:${idB}`,
           to: `member:${idA}`,
-          fromLabel: memB ? memB.name : 'Deleted Member',
-          toLabel: memA ? memA.name : 'Deleted Member',
+          fromLabel: memB ? memB.name : REMOVED_MEMBER,
+          toLabel: memA ? memA.name : REMOVED_MEMBER,
           fromMemberId: idB,
           toMemberId: idA,
           amount: Number((-net).toFixed(2)),
@@ -322,7 +346,8 @@ export function calculateSettlements(
 
   // 1. Calculate net balances for every member of the trip
   const netBalances: Record<string, number> = {};
-  trip.memberIds.forEach((id) => {
+  const ids = ledgerIds(trip, activeTripExpenses);
+  ids.forEach((id) => {
     netBalances[id] = 0;
   });
 
@@ -347,11 +372,11 @@ export function calculateSettlements(
   });
 
   // Convert to MemberBalance array
-  const balances: MemberBalance[] = trip.memberIds.map((id) => {
+  const balances: MemberBalance[] = ids.map((id) => {
     const member = members[id];
     return {
       memberId: id,
-      name: member ? member.name : 'Deleted Member',
+      name: member ? member.name : REMOVED_MEMBER,
       balance: Number((netBalances[id] || 0).toFixed(2))
     };
   });
@@ -422,3 +447,15 @@ export function summarizeSettlement(
   };
 }
 
+
+/** True when a bill still depends on this member: paid it, shares it, or is named in how it was split. */
+export function isMemberOnExpense(memberId: string, e: Expense): boolean {
+  return (
+    e.paidBy === memberId ||
+    e.splitMemberIds.includes(memberId) ||
+    memberId in (e.paidByShares ?? {}) ||
+    memberId in (e.resolvedShares ?? {}) ||
+    memberId in (e.splitConfig ?? {}) ||
+    (e.itemizedConfig?.items.some((i) => i.assignedMemberIds.includes(memberId)) ?? false)
+  );
+}

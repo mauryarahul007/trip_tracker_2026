@@ -9,6 +9,16 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.132.0',
+    date: '2026-12-23',
+    changes: [
+      'Archiving someone who still owes or is owed money now asks who covers it. Old bills stay as they are.',
+      'Settling with a person who was removed now lets you mark it paid or choose who covers it, instead of showing an error.',
+      'Fixed: a removed person\'s share no longer disappears from Settle up, so a trip is not shown as settled while money is open.',
+      'People who are on a bill can no longer be deleted, only archived.',
+    ],
+  },
+  {
     version: '3.131.0',
     date: '2026-12-23',
     changes: [

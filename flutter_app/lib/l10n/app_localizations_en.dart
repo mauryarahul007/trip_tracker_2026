@@ -3127,6 +3127,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allSettledBody => 'Good times had, every bill sorted.';
 
   @override
+  String get settleRemovedMember => 'This person was removed from the trip. Edit the bills they are on, then settle.';
+
+  @override
   String horizonDayOf(int day, int total) {
     return 'Day $day/$total';
   }

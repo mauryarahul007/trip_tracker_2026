@@ -63,6 +63,7 @@ bool memberOnAnyExpense(String memberId, Iterable<Expense> expenses) => expenses
       e.paidBy == memberId ||
       e.splitMemberIds.contains(memberId) ||
       (e.paidByShares?.containsKey(memberId) ?? false) ||
+      e.resolvedShares.containsKey(memberId) ||
       (e.splitConfig?.containsKey(memberId) ?? false) ||
       (e.itemizedConfig?.items.any((i) => i.assignedMemberIds.contains(memberId)) ?? false),
 );

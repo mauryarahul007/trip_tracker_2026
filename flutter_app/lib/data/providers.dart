@@ -72,6 +72,39 @@ final tripPullSyncProvider = Provider<TripPullSync>(
   ),
 );
 
+/// One entry of [SettleRemovedMember]: `from` pays `to`.
+typedef RemovedEntry = ({String from, String to, double amount, String title});
+
+typedef SettleRemovedMember = Future<void> Function({
+  required String tripId,
+  required String memberId,
+  required String date,
+  required List<RemovedEntry> entries,
+});
+
+/// Puts a deleted person back as "Former member" and records [RemovedEntry]s in one database step (migration 0129),
+/// then pulls the trip. Online only.
+final settleRemovedMemberProvider = Provider<SettleRemovedMember>(
+  (ref) => ({required tripId, required memberId, required date, required entries}) async {
+    final pull = ref.read(tripPullSyncProvider);
+    await ref
+        .read(supabaseGatewayProvider)
+        .client
+        .rpc<dynamic>(
+          'settle_removed_member',
+          params: {
+            'p_trip_id': tripId,
+            'p_member_id': memberId,
+            'p_date': date,
+            'p_entries': [
+              for (final e in entries) {'from': e.from, 'to': e.to, 'amount': e.amount, 'title': e.title},
+            ],
+          },
+        );
+    await pull.syncTrip(tripId);
+  },
+);
+
 final realtimeManagerProvider = Provider<RealtimeManager>((ref) {
   final pull = ref.watch(tripPullSyncProvider);
   final m = RealtimeManager(

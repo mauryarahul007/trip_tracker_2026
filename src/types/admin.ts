@@ -91,6 +91,7 @@ export type FeatureFlagKey =
   | 'enableSmoothUi'
   | 'enableItineraryBoard'
   | 'enableAllSettledHome'
+  | 'enableCoverOnRemove'
   | 'enableLoginRefresh'
   | 'enableJoinCodePreview'
   | 'enableRemindEveryone'

@@ -11,6 +11,7 @@ import { copyDefaultSplit } from '../utils/defaultSplit';
 import { splitConfigForSave } from '../utils/splitConfigForSave';
 import { getCurrencyDecimals } from '../utils/currency';
 import { isSettlementExpense } from '../utils/settlement';
+import { FORMER_MEMBER, type RemovedEntry } from '../utils/coverShare';
 import { newId } from '../utils/uuid';
 import { applyLiveCollabRow, mergeTripRoster } from '../utils/tripCollabMerge';
 import { reconcileServerBudget } from '../utils/tripBudgetSync';
@@ -44,6 +45,7 @@ import {
   deleteTripRow,
   deleteAllMyTrips,
   insertMember,
+  settleRemovedMemberRpc,
   updateMemberRow,
   deleteMemberRow,
   insertGroup,
@@ -349,6 +351,7 @@ interface TripStore extends TripState {
 
   // Member Actions
   addMember: (name: string, linkedUserId?: string | null, email?: string | null) => Promise<void>;
+  settleRemovedMember: (memberId: string, date: string, entries: RemovedEntry[]) => Promise<boolean>;
   toggleArchiveMember: (id: string) => Promise<void>;
   updateMember: (id: string, name: string, dates?: { joinDate?: string | null; leaveDate?: string | null }, email?: string | null) => Promise<void>;
   deleteMember: (id: string) => Promise<void>;
@@ -2735,6 +2738,39 @@ export const useTripStore = create<TripStore>()(
           get().queueSync('addMember', { tempId, name, email: emailTrimmed, linkedUserId: linkedUserId ?? null, tripId: activeTripId });
         }
       }
+    },
+
+    // A payment with a deleted person: the database puts them back as "Former member" and records the entries in
+    // one step (migration 0129). Online only.
+    settleRemovedMember: async (memberId, date, entries) => {
+      const tripId = get().activeTripId;
+      const trip = get().trips.find((t) => t.id === tripId);
+      if (!tripId || !trip) return false;
+      if (isMissingSupabaseEnv) {
+        const now = Date.now();
+        set((state) => ({
+          members: { ...state.members, [memberId]: { id: memberId, name: FORMER_MEMBER, email: null, linkedUserId: null, archived: true } },
+          trips: state.trips.map((t) => (t.id === tripId ? { ...t, memberIds: [...t.memberIds, memberId], updatedAt: now } : t)),
+          expenses: [
+            ...state.expenses,
+            ...entries.map((e) => ({
+              id: newId(), tripId, title: e.title, amount: e.amount, currency: trip.baseCurrency, category: 'cat-misc', date,
+              paidBy: e.from, splitMode: 'exact' as const, splitMemberIds: [e.to], splitConfig: { [e.to]: e.amount },
+              resolvedShares: { [e.to]: e.amount }, isSettlement: true, createdAt: now, updatedAt: now,
+            })),
+          ],
+        }));
+        return true;
+      }
+      if (!navigator.onLine) return false;
+      try {
+        await settleRemovedMemberRpc(tripId, memberId, date, entries);
+      } catch (e) {
+        console.warn('settle_removed_member failed:', e);
+        return false;
+      }
+      await get().refreshActiveTripShared({ silent: true });
+      return true;
     },
 
     setMemberAdminRole: async (memberId: string, isAdmin: boolean) => {

@@ -130,6 +130,7 @@ export function MembersGroupsTab({
     (tripClosed !== undefined ? tripClosed : activeTrip?.closed) ||
     (tripArchived !== undefined ? tripArchived : activeTrip?.archived)
   );
+  const coverOnRemove = useTripStore((s) => s.isFeatureEnabled('enableCoverOnRemove', { tripId: s.activeTripId || undefined }));
   const dateRangeMembershipEnabled = useTripStore((s) => s.isFeatureEnabled('enableDateRangeMembership'));
   // Member Form State
   const [newMemberName, setNewMemberName] = React.useState('');
@@ -1126,6 +1127,23 @@ export function MembersGroupsTab({
             </button>
             <button type="button" className="secondary-btn" style={{ flex: 1, padding: '10px' }} onClick={handleCancelMemberEditLocal} disabled={isSavingMember}>Cancel</button>
           </div>
+          {coverOnRemove && isHorizonUi && editingMember && editingMember.id !== myMemberId && checkCanDeleteMember(editingMember).allowed && (
+            <button
+              type="button"
+              className="secondary-btn"
+              data-testid="member-archive"
+              style={{ width: '100%', marginTop: '12px', padding: '10px' }}
+              disabled={isSavingMember}
+              onClick={() => {
+                const { id } = editingMember;
+                handleCancelMemberEditLocal();
+                // Closing the form steps back in history; a dialog opened at once would be closed by that step.
+                window.setTimeout(() => onToggleArchiveMember(id), 200);
+              }}
+            >
+              Archive {editingMember.name}
+            </button>
+          )}
         </form>
         </div>,
         document.body
@@ -1221,6 +1239,11 @@ export function MembersGroupsTab({
                     <div className="horizon-people-copy">
                       <span className="horizon-people-name">{member.name}</span>
                     </div>
+                    {coverOnRemove && isAdmin && !isTripClosedOrArchived && (
+                      <button type="button" className="secondary-btn" aria-label={`Restore ${member.name}`} onClick={() => onToggleArchiveMember(member.id)}>
+                        Restore
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>

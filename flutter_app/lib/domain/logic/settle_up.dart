@@ -11,7 +11,10 @@ class SettleUpPlan {
   final double remaining;
 }
 
-/// Null when the amount is not positive. [note] is only used when non-empty
+/// True when either side of [t] has been removed from the trip: such a payment cannot be saved.
+bool involvesRemovedMember(Transfer t) => t.fromLabel == removedMemberName || t.toLabel == removedMemberName;
+
+/// Null when the amount is not positive, or a side was removed. [note] is only used when non-empty
 /// (the caller passes '' when the date/note flag is off). [recorderMemberId]
 /// and [groups] let the signed-in member take their own group's side; see
 /// [settlementPartiesForRecorder].
@@ -25,7 +28,7 @@ SettleUpPlan? planSettlement(
   String? recorderMemberId,
   List<Group> groups = const [],
 }) {
-  if (!(amount > 0)) return null;
+  if (!(amount > 0) || involvesRemovedMember(t)) return null;
   final parties = settlementPartiesForRecorder(t, recorderMemberId, groups);
   final total = totalDebt ?? t.amount;
   final n = note.trim();

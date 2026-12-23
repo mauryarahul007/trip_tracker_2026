@@ -169,7 +169,7 @@ function getAuditDetailsForNode(
   }
 
   const memberAudits: MemberAuditDetails[] = memberIds.map((mid) => {
-    const name = balances.find((b) => b.memberId === mid)?.name || 'Deleted Member';
+    const name = balances.find((b) => b.memberId === mid)?.name || 'Removed member';
     const netBalance = balances.find((b) => b.memberId === mid)?.balance || 0;
 
     const contributions = activeTripExpenses

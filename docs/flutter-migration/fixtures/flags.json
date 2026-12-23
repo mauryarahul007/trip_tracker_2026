@@ -74,6 +74,7 @@
     "enableSmoothUi": true,
     "enableItineraryBoard": true,
     "enableAllSettledHome": true,
+    "enableCoverOnRemove": true,
     "enableJoinCodePreview": true,
     "enableRemindEveryone": true,
     "enableReminderStatus": true,
@@ -229,6 +230,7 @@
     "enableSmoothUi": true,
     "enableItineraryBoard": true,
     "enableAllSettledHome": true,
+    "enableCoverOnRemove": true,
     "enableJoinCodePreview": true,
     "enableRemindEveryone": true,
     "enableReminderStatus": true,
@@ -367,6 +369,7 @@
       "flagKeys": [
         "enableItineraryBoard",
         "enableAllSettledHome",
+        "enableCoverOnRemove",
         "enableTripGetStarted",
         "enableCompassSpend",
         "enableCompassMoney",

@@ -70,6 +70,7 @@ export const CONSUMER_PACKS: ConsumerPackDef[] = [
     flagKeys: [
       'enableItineraryBoard',
       'enableAllSettledHome',
+      'enableCoverOnRemove',
       'enableTripGetStarted',
       'enableCompassSpend',
       'enableCompassMoney',
@@ -947,6 +948,15 @@ export const FEATURE_FLAGS_META: Record<FeatureFlagKey, FeatureFlagMeta> = {
     pack: 'trip',
     defaultEnabledForUsers: true,
   },
+  enableCoverOnRemove: {
+    key: 'enableCoverOnRemove',
+    label: 'Who covers their share',
+    description:
+      'Web and Flutter. ON: archiving someone who still owes or is owed money (or trying to delete them while they are on bills) asks who takes it over: one person, everyone else equally, or leave it with them. A choice is recorded as a settlement entry, then they are archived; old bills are not changed. OFF: archive happens at once and their balance stays with them. On a payment with someone already deleted, the other person in it (or an organizer) can mark it paid or pick who covers it; the deleted person is put back as an archived "Former member" (needs a connection). Does not allow deleting someone who is on bills, and does not count as spending.',
+    category: 'trip',
+    pack: 'trip',
+    defaultEnabledForUsers: true,
+  },
   enableNameOnlyMembers: {
     key: 'enableNameOnlyMembers',
     label: 'Add members by name only',
@@ -1567,6 +1577,7 @@ export const DEFAULT_FEATURE_FLAGS: Record<FeatureFlagKey, boolean> = {
   enableSmoothUi: true,
   enableItineraryBoard: true,
   enableAllSettledHome: true,
+  enableCoverOnRemove: true,
   enableJoinCodePreview: true,
   enableRemindEveryone: true,
   enableReminderStatus: true,

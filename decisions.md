@@ -6475,3 +6475,8 @@ This document logs all meaningful technical decisions, library choices, design p
 * **Decision:** Web syncs `trip_itinerary_items` through `services/itinerarySync.ts` (a pending set holding only the latest version of each stop), with the same matching rules as Flutter, behind `enableItineraryBoard`. Flutter shows memory cards and two actions when every trip is over or closed with no open settlement (`allTripsSettled`, flag `enableAllSettledHome`, default ON), and hides the quick-action row and header Join code meanwhile.
 * **Trade-offs Accepted:** The web keeps its own small queue rather than joining the store's offline queue. The all-settled home is Flutter only for now.
 
+
+## 355. Removed Members and Who Covers a Share (v3.132.0)
+* **Context:** A person deleted while still on bills dropped out of settlement, so Settle up offered nothing and trips read as settled while balances showed money open. The web app never blocked that delete.
+* **Decision:** Settlement keeps unknown ids as "Removed member". Migration 0128 refuses deleting anyone on a live bill. Behind `enableCoverOnRemove` (default ON), archiving with an open balance asks who covers it, recorded as settlement entries. For already deleted people, `settle_removed_member` (migration 0129) puts them back as an archived "Former member" and records the entries in one transaction, because only the owner may add members and a non-owner may only insert entries they are part of.
+* **Trade-offs Accepted:** The function accepts any non-viewer on the trip, so someone can move a removed person's debt onto another member without that member agreeing; the entry is visible and can be deleted. It needs a connection.

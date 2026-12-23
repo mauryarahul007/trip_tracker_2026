@@ -521,6 +521,16 @@ export async function insertMember(tripId: string, name: string, linkedUserId?: 
   return mapMember(data);
 }
 
+export async function settleRemovedMemberRpc(
+  tripId: string,
+  memberId: string,
+  date: string,
+  entries: Array<{ from: string; to: string; amount: number; title: string }>
+): Promise<void> {
+  const { error } = await supabase.rpc('settle_removed_member', { p_trip_id: tripId, p_member_id: memberId, p_date: date, p_entries: entries });
+  if (error) throw error;
+}
+
 export async function updateMemberRow(
   id: string,
   patch: Partial<{ name: string; email: string | null; archived: boolean; join_date: string | null; leave_date: string | null }>

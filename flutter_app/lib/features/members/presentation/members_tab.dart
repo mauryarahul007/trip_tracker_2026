@@ -6,6 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/format/money.dart';
 import '../../../data/providers.dart';
 import '../../../shared/widgets/undo_snackbar.dart';
+import '../../../app/auth_state.dart';
+import '../../../core/clock.dart';
+import '../../../domain/logic/expense_form_logic.dart' show todayDateString;
 import '../../../domain/logic/member_roles.dart';
 import '../../../domain/logic/member_weights.dart';
 import '../../../domain/logic/settlement.dart';
@@ -31,6 +34,8 @@ import '../../trips/application/trips_providers.dart' show pendingTripIdsProvide
 import '../../settings/presentation/settings_widgets.dart' show SettingsIcon;
 import '../../trip_details/application/trip_nav.dart';
 import '../../trips/presentation/widgets/share_trip_sheet.dart';
+import 'widgets/cover_share_actions.dart';
+import 'widgets/cover_share_dialog.dart';
 import '../../../shared/widgets/animated_money_text.dart';
 
 class MembersTab extends ConsumerStatefulWidget {
@@ -66,6 +71,7 @@ class _MembersTabState extends ConsumerState<MembersTab> {
     final trip = ref.watch(tripProvider(tripId)).value;
     // The row's action sheet reads these with ref.read; watch them here so they are loaded before it opens.
     ref.watch(flagProvider(('enableMemberDelete', tripId)));
+    ref.watch(flagProvider(('enableCoverOnRemove', tripId)));
     ref.watch(flagProvider(('enableMemberWeights', tripId)));
     ref.watch(flagProvider(('enableExtendedUndo', tripId))); // keep warm for deleteGroup undo
     // Compass money: each person shows who they owe or are owed, as in the design.
@@ -471,10 +477,7 @@ class _MembersTabState extends ConsumerState<MembersTab> {
           Container(
             width: 7,
             height: 7,
-            decoration: BoxDecoration(
-              color: pendingSync ? t.colorWarning : t.colorSuccess,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: pendingSync ? t.colorWarning : t.colorSuccess, shape: BoxShape.circle),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -940,7 +943,7 @@ class _MembersTabState extends ConsumerState<MembersTab> {
               title: Text(m.archived ? 'Restore' : 'Archive'),
               onTap: () {
                 Navigator.of(sheetCtx).pop();
-                ref.read(memberRepositoryProvider).setArchived(m.id, !m.archived);
+                unawaited(_toggleArchive(context, ref, m));
               },
             ),
             if (_canDelete(ref, m))
@@ -983,6 +986,61 @@ class _MembersTabState extends ConsumerState<MembersTab> {
         );
   }
 
+  Future<void> _toggleArchive(BuildContext context, WidgetRef ref, Member m) async {
+    if (!m.archived && await _coverAndArchive(context, ref, m)) return;
+    await ref.read(memberRepositoryProvider).setArchived(m.id, !m.archived);
+  }
+
+  /// Flag `enableCoverOnRemove`: asks who takes over [m]'s balance, records that, then archives. False when there is
+  /// nothing to ask (flag off, square, or nobody to take it over), so the caller carries on as before.
+  Future<bool> _coverAndArchive(BuildContext context, WidgetRef ref, Member m) async {
+    if (m.archived || !(ref.read(flagProvider(('enableCoverOnRemove', tripId))).value ?? false)) return false;
+    final balance =
+        ref.read(tripSettlementProvider(tripId))?.balances.where((b) => b.memberId == m.id).firstOrNull?.balance ?? 0;
+    final members = ref.read(tripMembersProvider(tripId)).value ?? const <Member>[];
+    final takers = [
+      for (final x in members)
+        if (!x.archived && x.id != m.id) x,
+    ];
+    if (balance.abs() < 0.01 || takers.isEmpty) return false;
+
+    final currency = ref.read(tripProvider(tripId)).value?.baseCurrency ?? 'INR';
+    final choice = await showCoverShareDialog(
+      context,
+      name: m.name,
+      amount: formatMoney(context, balance.abs(), currency),
+      owes: balance < 0,
+      takers: takers,
+    );
+    if (choice == null || !context.mounted) return true;
+
+    final messenger = ScaffoldMessenger.of(context);
+    final memberRepo = ref.read(memberRepositoryProvider);
+    final expenseRepo = ref.read(expenseRepositoryProvider);
+    final userId = ref.read(authStateProvider).userId ?? '';
+    final date = todayDateString(ref.read(nowProvider)());
+    if (choice != coverKeep) {
+      final ok = await recordCover(
+        expenseRepo,
+        tripId: tripId,
+        userId: userId,
+        currency: currency,
+        date: date,
+        leaver: (id: m.id, name: m.name),
+        balance: balance,
+        takerIds: choice == coverSplit ? [for (final x in takers) x.id] : [choice],
+        names: {for (final x in members) x.id: x.name},
+      );
+      if (!ok) {
+        messenger.showSnackBar(SnackBar(content: Text('Could not record it, so ${m.name} was not archived.')));
+        return true;
+      }
+    }
+    await memberRepo.setArchived(m.id, true);
+    messenger.showSnackBar(SnackBar(content: Text('${m.name} archived')));
+    return true;
+  }
+
   /// Flag `enableMemberDelete`: never yourself or the trip owner.
   bool _canDelete(WidgetRef ref, Member m) {
     if (!(ref.read(flagProvider(('enableMemberDelete', tripId))).value ?? false)) return false;
@@ -996,6 +1054,8 @@ class _MembersTabState extends ConsumerState<MembersTab> {
   Future<void> _delete(BuildContext context, WidgetRef ref, Member m) async {
     final expenses = ref.read(tripExpensesProvider(tripId)).value ?? const [];
     if (memberOnAnyExpense(m.id, expenses)) {
+      // Someone on bills can only be archived; if money is open, ask who takes it over.
+      if (await _coverAndArchive(context, ref, m) || !context.mounted) return;
       final archive = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(

@@ -5485,6 +5485,12 @@ abstract class AppLocalizations {
   /// **'Good times had, every bill sorted.'**
   String get allSettledBody;
 
+  /// No description provided for @settleRemovedMember.
+  ///
+  /// In en, this message translates to:
+  /// **'This person was removed from the trip. Edit the bills they are on, then settle.'**
+  String get settleRemovedMember;
+
   /// No description provided for @horizonDayOf.
   ///
   /// In en, this message translates to:

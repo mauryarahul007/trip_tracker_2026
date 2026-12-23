@@ -62,6 +62,9 @@ void main() {
     await settle(tester, rounds: 4);
     await tester.tap(key('member-archive-${s.cara}'));
     await settle(tester, rounds: 6);
+    // Cara has an open balance, so the app asks who covers it; keep it with her.
+    await tester.tap(key('cover-confirm'));
+    await settle(tester, rounds: 10);
     expect(find.text('Archived'), findsOneWidget);
     final visible = containerOf(tester).read(visibleMembersProvider(s.tripId));
     expect(visible.any((m) => m.id == s.cara), isFalse);

@@ -3,7 +3,9 @@ import React, { useEffect, useLayoutEffect, useRef, useState, useMemo, useCallba
 import { flushSync } from 'react-dom';
 import { useTripStore, getTripNotificationRecipients, collectDirtyExpenseIds } from './store/tripStore';
 import { useAuthStore } from './store/authStore';
-import { calculateSettlements, summarizeSettlement, memberBalancesForDisplay, isSettlementExpense } from './utils/settlement';
+import { calculateSettlements, summarizeSettlement, memberBalancesForDisplay, isSettlementExpense, isMemberOnExpense, REMOVED_MEMBER } from './utils/settlement';
+import { planCover, coverNote, FORMER_MEMBER, type CoverChoice } from './utils/coverShare';
+import { CoverShareChoice } from './components/CoverShareChoice';
 import type { Expense, Trip, Group, Member, TripStop, AppNotification } from './types';
 import { exportTripToCSV } from './utils/csvExport';
 import { fetchPlaceCoverImage } from './services/placeImageService';
@@ -198,6 +200,7 @@ export default function App() {
     recordCloseoutPulse,
     addMember,
     toggleArchiveMember,
+    settleRemovedMember,
     updateMember,
     deleteMember,
     setMemberAdminRole,
@@ -418,6 +421,7 @@ export default function App() {
   // Leaving the Settings sub-screen any other way also drops the Trip settings waiting behind it.
   // Keyed on having been on the tab: the animated tab switch lands a render after the state above.
   const wasOnSettingsRef = useRef(false);
+  const coverChoiceRef = useRef<CoverChoice>('keep');
   useEffect(() => {
     const left = wasOnSettingsRef.current && activeTab !== 'settings';
     wasOnSettingsRef.current = activeTab === 'settings';
@@ -1911,7 +1915,134 @@ export default function App() {
     return { success: true };
   };
 
+  // enableCoverOnRemove: ask who takes over an open balance, record that, then archive. False when there is nothing
+  // to ask, so the caller carries on as before.
+  const offerCover = (member: Member): boolean => {
+    if (!activeTrip || activeTrip.frozen || activeTrip.closed || member.archived) return false;
+    if (!isFeatureEnabled('enableCoverOnRemove', { tripId: activeTrip.id, userId: userId || undefined })) return false;
+    const balance =
+      calculateSettlements(activeTrip, members, expenses, activeTripGroups).balances.find((b) => b.memberId === member.id)?.balance ?? 0;
+    const takers = activeTripMembers.filter((m) => m.id !== member.id && !m.archived);
+    if (Math.abs(balance) < 0.01 || takers.length === 0) return false;
+
+    const amountText = formatAmount(Math.abs(balance), getCurrencySymbol(activeTrip.baseCurrency));
+    coverChoiceRef.current = 'keep';
+    setConfirmRequest({
+      title: balance < 0 ? `Who covers ${member.name}'s share?` : `Who receives what ${member.name} is owed?`,
+      message: `${member.name} ${balance < 0 ? 'still owes' : 'is still owed'} ${amountText}. Old bills stay as they are.`,
+      confirmLabel: 'Archive',
+      body: <CoverShareChoice takers={takers} onChange={(choice) => { coverChoiceRef.current = choice; }} />,
+      onConfirm: () => {
+        const choice = coverChoiceRef.current;
+        void (async () => {
+          const takerIds = choice === 'split' ? takers.map((m) => m.id) : [choice];
+          if (choice !== 'keep' && !(await recordCover(member, balance, takerIds))) return;
+          await toggleArchiveMember(member.id);
+        })();
+      },
+    });
+    return true;
+  };
+
+  // Records the cover entries for [leaver]; false (with a dialog) when one could not be saved.
+  const recordCover = async (leaver: { id: string; name: string }, balance: number, takerIds: string[]): Promise<boolean> => {
+    if (!activeTrip) return false;
+    const date = new Date().toISOString().split('T')[0];
+    const nameOf = (id: string) => useTripStore.getState().members[id]?.name ?? leaver.name;
+    for (const move of planCover(leaver.id, balance, takerIds)) {
+      const taker = nameOf(move.fromId === leaver.id ? move.toId : move.fromId);
+      const added = await addExpense({
+        title: `Settlement: ${nameOf(move.fromId)} ➔ ${nameOf(move.toId)} — ${coverNote(balance, taker, leaver.name)}`,
+        amount: move.amount,
+        currency: activeTrip.baseCurrency,
+        category: 'cat-misc',
+        date,
+        paidBy: move.fromId,
+        splitMode: 'exact',
+        splitMemberIds: [move.toId],
+        splitConfig: { [move.toId]: move.amount },
+      });
+      if (!added) {
+        setConfirmRequest({
+          title: 'Could not record it',
+          message: 'Try again in a moment.',
+          confirmLabel: 'OK',
+          onConfirm: () => {},
+        });
+        return false;
+      }
+    }
+    return true;
+  };
+
+  // A payment with someone who was deleted: mark it paid, or choose who covers it. Either way they are first put
+  // back as an archived "Former member", because an entry has to belong to a person on the trip.
+  const offerRemovedSettle = (fromId: string, toId: string, amount: number): boolean => {
+    if (!activeTrip || activeTrip.frozen || activeTrip.closed) return false;
+    if (!isFeatureEnabled('enableCoverOnRemove', { tripId: activeTrip.id, userId: userId || undefined })) return false;
+    if (Boolean(members[fromId]) === Boolean(members[toId])) return false;
+    const goneId = members[fromId] ? toId : fromId;
+    // Only the person on the other side of the payment, or an organizer.
+    if (!isAdmin && myMemberId !== (goneId === fromId ? toId : fromId)) return false;
+    const balance =
+      calculateSettlements(activeTrip, members, expenses, activeTripGroups).balances.find((b) => b.memberId === goneId)?.balance ?? 0;
+    if (Math.abs(balance) < 0.01) return false;
+    const takers = activeTripMembers.filter((m) => !m.archived);
+    const symbol = getCurrencySymbol(activeTrip.baseCurrency);
+    coverChoiceRef.current = 'keep';
+    setConfirmRequest({
+      title: `${REMOVED_MEMBER} ${balance < 0 ? 'owes' : 'is owed'} ${formatAmount(Math.abs(balance), symbol)}`,
+      message: 'This person was removed from the trip. Your bills stay as they are.',
+      confirmLabel: 'Confirm',
+      body: (
+        <CoverShareChoice
+          takers={takers}
+          keepLabel={`Mark ${formatAmount(amount, symbol)} as paid`}
+          onChange={(choice) => { coverChoiceRef.current = choice; }}
+        />
+      ),
+      onConfirm: () => {
+        const choice = coverChoiceRef.current;
+        const nameOf = (id: string) => members[id]?.name ?? FORMER_MEMBER;
+        const title = (from: string, to: string) => `Settlement: ${nameOf(from)} ➔ ${nameOf(to)}`;
+        const entries =
+          choice === 'keep'
+            ? [{ from: fromId, to: toId, amount, title: title(fromId, toId) }]
+            : planCover(goneId, balance, choice === 'split' ? takers.map((m) => m.id) : [choice]).map((move) => ({
+                from: move.fromId,
+                to: move.toId,
+                amount: move.amount,
+                title: `${title(move.fromId, move.toId)} — ${coverNote(balance, nameOf(move.fromId === goneId ? move.toId : move.fromId), FORMER_MEMBER)}`,
+              }));
+        void settleRemovedMember(goneId, new Date().toISOString().split('T')[0], entries).then((ok) => {
+          if (ok) return;
+          setConfirmRequest({
+            title: 'Could not record it',
+            message: 'Check your connection and try again.',
+            confirmLabel: 'OK',
+            onConfirm: () => {},
+          });
+        });
+      },
+    });
+    return true;
+  };
+
   const handleDeleteMember = (member: Member) => {
+    // Removing someone who is on a bill would leave their share owed by nobody.
+    const onBills = expenses.some((e) => e.tripId === activeTrip?.id && !e.deletedAt && isMemberOnExpense(member.id, e));
+    if (onBills) {
+      if (offerCover(member)) return;
+      setConfirmRequest({
+        title: `Can't delete ${member.name}`,
+        message: `${member.name} is on expenses in this trip. Deleting them would change everyone's balances. Archive them instead: it hides them from new expenses and keeps the history.`,
+        confirmLabel: 'Understood',
+        danger: false,
+        onConfirm: () => {},
+      });
+      return;
+    }
+
     // Check if target is the original trip owner and current user is not the owner
     const isOwner = (activeTrip?.ownerId && member.linkedUserId === activeTrip.ownerId) || (!activeTrip?.ownerId && activeTripMembers[0]?.id === member.id);
     if (isOwner && userId && activeTrip?.ownerId && userId !== activeTrip.ownerId) {
@@ -2409,6 +2540,17 @@ export default function App() {
   ) => {
     const fromMember = members[fromId];
     const toMember = members[toId];
+    if (activeTrip && (!fromMember || !toMember)) {
+      if (offerRemovedSettle(fromId, toId, amount)) return;
+      setConfirmRequest({
+        title: 'Cannot record this payment',
+        message: 'This person was removed from the trip. Edit the bills they are on, then settle.',
+        confirmLabel: 'Understood',
+        danger: false,
+        onConfirm: () => {},
+      });
+      return;
+    }
     if (!fromMember || !toMember || !activeTrip || !(amount > 0)) return;
 
     const currencySymbol = getCurrencySymbol(activeTrip.baseCurrency);
@@ -3372,7 +3514,11 @@ export default function App() {
                 archivedMembers={archivedMembers.filter((m) => m.id !== pendingDeleteMemberId)}
                 balances={memberBalancesForDisplay(balances, visibleTripGroups)}
                 currencySymbol={activeTrip ? getCurrencySymbol(activeTrip.baseCurrency) : ''}
-                onToggleArchiveMember={extendedUndoOn ? handleToggleArchiveMember : toggleArchiveMember}
+                onToggleArchiveMember={(id) => {
+                  if (members[id] && offerCover(members[id])) return;
+                  if (extendedUndoOn) handleToggleArchiveMember(id);
+                  else void toggleArchiveMember(id);
+                }}
                 onSaveMember={handleSaveMember}
                 onDeleteMember={handleDeleteMember}
                 visibleTripGroups={visibleTripGroups}

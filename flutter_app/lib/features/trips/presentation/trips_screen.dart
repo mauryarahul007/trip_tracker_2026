@@ -15,6 +15,7 @@ import '../../../core/flags/compass_flags.dart';
 import '../../../core/format/money.dart';
 import '../../../core/platform/share_service.dart';
 import '../../../data/providers.dart';
+import '../../../domain/logic/settlement.dart' show removedMemberName;
 import '../../../domain/logic/back_exit.dart';
 import '../../../domain/logic/flag_defaults.g.dart';
 import '../../auth/application/onboarding_state.dart' show tourDoneKey;
@@ -641,13 +642,17 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
       for (final t in past)
         if (!stillIds.contains(t.id)) t,
     ];
-    final owedPeople = personNets(
-      userId: ref.read(authStateProvider).userId,
-      trips: [...live, ...stillOpen],
-      membersByTrip: _membersByTrip,
-      expensesByTrip: _expensesByTrip,
-      groupsByTrip: _groupsByTrip,
-    ).where((p) => p.net > 0.009).toList();
+    final owedPeople =
+        personNets(
+              userId: ref.read(authStateProvider).userId,
+              trips: [...live, ...stillOpen],
+              membersByTrip: _membersByTrip,
+              expensesByTrip: _expensesByTrip,
+              groupsByTrip: _groupsByTrip,
+            )
+            // Nobody to remind for someone who was removed; their trip still shows under "Still open".
+            .where((p) => p.net > 0.009 && p.name != removedMemberName)
+            .toList();
     final meName = ref.read(authStateProvider).user?.displayName ?? 'me';
     void remindPerson(PersonNet p) {
       unawaited(

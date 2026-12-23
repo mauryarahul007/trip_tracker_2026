@@ -1449,6 +1449,7 @@
   "allSettledTitle": "{count, plural, =1{1 trip, zero loose ends} other{{count} trips, zero loose ends}}",
   "@allSettledTitle": {"placeholders": {"count": {"type": "int"}}},
   "allSettledBody": "Good times had, every bill sorted.",
+  "settleRemovedMember": "This person was removed from the trip. Edit the bills they are on, then settle.",
   "horizonDayOf": "Day {day}/{total}",
   "@horizonDayOf": {"placeholders": {"day": {"type": "int"}, "total": {"type": "int"}}},
   "horizonSpentOf": "{spent} of {budget}",

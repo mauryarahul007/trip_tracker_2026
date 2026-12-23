@@ -45,7 +45,8 @@ void main() {
     });
 
     testApp('a member on an expense cannot be deleted; Archive is offered instead', (tester) async {
-      await pumpApp(tester, user: asha, flagsOn: {'enableMemberDelete'});
+      // Cover popup off: this is the plain "archive instead" path.
+      await pumpApp(tester, user: asha, flagsOn: {'enableMemberDelete'}, flagsOff: {'enableCoverOnRemove'});
       final s = await seedTrip(tester);
       await addExpense(tester, s, amount: 90);
       await openPeople(tester, s);
