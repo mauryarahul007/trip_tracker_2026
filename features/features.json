@@ -3916,5 +3916,21 @@
     "shippedAt": "2026-12-23T06:33:19.863Z",
     "shippedBy": "claude-cli",
     "shippedNote": "v3.131.0, commit e5a235df"
+  },
+  {
+    "id": "FEAT-246",
+    "title": "Who covers their share",
+    "description": "Archiving someone with an open balance, or settling with a removed person, asks who covers it. Flag enableCoverOnRemove.",
+    "category": "general",
+    "status": "shipped",
+    "requestedBy": "claude-cli",
+    "environment": {
+      "platform": "web, flutter"
+    },
+    "createdAt": "2026-12-23T09:06:42.942Z",
+    "updatedAt": "2026-12-23T09:06:42.942Z",
+    "shippedAt": "2026-12-23T09:06:42.942Z",
+    "shippedBy": "claude-cli",
+    "shippedNote": "v3.132.0, commit e6a8abc4"
   }
 ]
