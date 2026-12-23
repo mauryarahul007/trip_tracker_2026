@@ -9,10 +9,10 @@
 
 | Metric | Count | Status Notes |
 | :--- | :--- | :--- |
-| **Total Tracked** | **388** | All recorded bugs across sessions |
+| **Total Tracked** | **389** | All recorded bugs across sessions |
 | **🟢 Open** | **0** | No critical blockers, 0 High |
 | **🟡 In Progress** | **0** | Active investigation or fix |
-| **✅ Resolved** | **330** | Verified & closed |
+| **✅ Resolved** | **331** | Verified & closed |
 | **⚪ Won't Fix** | **58** | Expected behavior / deferred |
 
 ---
@@ -384,6 +384,7 @@ The ListTile is wrapped in a DecoratedBox that has a background color. Because L
 | **BUG-386** | Flutter: custom category reorder lost the new layout; large-text Itinerary button overflowed | `ui-ux` | `low` | `claude-cli` | `claude-cli` | Horizon layout supports drag reorder; button wraps; tests updated. v3.130.0, commit 4689ed15 |
 | **BUG-387** | Flutter: 'Removed stops' notice with Undo never closed | `ui-ux` | `low` | `claude-cli` | `claude-cli` | Closes after 3 seconds and has a close button. v3.130.0, commit 4689ed15 |
 | **BUG-388** | Removed member's share vanished from Settle up (trip showed settled with money open) | `splits-math` | `high` | `claude-cli` | `claude-cli` | v3.132.0, commit e6a8abc4: settlement keeps the removed person's share; deleting someone on bills blocked (app and migration 0128); they can be settled or covered (migration 0129). |
+| **BUG-389** | A trip missing from the phone app never came back after sync | `offline-sync` | `high` | `claude-cli` | `claude-cli` | v3.133.1, commit 658abd11: the pull ignores the cursor when the trip row is missing; deleteTrip removes the cursor. What removed the trip is not known. |
 
 ---
 
