@@ -3932,5 +3932,21 @@
     "shippedAt": "2026-12-23T09:06:42.942Z",
     "shippedBy": "claude-cli",
     "shippedNote": "v3.132.0, commit e6a8abc4"
+  },
+  {
+    "id": "FEAT-247",
+    "title": "Tabbed Me and Trip settings",
+    "description": "Me is split into App, This trip and Account; Trip settings into Money, For you and Manage. Flag enableTabbedSettings, default on.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "claude-cli",
+    "environment": {
+      "platform": "web, flutter"
+    },
+    "createdAt": "2026-12-23T09:49:12.140Z",
+    "updatedAt": "2026-12-23T09:49:12.140Z",
+    "shippedAt": "2026-12-23T09:49:12.140Z",
+    "shippedBy": "claude-cli",
+    "shippedNote": "v3.133.0, commit f10fdf48"
   }
 ]

@@ -9,11 +9,11 @@
 
 | Metric | Count |
 | :--- | :--- |
-| **Total Tracked** | **246** |
+| **Total Tracked** | **247** |
 | **💡 Requested** | **4** |
 | **📋 Planned** | **0** |
 | **🟡 In Progress** | **0** |
-| **✅ Shipped** | **242** |
+| **✅ Shipped** | **243** |
 | **⚪ Won't Do** | **0** |
 
 ---
@@ -315,6 +315,7 @@ Automatic Android APK build from main (Flutter merged into main)
 | **FEAT-244** | Web: shared, whole-trip itinerary | `ui-ux` | `claude-cli` | `claude-cli` | v3.131.0, commit e5a235df |
 | **FEAT-245** | Flutter: all-settled home with trip memories | `ui-ux` | `claude-cli` | `claude-cli` | v3.131.0, commit e5a235df |
 | **FEAT-246** | Who covers their share | `general` | `claude-cli` | `claude-cli` | v3.132.0, commit e6a8abc4 |
+| **FEAT-247** | Tabbed Me and Trip settings | `ui-ux` | `claude-cli` | `claude-cli` | v3.133.0, commit f10fdf48 |
 
 ---
 
