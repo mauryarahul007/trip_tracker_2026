@@ -142,7 +142,11 @@ class SettingsProfileHeader extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (dot != null) ...[
-            Container(width: 6, height: 6, decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
+            Container(
+              width: 6,
+              height: 6,
+              decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+            ),
             const SizedBox(width: 5),
           ] else ...[
             Icon(icon, size: 12.5, color: t.textMuted),
@@ -232,8 +236,7 @@ class SettingsProfileHeader extends StatelessWidget {
                     spacing: 8,
                     runSpacing: 6,
                     children: [
-                      if (storageLabel != null && storageLabel!.isNotEmpty)
-                        pill(Icons.storage_rounded, storageLabel!),
+                      if (storageLabel != null && storageLabel!.isNotEmpty) pill(Icons.storage_rounded, storageLabel!),
                       if (syncLabel != null && syncLabel!.isNotEmpty)
                         pill(Icons.sync_rounded, syncLabel!, dot: t.colorSuccess),
                     ],
@@ -489,11 +492,7 @@ class HorizonThemePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    const options = [
-      ('light', 'Paper', 'Light'),
-      ('dark', 'Pine', 'Dark'),
-      ('system', 'Auto', 'System'),
-    ];
+    const options = [('light', 'Paper', 'Light'), ('dark', 'Pine', 'Dark'), ('system', 'Auto', 'System')];
     return Padding(
       key: const Key('settings-theme'),
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
@@ -533,11 +532,7 @@ class HorizonThemePicker extends StatelessWidget {
                               color: v == value ? t.actionInk : t.textPrimary,
                             ),
                           ),
-                          Text(
-                            sub,
-                            maxLines: 1,
-                            style: TextStyle(fontSize: 10.5, color: t.textMuted),
-                          ),
+                          Text(sub, maxLines: 1, style: TextStyle(fontSize: 10.5, color: t.textMuted)),
                         ],
                       ),
                     ),
@@ -547,6 +542,62 @@ class HorizonThemePicker extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Flag `enableTabbedSettings`: the segmented tabs at the top of Me and Trip settings.
+class SettingsTabs extends StatelessWidget {
+  const SettingsTabs({required this.labels, required this.selected, required this.onChanged, super.key});
+
+  final List<String> labels;
+  final int selected;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(color: t.bgSurfaceHover, borderRadius: BorderRadius.circular(14)),
+        child: Row(
+          children: [
+            for (final (i, label) in labels.indexed)
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: i == selected,
+                  child: Material(
+                    color: i == selected ? t.bgSurface : Colors.transparent,
+                    borderRadius: BorderRadius.circular(11),
+                    child: InkWell(
+                      key: Key('settings-tab-$i'),
+                      borderRadius: BorderRadius.circular(11),
+                      onTap: () => onChanged(i),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: Center(
+                          child: Text(
+                            label,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: AppTypography.fontBody,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: i == selected ? t.primaryAccent : t.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

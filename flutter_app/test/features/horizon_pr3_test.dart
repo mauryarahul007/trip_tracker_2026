@@ -30,7 +30,7 @@ void main() {
       String? joinCode,
       bool legacy = true,
     }) async {
-      await pumpApp(tester, user: asha, legacyNav: legacy, flagsOn: {if (horizon) 'enableHorizonUi'});
+      await pumpApp(tester, user: asha, legacyNav: legacy, flagsOn: {if (horizon) 'enableHorizonUi'}, flagsOff: {'enableTabbedSettings'});
       final s = await seedTrip(tester);
       if (joinCode != null) {
         await real(tester, () async {

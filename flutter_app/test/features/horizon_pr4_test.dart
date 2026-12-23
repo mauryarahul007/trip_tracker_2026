@@ -22,7 +22,7 @@ void main() {
 
   group('Horizon PR 4: home and account (flag enableHorizonUi)', () {
     Future<void> setup(WidgetTester tester, {bool horizon = true}) =>
-        pumpApp(tester, user: asha, flagsOn: {if (horizon) 'enableHorizonUi'});
+        pumpApp(tester, user: asha, flagsOn: {if (horizon) 'enableHorizonUi'}, flagsOff: {'enableTabbedSettings'});
 
     Future<void> go(WidgetTester tester, String path) async {
       unawaited(containerOf(tester).read(routerProvider).push<void>(path));
@@ -45,7 +45,12 @@ void main() {
     });
 
     testApp('Calm Desk create trip matches the web card; Weekend Getaway fills name, place and dates', (tester) async {
-      await pumpApp(tester, user: asha, flagsOn: {'enableHorizonUi', 'enableWebCalmDesk'});
+      await pumpApp(
+        tester,
+        user: asha,
+        flagsOn: {'enableHorizonUi', 'enableWebCalmDesk'},
+        flagsOff: {'enableTabbedSettings'},
+      );
       await openSheet(tester, CreateTripSheet(today: DateTime(2026, 12, 9))); // a Wednesday
       expect(find.byKey(const Key('calm-create-trip')), findsOneWidget);
       expect(find.text('Create New Trip'), findsOneWidget);

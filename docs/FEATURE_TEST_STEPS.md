@@ -287,6 +287,7 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 | 2026-09-20 | v3.31.0 | BUG-232..236 / FEAT-083..087 | [Navigation, dialogs & sync UX pass](#navigation-dialogs--sync-ux-pass-v3310) |
 | 2026-09-20 | unreleased | FEAT-TRIPSORT | [Trip stack alphabetical swipe + sort toggle](#feat-tripsort--trip-stack-alphabetical-swipe--sort-toggle) |
 | 2026-09-20 | v3.32.7 | BUG-240 / BUG-241 | [Ops Deck load + home stack smoothness](#perf-ops-stack--ops-deck-load--home-stack-smoothness) |
+| 2026-12-23 | 3.133.0 | FEAT | [Tabbed Me and Trip settings](#tabbed-settings) |
 
 ---
 
@@ -6850,3 +6851,22 @@ Flag OFF: archive happens at once, no popup, no settlement entry; web shows no A
 
 Pass: every step matches, and no old expense is edited.
 
+---
+
+<a id="tabbed-settings"></a>
+## Tabbed Me and Trip settings (v3.133.0)
+
+Flag: `enableTabbedSettings` (Core, default ON). Check both the phone app and the web app.
+
+1. With a live trip, open Me (web: Settings from inside the trip). Three tabs show: App, This trip, Account.
+2. App: each row opens its sub-page; theme, haptics, notifications, storage and help controls all work.
+3. Tap the search button and type "haptics"; the setting appears. Close search and the tabs return.
+4. This trip: Invite, Trip tools, Trip settings (phone also Live location). No Close trip or Geotag here.
+5. Account: Sign out and Delete account. Phone also shows Your name and Default currency.
+6. Trip settings: Money holds currency, simplify, approval, categories; For you holds mute and geotag; Manage holds close, archive, freeze, recycle bin, delete.
+7. As a member who does not own the trip: Manage shows no archive, freeze or delete.
+8. Web with no trip open: only App and Account show.
+
+Flag OFF: both pages return to one long list with the search box always visible (phone and web).
+
+Pass: every setting that existed before is still reachable.

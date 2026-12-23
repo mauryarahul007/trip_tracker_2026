@@ -6480,3 +6480,9 @@ This document logs all meaningful technical decisions, library choices, design p
 * **Context:** A person deleted while still on bills dropped out of settlement, so Settle up offered nothing and trips read as settled while balances showed money open. The web app never blocked that delete.
 * **Decision:** Settlement keeps unknown ids as "Removed member". Migration 0128 refuses deleting anyone on a live bill. Behind `enableCoverOnRemove` (default ON), archiving with an open balance asks who covers it, recorded as settlement entries. For already deleted people, `settle_removed_member` (migration 0129) puts them back as an archived "Former member" and records the entries in one transaction, because only the owner may add members and a non-owner may only insert entries they are part of.
 * **Trade-offs Accepted:** The function accepts any non-viewer on the trip, so someone can move a removed person's debt onto another member without that member agreeing; the entry is visible and can be deleted. It needs a connection.
+
+## 356. Tabbed Me and Trip Settings (v3.133.0)
+
+- One flag, `enableTabbedSettings` (Core, default ON), covers both pages in both apps; OFF keeps the earlier single lists.
+- No setting is added or removed. Rows that the tabs do not name open a sub-page holding the earlier controls.
+- Close trip and Geotag show only in Trip settings. The web has no "Your name" or "Default currency" control, so its Account tab has neither.

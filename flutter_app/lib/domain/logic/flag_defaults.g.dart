@@ -134,6 +134,7 @@ const Map<String, bool> defaultFeatureFlags = {
   'enableSyncLine': true,
   'enableSyncQueueInspector': true,
   'enableTabBackHistory': false,
+  'enableTabbedSettings': true,
   'enableTidyExpenses': true,
   'enableTravelPasses': true,
   'enableTravelerPassport': true,
@@ -828,6 +829,11 @@ const Map<String, ({String label, String pack, String description})> flagMeta = 
     description:
         'Back gesture / button walks through the tabs you visited (up to 5) instead of jumping straight to Expenses.',
   ),
+  'enableTabbedSettings': (
+    label: 'Tabbed Me and Trip settings',
+    pack: 'core',
+    description: 'Web and Flutter. ON: settings are split into three tabs. Me: App, This trip, Account. Trip settings: Money, For you, Manage. Close trip and Geotag show only in Trip settings. OFF: the earlier single long list on both screens. Does not add or remove any setting or change who may use it.',
+  ),
   'enableTidyExpenses': (
     label: 'Tidy Expenses Tab (Flutter)',
     pack: 'trip',
@@ -989,6 +995,7 @@ const List<({String id, String code, String title, String tagline})> consumerPac
 /// Consumer pack -> flag keys (`CONSUMER_PACKS`).
 const Map<String, List<String>> consumerPacks = {
   'core': [
+    'enableTabbedSettings',
     'enablePredictiveChips',
     'enableRecycleBin',
     'enableDuplicateDetector',

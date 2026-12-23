@@ -72,7 +72,7 @@ void main() {
 
   group('Settings', () {
     testApp('shows profile, version and flag-gated rows; theme choice persists', (tester) async {
-      final app = await pumpApp(tester, user: named);
+      final app = await pumpApp(tester, user: named, flagsOff: {'enableTabbedSettings'});
       await go(tester, '/settings');
       expect(find.text('Asha'), findsWidgets);
       expect(find.textContaining('3.45.0'), findsWidgets); // About row and footer
@@ -86,7 +86,12 @@ void main() {
     });
 
     testApp('amoled and biometric rows appear with their flags and persist', (tester) async {
-      final app = await pumpApp(tester, user: asha, flagsOn: {'enableAmoledTheme', 'enableBiometricAuth'});
+      final app = await pumpApp(
+        tester,
+        user: asha,
+        flagsOn: {'enableAmoledTheme', 'enableBiometricAuth'},
+        flagsOff: {'enableTabbedSettings'},
+      );
       await go(tester, '/settings');
       final before = app.biometric.prompts; // the app lock may prompt on its own at start
       await openRow(tester, 'security');
@@ -108,7 +113,11 @@ void main() {
     });
 
     testApp('Labs rows (suggest a feature, what is new) appear only with their flags', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableFeatureSuggestions', 'enableWhatsNewHub'});
+      await pumpApp(
+        tester,
+        user: asha,
+        flagsOff: {'enableTabbedSettings', 'enableFeatureSuggestions', 'enableWhatsNewHub'},
+      );
       await go(tester, '/settings');
       await openRow(tester, 'help');
       expect(find.byKey(const Key('settings-feature-request')), findsNothing);
@@ -119,7 +128,12 @@ void main() {
     });
 
     testApp('with the flags on, what is new lists the changelog', (tester) async {
-      await pumpApp(tester, user: asha, flagsOn: {'enableFeatureSuggestions', 'enableWhatsNewHub'});
+      await pumpApp(
+        tester,
+        user: asha,
+        flagsOn: {'enableFeatureSuggestions', 'enableWhatsNewHub'},
+        flagsOff: {'enableTabbedSettings'},
+      );
       await go(tester, '/settings');
       await openRow(tester, 'help');
       expect(find.byKey(const Key('settings-feature-request')), findsOneWidget);
@@ -131,7 +145,7 @@ void main() {
     });
 
     testApp('search lists matching settings from any page; no match says so; flag off hides it', (tester) async {
-      await pumpApp(tester, user: asha);
+      await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings'});
       await go(tester, '/settings');
       await tester.enterText(find.byKey(const Key('settings-search')), 'currency');
       await tester.pump();
@@ -143,7 +157,7 @@ void main() {
     });
 
     testApp('reduce motion switch turns animations to their end state; absent with its flag off', (tester) async {
-      await pumpApp(tester, user: asha);
+      await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings'});
       addTearDown(() => AppMotion.reduce = false);
       await go(tester, '/settings');
       await openRow(tester, 'appearance');
@@ -153,7 +167,7 @@ void main() {
     });
 
     testApp('collapse trip numbers switch saves the setting; hidden with its flag off', (tester) async {
-      final app = await pumpApp(tester, user: asha);
+      final app = await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings'});
       await go(tester, '/settings');
       await openRow(tester, 'appearance');
       await tester.tap(find.byKey(const Key('settings-summary-collapse')));
@@ -162,14 +176,14 @@ void main() {
     });
 
     testApp('collapse trip numbers switch is hidden with its flag off', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableSummaryCollapse'});
+      await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings', 'enableSummaryCollapse'});
       await go(tester, '/settings');
       await openRow(tester, 'appearance');
       expect(find.byKey(const Key('settings-summary-collapse')), findsNothing);
     });
 
     testApp('sound feedback switch: off by default, turns the click on; hidden with its flag off', (tester) async {
-      final app = await pumpApp(tester, user: asha);
+      final app = await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings'});
       addTearDown(() => AppFeedback.sound = false);
       await go(tester, '/settings');
       await openRow(tester, 'appearance');
@@ -186,7 +200,7 @@ void main() {
     });
 
     testApp('sound feedback switch is absent with its flag off', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableFeedbackPack'});
+      await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings', 'enableFeedbackPack'});
       await go(tester, '/settings');
       expect(find.byKey(const Key('settings-haptics')), findsOneWidget); // on the main page now
       await openRow(tester, 'appearance');
@@ -194,7 +208,7 @@ void main() {
     });
 
     testApp('reduce motion switch is hidden with its flag off', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableReduceMotion'});
+      await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings', 'enableReduceMotion'});
       await go(tester, '/settings');
       await openRow(tester, 'appearance');
       expect(find.byKey(const Key('settings-reduce-motion')), findsNothing);
@@ -203,7 +217,7 @@ void main() {
     testApp('haptics has three levels: Important keeps key actions and silences taps; Off silences all', (
       tester,
     ) async {
-      final app = await pumpApp(tester, user: asha);
+      final app = await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings'});
       addTearDown(() => AppHaptics.level = HapticsLevel.all);
       await go(tester, '/settings');
       await tester.tap(find.byKey(const Key('segment-important')));
@@ -217,13 +231,13 @@ void main() {
     });
 
     testApp('an old "haptics off" choice carries over to the new level', (tester) async {
-      await pumpApp(tester, user: asha, prefsExtra: {'settings.haptics': false});
+      await pumpApp(tester, user: asha, prefsExtra: {'settings.haptics': false}, flagsOff: {'enableTabbedSettings'});
       addTearDown(() => AppHaptics.level = HapticsLevel.all);
       expect(containerOf(tester).read(hapticsLevelPrefProvider), HapticsLevel.off);
     });
 
     testApp('one page, sectioned like the web: Appearance, Notifications, Data, Help & About, Account', (tester) async {
-      await pumpApp(tester, user: asha);
+      await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings'});
       await go(tester, '/settings');
       for (final h in ['APPEARANCE', 'NOTIFICATIONS', 'DATA', 'HELP & ABOUT', 'ACCOUNT']) {
         expect(find.text(h), findsOneWidget, reason: h);
@@ -234,7 +248,7 @@ void main() {
     });
 
     testApp('This Trip shows the live trip, its unsettled amount, and the geotag switch persists', (tester) async {
-      final app = await pumpApp(tester, user: asha);
+      final app = await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings'});
       final s = await seedTrip(tester);
       await addExpense(tester, s, amount: 300);
       await go(tester, '/settings');
@@ -248,21 +262,26 @@ void main() {
     });
 
     testApp('geotag row is hidden with its flag off', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableGeotagging'});
+      await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings', 'enableGeotagging'});
       await seedTrip(tester);
       await go(tester, '/settings');
       expect(find.byKey(const Key('settings-geotag')), findsNothing);
     });
 
     testApp('data saver switch appears with its flag and persists; absent with it off', (tester) async {
-      final off = await pumpApp(tester, user: asha);
+      final off = await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings'});
       await go(tester, '/settings');
       expect(find.byKey(const Key('settings-data-saver')), findsNothing);
       expect(off.prefs.getBool('settings.data_saver'), isNull);
     });
 
     testApp('data saver switch saves the setting', (tester) async {
-      final app = await pumpApp(tester, user: asha, flagsOn: {'enableDataSaverMode'});
+      final app = await pumpApp(
+        tester,
+        user: asha,
+        flagsOn: {'enableDataSaverMode'},
+        flagsOff: {'enableTabbedSettings'},
+      );
       await go(tester, '/settings');
       await tester.tap(find.byKey(const Key('settings-data-saver')));
       await settle(tester);
@@ -271,7 +290,12 @@ void main() {
 
     testApp('Storage and Data shows sizes and clear cache asks first, then clears', (tester) async {
       final gw = _FakeStorage();
-      await pumpApp(tester, user: asha, overrides: [storageGatewayProvider.overrideWithValue(gw)]);
+      await pumpApp(
+        tester,
+        user: asha,
+        overrides: [storageGatewayProvider.overrideWithValue(gw)],
+        flagsOff: {'enableTabbedSettings'},
+      );
       await go(tester, '/settings/storage');
       expect(find.text('2.0 MB'), findsOneWidget);
       expect(find.text('512.0 KB'), findsOneWidget);
@@ -284,7 +308,7 @@ void main() {
     });
 
     testApp('Archived Trips lists archived trips and restores one', (tester) async {
-      await pumpApp(tester, user: asha);
+      await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings'});
       final s = await seedTrip(tester, owner: 'u1');
       final c = containerOf(tester);
       await real(tester, () => c.read(tripRepositoryProvider).setTripState(s.tripId, archived: true));
@@ -297,13 +321,13 @@ void main() {
     });
 
     testApp('Seed Demo Trip is flag-gated and adds a sample trip', (tester) async {
-      await pumpApp(tester, user: asha);
+      await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings'});
       await go(tester, '/settings');
       expect(find.byKey(const Key('settings-seed-demo')), findsNothing);
     });
 
     testApp('Seed Demo Trip adds Goa Weekend (Demo) with its members and expenses', (tester) async {
-      await pumpApp(tester, user: asha, flagsOn: {'enableDemoSeeding'});
+      await pumpApp(tester, user: asha, flagsOn: {'enableDemoSeeding'}, flagsOff: {'enableTabbedSettings'});
       await go(tester, '/settings');
       await tester.tap(find.byKey(const Key('settings-seed-demo')));
       await settle(tester);
@@ -316,7 +340,7 @@ void main() {
     });
 
     testApp('rename updates the profile', (tester) async {
-      final app = await pumpApp(tester, user: named);
+      final app = await pumpApp(tester, user: named, flagsOff: {'enableTabbedSettings'});
       await go(tester, '/settings');
       await tester.tap(find.byKey(const Key('settings-profile')));
       await settle(tester);
@@ -328,7 +352,7 @@ void main() {
     });
 
     testApp('default currency is saved and used by the next trip', (tester) async {
-      final app = await pumpApp(tester, user: asha);
+      final app = await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings'});
       await go(tester, '/settings');
       await openRow(tester, 'appearance');
       await tester.tap(find.byKey(const Key('settings-currency')));
@@ -340,7 +364,7 @@ void main() {
     });
 
     testApp('backup export shares a json file; restore validates and asks before adding', (tester) async {
-      final app = await pumpApp(tester, user: asha);
+      final app = await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings'});
       final s = await seedTrip(tester);
       await addExpense(tester, s, title: 'Beach lunch', amount: 300);
 
@@ -374,7 +398,7 @@ void main() {
     });
 
     testApp('legal screens link to the full document online', (tester) async {
-      final app = await pumpApp(tester, user: asha);
+      final app = await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings'});
       await go(tester, '/privacy');
       await tester.dragUntilVisible(
         find.byKey(const Key('legal-full-privacy')),
@@ -388,7 +412,7 @@ void main() {
 
   group('Trip settings', () {
     testApp('owner can freeze, close and archive; changes hit the trip', (tester) async {
-      await pumpApp(tester, user: asha, flagsOn: {'enableSimplifyDebtsToggle'});
+      await pumpApp(tester, user: asha, flagsOn: {'enableSimplifyDebtsToggle'}, flagsOff: {'enableTabbedSettings'});
       final s = await seedTrip(tester);
       await go(tester, '/trip/${s.tripId}/settings');
       expect(find.byKey(const Key('trip-simplify')), findsOneWidget);
@@ -405,7 +429,7 @@ void main() {
     });
 
     testApp('a non-owner cannot change money rules or trip state', (tester) async {
-      await pumpApp(tester, user: asha, flagsOn: {'enableSimplifyDebtsToggle'});
+      await pumpApp(tester, user: asha, flagsOn: {'enableSimplifyDebtsToggle'}, flagsOff: {'enableTabbedSettings'});
       final s = await seedTrip(tester, owner: 'u2');
       await go(tester, '/trip/${s.tripId}/settings');
       expect(find.byKey(const Key('trip-freeze')), findsNothing);
@@ -413,7 +437,7 @@ void main() {
     });
 
     testApp('mute switch is server-backed', (tester) async {
-      final app = await pumpApp(tester, user: asha);
+      final app = await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings'});
       final s = await seedTrip(tester);
       await go(tester, '/trip/${s.tripId}/settings');
       await tester.tap(find.byKey(const Key('trip-mute')));
@@ -424,14 +448,23 @@ void main() {
 
   group('Notification preferences', () {
     testApp('quiet hours and digest rows follow their flags', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableQuietHours', 'enableDigestNotifications'});
+      await pumpApp(
+        tester,
+        user: asha,
+        flagsOff: {'enableTabbedSettings', 'enableQuietHours', 'enableDigestNotifications'},
+      );
       await go(tester, '/settings/notifications');
       expect(find.byKey(const Key('quiet-enabled')), findsNothing);
       expect(find.byKey(const Key('digest-enabled')), findsNothing);
     });
 
     testApp('with the flags on, quiet hours and digest save to the server', (tester) async {
-      final app = await pumpApp(tester, user: asha, flagsOn: {'enableQuietHours', 'enableDigestNotifications'});
+      final app = await pumpApp(
+        tester,
+        user: asha,
+        flagsOn: {'enableQuietHours', 'enableDigestNotifications'},
+        flagsOff: {'enableTabbedSettings'},
+      );
       await go(tester, '/settings/notifications');
       await tester.tap(find.byKey(const Key('quiet-enabled')));
       await settle(tester, rounds: 12);
@@ -443,7 +476,12 @@ void main() {
     });
 
     testApp('push tile: off -> tap -> system prompt -> on', (tester) async {
-      final app = await pumpApp(tester, user: asha, setup: (a) => a.push.perm = PushPermission.notDetermined);
+      final app = await pumpApp(
+        tester,
+        user: asha,
+        setup: (a) => a.push.perm = PushPermission.notDetermined,
+        flagsOff: {'enableTabbedSettings'},
+      );
       await go(tester, '/settings/notifications');
       expect(find.text('Off. Tap to turn on.'), findsOneWidget);
       await tester.tap(find.byKey(const Key('push-tile')));
@@ -453,7 +491,12 @@ void main() {
     });
 
     testApp('push tile explains a blocked or unconfigured build', (tester) async {
-      final app = await pumpApp(tester, user: asha, setup: (a) => a.push.perm = PushPermission.denied);
+      final app = await pumpApp(
+        tester,
+        user: asha,
+        setup: (a) => a.push.perm = PushPermission.denied,
+        flagsOff: {'enableTabbedSettings'},
+      );
       await go(tester, '/settings/notifications');
       expect(find.textContaining('Blocked'), findsOneWidget);
       app.push.available = false;
@@ -464,8 +507,12 @@ void main() {
   });
 
   group('Version gate', () {
-    Future<void> pumpGate(WidgetTester tester, VersionGateDecision d) =>
-        pumpApp(tester, user: asha, overrides: [versionGateProvider.overrideWith((ref) async => d)]);
+    Future<void> pumpGate(WidgetTester tester, VersionGateDecision d) => pumpApp(
+      tester,
+      user: asha,
+      overrides: [versionGateProvider.overrideWith((ref) async => d)],
+      flagsOff: {'enableTabbedSettings'},
+    );
 
     testApp('hard block replaces the app and offers the store', (tester) async {
       final app = await pumpApp(
@@ -522,7 +569,7 @@ void main() {
     }
 
     testApp('offline, a bug report is saved on the phone and not sent; a note says it is waiting', (tester) async {
-      final app = await pumpApp(tester, user: asha, online: false);
+      final app = await pumpApp(tester, user: asha, online: false, flagsOff: {'enableTabbedSettings'});
       await go(tester, '/settings/report-bug');
       await submitBug(tester);
       expect(app.feedback.bugs, isEmpty);
@@ -532,7 +579,7 @@ void main() {
     });
 
     testApp('offline, a feature suggestion is saved too', (tester) async {
-      final app = await pumpApp(tester, user: asha, online: false);
+      final app = await pumpApp(tester, user: asha, online: false, flagsOff: {'enableTabbedSettings'});
       await go(tester, '/settings/feature-request');
       await tester.enterText(find.byKey(const Key('feature-title')), 'Dark map');
       await tester.tap(find.byKey(const Key('feature-submit')));
@@ -543,7 +590,7 @@ void main() {
     });
 
     testApp('what was saved offline is sent when the connection is back, and the note goes away', (tester) async {
-      final app = await pumpApp(tester, user: asha);
+      final app = await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings'});
       final queue = containerOf(tester).read(feedbackQueueProvider.notifier);
       // Saved earlier while offline (written the way the queue writes it).
       SharedPreferences.setMockInitialValues({});
@@ -559,7 +606,7 @@ void main() {
     });
 
     testApp('a guest offline is not queued: there is no account to send it from', (tester) async {
-      await pumpApp(tester, user: null, online: false);
+      await pumpApp(tester, user: null, online: false, flagsOff: {'enableTabbedSettings'});
       final queue = containerOf(tester).read(feedbackQueueProvider.notifier);
       await expectLater(
         queue.submitFeature(
@@ -577,7 +624,7 @@ void main() {
 
   group('Feedback', () {
     testApp('bug report: scrubs personal data, attaches logs, shows the case id', (tester) async {
-      final app = await pumpApp(tester, user: asha);
+      final app = await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings'});
       await go(tester, '/settings/report-bug');
       await tester.enterText(find.byKey(const Key('bug-title')), 'Crash for asha@example.com');
       await tester.enterText(find.byKey(const Key('bug-steps')), 'Open trip\nTap add');
@@ -598,7 +645,7 @@ void main() {
     });
 
     testApp('bug report: empty title is refused; logs can be left out; guests are told to sign in', (tester) async {
-      final app = await pumpApp(tester, user: asha);
+      final app = await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings'});
       await go(tester, '/settings/report-bug');
       await tester.dragUntilVisible(
         find.byKey(const Key('bug-submit')),
@@ -619,7 +666,7 @@ void main() {
     });
 
     testApp('feature request is sent', (tester) async {
-      final app = await pumpApp(tester, user: asha);
+      final app = await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings'});
       await go(tester, '/settings/feature-request');
       await tester.enterText(find.byKey(const Key('feature-title')), 'Dark map');
       await tester.tap(find.byKey(const Key('feature-submit')));
@@ -629,7 +676,7 @@ void main() {
     });
 
     testApp('diagnostics shows environment, sync state and the flag override screen (non-prod)', (tester) async {
-      await pumpApp(tester, user: asha);
+      await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings'});
       await go(tester, '/settings/diagnostics');
       expect(find.text('Everything is synced'), findsOneWidget);
       await tester.tap(find.byKey(const Key('diag-flags')));
@@ -644,7 +691,12 @@ void main() {
 
   group('Push and reminders', () {
     testApp('first saved expense asks once for push; later saves do not', (tester) async {
-      final app = await pumpApp(tester, user: asha, setup: (a) => a.push.perm = PushPermission.notDetermined);
+      final app = await pumpApp(
+        tester,
+        user: asha,
+        setup: (a) => a.push.perm = PushPermission.notDetermined,
+        flagsOff: {'enableTabbedSettings'},
+      );
       final s = await seedTrip(tester);
       Future<void> saveOne(String title) async {
         await go(tester, '/trip/${s.tripId}/expenses/new');
@@ -671,7 +723,12 @@ void main() {
     });
 
     testApp('declining the prompt does not call the OS', (tester) async {
-      final app = await pumpApp(tester, user: asha, setup: (a) => a.push.perm = PushPermission.notDetermined);
+      final app = await pumpApp(
+        tester,
+        user: asha,
+        setup: (a) => a.push.perm = PushPermission.notDetermined,
+        flagsOff: {'enableTabbedSettings'},
+      );
       final s = await seedTrip(tester);
       await go(tester, '/trip/${s.tripId}/expenses/new');
       await tester.enterText(find.byKey(const Key('amount-field')), '50');
@@ -686,7 +743,7 @@ void main() {
     });
 
     testApp('tapping a push opens the trip tab; unsafe routes fall back to type + trip', (tester) async {
-      final app = await pumpApp(tester, user: asha);
+      final app = await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings'});
       final s = await seedTrip(tester);
       await settle(tester);
       app.push.opened.add(
@@ -699,7 +756,7 @@ void main() {
 
     testApp('cold start from a push lands on the right tab', (tester) async {
       late String tripId;
-      final app = await pumpApp(tester, user: asha);
+      final app = await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings'});
       final s = await seedTrip(tester);
       tripId = s.tripId;
       await tester.pumpWidget(const SizedBox());
@@ -715,7 +772,7 @@ void main() {
     });
 
     testApp('reminders are scheduled for dated passes and cleared when switched off', (tester) async {
-      final app = await pumpApp(tester, user: asha);
+      final app = await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings'});
       final s = await seedTrip(tester);
       final dep = DateTime.now().add(const Duration(days: 5)).toIso8601String();
       await real(

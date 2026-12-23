@@ -61,6 +61,8 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _search = TextEditingController();
   var _query = '';
+  var _tab = 0;
+  var _searching = false;
 
   @override
   void dispose() {
@@ -242,21 +244,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
       SettingsSegmentedTile<HapticsLevel>(
         key: const Key('settings-haptics'),
-          icon: Icons.vibration_rounded,
-          title: 'Haptics',
-          subtitle: switch (r.watch(hapticsLevelPrefProvider)) {
-            HapticsLevel.all => 'Every tap',
-            HapticsLevel.important => 'Key actions only',
-            HapticsLevel.off => 'Off',
-          },
-          value: r.watch(hapticsLevelPrefProvider),
-          options: const [
-            (HapticsLevel.all, 'All', null),
-            (HapticsLevel.important, 'Important', null),
-            (HapticsLevel.off, 'Off', null),
-          ],
-          onChanged: (v) => r.read(hapticsLevelPrefProvider.notifier).set(v),
-        ),
+        icon: Icons.vibration_rounded,
+        title: 'Haptics',
+        subtitle: switch (r.watch(hapticsLevelPrefProvider)) {
+          HapticsLevel.all => 'Every tap',
+          HapticsLevel.important => 'Key actions only',
+          HapticsLevel.off => 'Off',
+        },
+        value: r.watch(hapticsLevelPrefProvider),
+        options: const [
+          (HapticsLevel.all, 'All', null),
+          (HapticsLevel.important, 'Important', null),
+          (HapticsLevel.off, 'Off', null),
+        ],
+        onChanged: (v) => r.read(hapticsLevelPrefProvider.notifier).set(v),
+      ),
     ];
   }
 
@@ -578,6 +580,117 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     ];
   }
 
+  /// Flag `enableTabbedSettings`: the same rows as the long list, behind App / This trip / Account.
+  List<Widget> _tabbed(String? tripId, bool security) {
+    final labels = ['App', if (tripId != null) 'This trip', 'Account'];
+    final tab = _tab.clamp(0, labels.length - 1);
+    final theme = switch (ref.watch(themeModePrefProvider)) {
+      'light' => 'Light',
+      'dark' => 'Dark',
+      _ => 'Follows your phone',
+    };
+    final haptics = switch (ref.watch(hapticsLevelPrefProvider)) {
+      HapticsLevel.all => 'all',
+      HapticsLevel.important => 'key actions',
+      HapticsLevel.off => 'off',
+    };
+    final size = ref.watch(storageUsageProvider).value;
+    final horizon = context.tokens.horizon;
+    Widget page(String key, IconData icon, String title, String subtitle, List<Widget> Function(WidgetRef r) rows) =>
+        SettingsTile(key: Key(key), icon: icon, title: title, subtitle: subtitle, onTap: () => _open(title, rows));
+    final trip = tripId == null ? null : ref.watch(tripsProvider).value?.where((t) => t.id == tripId).firstOrNull;
+    final body = switch (labels[tab]) {
+      'App' => [
+        SettingsSection(
+          title: 'Look and feel',
+          children: [
+            page(
+              'settings-page-display',
+              Icons.wb_sunny_outlined,
+              'Theme and display',
+              '$theme · haptics $haptics',
+              (r) => [..._appearanceRows(r), ..._displayRows(r).where((w) => w.key != const Key('settings-currency'))],
+            ),
+            page(
+              'settings-page-notifications',
+              Icons.notifications_none_rounded,
+              'Notifications',
+              'Quiet hours, pass reminders',
+              // The Alerts tab is the inbox under Horizon.
+              (r) => [..._notificationRows(r).where((w) => !horizon || w.key != const Key('settings-inbox'))],
+            ),
+          ],
+        ),
+        SettingsSection(
+          title: 'Your phone and data',
+          children: [
+            if (security)
+              page(
+                'settings-page-security',
+                Icons.lock_outline_rounded,
+                'Privacy and security',
+                'App lock',
+                _securityRows,
+              ),
+            page(
+              'settings-page-data',
+              Icons.storage_rounded,
+              'Data and storage',
+              size == null ? 'Backups, archived trips' : '${formatBytes(size.totalBytes)} · backups, archived',
+              _dataSectionRows,
+            ),
+            page(
+              'settings-page-help',
+              Icons.help_outline_rounded,
+              'Help and about',
+              "Report a problem, what's new",
+              (r) => [..._helpRows(r), ..._aboutRows(r)],
+            ),
+          ],
+        ),
+      ],
+      // Close trip and geotag live in Trip settings, so they are not repeated here.
+      'This trip' => [
+        SettingsSection(
+          title: trip?.name ?? '',
+          children: [
+            ..._tripRows(
+              ref,
+              tripId!,
+            ).where((w) => w.key != const Key('settings-close-trip') && w.key != const Key('settings-geotag')),
+          ],
+        ),
+      ],
+      _ => [
+        SettingsSection(
+          title: 'You',
+          children: [
+            SettingsTile(
+              key: const Key('settings-name'),
+              icon: Icons.edit_outlined,
+              title: 'Your name',
+              subtitle: ref.watch(authStateProvider).user?.displayName ?? 'Traveler',
+              onTap: _rename,
+            ),
+            ..._displayRows(ref).where((w) => w.key == const Key('settings-currency')),
+          ],
+        ),
+        SettingsSection(title: '', children: [_signOutRow()]),
+        SettingsSection(title: 'Danger zone', children: _accountRows(ref)),
+      ],
+    };
+    return [SettingsTabs(labels: labels, selected: tab, onChanged: (i) => setState(() => _tab = i)), ...body];
+  }
+
+  Widget _signOutRow() => SettingsTile(
+    key: const Key('settings-signout'),
+    icon: Icons.logout_rounded,
+    title: 'Sign Out',
+    subtitle: 'Sign out on this device',
+    danger: true,
+    onTap: _signOut,
+  );
+
   /// Every settings row from every page that matches [q] (tiles only: they carry a title and subtitle).
   List<Widget> _matches(String q, bool security) {
     final all = [
@@ -631,6 +744,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ? null
         : 'Synced ${formatRelativeTime(lastSynced.millisecondsSinceEpoch)}';
     final horizon = ref.watch(horizonNavProvider);
+    final tabbed = ref.watch(flagProvider(('enableTabbedSettings', null))).value ?? true;
+    final showSearch = !tabbed || _searching;
     return wrapHomeBody(
       context,
       ref,
@@ -639,6 +754,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         backgroundColor: tokens.bgSurface,
         appBar: AppBar(
           title: Text(horizon ? context.l10n.horizonMeTitle : 'Settings'),
+          actions: [
+            if (tabbed)
+              IconButton(
+                key: const Key('settings-search-toggle'),
+                tooltip: _searching ? 'Close search' : 'Search settings',
+                icon: Icon(_searching ? Icons.close_rounded : Icons.search_rounded),
+                onPressed: () => setState(() {
+                  _searching = !_searching;
+                  _search.clear();
+                  _query = '';
+                }),
+              ),
+          ],
           // Under the Horizon dock this is a top-level tab, so there is nothing to go back to.
           automaticallyImplyLeading: false,
           leading: horizon
@@ -664,33 +792,35 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   syncLabel: profileSync,
                   onTap: _rename,
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                  child: TextField(
-                    key: const Key('settings-search'),
-                    controller: _search,
-                    onChanged: (v) => setState(() => _query = v.trim()),
-                    decoration: InputDecoration(
-                      hintText: 'Search settings',
-                      prefixIcon: const Icon(Icons.search_rounded),
-                      suffixIcon: _query.isEmpty
-                          ? null
-                          : IconButton(
-                              tooltip: 'Clear',
-                              icon: const Icon(Icons.close_rounded),
-                              onPressed: () => setState(() {
-                                _search.clear();
-                                _query = '';
-                              }),
-                            ),
-                      filled: true,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(99),
-                        borderSide: BorderSide.none,
+                if (showSearch)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                    child: TextField(
+                      autofocus: tabbed,
+                      key: const Key('settings-search'),
+                      controller: _search,
+                      onChanged: (v) => setState(() => _query = v.trim()),
+                      decoration: InputDecoration(
+                        hintText: 'Search settings',
+                        prefixIcon: const Icon(Icons.search_rounded),
+                        suffixIcon: _query.isEmpty
+                            ? null
+                            : IconButton(
+                                tooltip: 'Clear',
+                                icon: const Icon(Icons.close_rounded),
+                                onPressed: () => setState(() {
+                                  _search.clear();
+                                  _query = '';
+                                }),
+                              ),
+                        filled: true,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(99),
+                          borderSide: BorderSide.none,
+                        ),
                       ),
                     ),
                   ),
-                ),
                 if (_query.isNotEmpty) ...[
                   ..._matches(_query, biometricFlag),
                   if (_matches(_query, biometricFlag).isEmpty)
@@ -703,7 +833,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         style: TextStyle(color: tokens.textSecondary),
                       ),
                     ),
-                ] else ...[
+                ] else if (tabbed)
+                  ..._tabbed(tripId, biometricFlag)
+                else ...[
                   // Option A: Editorial Passport List — clear section headers separating
                   // account-wide preferences from active trip shortcuts.
                   if (tripId != null && !tokens.horizon)
@@ -755,20 +887,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ],
                   ),
                 ],
-                SettingsSection(
-                  title: 'Account',
-                  children: [
-                    SettingsTile(
-                      key: const Key('settings-signout'),
-                      icon: Icons.logout_rounded,
-                      title: 'Sign Out',
-                      subtitle: 'Sign out on this device',
-                      danger: true,
-                      onTap: _signOut,
-                    ),
-                    ..._accountRows(ref),
-                  ],
-                ),
+                if (!tabbed || _query.isNotEmpty)
+                  SettingsSection(title: 'Account', children: [_signOutRow(), ..._accountRows(ref)]),
                 Padding(
                   padding: const EdgeInsets.only(top: 20),
                   child: Text(

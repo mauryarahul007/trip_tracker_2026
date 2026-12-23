@@ -8,6 +8,11 @@ class ChangelogEntry {
 }
 
 const List<ChangelogEntry> changelogEntries = [
+  ChangelogEntry('3.133.0', '2026-12-23', [
+    'Settings is shorter: it is now split into App, This trip and Account tabs, with a search button at the top.',
+    'Trip settings is split into Money, For you and Manage, so close and delete are kept apart from everyday switches.',
+    'Close trip and Geotag expenses now live in Trip settings.',
+  ]),
   ChangelogEntry('3.132.0', '2026-12-23', [
     'Archiving someone who still owes or is owed money now asks who covers it. Old bills stay as they are.',
     'Settling with a person who was removed now lets you mark it paid or choose who covers it, instead of showing an error.',
@@ -57,11 +62,5 @@ const List<ChangelogEntry> changelogEntries = [
   ]),
   ChangelogEntry('3.124.1', '2026-12-21', [
     'Simplified the Flutter app by making 39 long-standing, already-on features permanent (trip card stack, grid tiles, pins, Settle all, Today card, quick amounts, and more), so they load faster and cannot be switched off by mistake.',
-  ]),
-  ChangelogEntry('3.124.0', '2026-12-21', [
-    'Redesigned Flutter onboarding with a live trip preview, inline join-code boxes, and a dedicated Staff sign-in screen that routes straight to the Ops Deck.',
-    'Rebuilt the Superadmin Ops Deck into an Executive Paper Console with a 5-slot dock, Bug Ledger ticket-stubs, dark-pine stack traces with copy, upgraded Trip/User/Flag detail sheets, and inline per-trip / per-person flag overrides.',
-    'Added inline Checklist quick-add with smooth Completed accordion animation, Expense Detail dashed receipt rules and proportional share bars, Receipt OCR line-item cards, and mini color swatches in the Settings Theme Picker.',
-    'Retired 25 settled or dead feature flags across web and Flutter (237 to 212) to simplify maintenance and speed up runtime checks.',
   ]),
 ];

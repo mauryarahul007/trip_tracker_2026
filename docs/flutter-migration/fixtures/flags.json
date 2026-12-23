@@ -75,6 +75,7 @@
     "enableItineraryBoard": true,
     "enableAllSettledHome": true,
     "enableCoverOnRemove": true,
+    "enableTabbedSettings": true,
     "enableJoinCodePreview": true,
     "enableRemindEveryone": true,
     "enableReminderStatus": true,
@@ -231,6 +232,7 @@
     "enableItineraryBoard": true,
     "enableAllSettledHome": true,
     "enableCoverOnRemove": true,
+    "enableTabbedSettings": true,
     "enableJoinCodePreview": true,
     "enableRemindEveryone": true,
     "enableReminderStatus": true,
@@ -315,6 +317,7 @@
     {
       "id": "core",
       "flagKeys": [
+        "enableTabbedSettings",
         "enablePredictiveChips",
         "enableRecycleBin",
         "enableDuplicateDetector",

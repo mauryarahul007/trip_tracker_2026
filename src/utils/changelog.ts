@@ -9,6 +9,15 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.133.0',
+    date: '2026-12-23',
+    changes: [
+      'Settings is shorter: it is now split into App, This trip and Account tabs, with a search button at the top.',
+      'Trip settings is split into Money, For you and Manage, so close and delete are kept apart from everyday switches.',
+      'Close trip and Geotag expenses now live in Trip settings.',
+    ],
+  },
+  {
     version: '3.132.0',
     date: '2026-12-23',
     changes: [

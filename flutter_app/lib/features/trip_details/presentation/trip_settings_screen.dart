@@ -72,6 +72,7 @@ class TripSettingsScreen extends ConsumerWidget {
     required bool muted,
     required bool simplify,
     required bool approval,
+    ({int index, ValueChanged<int> pick})? tab,
   }) {
     final l10n = context.l10n;
     final t = context.tokens;
@@ -114,6 +115,162 @@ class TripSettingsScreen extends ConsumerWidget {
         ),
       ),
     );
+    final currencyRow = <Widget>[
+      SettingsTile(
+        key: const Key('trip-currency'),
+        icon: Icons.account_balance_wallet_outlined,
+        title: l10n.horizonCurrency,
+        subtitle: currencySub,
+        trailing: foreign.isNotEmpty ? SettingsBadge('+${foreign.length} FX') : SettingsBadge(base),
+      ),
+    ];
+    final moneyRules = <Widget>[
+      if (simplify)
+        SettingsSwitchTile(
+          key: const Key('trip-simplify'),
+          icon: Icons.balance_rounded,
+          title: 'Simplify debts',
+          subtitle: trip.simplifyDebts
+              ? '${l10n.horizonFewestPayments} · fewer transfers'
+              : 'Show direct member-to-member balances',
+          value: trip.simplifyDebts,
+          onChanged: isOwner ? (v) => repo.setSimplifyDebts(tripId, v) : null,
+        ),
+      if (approval)
+        SettingsTile(
+          key: const Key('trip-approval'),
+          icon: Icons.verified_user_outlined,
+          title: l10n.approvalTitle,
+          subtitle: trip.approvalThreshold == null
+              ? l10n.approvalOff
+              : l10n.approvalOn(formatMoney(context, trip.approvalThreshold!, base)),
+          trailing: trip.approvalThreshold != null ? const SettingsBadge('ON') : null,
+          onTap: isOwner ? () => _threshold(context, ref, trip) : null,
+        ),
+    ];
+    final muteRow = <Widget>[
+      SettingsSwitchTile(
+        key: const Key('trip-mute'),
+        icon: Icons.notifications_none_rounded,
+        title: 'Mute this trip',
+        subtitle: muted ? 'Notifications paused for you' : 'Receive trip alerts',
+        value: muted,
+        onChanged: (v) async {
+          await ref.read(notificationPrefsRepositoryProvider).setTripMuted(tripId, v);
+          ref.invalidate(tripMutedProvider(tripId));
+        },
+      ),
+    ];
+    final geotagRow = <Widget>[
+      if (geotagFlag)
+        SettingsSwitchTile(
+          key: const Key('trip-geotag'),
+          icon: Icons.location_on_outlined,
+          title: 'Geotag expenses',
+          subtitle: '${l10n.horizonGeotagSub} · Device setting',
+          value: ref.watch(geotagExpensesPrefProvider),
+          onChanged: (v) => ref.read(geotagExpensesPrefProvider.notifier).set(v),
+        ),
+    ];
+    final categoriesRow = <Widget>[
+      SettingsTile(
+        key: const Key('trip-categories'),
+        icon: Icons.sell_outlined,
+        title: 'Categories',
+        subtitle: 'Manage labels and tile tints',
+        trailing: SettingsBadge('$catCount'),
+        onTap: () => context.push('/trip/$tripId/categories'),
+      ),
+    ];
+    final recycleRow = <Widget>[
+      SettingsTile(
+        key: const Key('trip-recycle'),
+        icon: Icons.delete_outline_rounded,
+        title: 'Recycle bin',
+        subtitle: binCount == 0 ? 'Nothing deleted' : 'Restorable for 24 hours',
+        trailing: SettingsBadge(binCount == 0 ? '0' : '$binCount'),
+        onTap: () => context.push('/trip/$tripId/recycle-bin'),
+      ),
+    ];
+    final lifecycle = <Widget>[
+      SettingsTile(
+        key: const Key('trip-freeze'),
+        icon: Icons.ac_unit_rounded,
+        title: 'Freeze trip',
+        subtitle: trip.frozen ? l10n.horizonFrozenSub : l10n.horizonFreezeSub,
+        trailing: trip.frozen ? const SettingsBadge('ON') : null,
+        onTap: () => _state(context, ref, trip.frozen ? 'Trip unfrozen' : 'Trip frozen', frozen: !trip.frozen),
+      ),
+      SettingsTile(
+        key: const Key('trip-archive'),
+        icon: Icons.inventory_2_outlined,
+        title: 'Archive',
+        subtitle: trip.archived ? l10n.horizonArchivedSub : 'Hide from the main list',
+        onTap: () => repo.setTripState(tripId, archived: !trip.archived),
+      ),
+      SettingsTile(
+        key: const Key('trip-close'),
+        icon: Icons.check_rounded,
+        title: l10n.horizonCloseTrip,
+        subtitle: trip.closed ? l10n.horizonClosedSub : l10n.horizonCloseSub,
+        onTap: trip.closed
+            ? () => _state(context, ref, 'Trip reopened', closed: false)
+            : () => AppSheet.show<void>(
+                context: context,
+                builder: (_) => CloseoutSheet(tripId: tripId),
+              ),
+      ),
+    ];
+    final deleteCard = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      child: Material(
+        color: t.bgSurface,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(t.radiusMd),
+          side: BorderSide(color: t.colorDanger.withValues(alpha: 0.45)),
+        ),
+        child: SettingsTile(
+          key: const Key('trip-delete'),
+          icon: Icons.delete_outline_rounded,
+          danger: true,
+          title: l10n.tripDelete,
+          subtitle: people > 1 ? l10n.horizonDeleteForPeople(people) : l10n.horizonDeleteForAll,
+          trailing: const SizedBox.shrink(),
+          onTap: () => _delete(context, ref, trip),
+        ),
+      ),
+    );
+    if (tab != null) {
+      return ListView(
+        padding: const EdgeInsets.only(bottom: 32),
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+            child: Text(
+              '${trip.name} · $people ${people == 1 ? 'person' : 'people'}',
+              key: const Key('trip-settings-subtitle'),
+              style: TextStyle(fontSize: 13, color: t.textSecondary),
+            ),
+          ),
+          SettingsTabs(labels: const ['Money', 'For you', 'Manage'], selected: tab.index, onChanged: tab.pick),
+          if (tab.index == 0)
+            SettingsSection(
+              title: 'How this trip counts money',
+              children: [...currencyRow, ...moneyRules, ...categoriesRow],
+            ),
+          if (tab.index == 1) SettingsSection(title: 'Only affects you', children: [...muteRow, ...geotagRow]),
+          if (tab.index == 2) ...[
+            if (isOwner) SettingsSection(title: 'When the trip is over', children: lifecycle),
+            SettingsSection(title: 'Recover', children: recycleRow),
+            if (isOwner) ...[
+              const Padding(padding: EdgeInsets.fromLTRB(20, 16, 20, 0), child: SettingsHeader('Danger zone')),
+              deleteCard,
+            ],
+          ],
+        ],
+      );
+    }
     return ListView(
       padding: const EdgeInsets.only(bottom: 32),
       children: [
@@ -191,9 +348,7 @@ class TripSettingsScreen extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
                   child: Text(
-                    foreign.isEmpty
-                        ? 'Single-currency trip ($base)'
-                        : 'Mixed currencies · $currencySub',
+                    foreign.isEmpty ? 'Single-currency trip ($base)' : 'Mixed currencies · $currencySub',
                     style: TextStyle(fontFamily: AppTypography.fontMono, fontSize: 10.5, color: t.textMuted),
                   ),
                 ),
@@ -201,141 +356,12 @@ class TripSettingsScreen extends ConsumerWidget {
             ),
           ),
         ),
-        SettingsSection(
-          title: 'Trip rules',
-          children: [
-            SettingsTile(
-              key: const Key('trip-currency'),
-              icon: Icons.account_balance_wallet_outlined,
-              title: l10n.horizonCurrency,
-              subtitle: currencySub,
-              trailing: foreign.isNotEmpty
-                  ? SettingsBadge('+${foreign.length} FX')
-                  : SettingsBadge(base),
-            ),
-            if (simplify)
-              SettingsSwitchTile(
-                key: const Key('trip-simplify'),
-                icon: Icons.balance_rounded,
-                title: 'Simplify debts',
-                subtitle: trip.simplifyDebts
-                    ? '${l10n.horizonFewestPayments} · fewer transfers'
-                    : 'Show direct member-to-member balances',
-                value: trip.simplifyDebts,
-                onChanged: isOwner ? (v) => repo.setSimplifyDebts(tripId, v) : null,
-              ),
-            if (approval)
-              SettingsTile(
-                key: const Key('trip-approval'),
-                icon: Icons.verified_user_outlined,
-                title: l10n.approvalTitle,
-                subtitle: trip.approvalThreshold == null
-                    ? l10n.approvalOff
-                    : l10n.approvalOn(formatMoney(context, trip.approvalThreshold!, base)),
-                trailing: trip.approvalThreshold != null ? const SettingsBadge('ON') : null,
-                onTap: isOwner ? () => _threshold(context, ref, trip) : null,
-              ),
-            SettingsSwitchTile(
-              key: const Key('trip-mute'),
-              icon: Icons.notifications_none_rounded,
-              title: 'Mute this trip',
-              subtitle: muted ? 'Notifications paused for you' : 'Receive trip alerts',
-              value: muted,
-              onChanged: (v) async {
-                await ref.read(notificationPrefsRepositoryProvider).setTripMuted(tripId, v);
-                ref.invalidate(tripMutedProvider(tripId));
-              },
-            ),
-          ],
-        ),
-        if (geotagFlag)
-          SettingsSection(
-            title: 'This phone only',
-            children: [
-              SettingsSwitchTile(
-                key: const Key('trip-geotag'),
-                icon: Icons.location_on_outlined,
-                title: 'Geotag expenses',
-                subtitle: '${l10n.horizonGeotagSub} · Device setting',
-                value: ref.watch(geotagExpensesPrefProvider),
-                onChanged: (v) => ref.read(geotagExpensesPrefProvider.notifier).set(v),
-              ),
-            ],
-          ),
-        SettingsSection(
-          title: 'Setup & recovery',
-          children: [
-            SettingsTile(
-              key: const Key('trip-categories'),
-              icon: Icons.sell_outlined,
-              title: 'Categories',
-              subtitle: 'Manage labels and tile tints',
-              trailing: SettingsBadge('$catCount'),
-              onTap: () => context.push('/trip/$tripId/categories'),
-            ),
-            SettingsTile(
-              key: const Key('trip-recycle'),
-              icon: Icons.delete_outline_rounded,
-              title: 'Recycle bin',
-              subtitle: binCount == 0 ? 'Nothing deleted' : 'Restorable for 24 hours',
-              trailing: SettingsBadge(binCount == 0 ? '0' : '$binCount'),
-              onTap: () => context.push('/trip/$tripId/recycle-bin'),
-            ),
-          ],
-        ),
+        SettingsSection(title: 'Trip rules', children: [...currencyRow, ...moneyRules, ...muteRow]),
+        if (geotagFlag) SettingsSection(title: 'This phone only', children: [...geotagRow]),
+        SettingsSection(title: 'Setup & recovery', children: [...categoriesRow, ...recycleRow]),
         if (isOwner) ...[
-          SettingsSection(
-            title: 'Owner lifecycle',
-            children: [
-              SettingsTile(
-                key: const Key('trip-freeze'),
-                icon: Icons.ac_unit_rounded,
-                title: 'Freeze trip',
-                subtitle: trip.frozen ? l10n.horizonFrozenSub : l10n.horizonFreezeSub,
-                trailing: trip.frozen ? const SettingsBadge('ON') : null,
-                onTap: () => _state(context, ref, trip.frozen ? 'Trip unfrozen' : 'Trip frozen', frozen: !trip.frozen),
-              ),
-              SettingsTile(
-                key: const Key('trip-archive'),
-                icon: Icons.inventory_2_outlined,
-                title: 'Archive',
-                subtitle: trip.archived ? l10n.horizonArchivedSub : 'Hide from the main list',
-                onTap: () => repo.setTripState(tripId, archived: !trip.archived),
-              ),
-              SettingsTile(
-                key: const Key('trip-close'),
-                icon: Icons.check_rounded,
-                title: l10n.horizonCloseTrip,
-                subtitle: trip.closed ? l10n.horizonClosedSub : l10n.horizonCloseSub,
-                onTap: trip.closed
-                    ? () => _state(context, ref, 'Trip reopened', closed: false)
-                    : () => AppSheet.show<void>(
-                        context: context,
-                        builder: (_) => CloseoutSheet(tripId: tripId),
-                      ),
-              ),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: Material(
-              color: t.bgSurface,
-              clipBehavior: Clip.antiAlias,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(t.radiusMd),
-                side: BorderSide(color: t.colorDanger.withValues(alpha: 0.45)),
-              ),
-              child: SettingsTile(
-                key: const Key('trip-delete'),
-                icon: Icons.delete_outline_rounded,
-                danger: true,
-                title: l10n.tripDelete,
-                subtitle: people > 1 ? l10n.horizonDeleteForPeople(people) : l10n.horizonDeleteForAll,
-                trailing: const SizedBox.shrink(),
-                onTap: () => _delete(context, ref, trip),
-              ),
-            ),
-          ),
+          SettingsSection(title: 'Owner lifecycle', children: [...lifecycle]),
+          deleteCard,
         ],
       ],
     );
@@ -366,6 +392,7 @@ class TripSettingsScreen extends ConsumerWidget {
     final isOwner = trip != null && trip.ownerId == userId;
     final approvalFlag = ref.watch(flagProvider(('enableExpenseApprovalThreshold', tripId))).value ?? false;
     final simplifyFlag = ref.watch(flagProvider(('enableSimplifyDebtsToggle', tripId))).value ?? false;
+    final tabbed = ref.watch(flagProvider(('enableTabbedSettings', tripId))).value ?? true;
 
     return AppScaffold(
       appBar: AppBar(
@@ -378,6 +405,19 @@ class TripSettingsScreen extends ConsumerWidget {
       ),
       body: trip == null
           ? const EmptyState(icon: AppIcons.settings, title: 'Trip not found', subtitle: 'It may have been deleted.')
+          : tabbed
+          ? _TabHost(
+              builder: (tab, pick) => _horizon(
+                context,
+                ref,
+                trip,
+                isOwner: isOwner,
+                muted: muted,
+                simplify: simplifyFlag,
+                approval: approvalFlag,
+                tab: (index: tab, pick: pick),
+              ),
+            )
           : context.tokens.horizon
           ? _horizon(context, ref, trip, isOwner: isOwner, muted: muted, simplify: simplifyFlag, approval: approvalFlag)
           : ListView(
@@ -475,6 +515,22 @@ class TripSettingsScreen extends ConsumerWidget {
             ),
     );
   }
+}
+
+/// Holds which Trip settings tab is showing.
+class _TabHost extends StatefulWidget {
+  const _TabHost({required this.builder});
+  final Widget Function(int tab, ValueChanged<int> pick) builder;
+
+  @override
+  State<_TabHost> createState() => _TabHostState();
+}
+
+class _TabHostState extends State<_TabHost> {
+  var _tab = 0;
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_tab, (i) => setState(() => _tab = i));
 }
 
 /// What the approval-threshold sheet returns: [value] null means "turn the threshold off".

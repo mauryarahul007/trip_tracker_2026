@@ -168,7 +168,7 @@ void main() {
     }
 
     testApp('High contrast switch is there, remembered, and absent with its flag off', (tester) async {
-      final app = await pumpApp(tester, user: asha);
+      final app = await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings'});
       await openAppearance(tester);
       await tester.tap(key('settings-high-contrast'));
       await settle(tester);
@@ -176,7 +176,7 @@ void main() {
     });
 
     testApp('flag off: no High contrast switch', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableHighContrast'});
+      await pumpApp(tester, user: asha, flagsOff: {'enableHighContrast', 'enableTabbedSettings'});
       await openAppearance(tester);
       expect(key('settings-high-contrast'), findsNothing);
     });

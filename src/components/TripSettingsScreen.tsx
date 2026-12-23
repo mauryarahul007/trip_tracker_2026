@@ -6,6 +6,7 @@ import { useEscapeKey } from '../utils/useEscapeKey';
 import { useHistoryBack } from '../utils/useHistoryBack';
 import { SettingsCell } from './common/SettingsCell';
 import { SettingsSection } from './common/SettingsSection';
+import { SettingsTabs } from './common/SettingsTabs';
 import { SettingsToggleRow } from './common/SettingsSwitch';
 import { IconArchive, IconBell, IconChevronLeft, IconMapPin, IconTrash } from './Icons';
 
@@ -74,12 +75,53 @@ export function TripSettingsScreen({
   const closeTrip = useTripStore((s) => s.closeTrip);
   const geotag = useTripStore((s) => s.enableGeotagging);
   const setGeotag = useTripStore((s) => s.setEnableGeotagging);
+  const [tab, setTab] = useState('Money');
   const [threshold, setThreshold] = useState(trip.approvalThreshold != null ? String(trip.approvalThreshold) : '');
 
   const scope = { tripId: trip.id, userId: userId || undefined };
   const isOwner = !trip.ownerId || trip.ownerId === userId;
   const base = trip.baseCurrency || 'INR';
   const status = trip.archived ? 'Archived' : trip.closed ? 'Closed' : trip.frozen ? 'Frozen' : 'Live';
+
+  const tabbed = isFeatureEnabled('enableTabbedSettings', scope);
+  // Flag off: every block shows, in one list.
+  const on = (name: string) => !tabbed || tab === name;
+  const muteRow = (
+    <SettingsToggleRow
+      icon={<IconBell size={18} />}
+      title="Mute this trip"
+      subtitle={muted ? 'Notifications paused for you' : 'Receive trip alerts'}
+      checked={muted}
+      onChange={(v) => void setTripMuted(trip.id, v)}
+      label="Mute this trip"
+    />
+  );
+  const geotagRow = isFeatureEnabled('enableGeotagging') && (
+    <SettingsToggleRow
+      icon={<IconMapPin size={18} />}
+      title="Geotag expenses"
+      subtitle="Save a place with each · Device setting"
+      checked={geotag}
+      onChange={setGeotag}
+      label="Geotag expenses"
+    />
+  );
+
+  const recoverBlock = (onOpenRecycleBin || (!tabbed && onOpenCategories)) && (
+          <SettingsSection title={tabbed ? 'Recover' : 'Setup & recovery'}>
+            {!tabbed && onOpenCategories && <SettingsCell icon={<MaterialIcon name="tag" />} title="Categories" subtitle="Manage labels and tile tints" chevron={false} badge={String(categoryCount)} onClick={onOpenCategories} />}
+            {onOpenRecycleBin && (
+              <SettingsCell
+                icon={<MaterialIcon name="trash" />}
+                chevron={false}
+                title="Recycle bin"
+                subtitle={deletedCount === 0 ? 'Nothing deleted' : 'Restorable for 24 hours'}
+                badge={String(deletedCount)}
+                onClick={onOpenRecycleBin}
+              />
+            )}
+          </SettingsSection>
+        );
 
   if (hidden) return null;
 
@@ -93,6 +135,12 @@ export function TripSettingsScreen({
       </header>
 
       <div className="settings-container">
+        {tabbed ? (
+          <>
+            <p className="trip-settings-sub">{trip.name} · {memberCount} {memberCount === 1 ? 'person' : 'people'}</p>
+            <SettingsTabs labels={['Money', 'For you', 'Manage']} selected={tab} onSelect={setTab} label="Trip settings section" />
+          </>
+        ) : (
         <div className="trip-settings-stub" data-testid="trip-settings-hero">
           <div className="trip-settings-pills">
             <span className={`trip-settings-pill is-${status.toLowerCase()}`}>{status}</span>
@@ -109,8 +157,10 @@ export function TripSettingsScreen({
             {foreignCurrencies.length === 0 ? `Single-currency trip (${base})` : `Mixed currencies · ${base}, ${foreignCurrencies.join(', ')}`}
           </span>
         </div>
+        )}
 
-        <SettingsSection title="Trip rules">
+        {on('Money') && (
+        <SettingsSection title={tabbed ? 'How this trip counts money' : 'Trip rules'}>
           <SettingsCell
             icon={<MaterialIcon name="wallet" />}
             title="Currency"
@@ -149,47 +199,24 @@ export function TripSettingsScreen({
               />
             </label>
           )}
-          <SettingsToggleRow
-            icon={<IconBell size={18} />}
-            title="Mute this trip"
-            subtitle={muted ? 'Notifications paused for you' : 'Receive trip alerts'}
-            checked={muted}
-            onChange={(v) => void setTripMuted(trip.id, v)}
-            label="Mute this trip"
-          />
+          {!tabbed && muteRow}
+          {tabbed && onOpenCategories && <SettingsCell icon={<MaterialIcon name="tag" />} title="Categories" subtitle="Manage labels and tile tints" chevron={false} badge={String(categoryCount)} onClick={onOpenCategories} />}
         </SettingsSection>
+        )}
 
-        {isFeatureEnabled('enableGeotagging') && (
-          <SettingsSection title="This phone only">
-            <SettingsToggleRow
-              icon={<IconMapPin size={18} />}
-              title="Geotag expenses"
-              subtitle="Save a place with each · Device setting"
-              checked={geotag}
-              onChange={setGeotag}
-              label="Geotag expenses"
-            />
+        {tabbed && tab === 'For you' && (
+          <SettingsSection title="Only affects you">
+            {muteRow}
+            {geotagRow}
           </SettingsSection>
         )}
 
-        {(onOpenCategories || onOpenRecycleBin) && (
-          <SettingsSection title="Setup & recovery">
-            {onOpenCategories && <SettingsCell icon={<MaterialIcon name="tag" />} title="Categories" subtitle="Manage labels and tile tints" chevron={false} badge={String(categoryCount)} onClick={onOpenCategories} />}
-            {onOpenRecycleBin && (
-              <SettingsCell
-                icon={<MaterialIcon name="trash" />}
-                chevron={false}
-                title="Recycle bin"
-                subtitle={deletedCount === 0 ? 'Nothing deleted' : 'Restorable for 24 hours'}
-                badge={String(deletedCount)}
-                onClick={onOpenRecycleBin}
-              />
-            )}
-          </SettingsSection>
-        )}
+        {!tabbed && geotagRow && <SettingsSection title="This phone only">{geotagRow}</SettingsSection>}
 
-        {(isOwner || canClose) && (
-            <SettingsSection title={isOwner ? 'Owner lifecycle' : 'Trip lifecycle'}>
+        {!tabbed && recoverBlock}
+
+        {on('Manage') && (isOwner || canClose) && (
+            <SettingsSection title={tabbed ? 'When the trip is over' : isOwner ? 'Owner lifecycle' : 'Trip lifecycle'}>
               {isOwner && <SettingsCell
                 icon={<MaterialIcon name="snow" />}
                 title={trip.frozen ? 'Unfreeze trip' : 'Freeze trip'}
@@ -210,7 +237,11 @@ export function TripSettingsScreen({
               />}
             </SettingsSection>
         )}
-        {isOwner && (
+
+        {tabbed && on('Manage') && recoverBlock}
+        {tabbed && on('Manage') && isOwner && <h3 className="settings-group-title">Danger zone</h3>}
+
+        {on('Manage') && isOwner && (
             <div className="settings-group-card trip-settings-delete">
               <SettingsCell
                 icon={<IconTrash size={18} />}

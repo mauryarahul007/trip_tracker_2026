@@ -7,6 +7,7 @@ import { IconArchive, IconDownload, IconMoon, IconSun, IconOled, IconSmartphone,
 import { PulseLoader } from './PulseLoader';
 import { SettingsCell } from './common/SettingsCell';
 import { SettingsSection } from './common/SettingsSection';
+import { SettingsTabs } from './common/SettingsTabs';
 import { SettingsToggleRow } from './common/SettingsSwitch';
 import { computeTravelerPassport } from '../utils/travelerPassport';
 import { downloadTripIcs } from '../utils/icsExport';
@@ -55,7 +56,7 @@ const FeatureRequestModal = lazy(() => import('./FeatureRequestModal').then((m) 
 
 export type ThemePref = 'light' | 'dark' | 'oled' | 'system';
 
-type SubScreen = null | 'trip-tools' | 'notifications' | 'categories' | 'recycle-bin' | 'backups-media' | 'backups' | 'archived-trips' | 'bug-tracker' | 'report-issue' | 'suggest-feature' | 'storage-data' | 'about' | 'privacy' | 'terms' | 'whats-new';
+type SubScreen = null | 'trip-tools' | 'notifications' | 'categories' | 'recycle-bin' | 'backups-media' | 'backups' | 'archived-trips' | 'bug-tracker' | 'report-issue' | 'suggest-feature' | 'storage-data' | 'about' | 'privacy' | 'terms' | 'whats-new' | 'tab-display' | 'tab-data' | 'tab-help';
 
 const EMPTY_SETTLEMENT = {
   isFullySettled: true,
@@ -266,6 +267,12 @@ export function SettingsView({
 
   const getScreenTitle = (screen: SubScreen): string => {
     switch (screen) {
+      case 'tab-display':
+        return 'Theme and display';
+      case 'tab-data':
+        return 'Data and storage';
+      case 'tab-help':
+        return 'Help and about';
       case 'trip-tools':
         return 'Trip Tools';
       case 'notifications':
@@ -326,6 +333,8 @@ export function SettingsView({
   const enableGeotagging = useTripStore((s) => s.enableGeotagging);
   const setEnableGeotagging = useTripStore((s) => s.setEnableGeotagging);
   const closeTrip = useTripStore((s) => s.closeTrip);
+  const [meTab, setMeTab] = useState('App');
+  const [searchOpen, setSearchOpen] = useState(false);
   const setTripMuted = useTripStore((s) => s.setTripMuted);
 
   // Superadmin & Feature Flag state
@@ -964,6 +973,576 @@ export function SettingsView({
 
   const hasAnyResults = showTripGroup || showPreferencesGroup || showDataGroup || showHelpAboutGroup || showAccountGroup;
 
+  const tripSection = showTripGroup && activeTrip && (
+        <>
+        <SettingsSection title="This Trip">
+
+          {showInvite && onOpenShareTrip && (
+            <SettingsCell
+              icon={<IconShare size={18} />}
+              iconGlow="teal"
+              title="Invite & Share Trip"
+              subtitle={
+                isFeatureEnabled('enableTripShareLink', { tripId: activeTrip?.id, userId: userId || undefined })
+                  ? 'View-only link (no account) or join code'
+                  : 'Share join link or QR code with companions'
+              }
+                onClick={() => {
+                  triggerHaptic('light');
+                onOpenShareTrip();
+              }}
+            />
+          )}
+
+          {showTripTools && (
+            <SettingsCell
+              icon={<IconSettings size={18} />}
+              iconGlow="purple"
+              title="Trip Tools"
+              subtitle={
+                isWrappedEnabled && isFxEnabled
+                  ? 'Categories, recycle bin, wrapped, and exchange rates'
+                  : isWrappedEnabled
+                  ? 'Categories, recycle bin, and wrapped'
+                  : isFxEnabled
+                  ? 'Categories, recycle bin, and exchange rates'
+                  : 'Categories, recycle bin, and exports'
+              }
+              onPointerEnter={prefetchSettingsLeaves}
+              onPointerDown={prefetchSettingsLeaves}
+              onClick={() => setSubScreen('trip-tools')}
+            />
+          )}
+
+          {onOpenTripSettings && (showCloseTrip || showGeotag || matchesSearch('Trip settings', 'trip', 'rules', 'freeze', 'archive', 'delete')) && (
+            <SettingsCell
+              icon={<IconShield size={18} />}
+              title="Trip settings"
+              subtitle="Rules, geotagging, close and delete"
+              onClick={onOpenTripSettings}
+            />
+          )}
+
+          {!onOpenTripSettings && showGeotag && (
+            <SettingsToggleRow
+              icon={<IconMapPin size={18} />}
+              title="Geotag expenses"
+              subtitle="Save a place with each expense"
+              checked={enableGeotagging}
+              onChange={(next) => {
+                triggerHaptic('light');
+                setEnableGeotagging(next);
+              }}
+              label="Geotag expenses"
+            />
+          )}
+
+          {showLiveLocationShare && onOpenLiveLocationShare && (
+            <SettingsCell
+              icon={<IconMapPin size={18} />}
+              title="Live location"
+              subtitle="Share your position for 12 hours"
+              onClick={onOpenLiveLocationShare}
+            />
+          )}
+
+            {!onOpenTripSettings && showCloseTrip && (
+              <SettingsCell
+                icon={<IconShield size={18} />}
+                title={closeTripTitle}
+                subtitle={closeTripSubtitle}
+                hasDivider={false}
+                onClick={handleToggleCloseTrip}
+              />
+            )}
+        </SettingsSection>
+        </>
+      );
+  const expensesSection = showGeotag && !activeTrip && (
+        <SettingsSection title="Expenses">
+          <SettingsToggleRow
+            icon={<IconMapPin size={18} />}
+            title="Geotag expenses"
+            subtitle="Save a place with each expense"
+            checked={enableGeotagging}
+            onChange={(next) => {
+              triggerHaptic('light');
+              setEnableGeotagging(next);
+            }}
+            label="Geotag expenses"
+          />
+        </SettingsSection>
+      );
+  const appearanceSection = (showAppearance || showCompactLedger || showHaptics) && (
+        <SettingsSection title="Appearance">
+            {showAppearance && (isHorizonUi ? (
+              <div className="settings-row-item horizon-appearance-block" style={{ cursor: 'default', flexDirection: 'column', alignItems: 'stretch', gap: 'var(--space-3)' }}>
+                <div className="settings-row-left" style={{ width: '100%' }}>
+                  <div className="settings-squircle">
+                    {themePref === 'oled' ? <IconOled size={18} /> : themePref === 'dark' ? <IconMoon size={18} /> : themePref === 'light' ? <IconSun size={18} /> : <IconSmartphone size={18} />}
+                  </div>
+                  <div className="settings-row-texts">
+                    <span className="settings-row-title">Appearance</span>
+                    <span className="settings-row-subtitle">{themeLabel}</span>
+                  </div>
+                </div>
+                <div className="horizon-appearance-tiles" role="group" aria-label="Theme preference">
+                  <button
+                    type="button"
+                    className={`appearance-tile${themePref === 'light' ? ' selected' : ''}`}
+                    aria-pressed={themePref === 'light'}
+                    onClick={() => { triggerHaptic('light'); setThemePref('light'); }}
+                  >
+                    <IconSun size={22} />
+                    <span>Light</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`appearance-tile${themePref === 'dark' ? ' selected' : ''}`}
+                    aria-pressed={themePref === 'dark'}
+                    onClick={() => { triggerHaptic('light'); setThemePref('dark'); }}
+                  >
+                    <IconMoon size={22} />
+                    <span>Dark</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`appearance-tile${themePref === 'system' ? ' selected' : ''}`}
+                    aria-pressed={themePref === 'system'}
+                    onClick={() => { triggerHaptic('light'); setThemePref('system'); }}
+                  >
+                    <IconSmartphone size={22} />
+                    <span>System</span>
+                  </button>
+                  {isAmoledEnabled && (
+                    <button
+                      type="button"
+                      className={`appearance-tile${themePref === 'oled' ? ' selected' : ''}`}
+                      aria-pressed={themePref === 'oled'}
+                      onClick={() => { triggerHaptic('light'); setThemePref('oled'); }}
+                    >
+                      <IconOled size={22} />
+                      <span>Pure black</span>
+                    </button>
+                  )}
+                </div>
+                {isFeatureEnabled('enableReduceMotion') && (
+                  <div style={{ width: '100%', marginTop: 'var(--space-1)' }}>
+                    <SettingsToggleRow
+                      icon={<IconSmartphone size={18} />}
+                      title="Reduce motion"
+                      subtitle="Skip non-essential animations"
+                      checked={reduceMotionOn}
+                      onChange={(on) => {
+                        triggerHaptic('light');
+                        setReduceMotionOn(on);
+                        setReduceMotionPref(on);
+                      }}
+                      label="Reduce motion"
+                    />
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="settings-row-item" style={{ cursor: 'default' }}>
+                <div className="settings-row-left">
+                  <div className="settings-squircle">
+                    {themePref === 'oled' ? <IconOled size={18} /> : themePref === 'dark' ? <IconMoon size={18} /> : themePref === 'light' ? <IconSun size={18} /> : <IconSmartphone size={18} />}
+                  </div>
+                  <div className="settings-row-texts">
+                    <span className="settings-row-title">Appearance</span>
+                    <span className="settings-row-subtitle">{themeLabel}</span>
+                  </div>
+                </div>
+                <div className="settings-segmented-theme" role="group" aria-label="Theme preference">
+                  <button
+                    type="button"
+                    className={`settings-seg-btn${themePref === 'light' ? ' active' : ''}`}
+                    onClick={() => { triggerHaptic('light'); setThemePref('light'); }}
+                    title="Light mode"
+                    aria-label="Light mode"
+                  >
+                    <IconSun size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    className={`settings-seg-btn${themePref === 'dark' ? ' active' : ''}`}
+                    onClick={() => { triggerHaptic('light'); setThemePref('dark'); }}
+                    title="Night mode"
+                    aria-label="Night mode"
+                  >
+                    <IconMoon size={14} />
+                  </button>
+                  {isAmoledEnabled && (
+                    <button
+                      type="button"
+                      className={`settings-seg-btn${themePref === 'oled' ? ' active' : ''}`}
+                      onClick={() => { triggerHaptic('light'); setThemePref('oled'); }}
+                      title="OLED Pure Black"
+                      aria-label="OLED Pure Black"
+                    >
+                      <IconOled size={14} />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className={`settings-seg-btn${themePref === 'system' ? ' active' : ''}`}
+                    onClick={() => { triggerHaptic('light'); setThemePref('system'); }}
+                    title="System default"
+                    aria-label="System default"
+                  >
+                    <IconSmartphone size={14} />
+                  </button>
+                </div>
+              </div>
+            ))}
+
+            {showCompactLedger && (
+              <SettingsToggleRow
+                icon={<IconClipboardList size={18} />}
+                title="Compact ledger"
+                subtitle="Tighter rows"
+                checked={compactLedgerOn}
+                onChange={(next) => { triggerHaptic('light'); setCompactLedgerView(next); }}
+                label="Compact ledger"
+              />
+            )}
+
+            {showHaptics && (
+              <div className="settings-row-item" style={{ cursor: 'default' }}>
+                <div className="settings-row-left">
+                  <div className="settings-squircle"><IconVibrate size={18} /></div>
+                  <div className="settings-row-texts">
+                    <span className="settings-row-title">Haptics</span>
+                    <span className="settings-row-subtitle">
+                      {hapticPref === 'off' ? 'No vibration' : hapticPref === 'standard' || hapticPref === 'subtle' ? 'Every tap' : 'Key actions only'}
+                    </span>
+                  </div>
+                </div>
+                <div className="settings-segmented-theme settings-segmented-text" role="group" aria-label="Haptic feedback">
+                  {([['standard', 'All'], ['important', 'Important'], ['off', 'Off']] as const).map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      className={`settings-seg-btn${(hapticPref === 'subtle' ? 'standard' : hapticPref) === value ? ' active' : ''}`}
+                      aria-pressed={(hapticPref === 'subtle' ? 'standard' : hapticPref) === value}
+                      onClick={() => {
+                        setHapticPreference(value);
+                        setHapticPref(value);
+                        triggerHaptic('medium');
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+        </SettingsSection>
+      );
+  const notificationsSection = (showNotificationsHub || showNotificationDetails) && (
+        <SettingsSection title="Notifications">
+            {showNotificationsHub && (
+              <SettingsCell
+                icon={<IconBell size={18} />}
+                title="Notifications"
+                subtitle={notificationsSubtitle}
+                hasDivider={false}
+                onClick={() => setSubScreen('notifications')}
+              />
+            )}
+
+            {showNotificationDetails && showNotifications && (
+              <SettingsCell
+                icon={<IconBell size={18} />}
+                title="Inbox"
+                subtitle={unreadNotificationCount > 0 ? `${unreadNotificationCount} unread` : 'All caught up'}
+                onClick={() => { triggerHaptic('light'); openNotificationsPanel(); }}
+              />
+            )}
+            {showNotificationDetails && showMute && activeTrip && (
+              <SettingsToggleRow
+                icon={<IconBell size={18} />}
+                title="Mute this trip"
+                subtitle="No push alerts for this trip"
+                checked={isTripMuted}
+                onChange={(next) => setTripMuted(activeTrip.id, next)}
+                label="Mute this trip"
+              />
+            )}
+            {showNotificationDetails && showDigestMode && (
+              <SettingsToggleRow
+                icon={<IconClipboardList size={18} />}
+                title="Daily digest"
+                subtitle="One summary instead of a push per event"
+                checked={digestModeOn}
+                onChange={handleToggleDigestMode}
+                label="Daily digest"
+              />
+            )}
+            {showNotificationDetails && showQuietHours && (
+              <SettingsToggleRow
+                icon={<IconMoon size={18} />}
+                title="Quiet hours"
+                subtitle={quietHours.enabled ? `${quietHours.startTime}–${quietHours.endTime}` : 'Pause push during a window'}
+                checked={quietHours.enabled}
+                onChange={handleToggleQuietHours}
+                label="Quiet hours"
+                disabled={quietHoursBusy}
+              >
+                {quietHours.enabled && (
+                  <div className="settings-quiet-times">
+                    <input
+                      type="time"
+                      className="input-field"
+                      value={quietHours.startTime}
+                      aria-label="Quiet hours start"
+                      onChange={(e) => saveQuietHours({ ...quietHours, startTime: e.target.value })}
+                    />
+                    <span>to</span>
+                    <input
+                      type="time"
+                      className="input-field"
+                      value={quietHours.endTime}
+                      aria-label="Quiet hours end"
+                      onChange={(e) => saveQuietHours({ ...quietHours, endTime: e.target.value })}
+                    />
+                  </div>
+                )}
+              </SettingsToggleRow>
+            )}
+            {showNotificationDetails && showPassReminders && (
+              <SettingsToggleRow
+                icon={<IconClipboardList size={18} />}
+                title="Pass reminders"
+                subtitle="24h before departure, 3h for flights and trains"
+                checked={passRemindersOn}
+                onChange={handleTogglePassReminders}
+                label="Pass reminders"
+              />
+            )}
+        </SettingsSection>
+      );
+  const dataSection = showDataGroup && (
+        <SettingsSection title="Data">
+            {showDataSaver && (
+              <SettingsToggleRow
+                icon={<IconDatabase size={18} />}
+                title="Data saver"
+                subtitle="Map stays collapsed"
+                checked={dataSaverOn}
+                onChange={(next) => { triggerHaptic('light'); setDataSaverEnabled(next); }}
+                label="Data saver"
+              />
+            )}
+            {showStorageManager && (
+              <SettingsCell
+                icon={<IconPieChart size={18} />}
+                iconGlow="amber"
+                title="Storage and Data"
+                subtitle="Receipts media, ledgers & cache visualizer"
+                badge={storageEstimate ? formatBytes(storageEstimate.used) : 'Local'}
+                onClick={() => setSubScreen('storage-data')}
+              />
+            )}
+
+            {showArchived && (
+              <SettingsCell
+                icon={<IconArchive size={18} />}
+                iconGlow="slate"
+                title="Archived Trips"
+                subtitle={archivedTrips.length === 0 ? 'No archived trips' : `${archivedTrips.length} archived trip${archivedTrips.length === 1 ? '' : 's'}`}
+                badge={archivedTrips.length > 0 ? archivedTrips.length : undefined}
+                onClick={() => setSubScreen('archived-trips')}
+              />
+            )}
+
+          {showBackupsMedia && (
+            <SettingsCell
+              icon={<IconDownload size={18} />}
+              iconGlow="indigo"
+              title="Backups & Media"
+              subtitle="Offline snapshot, receipts gallery & JSON export"
+              hasDivider={false}
+              onClick={() => setSubScreen('backups-media')}
+            />
+          )}
+        </SettingsSection>
+      );
+  const helpSection = showHelpAboutGroup && (
+        <SettingsSection title="Help & About">
+            {showReportProblem && (
+              <SettingsCell
+                icon={<IconAlertCircle size={18} />}
+                iconGlow="rose"
+                title="Report a Problem"
+                subtitle="Tell us what went wrong — device details attach automatically"
+                onPointerEnter={prefetchSettingsLeaves}
+                onPointerDown={prefetchSettingsLeaves}
+                onClick={() => setSubScreen('report-issue')}
+              />
+            )}
+
+            {showSuggestFeature && (
+              <SettingsCell
+                icon={<IconSparkles size={18} />}
+                iconGlow="teal"
+                title="Suggest a Feature"
+                subtitle="Tell us what would make this app better"
+                onPointerEnter={prefetchSettingsLeaves}
+                onPointerDown={prefetchSettingsLeaves}
+                onClick={() => setSubScreen('suggest-feature')}
+              />
+            )}
+
+            {showDemoTrip && onLoadDemoTrip && (
+              <SettingsCell
+                icon={<IconSparkles size={18} />}
+                iconGlow="emerald"
+                title="Seed Demo Trip"
+                subtitle="Try the app with a sample trip, expenses & splits"
+                onClick={() => {
+                  onRequestConfirm?.({
+                    title: 'Seed Demo Data',
+                    message: 'Populate a sample trip ("Road Trip to Goa ☀️") with test members, geotagged route, and split transactions?',
+                    confirmLabel: 'Load Demo Trip',
+                    onConfirm: () => {
+                      onLoadDemoTrip();
+                      onClose?.();
+                    },
+                  });
+                }}
+              />
+            )}
+
+            {showBugTracker && (
+              <SettingsCell
+                icon={<IconShield size={18} />}
+                iconGlow="amber"
+                title="Superadmin Bug Tracker"
+                subtitle="Manage, triage & live-sync bugs"
+                onClick={() => {
+                  if (onOpenOpsBugs) {
+                    onOpenOpsBugs();
+                    onClose?.();
+                    return;
+                  }
+                  setSubScreen('bug-tracker');
+                }}
+              />
+            )}
+
+            {showAbout && (
+              <SettingsCell
+                icon={<IconSmartphone size={18} />}
+                iconGlow="slate"
+                title="About & Legal"
+                subtitle={`Version ${appVersion ?? WEB_APP_VERSION}`}
+                hasDivider={false}
+                onPointerEnter={prefetchSettingsLegal}
+                onPointerDown={prefetchSettingsLegal}
+                onClick={() => setSubScreen('about')}
+              />
+            )}
+        </SettingsSection>
+      );
+  const accountSection = showAccountGroup && (
+        <SettingsSection title="Account">
+            {showInstall && (
+            <SettingsCell
+              icon={<IconSmartphone size={18} />}
+              title="Install app"
+              subtitle="Add Trip Tracker to your home screen"
+              chevron={false}
+                onClick={() => {
+                  triggerHaptic('light');
+                  onInstallApp?.();
+                  onClose?.();
+                }}
+            />
+          )}
+            {showSignOut && onSignOut && (
+              <SettingsCell
+                icon={<IconLogOut size={18} />}
+                iconGlow="red"
+                destructive
+                title="Sign Out"
+                subtitle="Sign out on this device"
+                chevron={false}
+                onClick={() => {
+                  if (!isOnline) {
+                    onRequestConfirm?.({
+                      title: 'You are offline',
+                      message: 'Sign out needs a network connection. Reconnect and try again.',
+                      confirmLabel: 'OK',
+                      onConfirm: () => {},
+                    });
+                    return;
+                  }
+                  onRequestConfirm?.({
+                    title: 'Sign Out',
+                    message: 'Sign out of your account on this device?',
+                    confirmLabel: 'Sign Out',
+                    onConfirm: () => {
+                      onSignOut();
+                      onClose?.();
+                    },
+                  });
+                }}
+              />
+            )}
+
+            {showClearData && onClearDatabase && (
+              <SettingsCell
+                icon={<IconAlertCircle size={18} />}
+                iconGlow="red"
+                destructive
+                title="Clear All Data"
+                subtitle="Wipe all local trips and reset storage"
+                chevron={false}
+                onClick={onClearDatabase}
+              />
+            )}
+
+            {showDeleteAccount && onDeleteAccount && (
+              <SettingsCell
+                icon={<IconAlertCircle size={18} />}
+                iconGlow="red"
+                destructive
+                hasDivider={false}
+                title="Delete Account"
+                subtitle="Permanently delete your account and owned trips"
+                chevron={false}
+                onClick={() => {
+                  if (!isOnline) {
+                    onRequestConfirm?.({
+                      title: 'You are offline',
+                      message: 'Deleting your account needs a network connection. Reconnect and try again.',
+                      confirmLabel: 'OK',
+                      onConfirm: () => {},
+                    });
+                    return;
+                  }
+                  onDeleteAccount();
+                }}
+              />
+            )}
+        </SettingsSection>
+      );
+  // Flag enableTabbedSettings: the same blocks behind App / This trip / Account. Search shows the long list.
+  const tabbed = isFeatureEnabled('enableTabbedSettings') && !searching;
+  const meTabs = ['App', ...(showTripGroup && activeTrip ? ['This trip'] : []), 'Account'];
+  const shownTab = meTabs.includes(meTab) ? meTab : 'App';
+  if (visibleScreen === 'tab-display' || visibleScreen === 'tab-data' || visibleScreen === 'tab-help') {
+    overlay = (
+      <div className="settings-subscreen settings-container">
+        <button type="button" className="settings-subscreen-back-link" onClick={closeSubScreen}>‹ {parentTitle}</button>
+        <h2>{getScreenTitle(visibleScreen)}</h2>
+        {visibleScreen === 'tab-display' ? appearanceSection : visibleScreen === 'tab-data' ? dataSection : helpSection}
+      </div>
+    );
+  }
+
   return (
     <div
       ref={navRootRef}
@@ -975,6 +1554,13 @@ export function SettingsView({
         inert={overlayRender.screen !== null && overlayRender.dir !== 'out'}
       >
       {/* Spotlight Search Header */}
+      {isFeatureEnabled('enableTabbedSettings') && !searchOpen && !searchQuery ? (
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <button type="button" className="fh-icon-btn" aria-label="Search settings" onClick={() => setSearchOpen(true)}>
+            <IconSearch size={20} />
+          </button>
+        </div>
+      ) : (
       <div className="settings-search-bar-wrap">
         <span className="settings-search-icon" aria-hidden="true">
           <IconSearch size={15} />
@@ -986,6 +1572,7 @@ export function SettingsView({
           placeholder="Search settings, tools & preferences…"
           className="settings-search-input"
           aria-label="Search settings"
+          autoFocus={searchOpen}
         />
         {searchQuery && (
               <button
@@ -994,6 +1581,7 @@ export function SettingsView({
                 onClick={() => {
                   triggerHaptic('light');
               setSearchQuery('');
+              setSearchOpen(false);
             }}
             aria-label="Clear search"
             title="Clear search"
@@ -1002,6 +1590,7 @@ export function SettingsView({
           </button>
         )}
                   </div>
+      )}
 
       {/* Profile & Cloud Sync Hub (Hidden when actively searching) */}
       {!searchQuery && (
@@ -1221,571 +1810,34 @@ export function SettingsView({
         </div>
       )}
 
-      {/* This Trip — concrete rows on the home screen */}
-      {showTripGroup && activeTrip && (
+      {tabbed ? (
         <>
-        <SettingsSection title="This Trip">
-
-          {showInvite && onOpenShareTrip && (
-            <SettingsCell
-              icon={<IconShare size={18} />}
-              iconGlow="teal"
-              title="Invite & Share Trip"
-              subtitle={
-                isFeatureEnabled('enableTripShareLink', { tripId: activeTrip?.id, userId: userId || undefined })
-                  ? 'View-only link (no account) or join code'
-                  : 'Share join link or QR code with companions'
-              }
-                onClick={() => {
-                  triggerHaptic('light');
-                onOpenShareTrip();
-              }}
-            />
+          <SettingsTabs labels={meTabs} selected={shownTab} onSelect={(t) => { triggerHaptic('light'); setMeTab(t); }} label="Settings section" />
+          {shownTab === 'App' && (
+            <>
+              <SettingsSection title="Look and feel">
+                <SettingsCell icon={<IconSun size={18} />} title="Theme and display" subtitle={themeLabel} onClick={() => setSubScreen('tab-display')} />
+                <SettingsCell icon={<IconBell size={18} />} title="Notifications" subtitle={notificationsSubtitle} hasDivider={false} onClick={() => setSubScreen('notifications')} />
+              </SettingsSection>
+              <SettingsSection title="Your phone and data">
+                <SettingsCell icon={<IconDatabase size={18} />} title="Data and storage" subtitle="Storage, backups, archived trips" onClick={() => setSubScreen('tab-data')} />
+                <SettingsCell icon={<IconAlertCircle size={18} />} title="Help and about" subtitle="Report a problem, what's new" hasDivider={false} onClick={() => setSubScreen('tab-help')} />
+              </SettingsSection>
+            </>
           )}
-
-          {showTripTools && (
-            <SettingsCell
-              icon={<IconSettings size={18} />}
-              iconGlow="purple"
-              title="Trip Tools"
-              subtitle={
-                isWrappedEnabled && isFxEnabled
-                  ? 'Categories, recycle bin, wrapped, and exchange rates'
-                  : isWrappedEnabled
-                  ? 'Categories, recycle bin, and wrapped'
-                  : isFxEnabled
-                  ? 'Categories, recycle bin, and exchange rates'
-                  : 'Categories, recycle bin, and exports'
-              }
-              onPointerEnter={prefetchSettingsLeaves}
-              onPointerDown={prefetchSettingsLeaves}
-              onClick={() => setSubScreen('trip-tools')}
-            />
-          )}
-
-          {onOpenTripSettings && (showCloseTrip || showGeotag || matchesSearch('Trip settings', 'trip', 'rules', 'freeze', 'archive', 'delete')) && (
-            <SettingsCell
-              icon={<IconShield size={18} />}
-              title="Trip settings"
-              subtitle="Rules, geotagging, close and delete"
-              onClick={onOpenTripSettings}
-            />
-          )}
-
-          {!onOpenTripSettings && showGeotag && (
-            <SettingsToggleRow
-              icon={<IconMapPin size={18} />}
-              title="Geotag expenses"
-              subtitle="Save a place with each expense"
-              checked={enableGeotagging}
-              onChange={(next) => {
-                triggerHaptic('light');
-                setEnableGeotagging(next);
-              }}
-              label="Geotag expenses"
-            />
-          )}
-
-          {showLiveLocationShare && onOpenLiveLocationShare && (
-            <SettingsCell
-              icon={<IconMapPin size={18} />}
-              title="Live location"
-              subtitle="Share your position for 12 hours"
-              onClick={onOpenLiveLocationShare}
-            />
-          )}
-
-            {!onOpenTripSettings && showCloseTrip && (
-              <SettingsCell
-                icon={<IconShield size={18} />}
-                title={closeTripTitle}
-                subtitle={closeTripSubtitle}
-                hasDivider={false}
-                onClick={handleToggleCloseTrip}
-              />
-            )}
-        </SettingsSection>
+          {shownTab === 'This trip' && tripSection}
+          {shownTab === 'Account' && accountSection}
         </>
-      )}
-
-      {showGeotag && !activeTrip && (
-        <SettingsSection title="Expenses">
-          <SettingsToggleRow
-            icon={<IconMapPin size={18} />}
-            title="Geotag expenses"
-            subtitle="Save a place with each expense"
-            checked={enableGeotagging}
-            onChange={(next) => {
-              triggerHaptic('light');
-              setEnableGeotagging(next);
-            }}
-            label="Geotag expenses"
-          />
-        </SettingsSection>
-      )}
-
-      {(showAppearance || showCompactLedger || showHaptics) && (
-        <SettingsSection title="Appearance">
-            {showAppearance && (isHorizonUi ? (
-              <div className="settings-row-item horizon-appearance-block" style={{ cursor: 'default', flexDirection: 'column', alignItems: 'stretch', gap: 'var(--space-3)' }}>
-                <div className="settings-row-left" style={{ width: '100%' }}>
-                  <div className="settings-squircle">
-                    {themePref === 'oled' ? <IconOled size={18} /> : themePref === 'dark' ? <IconMoon size={18} /> : themePref === 'light' ? <IconSun size={18} /> : <IconSmartphone size={18} />}
-                  </div>
-                  <div className="settings-row-texts">
-                    <span className="settings-row-title">Appearance</span>
-                    <span className="settings-row-subtitle">{themeLabel}</span>
-                  </div>
-                </div>
-                <div className="horizon-appearance-tiles" role="group" aria-label="Theme preference">
-                  <button
-                    type="button"
-                    className={`appearance-tile${themePref === 'light' ? ' selected' : ''}`}
-                    aria-pressed={themePref === 'light'}
-                    onClick={() => { triggerHaptic('light'); setThemePref('light'); }}
-                  >
-                    <IconSun size={22} />
-                    <span>Light</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={`appearance-tile${themePref === 'dark' ? ' selected' : ''}`}
-                    aria-pressed={themePref === 'dark'}
-                    onClick={() => { triggerHaptic('light'); setThemePref('dark'); }}
-                  >
-                    <IconMoon size={22} />
-                    <span>Dark</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={`appearance-tile${themePref === 'system' ? ' selected' : ''}`}
-                    aria-pressed={themePref === 'system'}
-                    onClick={() => { triggerHaptic('light'); setThemePref('system'); }}
-                  >
-                    <IconSmartphone size={22} />
-                    <span>System</span>
-                  </button>
-                  {isAmoledEnabled && (
-                    <button
-                      type="button"
-                      className={`appearance-tile${themePref === 'oled' ? ' selected' : ''}`}
-                      aria-pressed={themePref === 'oled'}
-                      onClick={() => { triggerHaptic('light'); setThemePref('oled'); }}
-                    >
-                      <IconOled size={22} />
-                      <span>Pure black</span>
-                    </button>
-                  )}
-                </div>
-                {isFeatureEnabled('enableReduceMotion') && (
-                  <div style={{ width: '100%', marginTop: 'var(--space-1)' }}>
-                    <SettingsToggleRow
-                      icon={<IconSmartphone size={18} />}
-                      title="Reduce motion"
-                      subtitle="Skip non-essential animations"
-                      checked={reduceMotionOn}
-                      onChange={(on) => {
-                        triggerHaptic('light');
-                        setReduceMotionOn(on);
-                        setReduceMotionPref(on);
-                      }}
-                      label="Reduce motion"
-                    />
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="settings-row-item" style={{ cursor: 'default' }}>
-                <div className="settings-row-left">
-                  <div className="settings-squircle">
-                    {themePref === 'oled' ? <IconOled size={18} /> : themePref === 'dark' ? <IconMoon size={18} /> : themePref === 'light' ? <IconSun size={18} /> : <IconSmartphone size={18} />}
-                  </div>
-                  <div className="settings-row-texts">
-                    <span className="settings-row-title">Appearance</span>
-                    <span className="settings-row-subtitle">{themeLabel}</span>
-                  </div>
-                </div>
-                <div className="settings-segmented-theme" role="group" aria-label="Theme preference">
-                  <button
-                    type="button"
-                    className={`settings-seg-btn${themePref === 'light' ? ' active' : ''}`}
-                    onClick={() => { triggerHaptic('light'); setThemePref('light'); }}
-                    title="Light mode"
-                    aria-label="Light mode"
-                  >
-                    <IconSun size={14} />
-                  </button>
-                  <button
-                    type="button"
-                    className={`settings-seg-btn${themePref === 'dark' ? ' active' : ''}`}
-                    onClick={() => { triggerHaptic('light'); setThemePref('dark'); }}
-                    title="Night mode"
-                    aria-label="Night mode"
-                  >
-                    <IconMoon size={14} />
-                  </button>
-                  {isAmoledEnabled && (
-                    <button
-                      type="button"
-                      className={`settings-seg-btn${themePref === 'oled' ? ' active' : ''}`}
-                      onClick={() => { triggerHaptic('light'); setThemePref('oled'); }}
-                      title="OLED Pure Black"
-                      aria-label="OLED Pure Black"
-                    >
-                      <IconOled size={14} />
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className={`settings-seg-btn${themePref === 'system' ? ' active' : ''}`}
-                    onClick={() => { triggerHaptic('light'); setThemePref('system'); }}
-                    title="System default"
-                    aria-label="System default"
-                  >
-                    <IconSmartphone size={14} />
-                  </button>
-                </div>
-              </div>
-            ))}
-
-            {showCompactLedger && (
-              <SettingsToggleRow
-                icon={<IconClipboardList size={18} />}
-                title="Compact ledger"
-                subtitle="Tighter rows"
-                checked={compactLedgerOn}
-                onChange={(next) => { triggerHaptic('light'); setCompactLedgerView(next); }}
-                label="Compact ledger"
-              />
-            )}
-
-            {showHaptics && (
-              <div className="settings-row-item" style={{ cursor: 'default' }}>
-                <div className="settings-row-left">
-                  <div className="settings-squircle"><IconVibrate size={18} /></div>
-                  <div className="settings-row-texts">
-                    <span className="settings-row-title">Haptics</span>
-                    <span className="settings-row-subtitle">
-                      {hapticPref === 'off' ? 'No vibration' : hapticPref === 'standard' || hapticPref === 'subtle' ? 'Every tap' : 'Key actions only'}
-                    </span>
-                  </div>
-                </div>
-                <div className="settings-segmented-theme settings-segmented-text" role="group" aria-label="Haptic feedback">
-                  {([['standard', 'All'], ['important', 'Important'], ['off', 'Off']] as const).map(([value, label]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      className={`settings-seg-btn${(hapticPref === 'subtle' ? 'standard' : hapticPref) === value ? ' active' : ''}`}
-                      aria-pressed={(hapticPref === 'subtle' ? 'standard' : hapticPref) === value}
-                      onClick={() => {
-                        setHapticPreference(value);
-                        setHapticPref(value);
-                        triggerHaptic('medium');
-                      }}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-        </SettingsSection>
-      )}
-
-      {(showNotificationsHub || showNotificationDetails) && (
-        <SettingsSection title="Notifications">
-            {showNotificationsHub && (
-              <SettingsCell
-                icon={<IconBell size={18} />}
-                title="Notifications"
-                subtitle={notificationsSubtitle}
-                hasDivider={false}
-                onClick={() => setSubScreen('notifications')}
-              />
-            )}
-
-            {showNotificationDetails && showNotifications && (
-              <SettingsCell
-                icon={<IconBell size={18} />}
-                title="Inbox"
-                subtitle={unreadNotificationCount > 0 ? `${unreadNotificationCount} unread` : 'All caught up'}
-                onClick={() => { triggerHaptic('light'); openNotificationsPanel(); }}
-              />
-            )}
-            {showNotificationDetails && showMute && activeTrip && (
-              <SettingsToggleRow
-                icon={<IconBell size={18} />}
-                title="Mute this trip"
-                subtitle="No push alerts for this trip"
-                checked={isTripMuted}
-                onChange={(next) => setTripMuted(activeTrip.id, next)}
-                label="Mute this trip"
-              />
-            )}
-            {showNotificationDetails && showDigestMode && (
-              <SettingsToggleRow
-                icon={<IconClipboardList size={18} />}
-                title="Daily digest"
-                subtitle="One summary instead of a push per event"
-                checked={digestModeOn}
-                onChange={handleToggleDigestMode}
-                label="Daily digest"
-              />
-            )}
-            {showNotificationDetails && showQuietHours && (
-              <SettingsToggleRow
-                icon={<IconMoon size={18} />}
-                title="Quiet hours"
-                subtitle={quietHours.enabled ? `${quietHours.startTime}–${quietHours.endTime}` : 'Pause push during a window'}
-                checked={quietHours.enabled}
-                onChange={handleToggleQuietHours}
-                label="Quiet hours"
-                disabled={quietHoursBusy}
-              >
-                {quietHours.enabled && (
-                  <div className="settings-quiet-times">
-                    <input
-                      type="time"
-                      className="input-field"
-                      value={quietHours.startTime}
-                      aria-label="Quiet hours start"
-                      onChange={(e) => saveQuietHours({ ...quietHours, startTime: e.target.value })}
-                    />
-                    <span>to</span>
-                    <input
-                      type="time"
-                      className="input-field"
-                      value={quietHours.endTime}
-                      aria-label="Quiet hours end"
-                      onChange={(e) => saveQuietHours({ ...quietHours, endTime: e.target.value })}
-                    />
-                  </div>
-                )}
-              </SettingsToggleRow>
-            )}
-            {showNotificationDetails && showPassReminders && (
-              <SettingsToggleRow
-                icon={<IconClipboardList size={18} />}
-                title="Pass reminders"
-                subtitle="24h before departure, 3h for flights and trains"
-                checked={passRemindersOn}
-                onChange={handleTogglePassReminders}
-                label="Pass reminders"
-              />
-            )}
-        </SettingsSection>
-      )}
-
-      {/* Data */}
-      {showDataGroup && (
-        <SettingsSection title="Data">
-            {showDataSaver && (
-              <SettingsToggleRow
-                icon={<IconDatabase size={18} />}
-                title="Data saver"
-                subtitle="Map stays collapsed"
-                checked={dataSaverOn}
-                onChange={(next) => { triggerHaptic('light'); setDataSaverEnabled(next); }}
-                label="Data saver"
-              />
-            )}
-            {showStorageManager && (
-              <SettingsCell
-                icon={<IconPieChart size={18} />}
-                iconGlow="amber"
-                title="Storage and Data"
-                subtitle="Receipts media, ledgers & cache visualizer"
-                badge={storageEstimate ? formatBytes(storageEstimate.used) : 'Local'}
-                onClick={() => setSubScreen('storage-data')}
-              />
-            )}
-
-            {showArchived && (
-              <SettingsCell
-                icon={<IconArchive size={18} />}
-                iconGlow="slate"
-                title="Archived Trips"
-                subtitle={archivedTrips.length === 0 ? 'No archived trips' : `${archivedTrips.length} archived trip${archivedTrips.length === 1 ? '' : 's'}`}
-                badge={archivedTrips.length > 0 ? archivedTrips.length : undefined}
-                onClick={() => setSubScreen('archived-trips')}
-              />
-            )}
-
-          {showBackupsMedia && (
-            <SettingsCell
-              icon={<IconDownload size={18} />}
-              iconGlow="indigo"
-              title="Backups & Media"
-              subtitle="Offline snapshot, receipts gallery & JSON export"
-              hasDivider={false}
-              onClick={() => setSubScreen('backups-media')}
-            />
-          )}
-        </SettingsSection>
-      )}
-
-      {/* Help & About */}
-      {showHelpAboutGroup && (
-        <SettingsSection title="Help & About">
-            {showReportProblem && (
-              <SettingsCell
-                icon={<IconAlertCircle size={18} />}
-                iconGlow="rose"
-                title="Report a Problem"
-                subtitle="Tell us what went wrong — device details attach automatically"
-                onPointerEnter={prefetchSettingsLeaves}
-                onPointerDown={prefetchSettingsLeaves}
-                onClick={() => setSubScreen('report-issue')}
-              />
-            )}
-
-            {showSuggestFeature && (
-              <SettingsCell
-                icon={<IconSparkles size={18} />}
-                iconGlow="teal"
-                title="Suggest a Feature"
-                subtitle="Tell us what would make this app better"
-                onPointerEnter={prefetchSettingsLeaves}
-                onPointerDown={prefetchSettingsLeaves}
-                onClick={() => setSubScreen('suggest-feature')}
-              />
-            )}
-
-            {showDemoTrip && onLoadDemoTrip && (
-              <SettingsCell
-                icon={<IconSparkles size={18} />}
-                iconGlow="emerald"
-                title="Seed Demo Trip"
-                subtitle="Try the app with a sample trip, expenses & splits"
-                onClick={() => {
-                  onRequestConfirm?.({
-                    title: 'Seed Demo Data',
-                    message: 'Populate a sample trip ("Road Trip to Goa ☀️") with test members, geotagged route, and split transactions?',
-                    confirmLabel: 'Load Demo Trip',
-                    onConfirm: () => {
-                      onLoadDemoTrip();
-                      onClose?.();
-                    },
-                  });
-                }}
-              />
-            )}
-
-            {showBugTracker && (
-              <SettingsCell
-                icon={<IconShield size={18} />}
-                iconGlow="amber"
-                title="Superadmin Bug Tracker"
-                subtitle="Manage, triage & live-sync bugs"
-                onClick={() => {
-                  if (onOpenOpsBugs) {
-                    onOpenOpsBugs();
-                    onClose?.();
-                    return;
-                  }
-                  setSubScreen('bug-tracker');
-                }}
-              />
-            )}
-
-            {showAbout && (
-              <SettingsCell
-                icon={<IconSmartphone size={18} />}
-                iconGlow="slate"
-                title="About & Legal"
-                subtitle={`Version ${appVersion ?? WEB_APP_VERSION}`}
-                hasDivider={false}
-                onPointerEnter={prefetchSettingsLegal}
-                onPointerDown={prefetchSettingsLegal}
-                onClick={() => setSubScreen('about')}
-              />
-            )}
-        </SettingsSection>
-      )}
-
-      {/* Account */}
-      {showAccountGroup && (
-        <SettingsSection title="Account">
-            {showInstall && (
-            <SettingsCell
-              icon={<IconSmartphone size={18} />}
-              title="Install app"
-              subtitle="Add Trip Tracker to your home screen"
-              chevron={false}
-                onClick={() => {
-                  triggerHaptic('light');
-                  onInstallApp?.();
-                  onClose?.();
-                }}
-            />
-          )}
-            {showSignOut && onSignOut && (
-              <SettingsCell
-                icon={<IconLogOut size={18} />}
-                iconGlow="red"
-                destructive
-                title="Sign Out"
-                subtitle="Sign out on this device"
-                chevron={false}
-                onClick={() => {
-                  if (!isOnline) {
-                    onRequestConfirm?.({
-                      title: 'You are offline',
-                      message: 'Sign out needs a network connection. Reconnect and try again.',
-                      confirmLabel: 'OK',
-                      onConfirm: () => {},
-                    });
-                    return;
-                  }
-                  onRequestConfirm?.({
-                    title: 'Sign Out',
-                    message: 'Sign out of your account on this device?',
-                    confirmLabel: 'Sign Out',
-                    onConfirm: () => {
-                      onSignOut();
-                      onClose?.();
-                    },
-                  });
-                }}
-              />
-            )}
-
-            {showClearData && onClearDatabase && (
-              <SettingsCell
-                icon={<IconAlertCircle size={18} />}
-                iconGlow="red"
-                destructive
-                title="Clear All Data"
-                subtitle="Wipe all local trips and reset storage"
-                chevron={false}
-                onClick={onClearDatabase}
-              />
-            )}
-
-            {showDeleteAccount && onDeleteAccount && (
-              <SettingsCell
-                icon={<IconAlertCircle size={18} />}
-                iconGlow="red"
-                destructive
-                hasDivider={false}
-                title="Delete Account"
-                subtitle="Permanently delete your account and owned trips"
-                chevron={false}
-                onClick={() => {
-                  if (!isOnline) {
-                    onRequestConfirm?.({
-                      title: 'You are offline',
-                      message: 'Deleting your account needs a network connection. Reconnect and try again.',
-                      confirmLabel: 'OK',
-                      onConfirm: () => {},
-                    });
-                    return;
-                  }
-                  onDeleteAccount();
-                }}
-              />
-            )}
-        </SettingsSection>
+      ) : (
+        <>
+          {tripSection}
+          {expensesSection}
+          {appearanceSection}
+          {notificationsSection}
+          {dataSection}
+          {helpSection}
+          {accountSection}
+        </>
       )}
 
       {/* Pro Tips buried — keyboard shortcuts remain discoverable via Cmd+K / help */}

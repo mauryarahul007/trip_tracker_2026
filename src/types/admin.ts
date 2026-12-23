@@ -92,6 +92,7 @@ export type FeatureFlagKey =
   | 'enableItineraryBoard'
   | 'enableAllSettledHome'
   | 'enableCoverOnRemove'
+  | 'enableTabbedSettings'
   | 'enableLoginRefresh'
   | 'enableJoinCodePreview'
   | 'enableRemindEveryone'

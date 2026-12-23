@@ -10,6 +10,7 @@ export const CONSUMER_PACKS: ConsumerPackDef[] = [
     description: 'The money loop every traveler needs. Equal split, fast add, invite, settle over WhatsApp/UPI, view-only share, closeout, and new trip with this group. Arm this pack or the first 60 seconds and last 5 minutes stay weak.',
     targetAudience: 'Everyone. Cafe bills, weekends, any group that will log a bill.',
     flagKeys: [
+      'enableTabbedSettings',
       'enablePredictiveChips',
       'enableRecycleBin',
       'enableDuplicateDetector',
@@ -948,6 +949,15 @@ export const FEATURE_FLAGS_META: Record<FeatureFlagKey, FeatureFlagMeta> = {
     pack: 'trip',
     defaultEnabledForUsers: true,
   },
+  enableTabbedSettings: {
+    key: 'enableTabbedSettings',
+    label: 'Tabbed Me and Trip settings',
+    description:
+      'Web and Flutter. ON: settings are split into three tabs. Me: App, This trip, Account. Trip settings: Money, For you, Manage. Close trip and Geotag show only in Trip settings. OFF: the earlier single long list on both screens. Does not add or remove any setting or change who may use it.',
+    category: 'trip',
+    pack: 'core',
+    defaultEnabledForUsers: true,
+  },
   enableCoverOnRemove: {
     key: 'enableCoverOnRemove',
     label: 'Who covers their share',
@@ -1578,6 +1588,7 @@ export const DEFAULT_FEATURE_FLAGS: Record<FeatureFlagKey, boolean> = {
   enableItineraryBoard: true,
   enableAllSettledHome: true,
   enableCoverOnRemove: true,
+  enableTabbedSettings: true,
   enableJoinCodePreview: true,
   enableRemindEveryone: true,
   enableReminderStatus: true,
