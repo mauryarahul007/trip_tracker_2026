@@ -3948,5 +3948,21 @@
     "shippedAt": "2026-12-23T09:49:12.140Z",
     "shippedBy": "claude-cli",
     "shippedNote": "v3.133.0, commit f10fdf48"
+  },
+  {
+    "id": "FEAT-248",
+    "title": "One Trip page, Repeat last, and a shorter web ⋯ menu",
+    "description": "New expense keeps Repeat last and drops Clone last. Hub is one grouped Trip settings page on web and Flutter. Web trip ⋯ is Trip, Activity, and Map. Flutter Hub drops cover and Map and photos; expense receipts stay. All-settled home totals no longer wait on chat.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "claude-cli",
+    "environment": {
+      "platform": "web, flutter"
+    },
+    "createdAt": "2026-12-23T23:46:27.266Z",
+    "updatedAt": "2026-12-23T23:47:02.681Z",
+    "shippedBy": "claude-cli",
+    "shippedAt": "2026-12-23T23:47:02.680Z",
+    "shippedNote": "v3.134.0, commit 264d3b26"
   }
 ]
