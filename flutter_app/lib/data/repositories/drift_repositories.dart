@@ -8,6 +8,8 @@ import '../../domain/logic/chat_event_row.dart';
 import '../../domain/logic/expense_form_logic.dart';
 import '../../domain/logic/split_resolver.dart';
 import '../../domain/logic/trip_utilities.dart' show buildAutoGroupName;
+import '../../domain/logic/itinerary_from_expenses.dart';
+import '../../domain/models/itinerary_item.dart';
 import '../../domain/models/category.dart';
 import '../../domain/models/checklist_item.dart';
 import '../../domain/models/expense_io.dart';
@@ -302,6 +304,7 @@ class DriftTripRepository extends _DriftRepo implements TripRepository {
     await (db.delete(db.categoriesTable)..where((t) => t.tripId.equals(id))).go();
     await (db.delete(db.expensesTable)..where((t) => t.tripId.equals(id))).go();
     await (db.delete(db.tripMessagesTable)..where((t) => t.tripId.equals(id))).go();
+    await (db.delete(db.itineraryTable)..where((t) => t.tripId.equals(id))).go();
     await (db.delete(db.tripsTable)..where((t) => t.id.equals(id))).go();
     // Anything still queued for this trip is moot once it is gone.
     for (final i in await outbox.all()) {
@@ -978,5 +981,51 @@ class DriftMessageRepository extends _DriftRepo implements MessageRepository {
       'id': id,
       'deleted_at': DateTime.fromMillisecondsSinceEpoch(deletedAt, isUtc: true).toIso8601String(),
     }, tripId: row.tripId);
+  });
+}
+
+/// Shared itinerary stops. Removing one saves it with `deletedAt` set; nothing is hard-deleted.
+class DriftItineraryRepository extends _DriftRepo {
+  DriftItineraryRepository(super.db, super.outbox, super.requestSync, {super.now, super.uuid});
+
+  SimpleSelectStatement<$ItineraryTableTable, ItineraryEntry> _ofTrip(String tripId) =>
+      db.select(db.itineraryTable)..where((t) => t.tripId.equals(tripId));
+
+  static List<ItineraryItem> _decode(List<ItineraryEntry> rows) => [
+    for (final r in rows) ItineraryItem.fromJson(jsonDecode(r.domainJson) as Map<String, dynamic>),
+  ];
+
+  /// Removed stops included; callers that show the plan filter on `deletedAt`.
+  Stream<List<ItineraryItem>> watch(String tripId) => _ofTrip(tripId).watch().map(_decode);
+
+  Future<List<ItineraryItem>> all(String tripId) async => _decode(await _ofTrip(tripId).get());
+
+  Future<void> save(List<ItineraryItem> items) => write(() async {
+    for (final i in items) {
+      await db
+          .into(db.itineraryTable)
+          .insertOnConflictUpdate(
+            ItineraryTableCompanion.insert(id: i.id, tripId: i.tripId, domainJson: jsonEncode(i.toJson())),
+          );
+      await outbox.enqueue(OutboxType.upsertItineraryItem, {'row': itineraryToRow(i)}, tripId: i.tripId);
+    }
+  });
+
+  /// Stops an earlier version kept on this device only. Anything already shared wins over them.
+  Future<void> importLegacy(String tripId, List<ItineraryItem> items) => write(() async {
+    if (await (db.select(db.tripsTable)..where((t) => t.id.equals(tripId))).getSingleOrNull() == null) return;
+    final have = {for (final i in await all(tripId)) i.id};
+    for (final i in items) {
+      final link = i.linkedExpenseId;
+      final item = i.copyWith(id: link == null || link.isEmpty ? i.id : itineraryIdForExpense(link), tripId: tripId);
+      if (!have.add(item.id)) continue;
+      await db
+          .into(db.itineraryTable)
+          .insert(ItineraryTableCompanion.insert(id: item.id, tripId: tripId, domainJson: jsonEncode(item.toJson())));
+      await outbox.enqueue(OutboxType.upsertItineraryItem, {
+        'row': itineraryToRow(item),
+        'insertOnly': true,
+      }, tripId: tripId);
+    }
   });
 }

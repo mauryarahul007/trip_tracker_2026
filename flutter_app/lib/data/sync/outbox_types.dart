@@ -21,6 +21,7 @@ class OutboxType {
   static const deleteGroup = 'deleteGroup';
   static const addCategory = 'addCategory';
   static const deleteCategory = 'deleteCategory';
+  static const upsertItineraryItem = 'upsertItineraryItem'; // one stop; removing one is an upsert with deleted_at
   // Flutter offline queue for the same trip_messages insert / edit RPC / soft
   // delete the web calls online. Not part of the web SyncQueueItemType list.
   static const addMessage = 'addMessage';
@@ -50,6 +51,7 @@ class OutboxType {
     deleteGroup,
     addCategory,
     deleteCategory,
+    upsertItineraryItem,
     addMessage,
     editMessage,
     deleteMessage,

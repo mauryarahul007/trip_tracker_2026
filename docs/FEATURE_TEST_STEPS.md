@@ -22,6 +22,9 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
 | 2026-12-23 | 3.129.1 | BUG-306-WRAPPED-GLOBALKEY | [Trip Wrapped GlobalKey collision crash fix](#bug-306-wrapped-globalkey) |
+| 2026-12-23 | 3.130.0 | FLUTTER-SHARED-ITINERARY | [Flutter: shared, whole-trip itinerary with reset actions](#flutter-shared-itinerary) |
+| 2026-12-23 | 3.130.0 | FLUTTER-HIDDEN-TABS | [Flutter: trip tabs off screen stop updating until shown](#flutter-hidden-tabs) |
+| 2026-12-22 | 3.130.0 | FLUTTER-CATEGORY-REORDER | [Flutter: new Categories layout with drag to reorder; large-text Itinerary button](#flutter-category-reorder) |
 | 2026-12-22 | 3.129.0 | FLUTTER-SMOOTH-UI | [Flutter: smooth rows, loading placeholders, non-blocking Trip tools](#flutter-smooth-ui) |
 | 2026-12-22 | 3.128.0 | WEB-NAME-ONLY-MEMBERS | [Add members by name only; email fills in on join](#web-name-only-members) |
 | 2026-12-22 | 3.128.0 | WEB-FLUTTER-PARITY | [Web catches up with the Flutter UI (Trip Home, dock, Trip settings, itinerary from expenses)](#web-flutter-parity--web-catches-up-with-the-flutter-ui) |
@@ -6737,3 +6740,44 @@ No flag (bug fix, always active).
 
 **Pass:** no "Multiple widgets used the same GlobalKey" crash/log entry at any point; the share image still captures the full card correctly.
 
+## FLUTTER-CATEGORY-REORDER
+
+Flags: `enableHorizonUi` and `enableCategoryReorder` ON (defaults).
+
+1. Trip, Categories: the card layout shows expense counts, and custom categories sit under "Your own".
+2. Press and hold a built-in category and drag it up or down: it stays there after leaving and reopening the screen, and Add expense lists categories in that order.
+3. Add two custom categories and reorder them: they move only within "Your own".
+4. Set the phone's text size to the largest, open Itinerary on a trip with flight or hotel expenses (Horizon OFF): "Build from expenses" / "Refresh" wraps and nothing is cut off.
+
+**Negative:** `enableCategoryReorder` OFF: same layout, holding a row does not drag it.
+
+**Pass:** all of the above.
+
+## FLUTTER-HIDDEN-TABS
+
+Flags: none needed (performance fix, same screens).
+
+1. Open a trip, visit Spend, Chat, Members and Hub, then go back to Chat.
+2. From a second device (or the web app) on the same trip, add an expense and a member.
+3. Open Spend: the new expense and the updated balance are there. Open Members: the new member is listed.
+4. On Home, tap a tile or card that jumps to another section: it still lands in the right place.
+5. Swipe slowly between two tabs and hold halfway: both sides show current content, neither is blank.
+
+**Pass:** all of the above, no stale or blank tab.
+
+## FLUTTER-SHARED-ITINERARY
+
+Needs migration `0127_trip_itinerary_items.sql` applied. Flags: `enableHorizonUi`, `enableItineraryPlanner`, `enableItineraryBoard` ON (defaults). Two phones signed in as two members of one trip (the web app does not show shared stops yet).
+
+1. Phone A: open a trip that already had stops before the update. They are still there.
+2. Phone A: add a stop from an empty day (only a name is needed). Phone B: it appears.
+3. Both phones offline, each adds a stop, then reconnect: both stops are on both phones.
+4. Both press ⋯ > Build from expenses: one stop per expense, no duplicates. Personal and pending expenses make none.
+5. Delete one stop that came from an expense, then ⋯ > Refresh from expenses: it stays deleted.
+6. ⋯ > Remove stops made from expenses: typed stops remain. Tap Undo: they return.
+7. ⋯ > Clear whole plan: the confirmation gives the count; the plan empties on both phones; Undo restores it. The notice closes after 3 seconds, or from its ✕. Expenses are unchanged.
+8. During the trip dates: the next timed stop shows in the bar at the top; date pills jump to their day.
+
+**Negative:** `enableItineraryBoard` OFF: the previous one-day timeline, no ⋯ menu; stops are still shared.
+
+**Pass:** all of the above.

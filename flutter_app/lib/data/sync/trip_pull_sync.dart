@@ -24,6 +24,9 @@ abstract class TripRemoteReader {
 
   /// Messages posted in this trip's chat thread.
   Future<List<Map<String, dynamic>>> tripMessages(String tripId, {DateTime? since}) async => const [];
+
+  /// Every itinerary stop of the trip, removed ones included.
+  Future<List<Map<String, dynamic>>> itineraryItems(String tripId) async => const [];
 }
 
 class SupabaseTripReader implements TripRemoteReader {
@@ -58,6 +61,12 @@ class SupabaseTripReader implements TripRemoteReader {
       query = query.gt('created_at', since.toUtc().toIso8601String());
     }
     final rows = await query.order('created_at', ascending: true);
+    return [for (final r in rows) Map<String, dynamic>.from(r)];
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> itineraryItems(String tripId) async {
+    final rows = await _client.from('trip_itinerary_items').select().eq('trip_id', tripId);
     return [for (final r in rows) Map<String, dynamic>.from(r)];
   }
 }
@@ -123,6 +132,10 @@ class TripPullSync {
     var remoteMessages = const <Map<String, dynamic>>[];
     try {
       remoteMessages = await _reader.tripMessages(tripId);
+    } catch (_) {}
+    var remoteStops = const <Map<String, dynamic>>[];
+    try {
+      remoteStops = await _reader.itineraryItems(tripId);
     } catch (_) {}
     final queue = (await _outbox.all()).map((i) => i.toQueuedOp()).toList();
     final dirty = collectDirtyIds(queue);
@@ -194,6 +207,16 @@ class TripPullSync {
         await _db.into(_db.expensesTable).insertOnConflictUpdate(expenseToCompanion(expenseFromRow(r)));
       }
 
+      for (final r in remoteStops) {
+        final item = itineraryFromRow(r);
+        if (dirty.contains(item.id)) continue;
+        await _db
+            .into(_db.itineraryTable)
+            .insertOnConflictUpdate(
+              ItineraryTableCompanion.insert(id: item.id, tripId: tripId, domainJson: jsonEncode(item.toJson())),
+            );
+      }
+
       for (final r in remoteMessages) {
         final id = r['id'] as String?;
         if (id == null || dirty.contains(id)) continue;
@@ -238,6 +261,7 @@ class TripPullSync {
       await (_db.delete(_db.categoriesTable)..where((t) => t.tripId.equals(tripId))).go();
       await (_db.delete(_db.expensesTable)..where((t) => t.tripId.equals(tripId))).go();
       await (_db.delete(_db.tripMessagesTable)..where((t) => t.tripId.equals(tripId))).go();
+      await (_db.delete(_db.itineraryTable)..where((t) => t.tripId.equals(tripId))).go();
       await (_db.delete(_db.syncMetaTable)..where((t) => t.key.equals(_cursorKey(tripId)))).go();
       await (_db.delete(_db.tripsTable)..where((t) => t.id.equals(tripId))).go();
     });

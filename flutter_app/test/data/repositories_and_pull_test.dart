@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:trip_tracker/domain/models/itinerary_item.dart';
+import 'package:trip_tracker/data/mappers/row_mappers.dart';
 import 'package:trip_tracker/data/local/app_database.dart';
 import 'package:trip_tracker/data/repositories/drift_repositories.dart';
 import 'package:trip_tracker/data/sync/outbox_store.dart';
@@ -15,6 +17,10 @@ class FakeReader extends TripRemoteReader {
   final sinceCalls = <DateTime?>[];
 
   List<Map<String, dynamic>> recycled = [];
+  List<Map<String, dynamic>> stops = [];
+
+  @override
+  Future<List<Map<String, dynamic>>> itineraryItems(String tripId) async => stops;
 
   @override
   Future<List<Map<String, dynamic>>> recycledExpenses(String tripId) async => recycled;
@@ -332,6 +338,57 @@ void main() {
       );
       await pull.syncAll();
       expect((await trips.watchTrips().first).single.id, id);
+    });
+  });
+
+  group('shared itinerary', () {
+    ItineraryItem stop(String id, {String title = 'Fort', String? link, int? deletedAt}) => ItineraryItem(
+      id: id,
+      tripId: 't1',
+      date: '2026-01-02',
+      title: title,
+      linkedExpenseId: link,
+      createdAt: 1,
+      updatedAt: 1,
+      deletedAt: deletedAt,
+    );
+
+    Future<void> seedTrip() async {
+      reader.ids = ['t1'];
+      reader.responses['t1'] = changes(trip: tripRow('t1'));
+      await pull.syncAll();
+    }
+
+    test('saving a stop queues one row for the server', () async {
+      final repo = DriftItineraryRepository(db, outbox, () {});
+      await repo.save([stop('s1', deletedAt: 5)]);
+      final item = (await outbox.all()).single;
+      expect(item.type, OutboxType.upsertItineraryItem);
+      expect(item.payload['row']['trip_id'], 't1');
+      expect(item.payload['row']['deleted_at'], 5);
+      expect(await outbox.dirtyIds(), {'s1'});
+    });
+
+    test('pull brings in others\' stops and keeps an unsent local change', () async {
+      await seedTrip();
+      final repo = DriftItineraryRepository(db, outbox, () {});
+      await repo.save([stop('mine', title: 'My edit')]);
+      reader.stops = [itineraryToRow(stop('mine', title: 'Old')), itineraryToRow(stop('theirs', title: 'Beach'))];
+      await pull.syncTrip('t1');
+      final titles = {for (final i in await repo.all('t1')) i.id: i.title};
+      expect(titles, {'mine': 'My edit', 'theirs': 'Beach'});
+    });
+
+    test('stops saved by an earlier version are shared once without overwriting the server', () async {
+      await seedTrip();
+      reader.stops = [itineraryToRow(stop('x-e1', title: 'Shared lunch', link: 'e1'))];
+      await pull.syncTrip('t1');
+      final repo = DriftItineraryRepository(db, outbox, () {});
+      await repo.importLegacy('t1', [stop('old-random', title: 'My lunch', link: 'e1'), stop('s2')]);
+      expect({for (final i in await repo.all('t1')) i.id: i.title}, {'x-e1': 'Shared lunch', 's2': 'Fort'});
+      final queued = (await outbox.all()).single;
+      expect(queued.payload['insertOnly'], isTrue);
+      expect(queued.payload['row']['id'], 's2');
     });
   });
 }

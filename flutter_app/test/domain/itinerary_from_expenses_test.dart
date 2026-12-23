@@ -24,7 +24,7 @@ Expense _exp({
     paidBy: 'm1',
     splitMode: 'equal',
     splitMemberIds: const ['m1'],
-    resolvedShares: { 'm1': amount },
+    resolvedShares: {'m1': amount},
     isSettlement: settlement,
     location: location,
     deletedAt: deletedAt,
@@ -34,11 +34,6 @@ Expense _exp({
 }
 
 void main() {
-  var seq = 0;
-  String newId() => 'new-${++seq}';
-
-  setUp(() => seq = 0);
-
   test('maps expense categories to itinerary categories', () {
     expect(itineraryCategoryFromExpense('cat-food'), 'food');
     expect(itineraryCategoryFromExpense('cat-stay'), 'lodging');
@@ -53,13 +48,7 @@ void main() {
       _exp(id: 'e2', title: 'Taxi', category: 'cat-travel', amount: 40),
       _exp(id: 'e3', title: 'Hotel', category: 'cat-stay', amount: 2000),
     ];
-    final result = syncItineraryFromExpenses(
-      expenses: expenses,
-      existing: const [],
-      tripId: 't1',
-      nowMs: 5000,
-      newId: newId,
-    );
+    final result = syncItineraryFromExpenses(expenses: expenses, existing: const [], tripId: 't1', nowMs: 5000);
     expect(result.added, 3);
     expect(result.updated, 0);
     expect(result.removed, 0);
@@ -81,7 +70,6 @@ void main() {
       existing: const [],
       tripId: 't1',
       nowMs: 5000,
-      newId: newId,
     );
     expect(result.added, 1);
     expect(result.activities.single.linkedExpenseId, 'e1');
@@ -97,7 +85,6 @@ void main() {
       existing: const [],
       tripId: 't1',
       nowMs: 1000,
-      newId: newId,
     );
     final second = syncItineraryFromExpenses(
       expenses: [
@@ -109,14 +96,15 @@ void main() {
       existing: first.activities,
       tripId: 't1',
       nowMs: 2000,
-      newId: newId,
     );
     expect(second.added, 1);
     expect(second.updated, 0);
     expect(second.removed, 0);
     expect(second.activities.length, 4);
-    expect(second.activities.where((a) => a.linkedExpenseId == 'e1').single.id,
-        first.activities.where((a) => a.linkedExpenseId == 'e1').single.id);
+    expect(
+      second.activities.where((a) => a.linkedExpenseId == 'e1').single.id,
+      first.activities.where((a) => a.linkedExpenseId == 'e1').single.id,
+    );
   });
 
   test('refresh updates linked stop when expense title changes', () {
@@ -125,7 +113,6 @@ void main() {
       existing: const [],
       tripId: 't1',
       nowMs: 1000,
-      newId: newId,
     );
     final prev = built.activities.single;
     final refreshed = syncItineraryFromExpenses(
@@ -133,7 +120,6 @@ void main() {
       existing: built.activities,
       tripId: 't1',
       nowMs: 2000,
-      newId: newId,
     );
     expect(refreshed.added, 0);
     expect(refreshed.updated, 1);
@@ -153,14 +139,12 @@ void main() {
       existing: const [],
       tripId: 't1',
       nowMs: 1000,
-      newId: newId,
     );
     final refreshed = syncItineraryFromExpenses(
       expenses: [_exp(id: 'e1', title: 'Keep')],
       existing: built.activities,
       tripId: 't1',
       nowMs: 2000,
-      newId: newId,
     );
     expect(refreshed.removed, 1);
     expect(refreshed.activities.length, 1);
@@ -182,7 +166,6 @@ void main() {
       existing: const [manual],
       tripId: 't1',
       nowMs: 1000,
-      newId: newId,
     );
     expect(built.activities.any((a) => a.id == 'manual-1'), isTrue);
     expect(built.added, 1);
@@ -192,7 +175,6 @@ void main() {
       existing: built.activities,
       tripId: 't1',
       nowMs: 2000,
-      newId: newId,
     );
     expect(refreshed.activities.any((a) => a.id == 'manual-1'), isTrue);
     expect(refreshed.added, 0);
@@ -204,19 +186,13 @@ void main() {
       existing: const [],
       tripId: 't1',
       nowMs: 1000,
-      newId: newId,
     );
-    final marked = built.activities.single.copyWith(
-      completed: true,
-      notes: 'bring cash',
-      time: '09:30',
-    );
+    final marked = built.activities.single.copyWith(completed: true, notes: 'bring cash', time: '09:30');
     final refreshed = syncItineraryFromExpenses(
       expenses: [_exp(id: 'e1', title: 'Cafe updated', amount: 120)],
       existing: [marked],
       tripId: 't1',
       nowMs: 2000,
-      newId: newId,
     );
     final next = refreshed.activities.single;
     expect(next.completed, isTrue);
@@ -237,8 +213,54 @@ void main() {
       existing: const [],
       tripId: 't1',
       nowMs: 1000,
-      newId: newId,
     );
     expect(result.activities.single.location, 'Gangtok Bazaar');
+  });
+
+  test('two people building get the same stop id', () {
+    final a = syncItineraryFromExpenses(
+      expenses: [_exp(id: 'e1', title: 'Lunch')],
+      existing: const [],
+      tripId: 't1',
+      nowMs: 1,
+    );
+    expect(a.activities.single.id, 'x-e1');
+  });
+
+  test('a removed stop stays removed on refresh and returns on build', () {
+    final expenses = [_exp(id: 'e1', title: 'Lunch')];
+    final built = syncItineraryFromExpenses(expenses: expenses, existing: const [], tripId: 't1', nowMs: 1);
+    final gone = built.activities.single.markDeleted(2, now: 2);
+
+    final refreshed = syncItineraryFromExpenses(expenses: expenses, existing: [gone], tripId: 't1', nowMs: 3);
+    expect(refreshed.activities, isEmpty);
+    expect(refreshed.writes, isEmpty);
+
+    final rebuilt = syncItineraryFromExpenses(
+      expenses: expenses,
+      existing: [gone],
+      tripId: 't1',
+      nowMs: 4,
+      revive: true,
+    );
+    expect(rebuilt.added, 1);
+    expect(rebuilt.activities.single.deletedAt, isNull);
+  });
+
+  test('a stop whose expense went away comes back if the expense does', () {
+    final expenses = [_exp(id: 'e1', title: 'Lunch')];
+    final built = syncItineraryFromExpenses(expenses: expenses, existing: const [], tripId: 't1', nowMs: 1);
+    final removed = syncItineraryFromExpenses(expenses: const [], existing: built.activities, tripId: 't1', nowMs: 2);
+    expect(removed.removed, 1);
+    expect(removed.writes.single.deletedAt, 2);
+
+    final back = syncItineraryFromExpenses(expenses: expenses, existing: removed.writes, tripId: 't1', nowMs: 3);
+    expect(back.activities.single.id, 'x-e1');
+  });
+
+  test('personal expenses stay off the shared plan', () {
+    final personal = _exp(id: 'e1', title: 'Gift').copyWith(excludeFromTotals: true);
+    final result = syncItineraryFromExpenses(expenses: [personal], existing: const [], tripId: 't1', nowMs: 1);
+    expect(result.activities, isEmpty);
   });
 }

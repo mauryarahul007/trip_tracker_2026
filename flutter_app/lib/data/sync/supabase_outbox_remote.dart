@@ -100,6 +100,16 @@ class SupabaseOutboxRemote implements OutboxRemote {
         await db.from('categories').upsert(p['row'] as Map<String, dynamic>);
       case OutboxType.deleteCategory:
         await db.from('categories').delete().eq('id', p['id'] as String);
+      case OutboxType.upsertItineraryItem:
+        try {
+          await db
+              .from('trip_itinerary_items')
+              .upsert(p['row'] as Map<String, dynamic>, ignoreDuplicates: p['insertOnly'] == true);
+        } on PostgrestException catch (e) {
+          // The table arrives with migration 0127: wait for it rather than quarantine the change.
+          if (e.code == 'PGRST205' || e.code == '42P01') throw RemoteFailure(FailureKind.transient, e.message);
+          rethrow;
+        }
       case OutboxType.addMessage:
         await db.from('trip_messages').upsert({
           'id': p['id'],

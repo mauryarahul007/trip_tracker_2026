@@ -89,6 +89,7 @@ export type FeatureFlagKey =
   | 'enableWebTripHome'
   | 'enableNameOnlyMembers'
   | 'enableSmoothUi'
+  | 'enableItineraryBoard'
   | 'enableLoginRefresh'
   | 'enableJoinCodePreview'
   | 'enableRemindEveryone'

@@ -74,6 +74,7 @@ const Map<String, bool> defaultFeatureFlags = {
   'enableInsightsV2': true,
   'enableInviteConversion': true,
   'enableItemizedSplit': false,
+  'enableItineraryBoard': true,
   'enableItineraryPlanner': true,
   'enableJoinCodePreview': true,
   'enableKeywordTagging': false,
@@ -519,6 +520,11 @@ const Map<String, ({String label, String pack, String description})> flagMeta = 
     label: 'Itemized Receipt Splitting',
     pack: 'pro',
     description: 'Line-item dish assignment with automated tax and tip proration.',
+  ),
+  'enableItineraryBoard': (
+    label: 'Whole-trip itinerary (needs Horizon Blue Look)',
+    pack: 'trip',
+    description: 'Flutter app (web to follow). ON: Itinerary is one scroll of every day with compact one-line stops, date pills that jump to a day, a next-stop bar during the trip, a short add form, and a ⋯ menu to refresh from expenses, remove stops made from expenses, or clear the plan (with Undo). OFF: the previous one-day-at-a-time timeline, with no ⋯ menu. Does not control sharing: stops are shared with the trip either way (needs migration 0127), and does not change expenses or balances.',
   ),
   'enableItineraryPlanner': (
     label: 'Day-by-Day Visual Itinerary & Schedule Planner',
@@ -1020,6 +1026,7 @@ const Map<String, List<String>> consumerPacks = {
     'enablePwaInstallNudge',
   ],
   'trip': [
+    'enableItineraryBoard',
     'enableTripGetStarted',
     'enableCompassSpend',
     'enableCompassMoney',

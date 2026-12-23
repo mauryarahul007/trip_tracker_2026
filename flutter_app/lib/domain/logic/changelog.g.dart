@@ -8,6 +8,11 @@ class ChangelogEntry {
 }
 
 const List<ChangelogEntry> changelogEntries = [
+  ChangelogEntry('3.130.0', '2026-12-23', [
+    'Phone app: the itinerary is now shared with everyone on the trip, including stops you add offline.',
+    'Phone app: the whole trip reads in one scroll, with a next-stop bar, and you can remove stops made from expenses or clear the plan, with Undo.',
+    'Phone app: tabs you are not looking at no longer redo their work, and custom categories can be reordered again in the new layout.',
+  ]),
   ChangelogEntry('3.129.0', '2026-12-22', [
     'Phone app: new rows slide in and deleted ones collapse, and ticking an item animates.',
     'Phone app: placeholders replace spinners while content loads, and an import no longer greys out every Trip tools option.',
@@ -60,8 +65,5 @@ const List<ChangelogEntry> changelogEntries = [
     'Food and spend categories now use warm Calm Passport pastel tiles and bars instead of purple accents, and the Settlements badge no longer truncates.',
     'Removed duplicate progress bars and avatars on Home, duplicate empty-day buttons on Itinerary, and the extra floating + button above the Checklist dock.',
     'Seated the dock + button flush inside the bottom bar, added Pre/Post date markers on Itinerary, clearer Day/Total spend headers, and poll percentages in Chat.',
-  ]),
-  ChangelogEntry('3.118.1', '2026-12-07', [
-    'Your trip budget is now saved with the trip, so it stays after reinstalling the app or clearing the browser, and everyone on the trip sees the same budget.',
   ]),
 ];

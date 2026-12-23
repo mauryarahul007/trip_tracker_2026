@@ -68,6 +68,7 @@ export const CONSUMER_PACKS: ConsumerPackDef[] = [
     description: 'Mid-trip logging without putting radar on the expenses tab. Chat stays under Notes. Advanced split modes are available when they change split, not as extra tabs.',
     targetAudience: 'Friends and families actively traveling together.',
     flagKeys: [
+      'enableItineraryBoard',
       'enableTripGetStarted',
       'enableCompassSpend',
       'enableCompassMoney',
@@ -927,6 +928,15 @@ export const FEATURE_FLAGS_META: Record<FeatureFlagKey, FeatureFlagMeta> = {
     pack: 'core',
     defaultEnabledForUsers: true,
   },
+  enableItineraryBoard: {
+    key: 'enableItineraryBoard',
+    label: 'Whole-trip itinerary (needs Horizon Blue Look)',
+    description:
+      'Flutter app (web to follow). ON: Itinerary is one scroll of every day with compact one-line stops, date pills that jump to a day, a next-stop bar during the trip, a short add form, and a ⋯ menu to refresh from expenses, remove stops made from expenses, or clear the plan (with Undo). OFF: the previous one-day-at-a-time timeline, with no ⋯ menu. Does not control sharing: stops are shared with the trip either way (needs migration 0127), and does not change expenses or balances.',
+    category: 'trip',
+    pack: 'trip',
+    defaultEnabledForUsers: true,
+  },
   enableNameOnlyMembers: {
     key: 'enableNameOnlyMembers',
     label: 'Add members by name only',
@@ -1545,6 +1555,7 @@ export const DEFAULT_FEATURE_FLAGS: Record<FeatureFlagKey, boolean> = {
   enableWebTripHome: true,
   enableNameOnlyMembers: true,
   enableSmoothUi: true,
+  enableItineraryBoard: true,
   enableJoinCodePreview: true,
   enableRemindEveryone: true,
   enableReminderStatus: true,

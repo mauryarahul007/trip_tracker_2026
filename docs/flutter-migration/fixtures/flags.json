@@ -72,6 +72,7 @@
     "enableWebTripHome": true,
     "enableNameOnlyMembers": true,
     "enableSmoothUi": true,
+    "enableItineraryBoard": true,
     "enableJoinCodePreview": true,
     "enableRemindEveryone": true,
     "enableReminderStatus": true,
@@ -225,6 +226,7 @@
     "enableWebTripHome": true,
     "enableNameOnlyMembers": true,
     "enableSmoothUi": true,
+    "enableItineraryBoard": true,
     "enableJoinCodePreview": true,
     "enableRemindEveryone": true,
     "enableReminderStatus": true,
@@ -361,6 +363,7 @@
     {
       "id": "trip",
       "flagKeys": [
+        "enableItineraryBoard",
         "enableTripGetStarted",
         "enableCompassSpend",
         "enableCompassMoney",

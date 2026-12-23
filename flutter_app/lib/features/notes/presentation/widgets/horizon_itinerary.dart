@@ -1,11 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../../core/format/money.dart';
-import '../../../../core/platform/external_launcher.dart';
 import '../../../../core/platform/haptics.dart';
 import '../../../../core/platform/motion.dart';
 import '../../../../domain/logic/itinerary_timeline_logic.dart';
@@ -13,12 +9,11 @@ import '../../../../domain/models/expense.dart';
 import '../../../../domain/models/itinerary_item.dart';
 import '../../../../shared/theme/app_tokens.dart';
 import '../../../../shared/theme/app_typography.dart';
-import '../../../../shared/widgets/app_sheet.dart';
-import '../../../../shared/widgets/confirm_dialog.dart';
 import '../../../expenses/application/expenses_providers.dart';
 import '../../application/itinerary_providers.dart';
 import 'itinerary_activity_sheet.dart';
 import 'itinerary_expense_sync.dart';
+import 'itinerary_stop_actions.dart';
 import '../../../../shared/widgets/smooth_rows.dart';
 
 const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -120,11 +115,7 @@ class _HorizonItineraryDaysState extends ConsumerState<HorizonItineraryDays> {
     tripEndDate: widget.tripEndDate,
   );
 
-  Future<void> _syncFromExpenses() => syncItineraryFromTripExpenses(
-    ref: ref,
-    context: context,
-    tripId: widget.tripId,
-  );
+  Future<void> _syncFromExpenses() => syncItineraryFromTripExpenses(ref: ref, context: context, tripId: widget.tripId);
 
   @override
   Widget build(BuildContext context) {
@@ -175,12 +166,8 @@ class _HorizonItineraryDaysState extends ConsumerState<HorizonItineraryDays> {
               children: [
                 for (var idx = 0; idx < widget.days.length; idx++) ...[
                   if (idx > 0 && isOutsideTrip(widget.days[idx - 1].date) != isOutsideTrip(widget.days[idx].date))
-                    Container(
-                      width: 1,
-                      margin: const EdgeInsets.fromLTRB(2, 12, 10, 12),
-                      color: t.borderColor,
-                    ),
-                  _DayPill(
+                    Container(width: 1, margin: const EdgeInsets.fromLTRB(2, 12, 10, 12), color: t.borderColor),
+                  ItineraryDayPill(
                     group: widget.days[idx],
                     selected: widget.days[idx].date == day.date,
                     tag: edgeTag(widget.days[idx].date),
@@ -349,75 +336,17 @@ class _HorizonItineraryDaysState extends ConsumerState<HorizonItineraryDays> {
     return _TimelineRow(time: time, next: next, last: last, child: card);
   }
 
-  Future<void> _actions(ItineraryItem item) async {
-    final notifier = ref.read(tripItineraryProvider(widget.tripId).notifier);
-    final hasPlace = item.location != null && item.location!.trim().isNotEmpty;
-    final picked = await AppSheet.show<String>(
-      context: context,
-      title: item.title,
-      builder: (ctx) {
-        final t = ctx.tokens;
-        Widget row(String key, IconData icon, String label, {Color? color}) => ListTile(
-          key: Key('itin-act-$key'),
-          leading: Icon(icon, color: color ?? t.primaryAccent),
-          title: Text(
-            label,
-            style: TextStyle(fontFamily: AppTypography.fontBody, fontWeight: FontWeight.w600, color: color),
-          ),
-          onTap: () => Navigator.of(ctx).pop(key),
-        );
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (hasPlace) row('directions', Icons.directions_outlined, 'Directions'),
-            row('bill', Icons.receipt_long_outlined, 'Add bill for this'),
-            row(
-              'done',
-              item.completed ? Icons.undo_rounded : Icons.check_circle_outline_rounded,
-              item.completed ? 'Mark not done' : 'Mark done',
-            ),
-            row('edit', Icons.edit_outlined, 'Edit'),
-            row('delete', Icons.delete_outline_rounded, 'Delete', color: t.colorDanger),
-          ],
-        );
-      },
-    );
-    if (!mounted || picked == null) return;
-    switch (picked) {
-      case 'directions':
-        unawaited(ref.read(externalLauncherProvider)(Uri.parse(getDirectionsUrl(item.location!))));
-      case 'bill':
-        // The form titles the expense with the stop and guesses its category, like the meal nudge does.
-        unawaited(context.push('/trip/${widget.tripId}/expenses/new?meal=${Uri.encodeQueryComponent(item.title)}'));
-      case 'done':
-        unawaited(AppHaptics.light());
-        unawaited(notifier.toggle(item.id));
-      case 'edit':
-        unawaited(
-          ItineraryActivitySheet.show(
-            context,
-            tripId: widget.tripId,
-            initialDate: item.date,
-            initialItem: item,
-            tripStartDate: widget.tripStartDate,
-            tripEndDate: widget.tripEndDate,
-          ),
-        );
-      case 'delete':
-        final ok = await ConfirmDialog.show(
-          context: context,
-          title: 'Delete this stop?',
-          message: '"${item.title}" will be removed from the plan.',
-          confirmLabel: 'Delete',
-          isDestructive: true,
-        );
-        if (ok) unawaited(notifier.delete(item.id));
-    }
-  }
+  Future<void> _actions(ItineraryItem item) => showItineraryStopActions(
+    context,
+    ref,
+    item,
+    tripStartDate: widget.tripStartDate,
+    tripEndDate: widget.tripEndDate,
+  );
 }
 
-class _DayPill extends StatelessWidget {
-  const _DayPill({required this.group, required this.selected, required this.onTap, this.tag});
+class ItineraryDayPill extends StatelessWidget {
+  const ItineraryDayPill({required this.group, required this.selected, required this.onTap, this.tag, super.key});
   final DayItineraryGroup group;
   final bool selected;
   final VoidCallback onTap;

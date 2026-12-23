@@ -4133,6 +4133,231 @@ class TripMessagesTableCompanion extends UpdateCompanion<TripMessageEntry> {
   }
 }
 
+class $ItineraryTableTable extends ItineraryTable with TableInfo<$ItineraryTableTable, ItineraryEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ItineraryTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tripIdMeta = const VerificationMeta('tripId');
+  @override
+  late final GeneratedColumn<String> tripId = GeneratedColumn<String>(
+    'trip_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _domainJsonMeta = const VerificationMeta('domainJson');
+  @override
+  late final GeneratedColumn<String> domainJson = GeneratedColumn<String>(
+    'domain_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, tripId, domainJson];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'trip_itinerary_items';
+  @override
+  VerificationContext validateIntegrity(Insertable<ItineraryEntry> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('trip_id')) {
+      context.handle(_tripIdMeta, tripId.isAcceptableOrUnknown(data['trip_id']!, _tripIdMeta));
+    } else if (isInserting) {
+      context.missing(_tripIdMeta);
+    }
+    if (data.containsKey('domain_json')) {
+      context.handle(_domainJsonMeta, domainJson.isAcceptableOrUnknown(data['domain_json']!, _domainJsonMeta));
+    } else if (isInserting) {
+      context.missing(_domainJsonMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ItineraryEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ItineraryEntry(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      tripId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}trip_id'])!,
+      domainJson: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}domain_json'])!,
+    );
+  }
+
+  @override
+  $ItineraryTableTable createAlias(String alias) {
+    return $ItineraryTableTable(attachedDatabase, alias);
+  }
+}
+
+class ItineraryEntry extends DataClass implements Insertable<ItineraryEntry> {
+  final String id;
+  final String tripId;
+
+  /// `ItineraryItem.toJson()`, including removed stops (`deletedAt`).
+  final String domainJson;
+  const ItineraryEntry({required this.id, required this.tripId, required this.domainJson});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['trip_id'] = Variable<String>(tripId);
+    map['domain_json'] = Variable<String>(domainJson);
+    return map;
+  }
+
+  ItineraryTableCompanion toCompanion(bool nullToAbsent) {
+    return ItineraryTableCompanion(id: Value(id), tripId: Value(tripId), domainJson: Value(domainJson));
+  }
+
+  factory ItineraryEntry.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ItineraryEntry(
+      id: serializer.fromJson<String>(json['id']),
+      tripId: serializer.fromJson<String>(json['tripId']),
+      domainJson: serializer.fromJson<String>(json['domainJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'tripId': serializer.toJson<String>(tripId),
+      'domainJson': serializer.toJson<String>(domainJson),
+    };
+  }
+
+  ItineraryEntry copyWith({String? id, String? tripId, String? domainJson}) =>
+      ItineraryEntry(id: id ?? this.id, tripId: tripId ?? this.tripId, domainJson: domainJson ?? this.domainJson);
+  ItineraryEntry copyWithCompanion(ItineraryTableCompanion data) {
+    return ItineraryEntry(
+      id: data.id.present ? data.id.value : this.id,
+      tripId: data.tripId.present ? data.tripId.value : this.tripId,
+      domainJson: data.domainJson.present ? data.domainJson.value : this.domainJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ItineraryEntry(')
+          ..write('id: $id, ')
+          ..write('tripId: $tripId, ')
+          ..write('domainJson: $domainJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, tripId, domainJson);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ItineraryEntry &&
+          other.id == this.id &&
+          other.tripId == this.tripId &&
+          other.domainJson == this.domainJson);
+}
+
+class ItineraryTableCompanion extends UpdateCompanion<ItineraryEntry> {
+  final Value<String> id;
+  final Value<String> tripId;
+  final Value<String> domainJson;
+  final Value<int> rowid;
+  const ItineraryTableCompanion({
+    this.id = const Value.absent(),
+    this.tripId = const Value.absent(),
+    this.domainJson = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ItineraryTableCompanion.insert({
+    required String id,
+    required String tripId,
+    required String domainJson,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       tripId = Value(tripId),
+       domainJson = Value(domainJson);
+  static Insertable<ItineraryEntry> custom({
+    Expression<String>? id,
+    Expression<String>? tripId,
+    Expression<String>? domainJson,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (tripId != null) 'trip_id': tripId,
+      if (domainJson != null) 'domain_json': domainJson,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ItineraryTableCompanion copyWith({
+    Value<String>? id,
+    Value<String>? tripId,
+    Value<String>? domainJson,
+    Value<int>? rowid,
+  }) {
+    return ItineraryTableCompanion(
+      id: id ?? this.id,
+      tripId: tripId ?? this.tripId,
+      domainJson: domainJson ?? this.domainJson,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (tripId.present) {
+      map['trip_id'] = Variable<String>(tripId.value);
+    }
+    if (domainJson.present) {
+      map['domain_json'] = Variable<String>(domainJson.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ItineraryTableCompanion(')
+          ..write('id: $id, ')
+          ..write('tripId: $tripId, ')
+          ..write('domainJson: $domainJson, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $NotificationsTableTable extends NotificationsTable with TableInfo<$NotificationsTableTable, NotificationEntry> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -6119,6 +6344,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CategoriesTableTable categoriesTable = $CategoriesTableTable(this);
   late final $ExpensesTableTable expensesTable = $ExpensesTableTable(this);
   late final $TripMessagesTableTable tripMessagesTable = $TripMessagesTableTable(this);
+  late final $ItineraryTableTable itineraryTable = $ItineraryTableTable(this);
   late final $NotificationsTableTable notificationsTable = $NotificationsTableTable(this);
   late final $OutboxTableTable outboxTable = $OutboxTableTable(this);
   late final $SyncMetaTableTable syncMetaTable = $SyncMetaTableTable(this);
@@ -6136,6 +6362,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     categoriesTable,
     expensesTable,
     tripMessagesTable,
+    itineraryTable,
     notificationsTable,
     outboxTable,
     syncMetaTable,
@@ -7957,6 +8184,130 @@ typedef $$TripMessagesTableTableProcessedTableManager =
       TripMessageEntry,
       PrefetchHooks Function()
     >;
+typedef $$ItineraryTableTableCreateCompanionBuilder = ItineraryTableCompanion Function({
+  required String id,
+  required String tripId,
+  required String domainJson,
+  Value<int> rowid,
+});
+typedef $$ItineraryTableTableUpdateCompanionBuilder = ItineraryTableCompanion Function({
+  Value<String> id,
+  Value<String> tripId,
+  Value<String> domainJson,
+  Value<int> rowid,
+});
+
+class $$ItineraryTableTableFilterComposer extends Composer<_$AppDatabase, $ItineraryTableTable> {
+  $$ItineraryTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get tripId =>
+      $composableBuilder(column: $table.tripId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get domainJson =>
+      $composableBuilder(column: $table.domainJson, builder: (column) => ColumnFilters(column));
+}
+
+class $$ItineraryTableTableOrderingComposer extends Composer<_$AppDatabase, $ItineraryTableTable> {
+  $$ItineraryTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get tripId =>
+      $composableBuilder(column: $table.tripId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get domainJson =>
+      $composableBuilder(column: $table.domainJson, builder: (column) => ColumnOrderings(column));
+}
+
+class $$ItineraryTableTableAnnotationComposer extends Composer<_$AppDatabase, $ItineraryTableTable> {
+  $$ItineraryTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get tripId => $composableBuilder(column: $table.tripId, builder: (column) => column);
+
+  GeneratedColumn<String> get domainJson => $composableBuilder(column: $table.domainJson, builder: (column) => column);
+}
+
+class $$ItineraryTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ItineraryTableTable,
+          ItineraryEntry,
+          $$ItineraryTableTableFilterComposer,
+          $$ItineraryTableTableOrderingComposer,
+          $$ItineraryTableTableAnnotationComposer,
+          $$ItineraryTableTableCreateCompanionBuilder,
+          $$ItineraryTableTableUpdateCompanionBuilder,
+          (ItineraryEntry, BaseReferences<_$AppDatabase, $ItineraryTableTable, ItineraryEntry>),
+          ItineraryEntry,
+          PrefetchHooks Function()
+        > {
+  $$ItineraryTableTableTableManager(_$AppDatabase db, $ItineraryTableTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$ItineraryTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$ItineraryTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$ItineraryTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> id = const Value.absent(),
+            Value<String> tripId = const Value.absent(),
+            Value<String> domainJson = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => ItineraryTableCompanion(id: id, tripId: tripId, domainJson: domainJson, rowid: rowid),
+          createCompanionCallback: ({
+            required String id,
+            required String tripId,
+            required String domainJson,
+            Value<int> rowid = const Value.absent(),
+          }) => ItineraryTableCompanion.insert(id: id, tripId: tripId, domainJson: domainJson, rowid: rowid),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ItineraryTableTable, ItineraryEntry>(table),
+                  BaseReferences<_$AppDatabase, $ItineraryTableTable, ItineraryEntry>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ItineraryTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ItineraryTableTable,
+      ItineraryEntry,
+      $$ItineraryTableTableFilterComposer,
+      $$ItineraryTableTableOrderingComposer,
+      $$ItineraryTableTableAnnotationComposer,
+      $$ItineraryTableTableCreateCompanionBuilder,
+      $$ItineraryTableTableUpdateCompanionBuilder,
+      (ItineraryEntry, BaseReferences<_$AppDatabase, $ItineraryTableTable, ItineraryEntry>),
+      ItineraryEntry,
+      PrefetchHooks Function()
+    >;
 typedef $$NotificationsTableTableCreateCompanionBuilder = NotificationsTableCompanion Function({
   required String id,
   required String userId,
@@ -8982,6 +9333,7 @@ class $AppDatabaseManager {
   $$ExpensesTableTableTableManager get expensesTable => $$ExpensesTableTableTableManager(_db, _db.expensesTable);
   $$TripMessagesTableTableTableManager get tripMessagesTable =>
       $$TripMessagesTableTableTableManager(_db, _db.tripMessagesTable);
+  $$ItineraryTableTableTableManager get itineraryTable => $$ItineraryTableTableTableManager(_db, _db.itineraryTable);
   $$NotificationsTableTableTableManager get notificationsTable =>
       $$NotificationsTableTableTableManager(_db, _db.notificationsTable);
   $$OutboxTableTableTableManager get outboxTable => $$OutboxTableTableTableManager(_db, _db.outboxTable);

@@ -30,7 +30,7 @@ class CategoryScreen extends ConsumerWidget {
         ref.watch(flagProvider(('enableCategoryVectorIcons', tripId))).value ??
         defaultFeatureFlags['enableCategoryVectorIcons'] ??
         true;
-    if (context.tokens.horizon && !reorder) return _horizon(context, ref, cats, isAdmin, vectorIcons);
+    if (context.tokens.horizon) return _horizon(context, ref, cats, isAdmin, vectorIcons, reorder);
     return AppScaffold(
       appBar: AppBar(title: Text(l10n.catTitle)),
       body: Column(
@@ -68,7 +68,14 @@ class CategoryScreen extends ConsumerWidget {
 
   /// Horizon ("Categories" mockup): + in the bar, built-in categories in one card with their expense counts, then
   /// "Your own" custom categories with a ⋮ menu (rename, delete).
-  Widget _horizon(BuildContext context, WidgetRef ref, List<Category> cats, bool isAdmin, bool vectorIcons) {
+  Widget _horizon(
+    BuildContext context,
+    WidgetRef ref,
+    List<Category> cats,
+    bool isAdmin,
+    bool vectorIcons,
+    bool reorder,
+  ) {
     final l10n = context.l10n;
     final t = context.tokens;
     final expenses = ref.watch(tripExpensesProvider(tripId)).value ?? const [];
@@ -76,6 +83,52 @@ class CategoryScreen extends ConsumerWidget {
     for (final e in expenses) {
       if (!e.isSettlement) counts[e.category] = (counts[e.category] ?? 0) + 1;
     }
+    Widget tile(Category c) => ListTile(
+      key: Key('cat-${c.id}'),
+      visualDensity: VisualDensity.compact,
+      contentPadding: const EdgeInsets.fromLTRB(14, 2, 4, 2),
+      leading: Container(
+        width: 40,
+        height: 40,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: Color(categoryColorArgb(c.id)).withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: categoryGlyph(c, 20, Color(categoryColorArgb(c.id)), vector: vectorIcons),
+      ),
+      title: Text(
+        c.name,
+        style: const TextStyle(fontFamily: AppTypography.fontBody, fontWeight: FontWeight.w700),
+      ),
+      subtitle: Text(
+        l10n.horizonCatCount(counts[c.id] ?? 0),
+        style: TextStyle(fontFamily: AppTypography.fontBody, fontSize: 12, color: t.textSecondary),
+      ),
+      trailing: isAdmin && c.isCustom
+          ? PopupMenuButton<String>(
+              key: Key('cat-menu-${c.id}'),
+              icon: const Icon(Icons.more_vert_rounded),
+              onSelected: (v) => v == 'rename' ? _rename(context, ref, c) : _delete(context, ref, c),
+              itemBuilder: (_) => [
+                PopupMenuItem(key: Key('cat-rename-${c.id}'), value: 'rename', child: const Text('Rename')),
+                PopupMenuItem(key: Key('cat-delete-${c.id}'), value: 'delete', child: const Text('Delete')),
+              ],
+            )
+          : null,
+    );
+    Widget divider() => Divider(height: 1, indent: 66, color: t.borderColor);
+    // A drag moves a category within its own card; the other card keeps its places in the saved order.
+    void move(List<Category> list, int from, int to) {
+      final group = [...list];
+      group.insert(to, group.removeAt(from));
+      var next = 0;
+      final ids = {for (final c in list) c.id};
+      ref.read(tripRepositoryProvider).setCategoryOrder(tripId, [
+        for (final c in cats) ids.contains(c.id) ? group[next++].id : c.id,
+      ]);
+    }
+
     Widget card(List<Category> list) => Material(
       color: t.bgSurface,
       shape: RoundedRectangleBorder(
@@ -83,47 +136,23 @@ class CategoryScreen extends ConsumerWidget {
         side: BorderSide(color: t.borderColor),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          for (final (i, c) in list.indexed) ...[
-            if (i > 0) Divider(height: 1, indent: 66, color: t.borderColor),
-            ListTile(
-              key: Key('cat-${c.id}'),
-              visualDensity: VisualDensity.compact,
-              contentPadding: const EdgeInsets.fromLTRB(14, 2, 4, 2),
-              leading: Container(
-                width: 40,
-                height: 40,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: Color(categoryColorArgb(c.id)).withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: categoryGlyph(c, 20, Color(categoryColorArgb(c.id)), vector: vectorIcons),
-              ),
-              title: Text(
-                c.name,
-                style: const TextStyle(fontFamily: AppTypography.fontBody, fontWeight: FontWeight.w700),
-              ),
-              subtitle: Text(
-                l10n.horizonCatCount(counts[c.id] ?? 0),
-                style: TextStyle(fontFamily: AppTypography.fontBody, fontSize: 12, color: t.textSecondary),
-              ),
-              trailing: isAdmin && c.isCustom
-                  ? PopupMenuButton<String>(
-                      key: Key('cat-menu-${c.id}'),
-                      icon: const Icon(Icons.more_vert_rounded),
-                      onSelected: (v) => v == 'rename' ? _rename(context, ref, c) : _delete(context, ref, c),
-                      itemBuilder: (_) => [
-                        PopupMenuItem(key: Key('cat-rename-${c.id}'), value: 'rename', child: const Text('Rename')),
-                        PopupMenuItem(key: Key('cat-delete-${c.id}'), value: 'delete', child: const Text('Delete')),
-                      ],
-                    )
-                  : null,
+      child: reorder
+          // Press and hold a row to drag it (`enableCategoryReorder`).
+          ? ReorderableListView(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: EdgeInsets.zero,
+              onReorderItem: (from, to) => move(list, from, to),
+              children: [
+                for (final (i, c) in list.indexed)
+                  Column(key: ValueKey(c.id), children: [if (i > 0) divider(), tile(c)]),
+              ],
+            )
+          : Column(
+              children: [
+                for (final (i, c) in list.indexed) ...[if (i > 0) divider(), tile(c)],
+              ],
             ),
-          ],
-        ],
-      ),
     );
     final builtIn = [
       for (final c in cats)
@@ -153,10 +182,7 @@ class CategoryScreen extends ConsumerWidget {
           if (builtIn.isNotEmpty) ...[
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: Text(
-                'CALM PASSPORT TINTS',
-                style: sectionLabelStyle(context),
-              ),
+              child: Text('CALM PASSPORT TINTS', style: sectionLabelStyle(context)),
             ),
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
@@ -174,10 +200,7 @@ class CategoryScreen extends ConsumerWidget {
                           );
                       return Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: tint.bg,
-                          borderRadius: BorderRadius.circular(99),
-                        ),
+                        decoration: BoxDecoration(color: tint.bg, borderRadius: BorderRadius.circular(99)),
                         child: Text(
                           '${c.name} · ${counts[c.id] ?? 0}',
                           style: TextStyle(

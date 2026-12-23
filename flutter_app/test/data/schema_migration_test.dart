@@ -4,7 +4,7 @@ import 'package:trip_tracker/data/local/app_database.dart';
 
 /// v1 -> v2 must be additive: existing rows survive, new column is nullable.
 void main() {
-  test('upgrade 1 -> 3 keeps data and adds domain_json and members.email columns', () async {
+  test('upgrade 1 -> 4 keeps data, adds domain_json, members.email and the itinerary table', () async {
     final db = AppDatabase.forTesting(
       NativeDatabase.memory(
         setup: (raw) {
@@ -43,6 +43,7 @@ void main() {
     }
     final members = await db.customSelect('PRAGMA table_info(members)').get();
     expect(members.map((c) => c.read<String>('name')), contains('email'));
+    expect(await db.select(db.itineraryTable).get(), isEmpty);
     await db.close();
   });
 }

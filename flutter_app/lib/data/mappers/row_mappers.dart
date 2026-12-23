@@ -1,3 +1,4 @@
+import '../../domain/models/itinerary_item.dart';
 import '../../domain/models/category.dart';
 import '../../domain/models/expense.dart';
 import '../../domain/models/group.dart';
@@ -157,3 +158,38 @@ TripMessage messageFromRow(Map<String, dynamic> r) => TripMessage.fromJson({
   'reactions': r['reactions'] is Map ? r['reactions'] : <String, dynamic>{},
   'isPinned': r['is_pinned'] == true,
 });
+
+/// `trip_itinerary_items` row <-> [ItineraryItem] (times are epoch milliseconds).
+ItineraryItem itineraryFromRow(Map<String, dynamic> r) => ItineraryItem.fromJson({
+  'id': r['id'],
+  'tripId': r['trip_id'],
+  'date': r['date'],
+  'time': r['time'],
+  'title': r['title'],
+  'category': r['category'],
+  'location': r['location'],
+  'notes': r['notes'],
+  'completed': r['completed'],
+  'costEstimate': r['cost_estimate'],
+  'linkedExpenseId': r['linked_expense_id'],
+  'createdAt': r['created_at'],
+  'updatedAt': r['updated_at'],
+  'deletedAt': r['deleted_at'],
+});
+
+Map<String, dynamic> itineraryToRow(ItineraryItem i) => {
+  'id': i.id,
+  'trip_id': i.tripId,
+  'date': i.date,
+  'time': i.time,
+  'title': i.title,
+  'category': i.category,
+  'location': i.location,
+  'notes': i.notes,
+  'completed': i.completed,
+  'cost_estimate': i.costEstimate,
+  'linked_expense_id': i.linkedExpenseId,
+  'created_at': i.createdAt,
+  'updated_at': i.updatedAt,
+  'deleted_at': i.deletedAt,
+};

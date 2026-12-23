@@ -809,14 +809,26 @@ class _TripTabPagerState extends ConsumerState<TripTabPager> {
             widget.navigationShell.goBranch(branch);
           }
         },
-        children: [for (final t in tabs) _KeepAlive(child: TabErrorBoundary(child: widget.branches[t.index]))],
+        children: [
+          for (final (i, t) in tabs.indexed)
+            _KeepAlive(
+              controller: _controller!,
+              index: i,
+              child: TabErrorBoundary(child: widget.branches[t.index]),
+            ),
+        ],
       ),
     );
   }
 }
 
+/// Keeps a visited tab alive, and pauses it while it is off screen: with [TickerMode] off, Riverpod holds back its
+/// provider updates and animations stop, so a sync cannot rebuild tabs nobody is looking at. It catches up as soon
+/// as any part of it shows again.
 class _KeepAlive extends StatefulWidget {
-  const _KeepAlive({required this.child});
+  const _KeepAlive({required this.controller, required this.index, required this.child});
+  final PageController controller;
+  final int index;
   final Widget child;
 
   @override
@@ -827,10 +839,20 @@ class _KeepAliveState extends State<_KeepAlive> with AutomaticKeepAliveClientMix
   @override
   bool get wantKeepAlive => true;
 
+  bool get _onScreen {
+    final c = widget.controller;
+    final page = c.hasClients && c.position.haveDimensions ? c.page! : c.initialPage.toDouble();
+    return (page - widget.index).abs() < 0.999;
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    return widget.child;
+    return AnimatedBuilder(
+      animation: widget.controller,
+      child: widget.child,
+      builder: (context, child) => TickerMode(enabled: _onScreen, child: child!),
+    );
   }
 }
 

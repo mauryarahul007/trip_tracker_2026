@@ -159,6 +159,21 @@ class TripMessagesTable extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+@DataClassName('ItineraryEntry')
+class ItineraryTable extends Table {
+  @override
+  String get tableName => 'trip_itinerary_items';
+
+  TextColumn get id => text()();
+  TextColumn get tripId => text().named('trip_id')();
+
+  /// `ItineraryItem.toJson()`, including removed stops (`deletedAt`).
+  TextColumn get domainJson => text().named('domain_json')();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DataClassName('NotificationEntry')
 class NotificationsTable extends Table {
   @override

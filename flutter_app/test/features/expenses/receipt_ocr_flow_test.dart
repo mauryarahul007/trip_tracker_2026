@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:trip_tracker/core/platform/ocr_gateway.dart';
 import 'package:trip_tracker/data/platform/receipt_picker.dart';
 import 'package:trip_tracker/domain/logic/receipt_ocr_service.dart';
+import 'package:trip_tracker/domain/models/member.dart';
+import 'package:trip_tracker/features/expenses/application/expenses_providers.dart';
 import 'package:trip_tracker/features/expenses/presentation/receipt_ocr_modal.dart';
 
 class _Picker implements ReceiptPicker {
@@ -31,7 +33,11 @@ Total 493.50
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [ocrGatewayProvider.overrideWithValue(FakeOcrGateway(cannedText: sampleReceiptText))],
+          overrides: [
+            // A stand-in list: the real one opens a database, which leaves a timer behind.
+            tripMembersProvider('t-1').overrideWith((ref) => Stream.value(const <Member>[])),
+            ocrGatewayProvider.overrideWithValue(FakeOcrGateway(cannedText: sampleReceiptText)),
+          ],
           child: MaterialApp(
             home: Scaffold(
               // Same as ReceiptOcrModal.show: the sheet scrolls.
@@ -88,7 +94,11 @@ Total 493.50
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [ocrGatewayProvider.overrideWithValue(fakeOcr), receiptPickerProvider.overrideWithValue(picker)],
+          overrides: [
+            // A stand-in list: the real one opens a database, which leaves a timer behind.
+            tripMembersProvider('t-1').overrideWith((ref) => Stream.value(const <Member>[])),
+            ocrGatewayProvider.overrideWithValue(fakeOcr), receiptPickerProvider.overrideWithValue(picker),
+          ],
           child: MaterialApp(
             home: Scaffold(
               // Same as ReceiptOcrModal.show: the sheet scrolls.

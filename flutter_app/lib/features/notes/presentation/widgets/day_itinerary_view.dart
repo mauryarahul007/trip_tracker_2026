@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../data/providers.dart';
 import '../../../../core/format/money.dart';
 import '../../../../core/platform/external_launcher.dart';
 import '../../../../core/platform/haptics.dart';
@@ -18,6 +19,7 @@ import '../../../expenses/application/expenses_providers.dart';
 import '../../../trip_details/application/trip_nav.dart';
 import '../../application/itinerary_providers.dart';
 import 'horizon_itinerary.dart';
+import 'itinerary_board.dart';
 import 'itinerary_activity_sheet.dart';
 import 'itinerary_expense_sync.dart';
 
@@ -79,11 +81,10 @@ class _DayItineraryViewState extends ConsumerState<DayItineraryView> {
       );
     }
 
-    Future<void> syncFromExpenses() => syncItineraryFromTripExpenses(
-      ref: ref,
-      context: context,
-      tripId: widget.tripId,
-    );
+    Future<void> syncFromExpenses() => syncItineraryFromTripExpenses(ref: ref, context: context, tripId: widget.tripId);
+
+    // Watched before the early return so the flag is loaded by the time there is something to show.
+    final board = ref.watch(flagProvider(('enableItineraryBoard', widget.tripId))).value ?? true;
 
     if (days.isEmpty) {
       return EmptyState(
@@ -113,6 +114,16 @@ class _DayItineraryViewState extends ConsumerState<DayItineraryView> {
       );
     }
 
+    if (tokens.horizon && board) {
+      return ItineraryBoard(
+        tripId: widget.tripId,
+        days: days,
+        currency: currency,
+        tripStartDate: trip?.startDate,
+        tripEndDate: trip?.endDate,
+      );
+    }
+
     if (tokens.horizon) {
       return HorizonItineraryDays(
         tripId: widget.tripId,
@@ -133,18 +144,22 @@ class _DayItineraryViewState extends ConsumerState<DayItineraryView> {
             child: Row(
               children: [
                 if (hasLinked)
-                  TextButton.icon(
-                    key: const Key('itin-refresh-from-expenses'),
-                    onPressed: syncFromExpenses,
-                    icon: const Icon(Icons.refresh_rounded, size: 18),
-                    label: const Text('Refresh'),
+                  Flexible(
+                    child: TextButton.icon(
+                      key: const Key('itin-refresh-from-expenses'),
+                      onPressed: syncFromExpenses,
+                      icon: const Icon(Icons.refresh_rounded, size: 18),
+                      label: const Text('Refresh'),
+                    ),
                   )
                 else
-                  TextButton.icon(
-                    key: const Key('itin-build-from-expenses'),
-                    onPressed: syncFromExpenses,
-                    icon: const Icon(Icons.auto_awesome_outlined, size: 18),
-                    label: const Text('Build from expenses'),
+                  Flexible(
+                    child: TextButton.icon(
+                      key: const Key('itin-build-from-expenses'),
+                      onPressed: syncFromExpenses,
+                      icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+                      label: const Text('Build from expenses'),
+                    ),
                   ),
               ],
             ),

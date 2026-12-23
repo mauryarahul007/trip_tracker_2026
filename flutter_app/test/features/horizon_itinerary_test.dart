@@ -15,6 +15,7 @@ void main() {
         user: asha,
         legacyNav: !horizon,
         flagsOn: {if (horizon) 'enableHorizonUi', 'enableItineraryPlanner'},
+        flagsOff: {'enableItineraryBoard'}, // the board has its own tests
       );
       final s = await seedTrip(tester); // 1-9 Oct 2026
       final it = containerOf(tester).read(tripItineraryProvider(s.tripId).notifier);

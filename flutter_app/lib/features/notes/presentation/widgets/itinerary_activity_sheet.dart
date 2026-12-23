@@ -23,8 +23,12 @@ class ItineraryActivitySheet extends ConsumerStatefulWidget {
     this.initialItem,
     this.tripStartDate,
     this.tripEndDate,
+    this.quick = false,
     super.key,
   });
+
+  /// Short form for a new stop on a known day: no date or notes field, and the time starts empty (optional).
+  final bool quick;
 
   static Future<void> show(
     BuildContext context, {
@@ -33,11 +37,13 @@ class ItineraryActivitySheet extends ConsumerStatefulWidget {
     ItineraryItem? initialItem,
     String? tripStartDate,
     String? tripEndDate,
+    bool quick = false,
   }) {
     return AppSheet.show<void>(
       context: context,
       title: initialItem != null ? 'Edit Activity' : 'Add Activity',
       builder: (_) => ItineraryActivitySheet(
+        quick: quick && initialItem == null,
         tripId: tripId,
         initialDate: initialDate,
         initialItem: initialItem,
@@ -76,7 +82,7 @@ class _ItineraryActivitySheetState extends ConsumerState<ItineraryActivitySheet>
     final item = widget.initialItem;
     _titleController = TextEditingController(text: item?.title ?? '');
     _dateController = TextEditingController(text: item?.date ?? widget.initialDate);
-    _timeController = TextEditingController(text: item?.time ?? '10:00');
+    _timeController = TextEditingController(text: item?.time ?? (widget.quick ? '' : '10:00'));
     _locationController = TextEditingController(text: item?.location ?? '');
     _notesController = TextEditingController(text: item?.notes ?? '');
     _selectedCategory = item?.category ?? 'activity';
@@ -228,22 +234,24 @@ class _ItineraryActivitySheetState extends ConsumerState<ItineraryActivitySheet>
 
           Row(
             children: [
-              Expanded(
-                child: InkWell(
-                  onTap: _busy ? null : _pickDate,
-                  borderRadius: BorderRadius.circular(tokens.radiusSm),
-                  child: IgnorePointer(
-                    child: AppTextField(controller: _dateController, label: 'Date'),
+              if (!widget.quick) ...[
+                Expanded(
+                  child: InkWell(
+                    onTap: _busy ? null : _pickDate,
+                    borderRadius: BorderRadius.circular(tokens.radiusSm),
+                    child: IgnorePointer(
+                      child: AppTextField(controller: _dateController, label: 'Date'),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 10),
+                const SizedBox(width: 10),
+              ],
               Expanded(
                 child: InkWell(
                   onTap: _busy ? null : _pickTime,
                   borderRadius: BorderRadius.circular(tokens.radiusSm),
                   child: IgnorePointer(
-                    child: AppTextField(controller: _timeController, label: 'Time'),
+                    child: AppTextField(controller: _timeController, label: widget.quick ? 'Time (optional)' : 'Time'),
                   ),
                 ),
               ),
@@ -283,14 +291,15 @@ class _ItineraryActivitySheetState extends ConsumerState<ItineraryActivitySheet>
             hint: 'Address or landmark for Directions',
             prefixIcon: const Icon(AppIcons.location, size: 18),
           ),
-          const SizedBox(height: 12),
-
-          AppTextField(
-            controller: _notesController,
-            label: 'Notes & reservations',
-            hint: 'Booking numbers, dress code, instructions...',
-            maxLines: 2,
-          ),
+          if (!widget.quick) ...[
+            const SizedBox(height: 12),
+            AppTextField(
+              controller: _notesController,
+              label: 'Notes & reservations',
+              hint: 'Booking numbers, dress code, instructions...',
+              maxLines: 2,
+            ),
+          ],
           const SizedBox(height: 18),
 
           Row(

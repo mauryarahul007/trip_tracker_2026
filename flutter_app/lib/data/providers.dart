@@ -134,6 +134,10 @@ final categoryRepositoryProvider = Provider<CategoryRepository>(
   (ref) => DriftCategoryRepository(ref.watch(appDatabaseProvider), ref.watch(outboxStoreProvider), _requestSync(ref)),
 );
 
+final itineraryRepositoryProvider = Provider<DriftItineraryRepository>(
+  (ref) => DriftItineraryRepository(ref.watch(appDatabaseProvider), ref.watch(outboxStoreProvider), _requestSync(ref)),
+);
+
 final flagOverrideStoreProvider = Provider<FlagOverrideStore>(
   (ref) => FlagOverrideStore(ref.watch(sharedPreferencesProvider)),
 );

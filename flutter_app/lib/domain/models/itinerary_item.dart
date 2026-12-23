@@ -13,6 +13,9 @@ class ItineraryItem {
   final int createdAt;
   final int updatedAt;
 
+  /// Set when someone removed the stop. The record is kept so "Refresh from expenses" does not bring it back.
+  final int? deletedAt;
+
   const ItineraryItem({
     required this.id,
     required this.tripId,
@@ -27,6 +30,7 @@ class ItineraryItem {
     this.linkedExpenseId,
     required this.createdAt,
     required this.updatedAt,
+    this.deletedAt,
   });
 
   ItineraryItem copyWith({
@@ -58,8 +62,19 @@ class ItineraryItem {
       linkedExpenseId: linkedExpenseId ?? this.linkedExpenseId,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt,
     );
   }
+
+  /// Removed or restored. [unlink] drops the expense link, for a stop whose expense itself went away: if the
+  /// expense comes back, so does the stop.
+  ItineraryItem markDeleted(int? at, {required int now, bool unlink = false}) => ItineraryItem.fromJson({
+    ...toJson()
+      ..remove('deletedAt')
+      ..remove(unlink ? 'linkedExpenseId' : ''),
+    'updatedAt': now,
+    'deletedAt': ?at,
+  });
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -75,6 +90,7 @@ class ItineraryItem {
     if (linkedExpenseId != null) 'linkedExpenseId': linkedExpenseId,
     'createdAt': createdAt,
     'updatedAt': updatedAt,
+    if (deletedAt != null) 'deletedAt': deletedAt,
   };
 
   factory ItineraryItem.fromJson(Map<String, dynamic> json) => ItineraryItem(
@@ -91,5 +107,6 @@ class ItineraryItem {
     linkedExpenseId: json['linkedExpenseId'] as String?,
     createdAt: (json['createdAt'] as num?)?.toInt() ?? 0,
     updatedAt: (json['updatedAt'] as num?)?.toInt() ?? 0,
+    deletedAt: (json['deletedAt'] as num?)?.toInt(),
   );
 }

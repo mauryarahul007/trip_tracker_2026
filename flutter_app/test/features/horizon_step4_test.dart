@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trip_tracker/app/router.dart';
 import 'package:trip_tracker/data/providers.dart';
+import 'package:trip_tracker/features/trip_details/application/trip_nav.dart';
 
 import '../support/pump_app.dart';
 import '../support/seed.dart';
@@ -44,6 +45,26 @@ void main() {
       expect(find.text('1 expense'), findsOneWidget);
       expect(find.text('YOUR OWN'), findsOneWidget);
       expect(find.text('Surf lessons'), findsOneWidget);
+    });
+
+    testApp('Categories: press and hold drags a row within its card and saves the order', (tester) async {
+      final s = await open(tester, 'categories');
+      final rows = find.byWidgetPredicate((w) => w is ListTile && w.key.toString().contains("'cat-"));
+      List<String> names() => [for (final w in tester.widgetList<ListTile>(rows)) (w.title! as Text).data!];
+      final before = names();
+      final step = tester.getCenter(rows.at(1)).dy - tester.getCenter(rows.at(0)).dy;
+      final drag = await tester.startGesture(tester.getCenter(rows.at(0)));
+      await tester.pump(const Duration(milliseconds: 700));
+      for (var i = 0; i < 4; i++) {
+        await drag.moveBy(Offset(0, step / 4));
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await drag.up();
+      await settle(tester, rounds: 12);
+      expect(names().take(2), [before[1], before[0]]);
+      expect(names().last, 'Surf lessons');
+      final trip = containerOf(tester).read(tripProvider(s.tripId)).value!;
+      expect(trip.categoryOrder, isNotEmpty);
     });
   });
 }
