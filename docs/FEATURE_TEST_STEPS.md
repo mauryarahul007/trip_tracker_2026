@@ -288,6 +288,7 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 | 2026-09-20 | unreleased | FEAT-TRIPSORT | [Trip stack alphabetical swipe + sort toggle](#feat-tripsort--trip-stack-alphabetical-swipe--sort-toggle) |
 | 2026-09-20 | v3.32.7 | BUG-240 / BUG-241 | [Ops Deck load + home stack smoothness](#perf-ops-stack--ops-deck-load--home-stack-smoothness) |
 | 2026-12-23 | 3.133.0 | FEAT | [Tabbed Me and Trip settings](#tabbed-settings) |
+| 2026-12-23 | 3.133.1 | BUG | [A trip missing from the phone comes back](#lost-trip-resync) |
 
 ---
 
@@ -6870,3 +6871,14 @@ Flag: `enableTabbedSettings` (Core, default ON). Check both the phone app and th
 Flag OFF: both pages return to one long list with the search box always visible (phone and web).
 
 Pass: every setting that existed before is still reachable.
+
+---
+
+<a id="lost-trip-resync"></a>
+## A trip missing from the phone comes back (phone app, no flag)
+
+1. On a phone where a trip on your account is missing from the list, install this build and open the app online.
+2. Wait for sync. The trip is back with its people, bills, chat and itinerary.
+3. Delete a test trip while offline, then reconnect: it stays deleted.
+
+Pass: the phone's trip count matches the web app.

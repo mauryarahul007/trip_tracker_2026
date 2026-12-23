@@ -120,7 +120,11 @@ class TripPullSync {
     var recycled = const <Map<String, dynamic>>[];
     for (var attempt = 1; attempt <= 3; attempt++) {
       final epoch = _outbox.epoch;
-      final since = await cursor(tripId);
+      // A cursor without its trip row would only ever fetch changes, so the trip could never come back.
+      // A trip with unsynced work (a delete waiting to be pushed) keeps its cursor.
+      final held = await (_db.select(_db.tripsTable)..where((t) => t.id.equals(tripId))).getSingleOrNull();
+      final lost = held == null && !(await _outbox.dirtyIds()).contains(tripId);
+      final since = lost ? null : await cursor(tripId);
       res = await _reader.tripChanges(tripId, since?.subtract(skew));
       // Recycle bin: fetched best-effort; a failure must not block the main sync.
       recycled = const <Map<String, dynamic>>[];

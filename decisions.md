@@ -6486,3 +6486,9 @@ This document logs all meaningful technical decisions, library choices, design p
 - One flag, `enableTabbedSettings` (Core, default ON), covers both pages in both apps; OFF keeps the earlier single lists.
 - No setting is added or removed. Rows that the tabs do not name open a sub-page holding the earlier controls.
 - Close trip and Geotag show only in Trip settings. The web has no "Your name" or "Default currency" control, so its Account tab has neither.
+
+## 357. A Trip Lost on the Phone Is Fetched Again in Full (v3.133.1)
+
+- `get_trip_changes` returns only what changed since the cursor, so a cursor without its trip row never recovered the trip. The pull now ignores the cursor when the row is missing, unless the trip has unsynced work.
+- `deleteTrip` also removes the cursor.
+- What removed the trip on the affected phone is not known.

@@ -8,6 +8,9 @@ class ChangelogEntry {
 }
 
 const List<ChangelogEntry> changelogEntries = [
+  ChangelogEntry('3.133.1', '2026-12-23', [
+    'Fixed: a trip that had gone missing from the phone app now comes back on the next sync.',
+  ]),
   ChangelogEntry('3.133.0', '2026-12-23', [
     'Settings is shorter: it is now split into App, This trip and Account tabs, with a search button at the top.',
     'Trip settings is split into Money, For you and Manage, so close and delete are kept apart from everyday switches.',
@@ -59,8 +62,5 @@ const List<ChangelogEntry> changelogEntries = [
   ]),
   ChangelogEntry('3.124.2', '2026-12-21', [
     'Fixed the Flutter member menu sometimes missing the Delete option the first time you opened it.',
-  ]),
-  ChangelogEntry('3.124.1', '2026-12-21', [
-    'Simplified the Flutter app by making 39 long-standing, already-on features permanent (trip card stack, grid tiles, pins, Settle all, Today card, quick amounts, and more), so they load faster and cannot be switched off by mistake.',
   ]),
 ];

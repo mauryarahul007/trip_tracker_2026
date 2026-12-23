@@ -136,6 +136,39 @@ void main() {
   });
   tearDown(() => db.close());
 
+  group('a trip the server still has but this phone lost', () {
+    setUp(() {
+      reader
+        ..ids = ['t1']
+        ..responses['t1'] = changes(trip: tripRow('t1'));
+    });
+
+    test('is fetched in full, even though a sync cursor is left over', () async {
+      await pull.syncAll();
+      await db.delete(db.tripsTable).go();
+      reader.sinceCalls.clear();
+      await pull.syncAll();
+      expect(reader.sinceCalls.single, isNull);
+      expect((await db.select(db.tripsTable).get()).single.id, 't1');
+    });
+
+    test('stays gone while its delete is still waiting to be pushed', () async {
+      await pull.syncAll();
+      await trips.deleteTrip('t1');
+      reader.sinceCalls.clear();
+      reader.responses['t1'] = changes();
+      await pull.syncAll();
+      expect(await db.select(db.tripsTable).get(), isEmpty);
+    });
+
+    test('deleting a trip forgets its sync cursor', () async {
+      await pull.syncAll();
+      expect(await pull.cursor('t1'), isNotNull);
+      await trips.deleteTrip('t1');
+      expect(await pull.cursor('t1'), isNull);
+    });
+  });
+
   group('repositories (optimistic local write + outbox)', () {
     test('createTrip writes trip + owner member and enqueues one createTrip', () async {
       final id = await trips.createTrip(
