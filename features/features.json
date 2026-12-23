@@ -3884,5 +3884,37 @@
     "shippedAt": "2026-12-23T05:22:19.998Z",
     "shippedBy": "claude-cli",
     "shippedNote": "v3.130.0, commit 4689ed15"
+  },
+  {
+    "id": "FEAT-244",
+    "title": "Web: shared, whole-trip itinerary",
+    "description": "Itinerary stops sync to every trip member on web, with a one-scroll view, next-stop bar and a menu to refresh, remove expense stops or clear the plan with Undo. Flag: enableItineraryBoard.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "claude-cli",
+    "environment": {
+      "platform": "web"
+    },
+    "createdAt": "2026-12-23T06:33:19.782Z",
+    "updatedAt": "2026-12-23T06:33:19.782Z",
+    "shippedAt": "2026-12-23T06:33:19.782Z",
+    "shippedBy": "claude-cli",
+    "shippedNote": "v3.131.0, commit e5a235df"
+  },
+  {
+    "id": "FEAT-245",
+    "title": "Flutter: all-settled home with trip memories",
+    "description": "When every trip is over or closed and nobody owes, the home shows the latest trips as memory cards with New trip and Join with code, and hides the quick actions. Flag: enableAllSettledHome.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "claude-cli",
+    "environment": {
+      "platform": "flutter"
+    },
+    "createdAt": "2026-12-23T06:33:19.863Z",
+    "updatedAt": "2026-12-23T06:33:19.863Z",
+    "shippedAt": "2026-12-23T06:33:19.863Z",
+    "shippedBy": "claude-cli",
+    "shippedNote": "v3.131.0, commit e5a235df"
   }
 ]
