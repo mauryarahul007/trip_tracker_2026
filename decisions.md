@@ -6456,3 +6456,11 @@ This document logs all meaningful technical decisions, library choices, design p
 * **Context:** Rows jumped in and out of lists, several sheets showed a bare spinner, and an import greyed out every Trip tools option.
 * **Decision:** Behind `enableSmoothUi`: a small in-house `SmoothSliverRows` / `SmoothColumn` (no new package; Home stays lazy), `LoadingPlaceholder` in place of spinners, and only the import rows wait during an import. Fixed-width digits are set on the base text theme and local photo previews are decoded at display size, both without a flag.
 * **Trade-offs Accepted:** A whole day group still appears and disappears without animation. Trip switching still ignores taps briefly. Changes of more than three rows redraw without animating. Not yet visually confirmed on a device at release. Six Flutter tests that already failed on v3.128.0 are left as they are.
+
+---
+
+## 352. Fix BUG-306: Trip Wrapped GlobalKey Collision Crash (v3.129.1)
+
+* **Context:** 12h bug-tracker sweep. `BUG-306` (critical, Android production, `appVersion 3.64.0`) reported "Multiple widgets used the same GlobalKey" crashing in `BuildOwner.finalizeTree`, traced over two prior sweeps to the Trip Wrapped share-story modal.
+* **Decision:** In `TripWrappedModal` (`flutter_app/lib/features/travel/presentation/trip_wrapped_modal.dart`), the `PageView`'s 5 slide children had no explicit `Key`, while the last slide nests a `RepaintBoundary(key: _shareCardKey)` (a `GlobalKey`) for screenshot capture. Unkeyed list items combined with `PageView`'s default `AutomaticKeepAlive` can let a scroll-triggered rebuild create a second Element for that slot before the kept-alive old one (still holding the `GlobalKey` registration) is deactivated, tripping the duplicate-key assertion. Wrapped each `PageView` child in a `KeyedSubtree` with a distinct, stable `ValueKey` so list diffing always matches the right Element; no change to the capture logic itself. Resolved via `node scripts/bug.mjs resolve BUG-306`.
+* **Trade-offs Accepted:** No Flutter/Dart toolchain is available in this container, so the fix is verified by static review only (web `tsc --noEmit` stays clean; it doesn't cover Dart). Recommend a quick manual swipe-through-and-share check on a device before the next release to confirm the crash no longer reproduces.

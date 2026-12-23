@@ -11,89 +11,21 @@
 | :--- | :--- | :--- |
 | **Total Tracked** | **384** | All recorded bugs across sessions |
 | **🟢 Open** | **0** | No critical blockers, 0 High |
-| **🟡 In Progress** | **1** | Active investigation or fix |
-| **✅ Resolved** | **325** | Verified & closed |
+| **🟡 In Progress** | **0** | Active investigation or fix |
+| **✅ Resolved** | **326** | Verified & closed |
 | **⚪ Won't Fix** | **58** | Expected behavior / deferred |
 
 ---
 
 ## 🚨 Active Bugs (Open & In Progress)
 
-| ID | Severity | Category | Title | Found By | Status |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **[BUG-306](#bug-306)** | 🔴 **CRITICAL** | `general` | Multiple widgets used the same GlobalKey.
-The key [GlobalKey#f5f63] was used by multiple widgets. The parents of those widgets were:
-- Repai | `auto-crash-handler` | 🟡 In Progress |
+*🎉 No active open bugs! Great job team.* 
 
 ---
 
 ## 📖 Detailed Active Bug Specs
 
-### BUG-306: Multiple widgets used the same GlobalKey.
-The key [GlobalKey#f5f63] was used by multiple widgets. The parents of those widgets were:
-- Repai
-
-- **Severity**: `CRITICAL` | **Category**: `general` | **Status**: `in_progress`
-- **Found By**: `auto-crash-handler` on 10/27/2026 (android)
-- **Route**: `auto` (Online: `true`)
-
-**Description**:
-Automatically captured flutter-error.
-
-#0      BuildOwner._debugVerifyGlobalKeyReservation.<anonymous closure>.<anonymous closure>.<anonymous closure> (package:flutter/src/widgets/framework.dart:3289:13)
-#1      _LinkedHashMapMixin.forEach (dart:_compact_hash:721:13)
-#2      BuildOwner._debugVerifyGlobalKeyReservation.<anonymous closure>.<anonymous closure> (package:flutter/src/widgets/framework.dart:3233:20)
-#3      _LinkedHashMapMixin.forEach (dart:_compact_hash:721:13)
-#4      BuildOwner._debugVerifyGlobalKeyReservation.<anonymous closure> (package:flutter/src/widgets/framework.dart:3227:36)
-#5      BuildOwner._debugVerifyGlobalKeyReservation (package:flutter/src/widgets/framework.dart:3297:6)
-#6      BuildOwner.finalizeTree.<anonymous closure> (package:flutter/src/widgets/framework.dart:3360:11)
-#7      BuildOwner.finalizeTree (package:flutter/src/widgets/framework.dart:3447:8)
-#8      WidgetsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1578:19)
-#9      RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
-#10     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
-#11     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
-#12     SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5)
-#13     _rootRun (dart:async/zone_root.dart:35:13)
-#14     _CustomZone.run (dart:async/zone.dart:810:35)
-#15     _CustomZone.runGuarded (dart:async/zone.dart:702:7)
-#16     _invoke (dart:ui/hooks.dart:443:10)
-#17     PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:450:5)
-#18     _drawFrame (dart:ui/hooks.dart:413:31)
-
-
-**Expected**: App runs without throwing.
-
-**Actual**: Multiple widgets used the same GlobalKey.
-The key [GlobalKey#f5f63] was used by multiple widgets. The parents of those widgets were:
-- RepaintBoundary(renderObject: RenderRepaintBoundary#622a5 relayoutBoundary=up3 NEEDS-PAINT)
-- RepaintBoundary(renderObject: RenderRepaintBoundary#d8d90 relayoutBoundary=up3 NEEDS-PAINT)
-A GlobalKey can only be specified on one widget at a time in the widget tree.
-
-**Diagnostic Trace / Stack**:
-```text
-#0      BuildOwner._debugVerifyGlobalKeyReservation.<anonymous closure>.<anonymous closure>.<anonymous closure> (package:flutter/src/widgets/framework.dart:3289:13)
-#1      _LinkedHashMapMixin.forEach (dart:_compact_hash:721:13)
-#2      BuildOwner._debugVerifyGlobalKeyReservation.<anonymous closure>.<anonymous closure> (package:flutter/src/widgets/framework.dart:3233:20)
-#3      _LinkedHashMapMixin.forEach (dart:_compact_hash:721:13)
-#4      BuildOwner._debugVerifyGlobalKeyReservation.<anonymous closure> (package:flutter/src/widgets/framework.dart:3227:36)
-#5      BuildOwner._debugVerifyGlobalKeyReservation (package:flutter/src/widgets/framework.dart:3297:6)
-#6      BuildOwner.finalizeTree.<anonymous closure> (package:flutter/src/widgets/framework.dart:3360:11)
-#7      BuildOwner.finalizeTree (package:flutter/src/widgets/framework.dart:3447:8)
-#8      WidgetsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1578:19)
-#9      RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:558:5)
-#10     SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
-#11     SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
-#12     SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5)
-#13     _rootRun (dart:async/zone_root.dart:35:13)
-#14     _CustomZone.run (dart:async/zone.dart:810:35)
-#15     _CustomZone.runGuarded (dart:async/zone.dart:702:7)
-#16     _invoke (dart:ui/hooks.dart:443:10)
-#17     PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:450:5)
-#18     _drawFrame (dart:ui/hooks.dart:413:31)
-
-```
-
----
+*No active bug details to display.*
 
 ## ✅ Resolved Bugs History
 
@@ -375,6 +307,9 @@ Ref relies on BuildContext, and BuildContext is unsafe to  | `general` | `critic
 | **BUG-323** | Bottom bar stayed dark in light theme | `ui-ux` | `low` | `claude-cli` | `claude-cli` | Calm Passport fixes: floating Add button, one Add per Plans pane, no header avatars, themed bar. Commit 7682115 (v3.80.1) |
 | **BUG-305** | Bad state: Using "ref" when a widget is about to or has been unmounted is unsafe.
 Ref relies on BuildContext, and BuildContext is unsafe to  | `general` | `critical` | `auto-crash-handler` | `claude-cli` | Root cause: flutter_app/lib/features/expenses/presentation/widgets/settle_sheet.dart's SettleSheetState declared _amount/_upi/_date as 'late'-initialized fields whose initializer expressions call ref.read(...). 'late' defers evaluation to first access -- if nothing reads these fields before dispose() runs, dispose()'s own _upi.dispose()/_amount.dispose() call becomes that first access, triggering ref.read() during widget teardown, which Riverpod forbids once the element is unmounting ('Bad state: Using ref ... is unsafe'). Fix: moved construction of _amount, _upi and _date out of lazy 'late' initializers and into initState() (settle_sheet.dart), so ref.read() always runs while the widget is definitely mounted, never deferred to dispose(). Same root cause recurring across this group as the file grew between reports (different line numbers over time, same method). |
+| **BUG-306** | Multiple widgets used the same GlobalKey.
+The key [GlobalKey#f5f63] was used by multiple widgets. The parents of those widgets were:
+- Repai | `general` | `critical` | `auto-crash-handler` | `claude-cli` | Root cause: in TripWrappedModal (flutter_app/lib/features/travel/presentation/trip_wrapped_modal.dart), the PageView's children list (lines ~232-283, originally) had no explicit Key on each slide widget, while one slide (_buildSlideFullCard, the last item) nests a RepaintBoundary(key: _shareCardKey) -- a GlobalKey -- deep inside it for screenshot capture. Without a stable identity key on each PageView child, Flutter's unkeyed list-item reconciliation (combined with AutomaticKeepAlive, which PageView/ListView apply to list items by default) can transiently fail to match the old Element to the new widget during a scroll-triggered rebuild, creating a second Element for that slot while the kept-alive old one (still holding the GlobalKey registration) hasn't been deactivated yet -- producing 'Multiple widgets used the same GlobalKey' at BuildOwner.finalizeTree. Fix: wrapped each of the 5 PageView children in a KeyedSubtree with a distinct, stable ValueKey ('wrapped-slide-welcome', '-vibe', '-superlatives', '-rhythm', '-full-card'), giving Flutter's list diffing an unambiguous identity per slide so the nested GlobalKey'd RepaintBoundary is always correctly matched to the same Element across rebuilds. Purely additive change (no screenshot-capture logic touched); verified by static review -- no Flutter/Dart toolchain available in this container to compile-check, so could not run flutter analyze/test. |
 | **BUG-324** | Home Balances showed "you are owed" on a settled trip with a group | `general` | `medium` | `claude-cli` | `claude-cli` | Home Balances, Trips list and Spend hero now use the group balance (group = one party, as the ledger). Test: phase7_money_test square group. Commit 3bb0688 (v3.80.2) |
 | **BUG-325** | Android showed version 3.64.0 on the 3.82.0 Flutter build | `general` | `low` | `claude-cli` | `claude-cli` | pubspec.yaml version set to 3.82.0+3 to match package.json. Commit 437f1dd (v3.82.0) |
 | **BUG-326** | Trip bar had Plans instead of Chat, and Hub repeated Plans as Notes | `ui-ux` | `low` | `claude-cli` | `claude-cli` | Calm dock now Balances, Spend, Activity, Chat, Hub; Plans opens from a Hub tile replacing the duplicate Notes tile; Hub Chat tile removed. Test: one_trip_nav_test. Commit 14c2c7e (v3.82.1) |

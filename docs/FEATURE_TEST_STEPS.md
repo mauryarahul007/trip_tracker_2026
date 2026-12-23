@@ -21,6 +21,7 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
+| 2026-12-23 | 3.129.1 | BUG-306-WRAPPED-GLOBALKEY | [Trip Wrapped GlobalKey collision crash fix](#bug-306-wrapped-globalkey) |
 | 2026-12-22 | 3.129.0 | FLUTTER-SMOOTH-UI | [Flutter: smooth rows, loading placeholders, non-blocking Trip tools](#flutter-smooth-ui) |
 | 2026-12-22 | 3.128.0 | WEB-NAME-ONLY-MEMBERS | [Add members by name only; email fills in on join](#web-name-only-members) |
 | 2026-12-22 | 3.128.0 | WEB-FLUTTER-PARITY | [Web catches up with the Flutter UI (Trip Home, dock, Trip settings, itinerary from expenses)](#web-flutter-parity--web-catches-up-with-the-flutter-ui) |
@@ -6724,4 +6725,15 @@ Flags: `enableSmoothUi` ON (default). Turn the phone's "remove animations" OFF.
 **Negative:** flag OFF, or "remove animations" ON: rows appear and vanish instantly. Flag OFF: spinners are back and an import greys out every Trip tools row.
 
 **Pass:** all of the above, no errors in the log.
+
+## BUG-306-WRAPPED-GLOBALKEY
+
+No flag (bug fix, always active).
+
+1. Open a trip with expenses and at least 2 members, then open Trip Wrapped (share story).
+2. Swipe forward through all 5 slides to the last (full card) slide, then swipe back to the first, repeatedly and quickly in both directions several times.
+3. On the last slide, tap Share: a PNG share sheet opens (or the share action completes without error).
+4. Repeat steps 2–3 a few times, including swiping while the share action from step 3 is in flight.
+
+**Pass:** no "Multiple widgets used the same GlobalKey" crash/log entry at any point; the share image still captures the full card correctly.
 
