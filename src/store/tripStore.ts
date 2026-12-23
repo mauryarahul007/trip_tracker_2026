@@ -16,6 +16,7 @@ import { applyLiveCollabRow, mergeTripRoster } from '../utils/tripCollabMerge';
 import { reconcileServerBudget } from '../utils/tripBudgetSync';
 import { fetchResolvedFeatureFlags, fetchAllFeatureFlagOverrides, setFeatureFlagOverride } from '../services/featureFlagApi';
 import { supabase, isMissingSupabaseEnv } from '../services/supabaseClient';
+import { loadItinerary, onPlan, pullItinerary, saveItineraryItems } from '../services/itinerarySync';
 import {
   fetchMyTripGraph,
   fetchTripRoster,
@@ -173,34 +174,6 @@ export function setStoredTripBudget(tripId: string, budget: number | undefined):
   }
 }
 
-export function getStoredTripItinerary(tripId: string): ItineraryItem[] {
-  if (typeof window === 'undefined') return [];
-  try {
-    const raw = localStorage.getItem(`trip.itinerary.${tripId}`) || localStorage.getItem(`trip_itinerary_${tripId}`);
-    if (!raw) return [];
-    const items = JSON.parse(raw);
-    return Array.isArray(items) ? items : [];
-  } catch {
-    return [];
-  }
-}
-
-export function setStoredTripItinerary(tripId: string, items: ItineraryItem[]): void {
-  if (typeof window === 'undefined') return;
-  try {
-    if (!items || items.length === 0) {
-      localStorage.removeItem(`trip.itinerary.${tripId}`);
-      localStorage.removeItem(`trip_itinerary_${tripId}`);
-    } else {
-      const serialized = JSON.stringify(items);
-      localStorage.setItem(`trip.itinerary.${tripId}`, serialized);
-      localStorage.setItem(`trip_itinerary_${tripId}`, serialized);
-    }
-  } catch (e) {
-    console.warn('Failed to store trip itinerary:', e);
-  }
-}
-
 // Offline capture falls back to a raw-coordinate placeName (see geolocation.ts).
 // Once we're syncing (guaranteed online), upgrade it to a real place name.
 const COORD_FALLBACK_PATTERN = /^-?\d+\.\d+°, -?\d+\.\d+°$/;
@@ -341,6 +314,12 @@ interface TripStore extends TripState {
   toggleItineraryItem: (tripId: string, itemId: string) => Promise<void>;
   /** Builds or refreshes expense-linked stops from this trip's expenses. */
   syncItineraryFromExpenses: (tripId: string) => Promise<ItinerarySyncResult>;
+  /** Both return the removed stops, so restoreItineraryItems can undo. */
+  removeItineraryFromExpenses: (tripId: string) => Promise<ItineraryItem[]>;
+  clearItinerary: (tripId: string) => Promise<ItineraryItem[]>;
+  restoreItineraryItems: (tripId: string, items: ItineraryItem[]) => Promise<void>;
+  /** Puts this browser's saved plan on the trip, then the server's latest. */
+  refreshItinerary: (tripId: string) => Promise<void>;
 
   // Checklist & Notes Actions
   addChecklistItem: (tripId: string, item: Omit<ChecklistItem, 'id' | 'createdAt' | 'updatedAt'>) => Promise<void>;
@@ -843,8 +822,9 @@ export function sanitizeTripsPasses(trips: Trip[]): { sanitizedTrips: Trip[]; ha
     });
     const storedBudget = getStoredTripBudget(t.id);
     const enrichedBudget = t.budget ?? storedBudget;
-    const storedItinerary = getStoredTripItinerary(t.id);
-    const enrichedItinerary = t.itinerary && t.itinerary.length > 0 ? t.itinerary : (storedItinerary.length > 0 ? storedItinerary : t.itinerary);
+    // The itinerary's own records win over whatever copy is cached on the trip.
+    const records = loadItinerary(t.id);
+    const enrichedItinerary = records.length > 0 ? onPlan(records) : t.itinerary;
     if (modified) {
       if (!isMissingSupabaseEnv) {
         updateTripPasses(t.id, passes).catch((err) => {
@@ -997,6 +977,22 @@ const quotaSafeStorage = {
 export const useTripStore = create<TripStore>()(
   persist(
     (set, get) => {
+  /** Puts the plan on the trip, leaving state alone when nothing changed. */
+  const applyItinerary = (tripId: string, records: ItineraryItem[]) => {
+    const plan = onPlan(records);
+    set((state) => {
+      const trip = state.trips.find((t) => t.id === tripId);
+      if (!trip || JSON.stringify(trip.itinerary ?? []) === JSON.stringify(plan)) return state;
+      return { trips: state.trips.map((t) => (t.id === tripId ? { ...t, itinerary: plan } : t)) };
+    });
+  };
+  /** Removes stops for everyone and returns them for Undo. A stop that no longer exists as an expense link stays removed. */
+  const removeStops = (tripId: string, match: (i: ItineraryItem) => boolean) => {
+    const gone = onPlan(loadItinerary(tripId)).filter(match);
+    const now = Date.now();
+    applyItinerary(tripId, saveItineraryItems(tripId, gone.map((i) => ({ ...i, deletedAt: now, updatedAt: now }))));
+    return gone;
+  };
   const setError = (e: unknown) => {
     // If the device is offline, Supabase env isn't configured, or we're in
     // local demo mode, suppress network errors — all three are expected to
@@ -1468,10 +1464,11 @@ export const useTripStore = create<TripStore>()(
       const keepLocalCollab = collabWritesInFlight > 0;
       if (!opts?.silent) set({ expensesLoadingTripId: tripId });
       try {
-        const [roster, serverExpenses, customCategories] = await Promise.all([
+        const [roster, serverExpenses, customCategories, stops] = await Promise.all([
           fetchTripRoster(tripId),
           fetchExpensesForTrip(tripId),
           fetchCategoriesForTrip(tripId),
+          pullItinerary(tripId),
         ]);
         if (get().activeTripId !== tripId) return;
         const dirtyIds = collectDirtyExpenseIds(get().syncQueue);
@@ -1492,6 +1489,7 @@ export const useTripStore = create<TripStore>()(
             storageError: null,
           };
         });
+        applyItinerary(tripId, stops);
       } catch (e) {
         setError(e);
       } finally {
@@ -2287,78 +2285,55 @@ export const useTripStore = create<TripStore>()(
     },
 
     addItineraryItem: async (tripId, itemData) => {
-      const id = newId();
       const now = Date.now();
-      const newItem: ItineraryItem = {
-        ...itemData,
-        id,
-        tripId,
-        createdAt: now,
-        updatedAt: now,
-      };
-      set((state) => {
-        const trip = state.trips.find((t) => t.id === tripId);
-        const updated = [...(trip?.itinerary || []), newItem];
-        setStoredTripItinerary(tripId, updated);
-        return {
-          trips: state.trips.map((t) => (t.id === tripId ? { ...t, itinerary: updated } : t)),
-        };
-      });
+      const newItem: ItineraryItem = { ...itemData, id: newId(), tripId, createdAt: now, updatedAt: now };
+      applyItinerary(tripId, saveItineraryItems(tripId, [newItem]));
       return newItem;
     },
 
     updateItineraryItem: async (tripId, itemId, patch) => {
-      const now = Date.now();
-      set((state) => {
-        const trip = state.trips.find((t) => t.id === tripId);
-        const updated = (trip?.itinerary || []).map((i) =>
-          i.id === itemId ? { ...i, ...patch, updatedAt: now } : i
-        );
-        setStoredTripItinerary(tripId, updated);
-        return {
-          trips: state.trips.map((t) => (t.id === tripId ? { ...t, itinerary: updated } : t)),
-        };
-      });
+      const prev = loadItinerary(tripId).find((i) => i.id === itemId);
+      if (prev) applyItinerary(tripId, saveItineraryItems(tripId, [{ ...prev, ...patch, updatedAt: Date.now() }]));
     },
 
     deleteItineraryItem: async (tripId, itemId) => {
-      set((state) => {
-        const trip = state.trips.find((t) => t.id === tripId);
-        const updated = (trip?.itinerary || []).filter((i) => i.id !== itemId);
-        setStoredTripItinerary(tripId, updated);
-        return {
-          trips: state.trips.map((t) => (t.id === tripId ? { ...t, itinerary: updated } : t)),
-        };
-      });
+      removeStops(tripId, (i) => i.id === itemId);
     },
 
     toggleItineraryItem: async (tripId, itemId) => {
+      const prev = loadItinerary(tripId).find((i) => i.id === itemId);
+      if (prev) {
+        applyItinerary(tripId, saveItineraryItems(tripId, [{ ...prev, completed: !prev.completed, updatedAt: Date.now() }]));
+      }
+    },
+
+    removeItineraryFromExpenses: async (tripId) => removeStops(tripId, (i) => Boolean(i.linkedExpenseId)),
+
+    clearItinerary: async (tripId) => removeStops(tripId, () => true),
+
+    restoreItineraryItems: async (tripId, items) => {
       const now = Date.now();
-      set((state) => {
-        const trip = state.trips.find((t) => t.id === tripId);
-        const updated = (trip?.itinerary || []).map((i) =>
-          i.id === itemId ? { ...i, completed: !i.completed, updatedAt: now } : i
-        );
-        setStoredTripItinerary(tripId, updated);
-        return {
-          trips: state.trips.map((t) => (t.id === tripId ? { ...t, itinerary: updated } : t)),
-        };
-      });
+      applyItinerary(tripId, saveItineraryItems(tripId, items.map((i) => ({ ...i, deletedAt: undefined, updatedAt: now }))));
+    },
+
+    refreshItinerary: async (tripId) => {
+      const saved = loadItinerary(tripId);
+      if (saved.length > 0) applyItinerary(tripId, saved);
+      const latest = await pullItinerary(tripId);
+      if (latest.length > 0) applyItinerary(tripId, latest);
     },
 
     syncItineraryFromExpenses: async (tripId) => {
-      const trip = get().trips.find((t) => t.id === tripId);
+      const existing = loadItinerary(tripId);
       const result = syncItineraryFromExpenses({
         expenses: get().expenses.filter((e) => e.tripId === tripId),
-        existing: trip?.itinerary || [],
+        existing,
         tripId,
         now: Date.now(),
-        newId,
+        // With no linked stop on the plan this is a Build, which brings back ones removed earlier.
+        revive: !onPlan(existing).some((i) => i.linkedExpenseId),
       });
-      setStoredTripItinerary(tripId, result.activities);
-      set((state) => ({
-        trips: state.trips.map((t) => (t.id === tripId ? { ...t, itinerary: result.activities } : t)),
-      }));
+      applyItinerary(tripId, saveItineraryItems(tripId, result.writes));
       return result;
     },
 

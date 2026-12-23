@@ -14,6 +14,8 @@ interface Props {
   initialItem?: ItineraryItem | null;
   tripStartDate?: string;
   tripEndDate?: string;
+  /** The short form: the day is already chosen, time is optional and there are no notes. */
+  quick?: boolean;
 }
 
 const CATEGORIES: { id: ItineraryCategory; label: string; icon: string }[] = [
@@ -34,10 +36,11 @@ export const ItineraryActivityModal: React.FC<Props> = ({
   initialItem,
   tripStartDate,
   tripEndDate,
+  quick = false,
 }) => {
   const [title, setTitle] = useState(initialItem?.title || '');
   const [date, setDate] = useState(initialItem?.date || initialDate || tripStartDate || new Date().toISOString().slice(0, 10));
-  const [time, setTime] = useState(initialItem?.time || '10:00');
+  const [time, setTime] = useState(initialItem?.time || (quick || initialItem ? '' : '10:00'));
   const [category, setCategory] = useState<ItineraryCategory>(initialItem?.category || 'activity');
   const [location, setLocation] = useState(initialItem?.location || '');
   const [notes, setNotes] = useState(initialItem?.notes || '');
@@ -206,7 +209,8 @@ export const ItineraryActivityModal: React.FC<Props> = ({
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: quick ? '1fr' : '1fr 1fr', gap: '12px' }}>
+            {!quick && (
             <div>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '6px', letterSpacing: '0.4px' }}>
                 DATE *
@@ -229,6 +233,7 @@ export const ItineraryActivityModal: React.FC<Props> = ({
                 }}
               />
             </div>
+            )}
 
             <div>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '6px', letterSpacing: '0.4px' }}>
@@ -319,6 +324,7 @@ export const ItineraryActivityModal: React.FC<Props> = ({
             </div>
           </div>
 
+          {!quick && (
           <div>
             <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '6px', letterSpacing: '0.4px' }}>
               NOTES & RESERVATIONS
@@ -342,6 +348,7 @@ export const ItineraryActivityModal: React.FC<Props> = ({
               }}
             />
           </div>
+          )}
 
           <div>
             <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '6px', letterSpacing: '0.4px' }}>

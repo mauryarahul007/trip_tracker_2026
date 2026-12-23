@@ -56,6 +56,7 @@ import '../../expenses/application/money_providers.dart' show allTripsProvider;
 import '../../trip_details/application/prefetch_trip.dart';
 import '../../trip_details/application/trip_nav.dart' show openSearchHit;
 import '../application/trips_providers.dart';
+import 'widgets/all_settled_view.dart';
 import 'widgets/horizon_home.dart';
 import 'widgets/horizon_home_hero.dart';
 import 'widgets/trip_card.dart' show tripTone;
@@ -608,6 +609,7 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
     required List<Trip> archived,
     required List<SearchHit> hits,
     required bool Function(Trip) owner,
+    bool caughtUp = false,
   }) {
     final l10n = context.l10n;
     final tokens = context.tokens;
@@ -742,20 +744,31 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                 const HorizonSectionTitle('Still open'),
                 for (final t in stillOpen) _horizonRow(t, owner(t)),
               ],
-              HorizonWhoOwesBlock(
-                people: [
-                  for (final p in owedPeople)
-                    HorizonOwedPerson(
-                      id: p.key,
-                      name: p.name,
-                      amount: formatMoney(context, p.net, p.currency),
-                      onRemind: () => remindPerson(p),
-                    ),
-                ],
-                summary: whoSummary,
-                onRemindAll: remindAll,
-              ),
-              HorizonQuickActions(actions: actions),
+              if (caughtUp)
+                AllSettledView(
+                  count: pastSettled.length + live.length + upcoming.length,
+                  memories: [
+                    for (final t in ([...pastSettled]..sort((a, b) => b.endDate.compareTo(a.endDate))).take(3)) t.name,
+                  ],
+                  onNewTrip: _create,
+                  onJoin: () => showJoinCodeSheet(context),
+                )
+              else ...[
+                HorizonWhoOwesBlock(
+                  people: [
+                    for (final p in owedPeople)
+                      HorizonOwedPerson(
+                        id: p.key,
+                        name: p.name,
+                        amount: formatMoney(context, p.net, p.currency),
+                        onRemind: () => remindPerson(p),
+                      ),
+                  ],
+                  summary: whoSummary,
+                  onRemindAll: remindAll,
+                ),
+                HorizonQuickActions(actions: actions),
+              ],
               if (upcoming.isNotEmpty) ...[
                 const HorizonSectionTitle('Coming up'),
                 for (final t in upcoming) _horizonRow(t, owner(t)),
@@ -1145,6 +1158,29 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
       for (final id in _membersByTrip.keys) id: ref.watch(tripGroupsProvider(id)).value ?? const <Group>[],
     };
 
+    // Every trip finished and paid up: the home celebrates, and the quick actions step aside until one is open again.
+    // Waits for members and expenses, so a half-loaded list never looks settled.
+    final caughtUp =
+        tokens.horizon &&
+        _flagOn('enableAllSettledHome') &&
+        _filter == 'all' &&
+        !_searchOpen &&
+        ref.watch(allMembersProvider).hasValue &&
+        ref.watch(allActiveExpensesProvider).hasValue &&
+        allTripsSettled(
+          [
+            for (final t in lists.value?.active ?? const <Trip>[])
+              if (!_hidden.contains(t.id)) t,
+          ],
+          isOver: (t) => _sectionOf(t) == TripSection.past,
+          hasOpenSettle: (t) => tripHasOpenSettle(
+            t,
+            _membersByTrip[t.id] ?? const <Member>[],
+            _expensesByTrip[t.id] ?? const <Expense>[],
+            _groupsByTrip[t.id] ?? const <Group>[],
+          ),
+        );
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -1176,7 +1212,7 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                           ),
                         ),
                   actions: [
-                    if (tokens.calmTeal && (lists.value?.total ?? 1) > 0) ...[
+                    if (tokens.calmTeal && !caughtUp && (lists.value?.total ?? 1) > 0) ...[
                       OutlinedButton(
                         key: const Key('horizon-header-join'),
                         style: OutlinedButton.styleFrom(
@@ -1482,9 +1518,7 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                                         onStartTrip: (dest) =>
                                             createTripFlow(context, initialDestination: dest.isEmpty ? null : dest),
                                         onJoinCode: () => showJoinCodeSheet(context),
-                                        onTrySample: auth.isAuthenticated
-                                            ? _trySample
-                                            : null,
+                                        onTrySample: auth.isAuthenticated ? _trySample : null,
                                         sampleLabel: l10n.trySampleTrip,
                                       ),
                                     ],
@@ -1543,6 +1577,7 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                               bool owner(Trip t) => t.ownerId == auth.userId;
                               if (tokens.horizon) {
                                 return _horizonHome(
+                                  caughtUp: caughtUp,
                                   active: [
                                     for (final t in active)
                                       if (pinnedIds.contains(t.id)) t,

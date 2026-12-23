@@ -9,6 +9,14 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.131.0',
+    date: '2026-12-23',
+    changes: [
+      'Web: the itinerary is now shared with everyone on the trip and reads as one scroll, with a next-stop bar and a menu to remove stops or clear the plan, with Undo.',
+      'Phone app: when every trip is settled, the home shows your latest trips as memory cards, with New trip and Join with code.',
+    ],
+  },
+  {
     version: '3.130.0',
     date: '2026-12-23',
     changes: [

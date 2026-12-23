@@ -22,6 +22,8 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
 | 2026-12-23 | 3.129.1 | BUG-306-WRAPPED-GLOBALKEY | [Trip Wrapped GlobalKey collision crash fix](#bug-306-wrapped-globalkey) |
+| 2026-12-23 | 3.131.0 | FLUTTER-ALL-SETTLED-HOME | [Flutter: trip memories when everything is settled](#flutter-all-settled-home) |
+| 2026-12-23 | 3.131.0 | WEB-SHARED-ITINERARY | [Web: shared, whole-trip itinerary with reset actions](#web-shared-itinerary) |
 | 2026-12-23 | 3.130.0 | FLUTTER-SHARED-ITINERARY | [Flutter: shared, whole-trip itinerary with reset actions](#flutter-shared-itinerary) |
 | 2026-12-23 | 3.130.0 | FLUTTER-HIDDEN-TABS | [Flutter: trip tabs off screen stop updating until shown](#flutter-hidden-tabs) |
 | 2026-12-22 | 3.130.0 | FLUTTER-CATEGORY-REORDER | [Flutter: new Categories layout with drag to reorder; large-text Itinerary button](#flutter-category-reorder) |
@@ -6781,3 +6783,35 @@ Needs migration `0127_trip_itinerary_items.sql` applied. Flags: `enableHorizonUi
 **Negative:** `enableItineraryBoard` OFF: the previous one-day timeline, no ⋯ menu; stops are still shared.
 
 **Pass:** all of the above.
+
+## WEB-SHARED-ITINERARY
+
+Flags: `enableItineraryPlanner` ON, `enableItineraryBoard` ON. Two accounts on one trip (one may be the phone app).
+
+1. Open the trip's Itinerary tab. Stops saved in this browser before this release appear and reach the other account.
+2. Date pills jump to a day. During the trip, a next-stop bar shows the next timed stop, with Directions.
+3. Tap **Add**: title, optional time, category, place, cost. The stop appears for the other account after they reopen the trip.
+4. ⋯ → **Build from expenses**. Expenses left out of totals get no stop.
+5. Delete one expense stop, then ⋯ → **Refresh from expenses**: it stays deleted.
+6. ⋯ → **Remove stops made from expenses**, then **Clear whole plan**: confirm, check the count, use **Undo**. The notice closes after 3 seconds or from ✕. Expenses are unchanged.
+7. Offline: add a stop, go online, reload. The other account sees it.
+
+Flag OFF (`enableItineraryBoard`): the one-day-at-a-time view returns, with no ⋯ menu and no next-stop bar.
+
+Pass: both accounts show the same plan, and removed stops stay removed.
+
+## FLUTTER-ALL-SETTLED-HOME
+
+Flags: `enableAllSettledHome` ON, Horizon Blue Look ON. Phone app, Trips list.
+
+1. With every trip over (or closed) and nobody owing: up to three of the latest trips deal in as cards, with "N trips, zero loose ends", **New trip** and **Join with a code**. The four quick actions and the top Join code are gone. "Past trips" sits below.
+2. **New trip** opens the create flow; **Join with a code** opens the code sheet.
+3. Add an unpaid expense to a trip, or create a trip that is current or upcoming: the usual home and quick actions return.
+4. Open search: the usual home returns until you close it.
+5. With "Remove animations" on in Android, the cards appear at once.
+6. A new account with no trips still shows the first-trip screen.
+
+Flag OFF: the quick-action row stays and there are no cards.
+
+Pass: the cards only ever appear when no trip is open and no money is owed.
+

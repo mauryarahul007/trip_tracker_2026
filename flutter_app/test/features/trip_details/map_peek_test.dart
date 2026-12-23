@@ -73,7 +73,13 @@ void main() {
   });
 
   testApp('Horizon opens the trip full with no map peek even if the peek flag is on', (tester) async {
-    await pumpApp(tester, user: asha, flagsOn: {'enableHorizonUi', 'enableMapPeekThenExpand'});
+    // The all-settled home would repeat this past trip's name on a memory card.
+    await pumpApp(
+      tester,
+      user: asha,
+      flagsOn: {'enableHorizonUi', 'enableMapPeekThenExpand'},
+      flagsOff: {'enableAllSettledHome'},
+    );
     final id = await openTrip(tester);
     // The Horizon home has no tappable card for this trip, so go to it through the router.
     GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/trip/$id');

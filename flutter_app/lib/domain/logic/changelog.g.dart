@@ -8,6 +8,10 @@ class ChangelogEntry {
 }
 
 const List<ChangelogEntry> changelogEntries = [
+  ChangelogEntry('3.131.0', '2026-12-23', [
+    'Web: the itinerary is now shared with everyone on the trip and reads as one scroll, with a next-stop bar and a menu to remove stops or clear the plan, with Undo.',
+    'Phone app: when every trip is settled, the home shows your latest trips as memory cards, with New trip and Join with code.',
+  ]),
   ChangelogEntry('3.130.0', '2026-12-23', [
     'Phone app: the itinerary is now shared with everyone on the trip, including stops you add offline.',
     'Phone app: the whole trip reads in one scroll, with a next-stop bar, and you can remove stops made from expenses or clear the plan, with Undo.',
@@ -59,11 +63,5 @@ const List<ChangelogEntry> changelogEntries = [
     'Added an inline counterparty summary and Settle up pill inside the Trip Home hero, plus a quiet single-line sync pill in the trip header.',
     'Added perforated passport-stub footers on Trips Home rows (packing progress and settled stamps) and a one-tap Join pill in the Trips Home header.',
     'Simplified adding expenses to 1 tap: tapping + now jumps straight to the amount-first form, with a conditional Settle up switcher, inline Date and Clone last chips, and a natural-language split preview with Adjust.',
-  ]),
-  ChangelogEntry('3.122.0', '2026-12-19', [
-    'Refined the Flutter trip workspace with Calm Studio polish across Home, Itinerary, Checklist, Chat, and Trips Home.',
-    'Food and spend categories now use warm Calm Passport pastel tiles and bars instead of purple accents, and the Settlements badge no longer truncates.',
-    'Removed duplicate progress bars and avatars on Home, duplicate empty-day buttons on Itinerary, and the extra floating + button above the Checklist dock.',
-    'Seated the dock + button flush inside the bottom bar, added Pre/Post date markers on Itinerary, clearer Day/Total spend headers, and poll percentages in Chat.',
   ]),
 ];

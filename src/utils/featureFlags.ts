@@ -69,6 +69,7 @@ export const CONSUMER_PACKS: ConsumerPackDef[] = [
     targetAudience: 'Friends and families actively traveling together.',
     flagKeys: [
       'enableItineraryBoard',
+      'enableAllSettledHome',
       'enableTripGetStarted',
       'enableCompassSpend',
       'enableCompassMoney',
@@ -937,6 +938,15 @@ export const FEATURE_FLAGS_META: Record<FeatureFlagKey, FeatureFlagMeta> = {
     pack: 'trip',
     defaultEnabledForUsers: true,
   },
+  enableAllSettledHome: {
+    key: 'enableAllSettledHome',
+    label: 'All-settled home (needs Horizon Blue Look)',
+    description:
+      'Flutter app only. ON: when every trip is over or closed and nobody owes anything, the Trips home shows the three latest trips as memory cards with "New trip" and "Join with a code", and hides the quick-action row and the top Join code button. They return as soon as a trip is open or unpaid. OFF: the home keeps the quick-action row, with empty space under it when everything is settled. Does not change balances, settling or past trips.',
+    category: 'trip',
+    pack: 'trip',
+    defaultEnabledForUsers: true,
+  },
   enableNameOnlyMembers: {
     key: 'enableNameOnlyMembers',
     label: 'Add members by name only',
@@ -1556,6 +1566,7 @@ export const DEFAULT_FEATURE_FLAGS: Record<FeatureFlagKey, boolean> = {
   enableNameOnlyMembers: true,
   enableSmoothUi: true,
   enableItineraryBoard: true,
+  enableAllSettledHome: true,
   enableJoinCodePreview: true,
   enableRemindEveryone: true,
   enableReminderStatus: true,

@@ -5,9 +5,8 @@ import type { Expense, ItineraryItem } from '../types';
 const expense = (id: string, patch: Partial<Expense> = {}) =>
   ({ id, tripId: 't', title: `Bill ${id}`, amount: 100, category: 'cat-food', date: '2026-01-02', ...patch }) as Expense;
 
-let n = 0;
 const sync = (expenses: Expense[], existing: ItineraryItem[] = []) =>
-  syncItineraryFromExpenses({ expenses, existing, tripId: 't', now: 5, newId: () => `i${++n}` });
+  syncItineraryFromExpenses({ expenses, existing, tripId: 't', now: 5 });
 
 describe('syncItineraryFromExpenses', () => {
   it('builds one stop per eligible expense', () => {
@@ -36,5 +35,28 @@ describe('syncItineraryFromExpenses', () => {
     const first = sync([expense('a')]).activities;
     const r = sync([expense('a')], first);
     expect(itinerarySyncMessage(r)).toBe('Plan is up to date');
+  });
+
+  it('gives two builds the same stop id', () => {
+    expect(sync([expense('a')]).activities[0].id).toBe('x-a');
+  });
+
+  it('keeps a removed stop removed on refresh and brings it back on build', () => {
+    const gone = { ...sync([expense('a')]).activities[0], deletedAt: 9 };
+    const refreshed = sync([expense('a')], [gone]);
+    expect([refreshed.activities.length, refreshed.writes.length]).toEqual([0, 0]);
+    const rebuilt = syncItineraryFromExpenses({ expenses: [expense('a')], existing: [gone], tripId: 't', now: 10, revive: true });
+    expect(rebuilt.added).toBe(1);
+    expect(rebuilt.activities[0].deletedAt).toBeUndefined();
+  });
+
+  it('brings a stop back when its expense comes back', () => {
+    const removed = sync([], sync([expense('a')]).activities);
+    expect(removed.writes[0].deletedAt).toBe(5);
+    expect(sync([expense('a')], removed.writes).activities[0].id).toBe('x-a');
+  });
+
+  it('leaves personal expenses off the shared plan', () => {
+    expect(sync([expense('a', { excludeFromTotals: true })]).activities).toEqual([]);
   });
 });

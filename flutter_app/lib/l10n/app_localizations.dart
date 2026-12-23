@@ -5473,6 +5473,18 @@ abstract class AppLocalizations {
   /// **'Past trips'**
   String get horizonPastTrips;
 
+  /// No description provided for @allSettledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 trip, zero loose ends} other{{count} trips, zero loose ends}}'**
+  String allSettledTitle(int count);
+
+  /// No description provided for @allSettledBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Good times had, every bill sorted.'**
+  String get allSettledBody;
+
   /// No description provided for @horizonDayOf.
   ///
   /// In en, this message translates to:

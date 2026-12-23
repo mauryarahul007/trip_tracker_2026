@@ -1,11 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { ConfirmRequest } from './ConfirmDialog';
 import { useEscapeKey } from '../utils/useEscapeKey';
 import { useHistoryBack } from '../utils/useHistoryBack';
 import type { Expense, ItineraryItem, Trip } from '../types';
 import { useTripStore } from '../store/tripStore';
-import { buildItineraryTimeline, type ItineraryTimelineItem } from '../utils/itineraryTimeline';
+import { buildItineraryTimeline, type DayItineraryGroup, type ItineraryTimelineItem } from '../utils/itineraryTimeline';
 import { isItineraryEligible, itinerarySyncMessage } from '../utils/itineraryFromExpenses';
 import { isSettlementExpense } from '../utils/settlement';
 import { formatAmount, getCurrencySymbol } from '../utils/currency';
@@ -54,6 +54,15 @@ export function FlutterItinerary({ trip, expenses, onReviewExpense, onAddExpense
   const deleteItem = useTripStore((s) => s.deleteItineraryItem);
   const toggleItem = useTripStore((s) => s.toggleItineraryItem);
   const sync = useTripStore((s) => s.syncItineraryFromExpenses);
+  const removeFromExpenses = useTripStore((s) => s.removeItineraryFromExpenses);
+  const clearPlan = useTripStore((s) => s.clearItinerary);
+  const restore = useTripStore((s) => s.restoreItineraryItems);
+  const refresh = useTripStore((s) => s.refreshItinerary);
+  const board = useTripStore((s) => s.isFeatureEnabled('enableItineraryBoard', { tripId: trip.id, userId: s.userId || undefined }));
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [removedStops, setRemovedStops] = useState<ItineraryItem[] | null>(null);
+  const dayRefs = useRef<Record<string, HTMLElement | null>>({});
 
   const [selected, setSelected] = useState('');
   const [billsOpen, setBillsOpen] = useState(false);
@@ -62,6 +71,18 @@ export function FlutterItinerary({ trip, expenses, onReviewExpense, onAddExpense
   const [message, setMessage] = useState('');
   useEscapeKey(Boolean(actions), () => setActions(null));
   useHistoryBack(Boolean(actions), () => setActions(null));
+
+  // Opening the tab shows what is saved here, then what others have changed.
+  useEffect(() => {
+    void refresh(trip.id);
+  }, [refresh, trip.id]);
+
+  // The Undo notice closes itself.
+  useEffect(() => {
+    if (!removedStops) return;
+    const timer = window.setTimeout(() => setRemovedStops(null), 3000);
+    return () => window.clearTimeout(timer);
+  }, [removedStops]);
 
   const bills = useMemo(() => expenses.filter((e) => !e.deletedAt && !isSettlementExpense(e)), [expenses]);
   const activities = useMemo(() => trip.itinerary ?? [], [trip.itinerary]);
@@ -73,6 +94,14 @@ export function FlutterItinerary({ trip, expenses, onReviewExpense, onAddExpense
   const current = days.find((d) => d.date === selected) ?? days.find((d) => d.isToday) ?? days[0];
   const hasLinked = activities.some((a) => a.linkedExpenseId);
   const eligible = bills.some(isItineraryEligible);
+
+  // During the trip, the whole-trip view opens on today.
+  const todayDate = days.find((d) => d.isToday)?.date;
+  useEffect(() => {
+    if (board && todayDate && todayDate !== days[0]?.date) dayRefs.current[todayDate]?.scrollIntoView({ block: 'start' });
+    // Only on arrival: later data changes must not move the page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [board]);
 
   // Closing the menu steps back in history; anything it opens must wait, or that Back closes it again.
   const afterMenu = (next: () => void) => {
@@ -89,17 +118,38 @@ export function FlutterItinerary({ trip, expenses, onReviewExpense, onAddExpense
     setMessage(itinerarySyncMessage(await sync(trip.id)));
   };
 
+  const now = new Date();
+  const nowHm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
   if (!current) return <p className="fl-empty">Add trip dates to plan the days.</p>;
 
   const stops = current.items.filter((i) => i.kind !== 'expense');
   const anytime = stops.filter((i) => !timeOf(i));
   const timed = stops.filter((i) => timeOf(i)).sort((a, b) => timeOf(a).localeCompare(timeOf(b)));
-  const now = new Date();
-  const nowHm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  const nextId = current.isToday ? timed.find((i) => i.kind === 'activity' && !i.completed && timeOf(i) >= nowHm)?.id : undefined;
-  const short = `${fmt(current.date, { weekday: 'short' })} ${day(current.date).getDate()}`;
+  const nextStop = (d: DayItineraryGroup | undefined) =>
+    d?.isToday
+      ? d.items
+          .filter((i) => i.kind === 'activity' && !i.data.completed && timeOf(i) >= nowHm)
+          .sort((a, b) => timeOf(a).localeCompare(timeOf(b)))[0]
+      : undefined;
 
-  const card = (i: ItineraryTimelineItem) => {
+  const short = `${fmt(current.date, { weekday: 'short' })} ${day(current.date).getDate()}`;
+  const nextId = nextStop(current)?.id;
+
+  /** Confirms, removes for everyone, and offers Undo. */
+  const bulk = (title: string, count: number, confirmLabel: string, remove: (tripId: string) => Promise<ItineraryItem[]>) => {
+    setMenuOpen(false);
+    setMessage('');
+    onRequestConfirm({
+      title,
+      message: `${count === 1 ? '1 stop' : `${count} stops`} will be removed for everyone on this trip. Your expenses are not changed.`,
+      confirmLabel,
+      danger: true,
+      onConfirm: () => void remove(trip.id).then(setRemovedStops),
+    });
+  };
+
+  const card = (i: ItineraryTimelineItem, nextId?: string) => {
     const act = i.kind === 'activity' ? i.data : null;
     const pass = i.kind === 'pass' ? i.data : null;
     const [tone, icon] = (pass ? PASS_LOOK[pass.type] : LOOK[act?.category ?? '']) ?? [pass ? 'butter' : 'lilac', 'ticket'];
@@ -129,9 +179,7 @@ export function FlutterItinerary({ trip, expenses, onReviewExpense, onAddExpense
     );
   };
 
-  return (
-    <div className="fl-itin" data-testid="flutter-itinerary">
-      {days.length > 1 && (
+  const strip = (onPick: (date: string) => void) => (
         <div className="fl-strip" role="group" aria-label="Trip days">
           {days.map((d) => {
             const tag = trip.startDate && d.date < trip.startDate ? 'Pre' : trip.endDate && d.date > trip.endDate ? 'Post' : null;
@@ -145,7 +193,7 @@ export function FlutterItinerary({ trip, expenses, onReviewExpense, onAddExpense
                 onClick={() => {
                   triggerHaptic('light');
                   setSelected(d.date);
-                  setBillsOpen(false);
+                  onPick(d.date);
                 }}
               >
                 <small>{tag ?? fmt(d.date, { weekday: 'short' })}</small>
@@ -155,7 +203,97 @@ export function FlutterItinerary({ trip, expenses, onReviewExpense, onAddExpense
             );
           })}
         </div>
-      )}
+  );
+
+  const next = nextStop(days.find((d) => d.isToday));
+  const linkedCount = activities.filter((a) => a.linkedExpenseId).length;
+  const canBuild = eligible || hasLinked;
+
+  const boardView = () => (
+    <>
+      <div className="fl-boardtop">
+        {days.length > 1 && strip((date) => dayRefs.current[date]?.scrollIntoView({ behavior: 'smooth', block: 'start' }))}
+        {next && next.kind === 'activity' && (
+          <div className="fl-next" data-testid="itin-next-bar">
+            <button type="button" onClick={() => setActions(next.data)}>
+              <small>NEXT · {clock(timeOf(next))}</small>
+              <strong>{next.data.title}</strong>
+            </button>
+            {next.data.location?.trim() && (
+              <a href={getDirectionsUrl(next.data.location)} target="_blank" rel="noopener noreferrer">
+                <MaterialIcon name="directions" size={18} /> Directions
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+      <div className="fl-boardbar">
+        <span>Shared with everyone on this trip</span>
+        <button type="button" className="fl-tonal" data-testid="itin-add" onClick={() => open(current.date, null)}>
+          <MaterialIcon name="add" size={18} /> Add
+        </button>
+        {(activities.length > 0 || canBuild) && (
+          <div className="fl-planmenu">
+            <button type="button" className="fl-text" data-testid="itin-menu" aria-label="Plan actions" aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}>
+              ⋯
+            </button>
+            {menuOpen && (
+              <>
+                <div className="fl-planmenu-shade" onClick={() => setMenuOpen(false)} />
+                <div role="menu">
+                  {canBuild && (
+                    <button type="button" role="menuitem" data-testid="itinerary-sync" onClick={() => { setMenuOpen(false); void runSync(); }}>
+                      {hasLinked ? 'Refresh from expenses' : 'Build from expenses'}
+                    </button>
+                  )}
+                  {linkedCount > 0 && (
+                    <button type="button" role="menuitem" onClick={() => bulk('Remove stops made from expenses?', linkedCount, 'Remove', removeFromExpenses)}>
+                      Remove stops made from expenses
+                    </button>
+                  )}
+                  {activities.length > 0 && (
+                    <button type="button" role="menuitem" className="is-danger" onClick={() => bulk('Clear the whole plan?', activities.length, 'Clear', clearPlan)}>
+                      Clear whole plan
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+      {message && <p className="fl-note" role="status">{message}</p>}
+      {days.map((d) => {
+        const list = d.items.filter((i) => i.kind !== 'expense').sort((a, b) => timeOf(a).localeCompare(timeOf(b)));
+        return (
+          <section key={d.date} className="fl-boardday" data-testid={`itin-day-${d.date}`} ref={(el) => { dayRefs.current[d.date] = el; }}>
+            <header>
+              <h3>{[d.dayNumber ? `Day ${d.dayNumber}` : '', d.dateLabel, d.isToday ? 'Today' : ''].filter(Boolean).join(' · ')}</h3>
+              {d.totalSpend > 0 && <span>Spent {formatAmount(d.totalSpend, symbol)}</span>}
+            </header>
+            {list.length === 0 ? (
+              <button type="button" className="fl-ghost" onClick={() => { setSelected(d.date); open(d.date, null); }}>
+                <MaterialIcon name="add" size={17} /> Nothing yet · add a stop
+              </button>
+            ) : (
+              <div className="fl-boardlist">
+                {list.map((i) => (
+                  <div key={i.id} className="fl-row">
+                    <time>{timeOf(i) && clock(timeOf(i))}</time>
+                    {card(i, next?.id)}
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        );
+      })}
+    </>
+  );
+
+  const dayView = () => (
+    <>
+      {days.length > 1 && strip(() => setBillsOpen(false))}
 
       <div className="fl-dayhead">
         <div>
@@ -201,12 +339,12 @@ export function FlutterItinerary({ trip, expenses, onReviewExpense, onAddExpense
       ) : (
         <>
           {anytime.length > 0 && <p className="fl-eyebrow">ANYTIME</p>}
-          {anytime.map(card)}
+          {anytime.map((i) => card(i, nextId))}
           {timed.map((i, n) => (
             <div className={`fl-time${i.id === nextId ? ' is-next' : ''}${n === timed.length - 1 ? ' is-last' : ''}`} key={i.id}>
               <span>{clock(timeOf(i))}</span>
               <i aria-hidden="true" />
-              {card(i)}
+              {card(i, nextId)}
             </div>
           ))}
           <button type="button" className="fl-ghost" onClick={() => open(current.date, null)}>
@@ -232,6 +370,25 @@ export function FlutterItinerary({ trip, expenses, onReviewExpense, onAddExpense
               </button>
             ))}
         </div>
+      )}
+    </>
+  );
+
+  return (
+    <div className="fl-itin" data-testid="flutter-itinerary">
+      {board ? boardView() : dayView()}
+
+      {removedStops && createPortal(
+        <div className="fl-undo" role="status">
+          <span>Removed {removedStops.length === 1 ? '1 stop' : `${removedStops.length} stops`}</span>
+          <button type="button" onClick={() => { void restore(trip.id, removedStops); setRemovedStops(null); }}>
+            Undo
+          </button>
+          <button type="button" aria-label="Close" onClick={() => setRemovedStops(null)}>
+            ✕
+          </button>
+        </div>,
+        document.body
       )}
 
       {actions && createPortal(
@@ -294,6 +451,7 @@ export function FlutterItinerary({ trip, expenses, onReviewExpense, onAddExpense
           initialItem={editing.item}
           tripStartDate={trip.startDate}
           tripEndDate={trip.endDate}
+          quick={board && !editing.item}
         />
       )}
     </div>

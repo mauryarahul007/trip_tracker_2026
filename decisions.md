@@ -6470,3 +6470,8 @@ This document logs all meaningful technical decisions, library choices, design p
 * **Decision:** `trip_itinerary_items` (migration 0127), one row per stop, synced through the existing outbox and pull. Removal sets `deleted_at` so "Refresh from expenses" does not revive a removed stop. Expense stops use id `x-<expense id>` so two builds merge. Personal expenses are left off the shared plan. Any trip member may add, change, remove or clear. Old device-only stops are uploaded once, insert-only. New view behind `enableItineraryBoard` (default ON). Off-screen tabs get `TickerMode(false)`, which pauses their Riverpod subscriptions.
 * **Trade-offs Accepted:** Last write wins per stop. The web app still reads its local copy (to follow). A stop's time or place still cannot be cleared by editing it (unchanged behaviour).
 
+## 354. Web Shared Itinerary and All-settled Home (v3.131.0)
+* **Context:** The web app still kept itinerary stops per browser. The phone home was mostly empty once every trip was settled, apart from actions for things there was nothing to do with.
+* **Decision:** Web syncs `trip_itinerary_items` through `services/itinerarySync.ts` (a pending set holding only the latest version of each stop), with the same matching rules as Flutter, behind `enableItineraryBoard`. Flutter shows memory cards and two actions when every trip is over or closed with no open settlement (`allTripsSettled`, flag `enableAllSettledHome`, default ON), and hides the quick-action row and header Join code meanwhile.
+* **Trade-offs Accepted:** The web keeps its own small queue rather than joining the store's offline queue. The all-settled home is Flutter only for now.
+

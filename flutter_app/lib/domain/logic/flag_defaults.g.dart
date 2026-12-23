@@ -5,6 +5,7 @@
 const Map<String, bool> defaultFeatureFlags = {
   'enableAchievements': false,
   'enableAdvancedSplits': true,
+  'enableAllSettledHome': true,
   'enableAmbientOutboxDrawer': true,
   'enableAmoledTheme': false,
   'enableAutoCurrencyDetection': false,
@@ -168,6 +169,11 @@ const Map<String, ({String label, String pack, String description})> flagMeta = 
     label: 'Advanced Split Modes',
     pack: 'trip',
     description: 'Unlocks Exact amounts, Percentage, and Custom Weight split modes.',
+  ),
+  'enableAllSettledHome': (
+    label: 'All-settled home (needs Horizon Blue Look)',
+    pack: 'trip',
+    description: 'Flutter app only. ON: when every trip is over or closed and nobody owes anything, the Trips home shows the three latest trips as memory cards with "New trip" and "Join with a code", and hides the quick-action row and the top Join code button. They return as soon as a trip is open or unpaid. OFF: the home keeps the quick-action row, with empty space under it when everything is settled. Does not change balances, settling or past trips.',
   ),
   'enableAmbientOutboxDrawer': (
     label: 'Ambient Offline Outbox Drawer (Flutter)',
@@ -1027,6 +1033,7 @@ const Map<String, List<String>> consumerPacks = {
   ],
   'trip': [
     'enableItineraryBoard',
+    'enableAllSettledHome',
     'enableTripGetStarted',
     'enableCompassSpend',
     'enableCompassMoney',

@@ -90,6 +90,7 @@ export type FeatureFlagKey =
   | 'enableNameOnlyMembers'
   | 'enableSmoothUi'
   | 'enableItineraryBoard'
+  | 'enableAllSettledHome'
   | 'enableLoginRefresh'
   | 'enableJoinCodePreview'
   | 'enableRemindEveryone'

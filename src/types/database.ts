@@ -128,6 +128,54 @@ export interface Database {
         }>;
         Relationships: [];
       };
+      trip_itinerary_items: {
+        Row: {
+          id: string;
+          trip_id: string;
+          date: string;
+          time: string | null;
+          title: string;
+          category: string;
+          location: string | null;
+          notes: string | null;
+          completed: boolean;
+          cost_estimate: number | null;
+          linked_expense_id: string | null;
+          created_at: number;
+          updated_at: number;
+          deleted_at: number | null;
+        };
+        Insert: {
+          id: string;
+          trip_id: string;
+          date: string;
+          time?: string | null;
+          title: string;
+          category?: string;
+          location?: string | null;
+          notes?: string | null;
+          completed?: boolean;
+          cost_estimate?: number | null;
+          linked_expense_id?: string | null;
+          created_at?: number;
+          updated_at?: number;
+          deleted_at?: number | null;
+        };
+        Update: Partial<{
+          date: string;
+          time: string | null;
+          title: string;
+          category: string;
+          location: string | null;
+          notes: string | null;
+          completed: boolean;
+          cost_estimate: number | null;
+          linked_expense_id: string | null;
+          updated_at: number;
+          deleted_at: number | null;
+        }>;
+        Relationships: [];
+      };
       trip_collab_signals: {
         Row: {
           trip_id: string;

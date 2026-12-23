@@ -42,4 +42,12 @@ bool tripHasOpenSettle(Trip trip, List<Member> members, List<Expense> expenses, 
   ).transfers.isNotEmpty;
 }
 
+/// True when there is at least one trip and each is finished (its dates are over, or it was closed) with nobody left
+/// to pay. Drives the "all settled" home (flag `enableAllSettledHome`).
+bool allTripsSettled(
+  List<Trip> trips, {
+  required bool Function(Trip) isOver,
+  required bool Function(Trip) hasOpenSettle,
+}) => trips.isNotEmpty && trips.every((t) => (t.closed || isOver(t)) && !hasOpenSettle(t));
+
 enum TripSection { now, upcoming, past }

@@ -3113,6 +3113,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get horizonPastTrips => 'Past trips';
 
   @override
+  String allSettledTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trips, zero loose ends',
+      one: '1 trip, zero loose ends',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get allSettledBody => 'Good times had, every bill sorted.';
+
+  @override
   String horizonDayOf(int day, int total) {
     return 'Day $day/$total';
   }

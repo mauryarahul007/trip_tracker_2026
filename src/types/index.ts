@@ -21,6 +21,8 @@ export interface ItineraryItem {
   linkedExpenseId?: string;
   createdAt?: number;
   updatedAt?: number;
+  /** Set when someone removed the stop; the record is kept so "Refresh from expenses" does not bring it back. */
+  deletedAt?: number;
 }
 
 export type TripMessageKind =
