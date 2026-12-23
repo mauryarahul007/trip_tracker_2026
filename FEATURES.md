@@ -9,11 +9,11 @@
 
 | Metric | Count |
 | :--- | :--- |
-| **Total Tracked** | **242** |
+| **Total Tracked** | **243** |
 | **💡 Requested** | **4** |
 | **📋 Planned** | **0** |
 | **🟡 In Progress** | **0** |
-| **✅ Shipped** | **238** |
+| **✅ Shipped** | **239** |
 | **⚪ Won't Do** | **0** |
 
 ---
@@ -311,6 +311,7 @@ Automatic Android APK build from main (Flutter merged into main)
 | **FEAT-240** | Web trip screens match the Flutter app | `ui-ux` | `claude-cli` | `claude-cli` | v3.128.0, commit d063fd2c |
 | **FEAT-241** | Add members by name only; email fills in on join | `general` | `claude-cli` | `claude-cli` | v3.128.0, commit d063fd2c |
 | **FEAT-242** | Flutter: smoother lists and loading | `ui-ux` | `claude-cli` | `claude-cli` | v3.129.0, commit 9d6946a3 |
+| **FEAT-243** | Flutter: shared, whole-trip itinerary | `ui-ux` | `claude-cli` | `claude-cli` | v3.130.0, commit 4689ed15 |
 
 ---
 

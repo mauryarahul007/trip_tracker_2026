@@ -9,10 +9,10 @@
 
 | Metric | Count | Status Notes |
 | :--- | :--- | :--- |
-| **Total Tracked** | **384** | All recorded bugs across sessions |
+| **Total Tracked** | **387** | All recorded bugs across sessions |
 | **🟢 Open** | **0** | No critical blockers, 0 High |
 | **🟡 In Progress** | **0** | Active investigation or fix |
-| **✅ Resolved** | **326** | Verified & closed |
+| **✅ Resolved** | **329** | Verified & closed |
 | **⚪ Won't Fix** | **58** | Expected behavior / deferred |
 
 ---
@@ -380,6 +380,9 @@ The ListTile is wrapped in a DecoratedBox that has a background color. Because L
 | **BUG-382** | Member email stayed empty after joining a trip | `general` | `medium` | `claude-cli` | `claude-cli` | Fixed in commit d063fd2c (v3.128.0). Migration 0126 fills the email from the profile; applied to production. |
 | **BUG-383** | Web member list had no way to edit a member | `general` | `low` | `claude-cli` | `claude-cli` | Fixed in commit d063fd2c (v3.128.0). Tapping a member row opens the edit form for trip admins. |
 | **BUG-384** | Web dock overlapped the Settings sheet | `general` | `low` | `claude-cli` | `claude-cli` | Fixed in commit d063fd2c (v3.128.0). Layout corrected. |
+| **BUG-385** | Flutter: trip tabs off screen rebuilt on every data write | `performance` | `medium` | `claude-cli` | `claude-cli` | TickerMode off for off-screen tabs. v3.130.0, commit 4689ed15 |
+| **BUG-386** | Flutter: custom category reorder lost the new layout; large-text Itinerary button overflowed | `ui-ux` | `low` | `claude-cli` | `claude-cli` | Horizon layout supports drag reorder; button wraps; tests updated. v3.130.0, commit 4689ed15 |
+| **BUG-387** | Flutter: 'Removed stops' notice with Undo never closed | `ui-ux` | `low` | `claude-cli` | `claude-cli` | Closes after 3 seconds and has a close button. v3.130.0, commit 4689ed15 |
 
 ---
 

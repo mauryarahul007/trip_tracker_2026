@@ -11914,5 +11914,83 @@
     "resolvedBy": "claude-cli",
     "resolvedAt": "2026-12-22T13:16:40.792Z",
     "resolutionNote": "Fixed in commit d063fd2c (v3.128.0). Layout corrected."
+  },
+  {
+    "id": "BUG-385",
+    "title": "Flutter: trip tabs off screen rebuilt on every data write",
+    "description": "Any write, including sync rewrites with no change, rebuilt every visited tab and added to stutter.",
+    "severity": "medium",
+    "category": "performance",
+    "status": "resolved",
+    "foundBy": "claude-cli",
+    "environment": {
+      "platform": "flutter",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Navigate to application",
+      "Perform action that triggers bug"
+    ],
+    "expectedBehavior": "",
+    "actualBehavior": "",
+    "diagnostics": {},
+    "createdAt": "2026-12-23T05:22:20.142Z",
+    "updatedAt": "2026-12-23T05:22:20.281Z",
+    "resolvedBy": "claude-cli",
+    "resolvedAt": "2026-12-23T05:22:20.281Z",
+    "resolutionNote": "TickerMode off for off-screen tabs. v3.130.0, commit 4689ed15"
+  },
+  {
+    "id": "BUG-386",
+    "title": "Flutter: custom category reorder lost the new layout; large-text Itinerary button overflowed",
+    "description": "Also six failing Flutter tests.",
+    "severity": "low",
+    "category": "ui-ux",
+    "status": "resolved",
+    "foundBy": "claude-cli",
+    "environment": {
+      "platform": "flutter",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Navigate to application",
+      "Perform action that triggers bug"
+    ],
+    "expectedBehavior": "",
+    "actualBehavior": "",
+    "diagnostics": {},
+    "createdAt": "2026-12-23T05:22:20.369Z",
+    "updatedAt": "2026-12-23T05:22:20.469Z",
+    "resolvedBy": "claude-cli",
+    "resolvedAt": "2026-12-23T05:22:20.468Z",
+    "resolutionNote": "Horizon layout supports drag reorder; button wraps; tests updated. v3.130.0, commit 4689ed15"
+  },
+  {
+    "id": "BUG-387",
+    "title": "Flutter: 'Removed stops' notice with Undo never closed",
+    "description": "A snackbar with an action persists by default and had no close button.",
+    "severity": "low",
+    "category": "ui-ux",
+    "status": "resolved",
+    "foundBy": "claude-cli",
+    "environment": {
+      "platform": "flutter",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Navigate to application",
+      "Perform action that triggers bug"
+    ],
+    "expectedBehavior": "",
+    "actualBehavior": "",
+    "diagnostics": {},
+    "createdAt": "2026-12-23T05:22:20.547Z",
+    "updatedAt": "2026-12-23T05:22:20.652Z",
+    "resolvedBy": "claude-cli",
+    "resolvedAt": "2026-12-23T05:22:20.652Z",
+    "resolutionNote": "Closes after 3 seconds and has a close button. v3.130.0, commit 4689ed15"
   }
 ]

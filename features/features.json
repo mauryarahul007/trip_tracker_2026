@@ -3868,5 +3868,21 @@
     "shippedAt": "2026-12-22T16:36:45.658Z",
     "shippedBy": "claude-cli",
     "shippedNote": "v3.129.0, commit 9d6946a3"
+  },
+  {
+    "id": "FEAT-243",
+    "title": "Flutter: shared, whole-trip itinerary",
+    "description": "Itinerary stops are shared with every trip member (migration 0127). One-scroll view with next-stop bar, short add form, and a menu to refresh, remove expense stops or clear the plan with Undo. Flag: enableItineraryBoard.",
+    "category": "ui-ux",
+    "status": "shipped",
+    "requestedBy": "claude-cli",
+    "environment": {
+      "platform": "flutter"
+    },
+    "createdAt": "2026-12-23T05:22:19.998Z",
+    "updatedAt": "2026-12-23T05:22:19.998Z",
+    "shippedAt": "2026-12-23T05:22:19.998Z",
+    "shippedBy": "claude-cli",
+    "shippedNote": "v3.130.0, commit 4689ed15"
   }
 ]
