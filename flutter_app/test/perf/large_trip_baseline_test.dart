@@ -9,15 +9,16 @@ import 'package:go_router/go_router.dart';
 import '../support/pump_app.dart';
 import '../support/seed.dart';
 
-/// Phase 0 baseline (docs/UX_ROADMAP.md). Prints how heavy the trip tabs are on a big trip.
+/// Prints how heavy the current Horizon screens are on a big trip.
 /// Numbers go in docs/perf-baseline.md. Widget tests do not rasterise, so these are
 /// build-cost proxies (widget and Text count, wall time); real frame timing needs `flutter run --profile`.
 const _expenses = 500;
 const _budgetMs = 60000; // generous: only fails if something is catastrophically slow
+const _screens = ['ledger', 'itinerary', 'notes', 'chat', 'hub', 'activity', 'expenses/new'];
 
 void main() {
   testApp('large trip: how heavy are the tabs', (tester) async {
-    await pumpApp(tester, user: asha);
+    await pumpApp(tester, user: asha, flagsOn: {'enableHorizonUi'}, legacyNav: false);
     await settle(tester);
     final s = await seedTrip(tester);
 
@@ -36,7 +37,16 @@ void main() {
     // ignore: avoid_print
     print('PERF seed $_expenses expenses: ${seeding.elapsedMilliseconds} ms');
 
-    for (final tab in ['expenses', 'ledger', 'notes']) {
+    GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/');
+    await settle(tester, rounds: 8);
+    final homeOpen = Stopwatch()..start();
+    GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/');
+    await settle(tester, rounds: 8);
+    homeOpen.stop();
+    // ignore: avoid_print
+    print('PERF trips_home: open=${homeOpen.elapsedMilliseconds} ms widgets=${tester.allWidgets.length}');
+
+    for (final tab in _screens) {
       GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/trip/${s.tripId}/chat');
       await settle(tester, rounds: 4);
       final sw = Stopwatch()..start();
@@ -45,14 +55,18 @@ void main() {
       sw.stop();
       final built = tester.allWidgets.length;
       final texts = find.byType(Text).evaluate().length;
-      final scroller = find.byType(Scrollable).first;
-      final fling = Stopwatch()..start();
-      await tester.fling(scroller, const Offset(0, -3000), 4000);
-      await tester.pump(const Duration(milliseconds: 500));
-      fling.stop();
+      final scrollers = find.byType(Scrollable);
+      var flingMs = 0;
+      if (scrollers.evaluate().isNotEmpty) {
+        final fling = Stopwatch()..start();
+        await tester.fling(scrollers.first, const Offset(0, -3000), 4000);
+        await tester.pump(const Duration(milliseconds: 500));
+        fling.stop();
+        flingMs = fling.elapsedMilliseconds;
+      }
       // ignore: avoid_print
       print(
-        'PERF $tab: open=${sw.elapsedMilliseconds} ms widgets=$built texts=$texts fling=${fling.elapsedMilliseconds} ms',
+        'PERF $tab: open=${sw.elapsedMilliseconds} ms widgets=$built texts=$texts fling=$flingMs ms',
       );
       expect(sw.elapsedMilliseconds, lessThan(_budgetMs));
     }

@@ -1,6 +1,6 @@
 // Frame timings for the main screens, on a real phone, with made-up data kept in memory.
-// Run (profile mode, Staging app id so the dev app is untouched):
-//   flutter drive --profile --flavor staging --dart-define-from-file=integration_test/perf_env.json \
+// Run (profile mode, dev flavor; staging env is not on this machine):
+//   flutter drive --profile --flavor dev --dart-define-from-file=env/dev.json \
 //     --driver=test_driver/integration_test.dart --target=integration_test/perf_test.dart
 // Optional: --dart-define=PERF_EXPENSES=500 --dart-define=PERF_FLAGS_OFF=enableMotionPolish,enableSmoothUi
 import 'dart:convert';
@@ -11,8 +11,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trip_tracker/app/deep_link_listener.dart';
+import 'package:trip_tracker/core/env/app_env.dart';
 import 'package:trip_tracker/core/flags/compass_flags.dart' show legacyNavAllowedProvider;
 import 'package:trip_tracker/core/network/connectivity_provider.dart';
+import 'package:trip_tracker/data/realtime/realtime_manager.dart';
+import 'package:trip_tracker/data/realtime/realtime_source.dart';
+import 'package:trip_tracker/data/supabase/supabase_gateway.dart';
+import 'package:trip_tracker/data/sync/outbox_store.dart';
+import 'package:trip_tracker/data/sync/trip_pull_sync.dart';
 import 'package:trip_tracker/core/platform/external_launcher.dart';
 import 'package:trip_tracker/core/platform/share_service.dart';
 import 'package:trip_tracker/features/expenses/application/money_providers.dart';
@@ -53,6 +59,11 @@ void main() {
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive; // frames come from the screen
 
   testWidgets('frame timings', (tester) async {
+    // Drive skips main(), so the gateway is never started. The seed stays in memory: requestSync is a no-op.
+    final env = AppEnv.load();
+    if (env.hasBackend) {
+      await AppSupabaseGateway.initialize(env);
+    }
     const user = AuthUser(id: 'u1', email: 'a@b.c', provider: 'email');
     SharedPreferences.setMockInitialValues({onboardedKey(user.id): true, 'tour.done': true});
     final prefs = await SharedPreferences.getInstance();
@@ -99,6 +110,21 @@ void main() {
           weatherServiceProvider.overrideWithValue(FakeWeather()),
           tripCoverResolverProvider.overrideWithValue((destination) async => null), // no network in tests
           notificationPrefsRepositoryProvider.overrideWithValue(notifPrefs),
+          requestSyncProvider.overrideWithValue(() {}),
+          // Fake user + real backend: keep pull/realtime local so opening a trip does not hit unauthenticated RPCs.
+          tripPullSyncProvider.overrideWith((ref) => _LocalPull(db, OutboxStore(db), _EmptyReader())),
+          realtimeManagerProvider.overrideWith((ref) {
+            final pull = ref.watch(tripPullSyncProvider);
+            final m = RealtimeManager(
+              source: _SilentRealtime(),
+              db: db,
+              onResync: (tripId) async {
+                await pull.syncTrip(tripId);
+              },
+            );
+            ref.onDispose(m.dispose);
+            return m;
+          }),
           appVersionProvider.overrideWith((ref) async => const AppVersionInfo('3.45.0', '1')),
           gatePlatformProvider.overrideWithValue('android'),
           // Most widget tests still drive the legacy and Compass docks; the shipped app ignores those flags.
@@ -229,9 +255,47 @@ void main() {
       router.go('/trip/$id/expenses/new');
       await wait(2000);
     });
+    await measure('open_trips_home_again', () async {
+      router.go('/');
+      await wait(1500);
+    });
     binding.reportData = results;
     router.go('/');
     await wait();
     await tester.pumpWidget(const SizedBox());
   }, timeout: const Timeout(Duration(minutes: 20)));
+}
+
+class _EmptyReader extends TripRemoteReader {
+  @override
+  Future<List<String>> myTripIds() async => const [];
+
+  @override
+  Future<Map<String, dynamic>> tripChanges(String tripId, DateTime? since) async => {
+    'server_time': DateTime.now().toUtc().toIso8601String(),
+  };
+}
+
+class _LocalPull extends TripPullSync {
+  _LocalPull(AppDatabase db, OutboxStore outbox, TripRemoteReader reader) : super(db, outbox, reader);
+
+  @override
+  Future<Map<String, PullResult>> syncAll() async => {};
+
+  @override
+  Future<PullResult> syncTrip(String tripId, {bool extras = true}) async => const PullResult([]);
+
+  @override
+  Future<void> syncTripExtras(String tripId) async {}
+}
+
+class _SilentRealtime implements RealtimeSource {
+  @override
+  RealtimeHandle open(ChannelSpec spec, void Function(RealtimeEvent) onEvent, void Function(ChannelStatus) onStatus) =>
+      _SilentHandle();
+}
+
+class _SilentHandle implements RealtimeHandle {
+  @override
+  Future<void> close() async {}
 }
