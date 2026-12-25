@@ -3964,5 +3964,21 @@
     "shippedBy": "claude-cli",
     "shippedAt": "2026-12-23T23:47:02.680Z",
     "shippedNote": "v3.134.0, commit 264d3b26"
+  },
+  {
+    "id": "FEAT-249",
+    "title": "Phone Ops Deck: five bottom tabs",
+    "description": "Superadmin Ops Deck in the Flutter app is Home, Bugs, Run, People and System; the More sheet is gone. Home has search, an exception queue and shortcuts.",
+    "category": "admin",
+    "status": "shipped",
+    "requestedBy": "claude-cli",
+    "environment": {
+      "platform": "web"
+    },
+    "createdAt": "2026-12-25T10:22:57.322Z",
+    "updatedAt": "2026-12-25T10:22:57.441Z",
+    "shippedBy": "claude-cli",
+    "shippedAt": "2026-12-25T10:22:57.441Z",
+    "shippedNote": "v3.135.0, commit 6225e368"
   }
 ]

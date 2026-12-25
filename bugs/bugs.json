@@ -12044,5 +12044,31 @@
     "resolvedBy": "claude-cli",
     "resolvedAt": "2026-12-23T11:18:21.301Z",
     "resolutionNote": "v3.133.1, commit 658abd11: the pull ignores the cursor when the trip row is missing; deleteTrip removes the cursor. What removed the trip is not known."
+  },
+  {
+    "id": "BUG-390",
+    "title": "Automatic Flutter crash reports did not say where the crash happened",
+    "description": "Reports carried route \"auto\" and no widget details, so layout overflows with no stack trace could not be traced.",
+    "severity": "medium",
+    "category": "general",
+    "status": "resolved",
+    "foundBy": "claude-cli",
+    "environment": {
+      "platform": "android",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Navigate to application",
+      "Perform action that triggers bug"
+    ],
+    "expectedBehavior": "",
+    "actualBehavior": "",
+    "diagnostics": {},
+    "createdAt": "2026-12-25T10:22:56.994Z",
+    "updatedAt": "2026-12-25T10:22:57.212Z",
+    "resolvedBy": "claude-cli",
+    "resolvedAt": "2026-12-25T10:22:57.211Z",
+    "resolutionNote": "Reports now carry the route pattern, widget (file and line in debug builds) and activity. v3.135.0, commit 1591de62."
   }
 ]
