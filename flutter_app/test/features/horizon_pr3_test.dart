@@ -142,13 +142,12 @@ void main() {
       expect(find.byKey(const Key('filter-date-from')), findsOneWidget);
     });
 
-    testApp('Hub tiles carry live facts and Tools ends with Trip Wrapped', (tester) async {
+    testApp('Trip page counts travelers and Tools ends with Trip Wrapped', (tester) async {
       final (s, _) = await setup(tester, legacy: false);
       containerOf(tester).read(routerProvider).go('/trip/${s.tripId}/hub');
       await settle(tester, rounds: 10);
       expect(find.text('People'), findsWidgets);
-      expect(find.text('3 members'), findsOneWidget);
-      expect(find.text('Food is 100%'), findsOneWidget);
+      expect(find.text('3 travelers'), findsWidgets);
       await open(tester, TripToolsSheet(tripId: s.tripId));
       expect(find.byKey(const Key('horizon-tools')), findsOneWidget);
       expect(find.text('Export spreadsheet'), findsOneWidget);

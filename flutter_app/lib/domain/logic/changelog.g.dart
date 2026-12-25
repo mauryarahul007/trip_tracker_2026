@@ -8,6 +8,15 @@ class ChangelogEntry {
 }
 
 const List<ChangelogEntry> changelogEntries = [
+  ChangelogEntry('3.135.0', '2026-12-25', [
+    'Phone app: automatic crash reports now record which screen and part of the app had the problem, so it can be fixed faster.',
+  ]),
+  ChangelogEntry('3.134.0', '2026-12-24', [
+    'New expense keeps one Repeat last action. The extra Clone last chip is gone.',
+    'Hub is now one Trip page: people, invite, receipts, insights, activity, map, money rules, mute, live location, tools, and close.',
+    'On the web, the trip ⋯ menu is Trip, Activity, and Map. Trip settings live on that Trip page.',
+    'Phone app: the all-settled home loads trip totals without waiting on chat, and Hub no longer shows a cover photo or Map and photos. Expense receipts still work.',
+  ]),
   ChangelogEntry('3.133.1', '2026-12-23', [
     'Fixed: a trip that had gone missing from the phone app now comes back on the next sync.',
   ]),
@@ -52,15 +61,5 @@ const List<ChangelogEntry> changelogEntries = [
     'Upgraded Main Settings (Option A) with clear section headers separating Appearance, Preferences, Data & Backup, and This Trip.',
     'Redesigned Trip Settings (Option A) with a perforated trip-stub identity header (status pill, Owner badge, dates, currency summary), explicit scope-grouped sections (Trip rules, This phone only, Setup & recovery, Owner lifecycle), live Categories and Recycle bin counts, and an outlined Delete trip card.',
     'Polished five Wave 5 Flutter screens: Global Balances (Night-Green overall net hero), Storage & Data (cache size badge), Category Manager (Calm Passport tint pills), Recycle Bin (monospace expiry pills), and Share Trip (perforated boarding-pass ticket card).',
-  ]),
-  ChangelogEntry('3.125.0', '2026-12-21', [
-    'Upgraded the People tab with a live sync health banner, Linked/Invited member status dots, and an Invite hero card showing your trip join code.',
-    'Receipt Scanner now includes interactive member chips on every parsed line item so you can assign items directly to people before applying.',
-    'Added storage usage and last-synced status pills to the Settings profile header card.',
-    'Ops Deck gained quick-action buttons on Bug Detail (Mark Fixed, Won’t fix, Reopen), inline Add flag override forms directly inside Trip and User sheets, and Executive Paper restyling for More and Features.',
-    'Fixed cold-read feature-flag loading races (BUG-379), added a defensive duplicate-GlobalKey guard in Spend (BUG-306), aligned Flutter pubspec version with the app release, and retired 13 more settled flags (173 down to 160).',
-  ]),
-  ChangelogEntry('3.124.2', '2026-12-21', [
-    'Fixed the Flutter member menu sometimes missing the Delete option the first time you opened it.',
   ]),
 ];

@@ -6498,3 +6498,10 @@ This document logs all meaningful technical decisions, library choices, design p
 * **Context:** New expense showed both Repeat last and Clone last, which filled the same fields. Hub mixed daily shortcuts with trip settings. The web trip ⋯ menu listed Trip settings, Map, Search, Activity, People, All expenses, Settings, and Trip Hub, so the same places appeared twice.
 * **Decision:** Keep Repeat last (`enableCloneLastExpense`) and drop the Clone last chip. Hub is one grouped Trip page on web and Flutter. With `enableWebTripHome` ON, the web ⋯ menu is Trip, Activity, and Map; Trip is the trip settings page and also has Activity and Map rows. Invite stays on the header, search stays on Home, and app Settings stays on the trips list. Flutter Hub drops the cover photo and Map and photos; expense receipts stay. All-settled home totals no longer wait on chat.
 * **Trade-offs Accepted:** No new flag. Turning `enableWebTripHome` OFF keeps the older web ⋯ menu. Activity and Map on the web Trip page reuse the existing tab and map sheet.
+
+## 359. Crash Reports Say Where They Happened; Ops Deck Gets Five Tabs (v3.135.0)
+
+- Automatic Flutter reports carry the route pattern, the widget at fault (file and line in debug builds) and what Flutter was doing, in place of `route: auto`. Widget keys, on-screen text and route parameters are left out.
+- The same message on two screens is reported twice, and reports without a stack are fingerprinted by screen and widget.
+- Dialogs and sheets do not change the route, so their screen is the one underneath.
+- The phone Ops Deck bottom tabs are Home, Bugs, Run, People and System; the More sheet is gone.

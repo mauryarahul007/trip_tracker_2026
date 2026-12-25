@@ -50,7 +50,7 @@ void main() {
       FlutterError.onError = (FlutterErrorDetails details) {
         FlutterError.presentError(details);
         AppLogger.error('FlutterError: ${details.exceptionAsString()}', details.exception, details.stack);
-        crashReporter.recordError(details.exception, details.stack, reason: details.context?.toString());
+        crashReporter.recordFlutterError(details);
       };
 
       // Bootstrap compile-time environment config

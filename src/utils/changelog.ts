@@ -9,6 +9,13 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.135.0',
+    date: '2026-12-25',
+    changes: [
+      'Phone app: automatic crash reports now record which screen and part of the app had the problem, so it can be fixed faster.',
+    ],
+  },
+  {
     version: '3.134.0',
     date: '2026-12-24',
     changes: [

@@ -1,4 +1,5 @@
 import '../core/flags/compass_flags.dart';
+import '../core/telemetry/crash_context.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -73,7 +74,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(adminModeProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
 
-  return GoRouter(
+  final router = GoRouter(
     navigatorKey: routerKey,
     initialLocation: '/',
     refreshListenable: refresh,
@@ -286,4 +287,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/smoke-test', name: 'smoke-test', builder: (context, state) => const SmokeTestScreen()),
     ],
   );
+  String screen() => routePattern(router.routerDelegate.currentConfiguration);
+  CrashContext.screenResolver = screen;
+  ref.onDispose(() {
+    if (CrashContext.screenResolver == screen) CrashContext.screenResolver = null;
+  });
+  return router;
 });
+
+/// The route pattern on screen (`/trip/:id/expenses`), including a pushed one. Never a real path.
+String routePattern(RouteMatchList matches) {
+  if (matches.isEmpty) return '';
+  final top = matches.last;
+  return top is ImperativeRouteMatch ? top.matches.fullPath : matches.fullPath;
+}

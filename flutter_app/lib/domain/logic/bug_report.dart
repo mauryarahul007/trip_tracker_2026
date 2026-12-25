@@ -127,9 +127,9 @@ class AutoReportGate {
   final _seen = <String>{};
   DateTime? _last;
 
-  bool allow(String message) {
+  bool allow(String message, {String? screen}) {
     if (message.isEmpty || _ignored.any((p) => p.hasMatch(message))) return false;
-    final sig = message.length > 200 ? message.substring(0, 200) : message;
+    final sig = '${screen ?? ''}|${message.length > 200 ? message.substring(0, 200) : message}';
     if (_seen.contains(sig) || _seen.length >= maxPerSession) return false;
     final last = _last;
     if (last != null && _now().difference(last) < minGap) return false;
