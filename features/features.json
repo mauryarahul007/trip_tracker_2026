@@ -3980,5 +3980,37 @@
     "shippedBy": "claude-cli",
     "shippedAt": "2026-12-25T10:22:57.441Z",
     "shippedNote": "v3.135.0, commit 6225e368"
+  },
+  {
+    "id": "FEAT-250",
+    "title": "Flutter Ops Deck matches the web Ops Deck",
+    "description": "Bug tools, integrity scan, flag recipes, Command Center, trip inspector, testing page, exports and cover gallery on the phone.",
+    "category": "admin",
+    "status": "shipped",
+    "requestedBy": "claude-cli",
+    "environment": {
+      "platform": "web"
+    },
+    "createdAt": "2026-12-25T17:24:18.156Z",
+    "updatedAt": "2026-12-25T17:24:18.280Z",
+    "shippedBy": "claude-cli",
+    "shippedAt": "2026-12-25T17:24:18.280Z",
+    "shippedNote": "v3.136.0, commit b54c1418"
+  },
+  {
+    "id": "FEAT-251",
+    "title": "Retire twelve layout flags on web and Flutter",
+    "description": "Registry 155 to 143; the ON behaviour is permanent and the unused layouts are deleted.",
+    "category": "admin",
+    "status": "shipped",
+    "requestedBy": "claude-cli",
+    "environment": {
+      "platform": "web"
+    },
+    "createdAt": "2026-12-25T17:24:18.356Z",
+    "updatedAt": "2026-12-25T17:24:18.432Z",
+    "shippedBy": "claude-cli",
+    "shippedAt": "2026-12-25T17:24:18.432Z",
+    "shippedNote": "v3.136.0, commit b54c1418"
   }
 ]

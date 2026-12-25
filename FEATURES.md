@@ -9,11 +9,11 @@
 
 | Metric | Count |
 | :--- | :--- |
-| **Total Tracked** | **249** |
+| **Total Tracked** | **251** |
 | **💡 Requested** | **4** |
 | **📋 Planned** | **0** |
 | **🟡 In Progress** | **0** |
-| **✅ Shipped** | **245** |
+| **✅ Shipped** | **247** |
 | **⚪ Won't Do** | **0** |
 
 ---
@@ -318,6 +318,8 @@ Automatic Android APK build from main (Flutter merged into main)
 | **FEAT-247** | Tabbed Me and Trip settings | `ui-ux` | `claude-cli` | `claude-cli` | v3.133.0, commit f10fdf48 |
 | **FEAT-248** | One Trip page, Repeat last, and a shorter web ⋯ menu | `ui-ux` | `claude-cli` | `claude-cli` | v3.134.0, commit 264d3b26 |
 | **FEAT-249** | Phone Ops Deck: five bottom tabs | `admin` | `claude-cli` | `claude-cli` | v3.135.0, commit 6225e368 |
+| **FEAT-250** | Flutter Ops Deck matches the web Ops Deck | `admin` | `claude-cli` | `claude-cli` | v3.136.0, commit b54c1418 |
+| **FEAT-251** | Retire twelve layout flags on web and Flutter | `admin` | `claude-cli` | `claude-cli` | v3.136.0, commit b54c1418 |
 
 ---
 

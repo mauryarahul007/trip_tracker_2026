@@ -9,10 +9,10 @@
 
 | Metric | Count | Status Notes |
 | :--- | :--- | :--- |
-| **Total Tracked** | **390** | All recorded bugs across sessions |
+| **Total Tracked** | **392** | All recorded bugs across sessions |
 | **🟢 Open** | **0** | No critical blockers, 0 High |
 | **🟡 In Progress** | **0** | Active investigation or fix |
-| **✅ Resolved** | **332** | Verified & closed |
+| **✅ Resolved** | **334** | Verified & closed |
 | **⚪ Won't Fix** | **58** | Expected behavior / deferred |
 
 ---
@@ -386,6 +386,8 @@ The ListTile is wrapped in a DecoratedBox that has a background color. Because L
 | **BUG-388** | Removed member's share vanished from Settle up (trip showed settled with money open) | `splits-math` | `high` | `claude-cli` | `claude-cli` | v3.132.0, commit e6a8abc4: settlement keeps the removed person's share; deleting someone on bills blocked (app and migration 0128); they can be settled or covered (migration 0129). |
 | **BUG-389** | A trip missing from the phone app never came back after sync | `offline-sync` | `high` | `claude-cli` | `claude-cli` | v3.133.1, commit 658abd11: the pull ignores the cursor when the trip row is missing; deleteTrip removes the cursor. What removed the trip is not known. |
 | **BUG-390** | Automatic Flutter crash reports did not say where the crash happened | `general` | `medium` | `claude-cli` | `claude-cli` | Reports now carry the route pattern, widget (file and line in debug builds) and activity. v3.135.0, commit 1591de62. |
+| **BUG-391** | Web Ops Deck showed made-up figures and a fake Auto-Heal button | `general` | `medium` | `claude-cli` | `claude-cli` | Removed sample data and the button, matched trips by linked user, reworded the danger zone. v3.136.0, commit b54c1418 |
+| **BUG-392** | Flutter accessibility: short Settle link, unnamed rows and edge zones, low-contrast chip | `general` | `medium` | `claude-cli` | `claude-cli` | 48px link, named rows, edge zones hidden from screen readers, darker chip text. v3.136.0, commit b54c1418 |
 
 ---
 

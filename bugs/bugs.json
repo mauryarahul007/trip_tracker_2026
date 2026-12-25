@@ -12070,5 +12070,57 @@
     "resolvedBy": "claude-cli",
     "resolvedAt": "2026-12-25T10:22:57.211Z",
     "resolutionNote": "Reports now carry the route pattern, widget (file and line in debug builds) and activity. v3.135.0, commit 1591de62."
+  },
+  {
+    "id": "BUG-391",
+    "title": "Web Ops Deck showed made-up figures and a fake Auto-Heal button",
+    "description": "Command Center drew sample spend, Users missed joined trips, Tools had a button that fixed nothing and vague danger-zone wording.",
+    "severity": "medium",
+    "category": "general",
+    "status": "resolved",
+    "foundBy": "claude-cli",
+    "environment": {
+      "platform": "web",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Navigate to application",
+      "Perform action that triggers bug"
+    ],
+    "expectedBehavior": "",
+    "actualBehavior": "",
+    "diagnostics": {},
+    "createdAt": "2026-12-25T17:24:18.540Z",
+    "updatedAt": "2026-12-25T17:24:18.653Z",
+    "resolvedBy": "claude-cli",
+    "resolvedAt": "2026-12-25T17:24:18.652Z",
+    "resolutionNote": "Removed sample data and the button, matched trips by linked user, reworded the danger zone. v3.136.0, commit b54c1418"
+  },
+  {
+    "id": "BUG-392",
+    "title": "Flutter accessibility: short Settle link, unnamed rows and edge zones, low-contrast chip",
+    "description": "The row Settle link was 40px tall, swipe rows and edge tap zones had no screen reader name, and the Spend category chip was 4.0:1.",
+    "severity": "medium",
+    "category": "general",
+    "status": "resolved",
+    "foundBy": "claude-cli",
+    "environment": {
+      "platform": "web",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Navigate to application",
+      "Perform action that triggers bug"
+    ],
+    "expectedBehavior": "",
+    "actualBehavior": "",
+    "diagnostics": {},
+    "createdAt": "2026-12-25T17:24:18.737Z",
+    "updatedAt": "2026-12-25T17:24:18.834Z",
+    "resolvedBy": "claude-cli",
+    "resolvedAt": "2026-12-25T17:24:18.834Z",
+    "resolutionNote": "48px link, named rows, edge zones hidden from screen readers, darker chip text. v3.136.0, commit b54c1418"
   }
 ]
