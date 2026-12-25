@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/flags/compass_flags.dart';
 import '../../../core/settings/app_settings.dart' show dataSaverPrefProvider;
 import '../../../data/providers.dart' show flagProvider;
 import '../../../shared/theme/app_tokens.dart';
@@ -165,8 +164,7 @@ class StorageDataScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.only(bottom: 32),
         children: [
-          if (ref.watch(compassFlagProvider((compassMeFlag, null))) && usage.value != null)
-            _CompassUsageCard(usage: usage.value!),
+          if (usage.value != null) _CompassUsageCard(usage: usage.value!),
           SettingsSection(
             title: 'On this device',
             children: [
@@ -214,7 +212,7 @@ class StorageDataScreen extends ConsumerWidget {
   }
 }
 
-/// Compass: the total on this device as one number with a data / cache split bar (flag `enableCompassMe`).
+/// Compass: the total on this device as one number with a data / cache split bar.
 class _CompassUsageCard extends StatelessWidget {
   const _CompassUsageCard({required this.usage});
 

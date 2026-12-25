@@ -1142,7 +1142,6 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
     final syncing = ref.watch(tripsSyncingProvider).value ?? false;
     final auth = ref.watch(authStateProvider);
     final sort = ref.watch(tripSortProvider);
-    final horizon = ref.watch(horizonNavProvider);
     const stackOn = true;
     final cards = !tokens.horizon && stackOn && ref.watch(tripsViewProvider) == TripsView.cards;
     const sectionsOn = true;
@@ -1307,28 +1306,15 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                       ],
                     ),
                     PopupMenuButton<String>(
-                      tooltip: horizon ? l10n.tripsJoinWithCode : l10n.navSettings,
-                      icon: Icon(horizon ? AppIcons.more : AppIcons.settings),
+                      tooltip: l10n.tripsJoinWithCode,
+                      icon: const Icon(AppIcons.more),
                       onSelected: (v) {
-                        if (v == 'settings') context.push('/settings');
-                        if (v == 'signout') ref.read(authRepositoryProvider).signOut();
                         if (v == 'join') showJoinCodeSheet(context);
-                        if (v == 'delete') context.push('/delete-account');
                         if (v == 'smoke') context.push('/smoke-test');
                       },
-                      // Horizon nav: Settings, sign-out and delete-account live under the Me tab.
+                      // Settings, sign-out and delete-account live under the Me tab.
                       itemBuilder: (_) => [
-                        if (horizon)
-                          PopupMenuItem(value: 'join', child: Text(l10n.tripsJoinWithCode))
-                        else ...[
-                          PopupMenuItem(
-                            key: const Key('menu-settings'),
-                            value: 'settings',
-                            child: Text(l10n.navSettings),
-                          ),
-                          PopupMenuItem(value: 'signout', child: Text(l10n.actionSignOut)),
-                          PopupMenuItem(value: 'delete', child: Text(l10n.authDeleteAccount)),
-                        ],
+                        PopupMenuItem(value: 'join', child: Text(l10n.tripsJoinWithCode)),
                         if (!AppEnv.current.isProd) PopupMenuItem(value: 'smoke', child: Text(l10n.smokeTestTitle)),
                       ],
                     ),
@@ -1862,17 +1848,11 @@ class _TripsScreenState extends ConsumerState<TripsScreen> {
                   builder: (context, compressed, _) =>
                       buildHomeDock(context, ref, HomeTab.trips, compressed: compressed) ?? const SizedBox.shrink(),
                 ),
-          // The dock's centre button replaces the FAB on iOS / web; Material 3 keeps it.
+          // The dock's centre button replaces the FAB.
           // Horizon (enableHorizonUi): New trip is the dock's centre button, so no floating button.
           floatingActionButton: tokens.calm && !tokens.horizon && !cards
               ? CalmAddButton(extended: true, label: l10n.tripsNewTrip, onTap: _create)
-              : cards || tokens.horizon || (horizon && AppBottomNav.dockByDefault)
-              ? null
-              : FloatingActionButton.extended(
-                  onPressed: _create,
-                  icon: const Icon(AppIcons.add),
-                  label: Text(l10n.tripsNewTrip),
-                ),
+              : null,
         ),
       ),
     );

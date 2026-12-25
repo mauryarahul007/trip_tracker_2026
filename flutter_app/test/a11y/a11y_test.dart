@@ -402,9 +402,7 @@ void main() {
 
     testApp('Trip numbers: People tab with the ring and the switch', (tester) async {
       final handle = tester.ensureSemantics();
-      // These two tests scroll the Balances list, which has no spare height on this surface once the taller notch bar
-      // takes its 16dp; they are about the Numbers tab, not navigation, so they run with the regular dock.
-      await pumpApp(tester, user: asha, flagsOff: {'enableNotchNav'});
+      await pumpApp(tester, user: asha);
       final s = await seedTrip(tester);
       await real(
         tester,
@@ -413,6 +411,15 @@ void main() {
       await addExpense(tester, s, amount: 90);
       await addExpense(tester, s, title: 'Taxi', amount: 30, paidBy: s.ben, userId: 'u2');
       await go(tester, '/trip/${s.tripId}/ledger');
+      // Trip numbers starts folded.
+      await tester.scrollUntilVisible(
+        k('section-analytics'),
+        300,
+        scrollable: find.descendant(of: k('ledger-list'), matching: find.byType(Scrollable)),
+      );
+      await centre(tester, k('section-analytics'));
+      await tester.tap(k('section-analytics'));
+      await settle(tester, rounds: 4);
       await tester.scrollUntilVisible(
         k('numbers-tab-people'),
         300,
@@ -459,13 +466,20 @@ void main() {
 
     testApp('Trip numbers tabs', (tester) async {
       await big(tester);
-      // These two tests scroll the Balances list, which has no spare height on this surface once the taller notch bar
-      // takes its 16dp; they are about the Numbers tab, not navigation, so they run with the regular dock.
-      await pumpApp(tester, user: asha, flagsOff: {'enableSummaryUpgrades', 'enableNotchNav'});
+      await pumpApp(tester, user: asha, flagsOff: {'enableSummaryUpgrades'});
       final s = await seedTrip(tester);
       await addExpense(tester, s, amount: 90);
       await addExpense(tester, s, title: 'Taxi', amount: 30, paidBy: s.ben, userId: 'u2');
       await go(tester, '/trip/${s.tripId}/ledger');
+      // Trip numbers starts folded.
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('section-analytics')),
+        300,
+        scrollable: find.descendant(of: find.byKey(const Key('ledger-list')), matching: find.byType(Scrollable)),
+      );
+      await centre(tester, find.byKey(const Key('section-analytics')));
+      await tester.tap(find.byKey(const Key('section-analytics')));
+      await settle(tester, rounds: 4);
       await tester.scrollUntilVisible(
         find.byKey(const Key('numbers-tab-people')),
         300,

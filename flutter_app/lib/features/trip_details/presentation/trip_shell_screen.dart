@@ -67,13 +67,6 @@ String tripTabLabel(BuildContext context, TripNavTab tab) {
   };
 }
 
-/// Compass dock wording (flag `enableCompassNav`): the money tabs are named for what you do there.
-String compassTabLabel(BuildContext context, TripNavTab tab) => switch (tab) {
-  TripNavTab.expenses => 'Spend',
-  TripNavTab.ledger => 'Balances',
-  _ => tripTabLabel(context, tab),
-};
-
 /// Calm Passport dock wording (flag `enableCalmPassportUi`).
 String calmTabLabel(BuildContext context, TripNavTab tab) => switch (tab) {
   TripNavTab.expenses => 'Spend',
@@ -112,7 +105,7 @@ IconData horizonTabIcon(TripNavTab tab) => switch (tab) {
   _ => calmTabIcon(tab),
 };
 
-/// Filled twin of [calmTabIcon], shown while the tab is selected (flag `enableNavPolish`).
+/// Filled twin of [calmTabIcon], shown while the tab is selected.
 IconData calmTabIconFilled(TripNavTab tab) => switch (tab) {
   TripNavTab.expenses => Icons.receipt_long_rounded,
   TripNavTab.activity => Icons.notifications_rounded,
@@ -225,8 +218,8 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
     }
   }
 
-  void _goTab(int branch, {bool polish = false}) {
-    if (polish && branch == widget.navigationShell.currentIndex) {
+  void _goTab(int branch) {
+    if (branch == widget.navigationShell.currentIndex) {
       // Re-tapping the current tab scrolls it back to the top; Chat keeps its place at the latest message.
       if (branch != TripNavTab.chat.index && scrollVisibleTabToTop(context)) unawaited(AppHaptics.selection());
       return;
@@ -264,8 +257,6 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
         if (!x.archived) x,
     ], ref.read(tripSortProvider));
 
-    final calm = ref.read(compassFlagProvider((calmPassportFlag, widget.tripId)));
-    final compass = !calm && ref.read(compassFlagProvider((compassNavFlag, widget.tripId)));
     final canSwitch = others.length > 1 && others.any((x) => x.id == widget.tripId);
 
     void openSwitcher() {
@@ -311,13 +302,6 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
       );
     }
 
-    if (compass) {
-      if (canSwitch) {
-        openSwitcher();
-      }
-      return;
-    }
-
     TripActionsSheet.show(context, tripId: widget.tripId, onSwitch: canSwitch ? openSwitcher : null);
   }
 
@@ -342,7 +326,6 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
     ref.watch(flagProvider(('enableScrollCompressDock', widget.tripId))); // keep warm for scroll handler
     final wide = MediaQuery.sizeOf(context).width >= kSideNavBreakpoint && tabs.length >= 2;
     final calm = ref.watch(compassFlagProvider((calmPassportFlag, widget.tripId)));
-    final compass = !calm && ref.watch(compassFlagProvider((compassNavFlag, widget.tripId)));
     // Horizon (enableHorizonUi): the Add button sits in the middle of the dock on every tab instead of floating.
     final horizon = calm && ref.watch(compassFlagProvider((horizonUiFlag, widget.tripId)));
     // Horizon: a link to a trip this device does not have gets a real "can't find" page, not an empty shell.
@@ -361,14 +344,10 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
           ? horizonDockTabFor(currentTab)
           : calm
           ? calmDockTabFor(currentTab)
-          : compass
-          ? compassDockTabFor(currentTab)
           : currentTab,
     );
     // Compass web: a third pane with Settle up beside the expense table on very wide windows.
-    final compassWebRail =
-        ref.watch(compassFlagProvider((compassWebFlag, widget.tripId))) && MediaQuery.sizeOf(context).width >= 1280;
-    final polish = ref.watch(compassFlagProvider((navPolishFlag, widget.tripId)));
+    final compassWebRail = MediaQuery.sizeOf(context).width >= 1280;
     final navItems = [
       for (final t in dock)
         AppNavItem(
@@ -377,10 +356,8 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
               : calm
               ? calmTabIcon(t)
               : tripTabIcon(t),
-          selectedIcon: horizon ? null : (polish && calm ? calmTabIconFilled(t) : null),
-          count: !polish
-              ? 0
-              : t == TripNavTab.activity
+          selectedIcon: horizon ? null : (calm ? calmTabIconFilled(t) : null),
+          count: t == TripNavTab.activity
               ? ref.watch(tripActivityUnreadProvider(widget.tripId))
               : t == TripNavTab.chat
               ? ref.watch(chatUnreadCountProvider(widget.tripId))
@@ -389,8 +366,6 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
               ? horizonTabLabel(context, t)
               : calm
               ? calmTabLabel(context, t)
-              : compass
-              ? compassTabLabel(context, t)
               : tripTabLabel(context, t),
           badge: t == TripNavTab.chat && ref.watch(chatUnreadProvider(widget.tripId)),
           badgeKey: Key(t == TripNavTab.chat ? 'chat-tab-unread' : 'tab-count-${t.name}'),
@@ -403,7 +378,7 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
       tripId: widget.tripId,
       variant: horizon
           ? TripHeaderVariant.horizon
-          : compass || calm
+          : calm
           ? TripHeaderVariant.compass
           : cleanBar
           ? TripHeaderVariant.clean
@@ -419,7 +394,7 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
             key: _sheetKey,
             startFull: true,
             hideHandle: true,
-            spring: polish,
+            spring: true,
             progressNotifier: _sheetProgressNotifier,
             headerHeight: 60.0, // 4 + 52 toolbar + 4, the squeezed header's height below the status bar
             collapsedFraction: wide ? 0.0 : 0.50,
@@ -557,16 +532,12 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
         bottomNavigationBar: dock.length < 2 || wide
             ? null
             : _KeyboardAwareDock(
-                enabled: polish,
                 child: AppBottomNav(
-                  polish: polish,
-                  // Shipping chrome is the polished dock. Notch stays Labs: only when polish is off.
-                  notch: !polish && ref.watch(compassFlagProvider((notchNavFlag, widget.tripId))),
                   compressed: _dockCompressed,
                   currentIndex: dockActive,
-                  onTap: (i) => _goTab(dock[i].index, polish: polish),
+                  onTap: (i) => _goTab(dock[i].index),
                   items: navItems,
-                  centerAction: compass || horizon
+                  centerAction: horizon
                       ? () => unawaited(startAddExpense(context, ref, widget.tripId, dial: dial))
                       : null,
                   centerLabel: l10n.expAdd,
@@ -577,17 +548,14 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
   }
 }
 
-/// Slides the bottom bar away while the keyboard is open so it does not sit on top of the keyboard (flag
-/// `enableNavPolish`); with [enabled] false it is just [child].
+/// Slides the bottom bar away while the keyboard is open so it does not sit on top of the keyboard.
 class _KeyboardAwareDock extends StatelessWidget {
-  const _KeyboardAwareDock({required this.enabled, required this.child});
+  const _KeyboardAwareDock({required this.child});
 
-  final bool enabled;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    if (!enabled) return child;
     final hidden = MediaQuery.viewInsetsOf(context).bottom > 0;
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(end: hidden ? 0.0 : 1.0),
@@ -651,8 +619,8 @@ class _TripTabPagerState extends ConsumerState<TripTabPager> {
     final from = (c.page ?? target.toDouble()).round();
     if (from != target) {
       _programmatic = true;
-      // Jumping past a tab fades instead of sweeping through the tabs in between (flag `enableNavPolish`).
-      if ((target - from).abs() > 1 && ref.read(compassFlagProvider((navPolishFlag, widget.tripId)))) {
+      // Jumping past a tab fades instead of sweeping through the tabs in between
+      if ((target - from).abs() > 1) {
         unawaited(_crossfadeTo(c, target));
         return;
       }
@@ -683,7 +651,7 @@ class _TripTabPagerState extends ConsumerState<TripTabPager> {
   @override
   Widget build(BuildContext context) {
     final tabs = ref.watch(visibleTabsProvider(widget.tripId));
-    // The tab list can change under us (flags finish loading, Compass nav is switched): keep the page on the
+    // The tab list can change under us (flags finish loading, a flag is switched): keep the page on the
     // tab the router is showing instead of the same page number of the new list.
     ref.listen(visibleTabsProvider(widget.tripId), (_, _) {
       WidgetsBinding.instance.addPostFrameCallback((_) {

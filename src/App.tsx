@@ -302,7 +302,6 @@ export default function App() {
   const isHorizonUi = isFeatureEnabled('enableHorizonUi', { userId: userId || undefined });
   // Hub + Activity panes exist for either Calm or Horizon docks.
   const isDockUi = isCalmPassportUi || isHorizonUi;
-  const isNavPolish = isFeatureEnabled('enableNavPolish', { userId: userId || undefined });
   const isDesktopRail = true;
   const isDesktopCommandCenter = isFeatureEnabled('enableDesktopCommandCenter', { tripId: activeTripId || undefined, userId: userId || undefined });
 
@@ -597,13 +596,13 @@ export default function App() {
     const root = document.documentElement;
     const hops = order.indexOf(tab) - order.indexOf(activeTabRef.current);
     root.setAttribute('data-tab-dir', hops >= 0 ? 'next' : 'prev');
-    // Jumping past a tab fades instead of sliding (enableNavPolish), so it doesn't read as sweeping through the tabs between.
-    if (isNavPolish && Math.abs(hops) > 1) root.setAttribute('data-tab-jump', 'far');
+    // Jumping past a tab fades instead of sliding, so it doesn't read as sweeping through the tabs between.
+    if (Math.abs(hops) > 1) root.setAttribute('data-tab-jump', 'far');
     const transition = withViewTransition(
       () => {
         flushSync(() => setActiveTabRaw(tab));
       },
-      [hops >= 0 ? 'tab-next' : 'tab-prev', ...(isNavPolish && Math.abs(hops) > 1 ? ['tab-far'] : [])],
+      [hops >= 0 ? 'tab-next' : 'tab-prev', ...(Math.abs(hops) > 1 ? ['tab-far'] : [])],
     );
     const clearDir = () => {
       root.removeAttribute('data-tab-dir');
@@ -613,7 +612,7 @@ export default function App() {
     // transition interrupts this one, and finally() would re-throw that.
     if (transition) transition.finished.then(clearDir, clearDir);
     else clearDir();
-  }, [recordTabSwitch, currentTabOrder, isNavPolish]);
+  }, [recordTabSwitch, currentTabOrder]);
 
 
 
@@ -1560,7 +1559,6 @@ export default function App() {
     tripId: activeTripId || undefined,
     memberId: myMemberId,
     hasUnread: chatHasUnread,
-    enabled: isNavPolish,
   });
 
   // Keep live-location heartbeats alive after the share sheet closes, as long
@@ -3991,7 +3989,6 @@ export default function App() {
             }
             chatEnabled={isTripChatEnabled}
             activityUnreadCount={tripActivityUnreadCount}
-            polish={isNavPolish}
             rail={isDesktopRail}
           />
         </div>

@@ -5,7 +5,6 @@ import 'package:trip_tracker/data/providers.dart';
 import 'package:trip_tracker/data/sync/outbox_types.dart';
 import 'package:trip_tracker/domain/models/expense.dart';
 import 'package:trip_tracker/domain/repositories/repositories.dart' show AuthUser;
-import 'package:trip_tracker/shared/widgets/app_button.dart';
 import 'package:trip_tracker/shared/widgets/rolling_money.dart';
 
 import '../../support/pump_app.dart';
@@ -48,8 +47,10 @@ void main() {
     final s = await seedTrip(tester);
     await addExpense(tester, s, amount: 90); // Asha paid, 3-way equal: Ben & Cara owe 30 each
     await openLedger(tester, s);
-    expect(find.text('Ben pays Asha'), findsOneWidget);
-    expect(find.text('Cara pays Asha'), findsOneWidget);
+    expect(find.text('Ben to Asha'), findsOneWidget);
+    expect(find.text('Cara to Asha'), findsOneWidget);
+    await scrollToKey(tester, 'section-analytics');
+    await openSection(tester, 'analytics');
     await scrollToKey(tester, 'open-insights'); // the very end of Trip numbers
     expect(find.byKey(Key('balance-${s.me}')), findsNothing);
     expect(find.text("Everyone's balance"), findsNothing);
@@ -170,16 +171,16 @@ void main() {
     // Asha is the one being paid, so Ben's payment sits on her summary ticket (a row keyed transfer-N).
     final benSettle = find.descendant(
       of: find.ancestor(
-        of: find.text('Ben pays Asha'),
+        of: find.text('Ben to Asha'),
         matching: find.byWidgetPredicate((w) => w.key.toString().contains("'transfer-")),
       ),
-      matching: find.byType(AppButton),
+      matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
     );
     await tester.ensureVisible(benSettle);
     await centre(tester, key('settle-0'));
     await tester.tap(benSettle);
     await settle(tester, rounds: 6);
-    expect(find.text('Confirm settlement'), findsOneWidget);
+    expect(find.text('Mark settled'), findsOneWidget);
     await tester.tap(key('settle-confirm'));
     await settle(tester, rounds: 14);
     final list = (await expensesOf(tester, s)).cast<Expense>();
@@ -189,8 +190,8 @@ void main() {
     expect(st.paidBy, s.ben);
     final q = await real(tester, () => containerOf(tester).read(outboxStoreProvider).all());
     expect(q.where((x) => x.type == OutboxType.addExpense), hasLength(2));
-    expect(find.text('Ben pays Asha'), findsNothing);
-    expect(find.text('Cara pays Asha'), findsOneWidget);
+    expect(find.text('Ben to Asha'), findsNothing);
+    expect(find.text('Cara to Asha'), findsOneWidget);
   });
 
   testApp('partial amount: partial wording, remaining shown, rest stays owed', (tester) async {
@@ -203,8 +204,8 @@ void main() {
     await settle(tester, rounds: 6);
     await tester.enterText(key('settle-amount'), '10');
     await settle(tester, rounds: 2);
-    expect(find.text('Confirm partial settlement'), findsOneWidget);
-    expect(text(tester, 'settle-remaining'), 'Remaining ₹ 20.00');
+    expect(find.text('Mark partial settlement'), findsOneWidget);
+    expect(find.text('Remaining ₹ 20.00'), findsOneWidget);
     await tester.tap(key('settle-confirm'));
     await settle(tester, rounds: 14);
     expect(find.descendant(of: key('transfer-0'), matching: find.text('₹ 20.00')), findsOneWidget);
@@ -231,6 +232,8 @@ void main() {
     await openLedger(tester, s);
     await centre(tester, key('settle-0'));
     await tester.tap(key('settle-0'));
+    await settle(tester, rounds: 6);
+    await tester.tap(key('settle-more'));
     await settle(tester, rounds: 6);
     expect(key('settle-date'), findsOneWidget);
     await tester.enterText(key('settle-note'), 'UPI');
@@ -283,17 +286,17 @@ void main() {
     expect(find.text('1 payment instead of 2'), findsOneWidget);
 
     // Simplified (default): Cara pays Asha directly, Ben is out of it.
-    expect(find.text('Cara pays Asha'), findsOneWidget);
-    expect(find.text('Ben pays Asha'), findsNothing);
+    expect(find.text('Cara to Asha'), findsOneWidget);
+    expect(find.text('Ben to Asha'), findsNothing);
 
     await centre(tester, key('simplify-toggle'));
     await tester.tap(find.descendant(of: key('simplify-toggle'), matching: find.text('Per person')));
     await settle(tester, rounds: 8);
 
     // Not simplified: every debt stays between the people who incurred it.
-    expect(find.text('Ben pays Asha'), findsOneWidget);
-    expect(find.text('Cara pays Ben'), findsOneWidget);
-    expect(find.text('Cara pays Asha'), findsNothing);
+    expect(find.text('Ben to Asha'), findsOneWidget);
+    expect(find.text('Cara to Ben'), findsOneWidget);
+    expect(find.text('Cara to Asha'), findsNothing);
   });
 
   testApp('when simplifying changes nothing the counts line says so', (tester) async {

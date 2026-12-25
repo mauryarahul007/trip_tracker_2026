@@ -56,6 +56,10 @@ final adminReliabilityProvider = FutureProvider.autoDispose<List<ReliabilityGrou
 /// One heavy read (all trips, members and expenses) shared by every analytics tab.
 final adminFleetProvider = FutureProvider.autoDispose<FleetData>((ref) => ref.watch(adminRepositoryProvider).fleet());
 
+final adminCategoryIdsProvider = FutureProvider.autoDispose<Set<String>>(
+  (ref) => ref.watch(adminRepositoryProvider).categoryIds(),
+);
+
 /// "Now" in epoch milliseconds for the analytics maths; overridden in tests for a fixed clock.
 final adminNowProvider = Provider<int Function()>(
   (ref) =>

@@ -22,6 +22,23 @@ String? _utmSource(Object? v) {
   return s is String && s.trim().isNotEmpty ? s.trim() : null;
 }
 
+/// One entry of a bug's `activity` log.
+class BugActivity {
+  const BugActivity({required this.by, required this.action, this.note, this.at});
+
+  final String by;
+  final String action;
+  final String? note;
+  final DateTime? at;
+
+  factory BugActivity.fromJson(Map<String, dynamic> j) => BugActivity(
+    by: '${j['by'] ?? ''}',
+    action: '${j['action'] ?? ''}',
+    note: j['note'] as String?,
+    at: _date(j['at']),
+  );
+}
+
 class AdminBug {
   const AdminBug({
     required this.id,
@@ -39,6 +56,9 @@ class AdminBug {
     this.assignee,
     this.resolutionNote,
     this.resolvedBy,
+    this.fingerprint,
+    this.githubSha,
+    this.activity = const [],
     this.createdAt,
     this.updatedAt,
     this.resolvedAt,
@@ -59,6 +79,9 @@ class AdminBug {
   final String? assignee;
   final String? resolutionNote;
   final String? resolvedBy;
+  final String? fingerprint;
+  final String? githubSha;
+  final List<BugActivity> activity;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final DateTime? resolvedAt;
@@ -81,6 +104,13 @@ class AdminBug {
     assignee: r['assignee'] as String?,
     resolutionNote: r['resolution_note'] as String?,
     resolvedBy: r['resolved_by'] as String?,
+    fingerprint: r['fingerprint'] as String?,
+    githubSha: r['github_sha'] as String?,
+    activity: [
+      if (r['activity'] is List)
+        for (final a in (r['activity'] as List).whereType<Map<dynamic, dynamic>>())
+          BugActivity.fromJson(Map<String, dynamic>.from(a)),
+    ],
     createdAt: _date(r['created_at']),
     updatedAt: _date(r['updated_at']),
     resolvedAt: _date(r['resolved_at']),

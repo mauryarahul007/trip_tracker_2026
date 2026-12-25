@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../domain/logic/ops_bug_tools.dart';
 import '../../domain/models/admin.dart';
 import '../../domain/models/admin_fleet.dart';
 import '../../domain/models/member.dart';
@@ -21,7 +22,7 @@ class SupabaseAdminRepository implements AdminRepository {
 
   static const _bugList =
       'id, title, description, severity, category, status, found_by, environment, assignee, created_at, '
-      'updated_at, resolved_at, resolved_by, resolution_note';
+      'updated_at, resolved_at, resolved_by, resolution_note, fingerprint, github_sha';
 
   @override
   Future<List<AdminBug>> bugs() async {
@@ -55,10 +56,37 @@ class SupabaseAdminRepository implements AdminRepository {
     if (status == 'resolved') {
       payload['resolved_at'] = now;
       payload['resolved_by'] = resolvedBy;
+      final sha = commitShaIn(resolutionNote ?? '');
+      if (sha != null) payload['github_sha'] = sha;
+    }
+    if (status != null || severity != null || assignee != null) {
+      final old = await _c.from('bugs').select('status, severity, activity').eq('id', id.toUpperCase()).maybeSingle();
+      Map<String, Object?> entry(String action, String? note) => {
+        'at': now,
+        'by': resolvedBy,
+        'action': action,
+        'note': ?note,
+      };
+      payload['activity'] = [
+        ...(old?['activity'] as List<dynamic>? ?? const []),
+        if (status == 'resolved')
+          entry('resolved', resolutionNote)
+        else if (status != null)
+          entry('status', '${old?['status']} → $status'),
+        if (severity != null) entry('severity', '${old?['severity']} → $severity'),
+        if (assignee != null) entry('assign', assignee.isEmpty ? 'unassigned' : assignee),
+      ];
     }
     final r = await _c.from('bugs').update(payload).eq('id', id.toUpperCase()).select().maybeSingle();
     return r == null ? null : AdminBug.fromRow(Map<String, dynamic>.from(r));
   }
+
+  @override
+  Future<List<Map<String, dynamic>>> exportBugs() =>
+      _all((a, b) => _c.from('bugs').select().order('created_at', ascending: false).range(a, b));
+
+  @override
+  Future<void> deleteBug(String id) => _c.from('bugs').delete().eq('id', id.toUpperCase());
 
   @override
   Future<String> createBug({
@@ -118,10 +146,10 @@ class SupabaseAdminRepository implements AdminRepository {
   Future<void> deleteUser(String userId) => _c.rpc<dynamic>('delete_user', params: {'p_user_id': userId});
 
   @override
-  Future<int> broadcast(String title, String body) async {
+  Future<int> broadcast(String title, String body, {String? tripId}) async {
     final n = await _c.rpc<dynamic>(
       'broadcast_notification',
-      params: {'p_title': title, 'p_body': body, 'p_trip_id': null},
+      params: {'p_title': title, 'p_body': body, 'p_trip_id': tripId},
     );
     return n is num ? n.toInt() : 0;
   }
@@ -176,6 +204,12 @@ class SupabaseAdminRepository implements AdminRepository {
     try {
       await _log(trip.id, 'delete_trip', trip.name);
     } catch (_) {}
+  }
+
+  @override
+  Future<int> deleteOwnTrips() async {
+    final rows = await _c.from('trips').delete().eq('owner_id', _c.auth.currentUser!.id).select('id');
+    return rows.length;
   }
 
   @override
@@ -380,6 +414,12 @@ class SupabaseAdminRepository implements AdminRepository {
       if (rows.length < size) break;
     }
     return out;
+  }
+
+  @override
+  Future<Set<String>> categoryIds() async {
+    final rows = await _all((a, b) => _c.from('categories').select('id').order('id').range(a, b));
+    return {for (final r in rows) '${r['id']}'};
   }
 
   @override

@@ -233,5 +233,4 @@ void main() {
     await settlementNotice(tester);
     expect(find.byKey(const Key('notif-confirm-conf')), findsNothing);
   });
-
 }

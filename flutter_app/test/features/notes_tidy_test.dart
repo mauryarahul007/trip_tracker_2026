@@ -58,5 +58,4 @@ void main() {
     expect(key('notes-fab'), findsOneWidget);
     expect(key('check-add'), findsNothing);
   });
-
 }

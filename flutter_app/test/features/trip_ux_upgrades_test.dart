@@ -92,7 +92,7 @@ void main() {
     expect(find.descendant(of: key('next-action'), matching: find.textContaining('Pay Ben')), findsOneWidget);
     await tester.tap(key('next-action-pay'));
     await settle(tester, rounds: 6);
-    expect(find.text('Confirm settlement'), findsOneWidget);
+    expect(find.text('Mark settled'), findsOneWidget);
   });
 
   testApp('notes quick capture saves a note on done; absent with the flag off', (tester) async {
@@ -120,9 +120,13 @@ void main() {
       await addExpense(tester, s, amount: 90); // Asha paid for three; Ben and Cara (group Duo) owe 30 each
       await openLedger(tester, s);
       expect(key('settle-view-toggle'), findsNothing); // the switch lives in Trip numbers only
-      await toText(tester, find.text('Duo pays Asha'));
-      expect(find.text('Duo pays Asha'), findsOneWidget); // group view
-      expect(find.text('Ben pays Asha'), findsNothing);
+      await toText(tester, find.text('Duo to Asha'));
+      expect(find.text('Duo to Asha'), findsOneWidget); // group view
+      expect(find.text('Ben to Asha'), findsNothing);
+      await toText(tester, key('section-analytics')); // Trip numbers starts folded
+      await centre(tester, key('section-analytics'));
+      await tester.tap(key('section-analytics'));
+      await settle(tester, rounds: 4);
       await toText(tester, key('numbers-tab-people'));
       await centre(tester, key('numbers-tab-people'));
       await tester.tap(key('numbers-tab-people'));
@@ -131,15 +135,15 @@ void main() {
       await tester.tap(find.descendant(of: key('spend-view-toggle'), matching: find.text('Members')));
       await settle(tester, rounds: 6);
       // The Who paid switch is analytics only: Who pays whom stays grouped.
-      await toText(tester, find.text('Duo pays Asha'), delta: -300);
-      expect(find.text('Duo pays Asha'), findsOneWidget);
-      expect(find.text('Ben pays Asha'), findsNothing);
-      expect(find.text('Cara pays Asha'), findsNothing);
+      await toText(tester, find.text('Duo to Asha'), delta: -300);
+      expect(find.text('Duo to Asha'), findsOneWidget);
+      expect(find.text('Ben to Asha'), findsNothing);
+      expect(find.text('Cara to Asha'), findsNothing);
       await toText(tester, key('spend-view-toggle'));
       await tester.tap(find.descendant(of: key('spend-view-toggle'), matching: find.text('Groups')));
       await settle(tester, rounds: 6);
-      await toText(tester, find.text('Duo pays Asha'), delta: -300);
-      expect(find.text('Duo pays Asha'), findsOneWidget);
+      await toText(tester, find.text('Duo to Asha'), delta: -300);
+      expect(find.text('Duo to Asha'), findsOneWidget);
     });
   }
 

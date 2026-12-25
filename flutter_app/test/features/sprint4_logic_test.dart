@@ -119,7 +119,6 @@ void main() {
       expect(key('settle-rest'), findsNothing);
       expect(find.text('Settlement recorded'), findsOneWidget);
     });
-
   });
 
   group('15 clone last from the Add dial', () {

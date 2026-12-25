@@ -29,20 +29,6 @@ List<TripNavTab> visibleTripTabs({required bool isChatFirstNav, required bool sh
   return List.unmodifiable(tabs);
 }
 
-/// Compass trip dock (flag `enableCompassNav`): Balances, Spend, Activity, Trip. The centre "+" button is added
-/// by the dock itself. Chat lives under Trip, so it is not repeated here.
-List<TripNavTab> compassDockTabs() =>
-    List.unmodifiable([TripNavTab.ledger, TripNavTab.expenses, TripNavTab.activity, TripNavTab.hub]);
-
-/// Every page the Compass trip pager can show, in swipe order: the dock tabs, then the two tabs that live
-/// under Trip (Chat, People, Notes) so their links and notifications keep working.
-List<TripNavTab> compassPagerTabs({required bool chatEnabled, required bool showNotesTab}) => List.unmodifiable([
-  ...compassDockTabs(),
-  if (chatEnabled) TripNavTab.chat,
-  TripNavTab.members,
-  if (showNotesTab) TripNavTab.notes,
-]);
-
 /// Calm Passport trip dock (flag `enableCalmPassportUi`): Balances, Spend, Activity, Chat, Hub. Plans opens from
 /// the Hub and People from the header; Chat drops out when trip chat is off.
 List<TripNavTab> calmDockTabs({required bool chatEnabled}) => List.unmodifiable([
@@ -82,9 +68,3 @@ TripNavTab horizonDockTabFor(TripNavTab current) => current == TripNavTab.expens
 /// Calm Passport dock item for [current]: Plans and People light up Hub.
 TripNavTab calmDockTabFor(TripNavTab current) =>
     current == TripNavTab.members || current == TripNavTab.notes ? TripNavTab.hub : current;
-
-/// The dock item that lights up for [current]: Chat, People and Notes belong to the Trip hub.
-TripNavTab compassDockTabFor(TripNavTab current) =>
-    current == TripNavTab.members || current == TripNavTab.notes || current == TripNavTab.chat
-    ? TripNavTab.hub
-    : current;

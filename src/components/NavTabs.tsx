@@ -39,7 +39,7 @@ type Props = {
   isHidden?: boolean;
   isChatFirstNav?: boolean;
   chatHasUnread?: boolean;
-  /** Flag `enableNavPolish`: replaces the Chat unread dot with a number (99+ cap). */
+  /** Number on the Chat tab instead of the unread dot (99+ cap). */
   chatUnreadCount?: number;
   /** Calm Passport dock (flag `enableCalmPassportUi`): Balances, Spend, Activity, Chat, Hub --
    * Members and Notes drop off the bar and move into the Hub tile list. */
@@ -59,8 +59,6 @@ type Props = {
   chatEnabled?: boolean;
   /** Whether any modal, popup, drawer, or subpage is active */
   isSubpageOrModalOpen?: boolean;
-  /** Flag `enableNavPolish`: icon-sized sliding pill, filled active icon, re-tap scrolls to top. */
-  polish?: boolean;
   /** Flag `enableDesktopRail`: on wide windows the bar becomes a vertical rail beside the page (CSS only). */
   rail?: boolean;
 };
@@ -97,7 +95,6 @@ export function NavTabs({
   activityUnreadCount = 0,
   chatEnabled = false,
   isSubpageOrModalOpen = false,
-  polish = false,
   rail = false,
 }: Props) {
   const isMembersTab = activeTab === 'members';
@@ -124,7 +121,7 @@ export function NavTabs({
     if (!navRef.current) return;
     const activeBtn = navRef.current.querySelector<HTMLButtonElement>(`[data-tab="${activeTab}"]`);
     if (!activeBtn) return;
-    const icon = polish ? activeBtn.querySelector<HTMLElement>('.nav-tab-icon') : null;
+    const icon = activeBtn.querySelector<HTMLElement>('.nav-tab-icon');
     if (icon) {
       // Soft pill hugging the icon (WhatsApp / Material 3 style); the label stays below it.
       const nav = navRef.current.getBoundingClientRect();
@@ -138,7 +135,7 @@ export function NavTabs({
       return;
     }
     setPillStyle({ left: activeBtn.offsetLeft, width: activeBtn.offsetWidth });
-  }, [activeTab, polish, tripHome?.notesView]);
+  }, [activeTab, tripHome?.notesView]);
 
   const hasNotesOrPassesTab = showNotesTab ?? (isNotesEnabled || isPassesEnabled);
 
@@ -156,7 +153,7 @@ export function NavTabs({
   const goTo = (tab: Tab) => {
     if (tab === activeTab) {
       // Re-tapping the current tab scrolls it back to the top (Chat is skipped: it opens at the latest message).
-      if (polish && tab !== 'chat') {
+      if (tab !== 'chat') {
         const pane = Array.from(document.querySelectorAll<HTMLElement>('.app-main .tab-pane')).find(
           (el) => getComputedStyle(el).display !== 'none',
         );
@@ -305,7 +302,7 @@ export function NavTabs({
     <>
       <nav
         ref={navRef}
-        className={`nav-tabs ${polish ? 'nav-polish' : ''} ${rail ? 'nav-rail' : ''} ${polish && isLowEndDevice() ? 'nav-solid' : ''} ${horizonMode ? `horizon-nav ${tripHome ? 'flutter-dock' : ''} ${chatEnabled ? 'has-chat' : ''}` : calmMode ? `calm-nav ${chatEnabled ? 'has-chat' : ''}` : isChatFirstNav ? 'has-chat-nav' : ''} ${hasNotesOrPassesTab ? 'has-notes' : 'no-notes'} ${isHidden ? 'is-hidden' : ''}`}
+        className={`nav-tabs nav-polish ${rail ? 'nav-rail' : ''} ${isLowEndDevice() ? 'nav-solid' : ''} ${horizonMode ? `horizon-nav ${tripHome ? 'flutter-dock' : ''} ${chatEnabled ? 'has-chat' : ''}` : calmMode ? `calm-nav ${chatEnabled ? 'has-chat' : ''}` : isChatFirstNav ? 'has-chat-nav' : ''} ${hasNotesOrPassesTab ? 'has-notes' : 'no-notes'} ${isHidden ? 'is-hidden' : ''}`}
         role="tablist"
         aria-label="Trip navigation tabs"
       >
@@ -388,7 +385,7 @@ export function NavTabs({
                 <span className="nav-tab-icon"><DockIcon name="chat" /></span>
                 <span>Chat</span>
                 {chatHasUnread &&
-                  (polish && chatUnreadCount > 0 ? (
+                  (chatUnreadCount > 0 ? (
                     <span className="nav-tab-badge" aria-label={`${chatUnreadCount} unread`}>{chatUnreadCount > 99 ? '99+' : chatUnreadCount}</span>
                   ) : (
                     <span className="nav-tab-badge nav-tab-badge-dot" aria-hidden="true" />
@@ -467,7 +464,7 @@ export function NavTabs({
                 <span className="nav-tab-icon"><IconChat size={24} /></span>
                 <span>Chat</span>
                 {chatHasUnread &&
-              (polish && chatUnreadCount > 0 ? (
+              (chatUnreadCount > 0 ? (
                 <span className="nav-tab-badge" aria-label={`${chatUnreadCount} unread`}>{chatUnreadCount > 99 ? '99+' : chatUnreadCount}</span>
               ) : (
                 <span className="nav-tab-badge nav-tab-badge-dot" aria-hidden="true" />
@@ -506,7 +503,7 @@ export function NavTabs({
             <span className="nav-tab-icon"><IconChat size={24} /></span>
             <span>Chat</span>
             {chatHasUnread &&
-              (polish && chatUnreadCount > 0 ? (
+              (chatUnreadCount > 0 ? (
                 <span className="nav-tab-badge" aria-label={`${chatUnreadCount} unread`}>{chatUnreadCount > 99 ? '99+' : chatUnreadCount}</span>
               ) : (
                 <span className="nav-tab-badge nav-tab-badge-dot" aria-hidden="true" />

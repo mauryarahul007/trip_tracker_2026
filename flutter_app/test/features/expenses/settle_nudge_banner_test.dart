@@ -45,5 +45,4 @@ void main() {
     await _quietTripWhereIOwe(tester, quiet: false);
     expect(key('settle-nudge'), findsNothing);
   });
-
 }

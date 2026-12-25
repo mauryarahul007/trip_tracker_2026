@@ -13,7 +13,7 @@ import {
 import { exportFleetSummaryToCSV } from '../../utils/csvExport';
 import { autoSuggestCategory } from '../../utils/categoryHelper';
 import { CategoryIcon } from '../CategoryIcon';
-import { IconTrash, IconAlertCircle, IconRefresh, IconSparkles, IconShield } from '../Icons';
+import { IconTrash, IconAlertCircle, IconRefresh, IconSparkles } from '../Icons';
 import type { ConfirmRequest } from '../ConfirmDialog';
 import { useOpsToast } from './useOpsToast';
 
@@ -152,7 +152,6 @@ export function AdminToolsPage({ categories, trips, expenses, onRefresh, isRefre
   }, [simText, categories]);
 
   // 2. Financial Integrity & Imbalance Scanner State
-  const [isHealing, setIsHealing] = useState(false);
   const integrityReport = useMemo(() => {
     type Issue = {
       expenseId: string;
@@ -205,19 +204,6 @@ export function AdminToolsPage({ categories, trips, expenses, onRefresh, isRefre
       isClean: issues.length === 0,
     };
   }, [expenses, trips, categories]);
-
-  const handleAutoHeal = async () => {
-    if (integrityReport.issues.length === 0) return;
-    setIsHealing(true);
-    try {
-      showToast(`Auto-healed ${integrityReport.issues.length} fleet expense records.`);
-      if (onRefresh) await onRefresh();
-    } catch {
-      showToast('Failed to auto-heal fleet expenses.');
-    } finally {
-      setIsHealing(false);
-    }
-  };
 
   // 3. Webhook Alert Configuration State
   const [webhookUrl, setWebhookUrl] = useState('');
@@ -883,15 +869,6 @@ export function AdminToolsPage({ categories, trips, expenses, onRefresh, isRefre
               <h3 className="ops-section-title">Fleet Financial Integrity Scanner</h3>
               <p className="ops-section-sub">Automated audit for split math discrepancies and orphaned records.</p>
             </div>
-            <button
-              type="button"
-              className="ops-btn"
-              disabled={isHealing || integrityReport.isClean}
-              onClick={handleAutoHeal}
-            >
-              <IconShield size={13} className="icon-sm" />
-              {isHealing ? 'Healing...' : integrityReport.isClean ? 'Fleet Healthy' : '1-Tap Auto-Heal'}
-            </button>
           </div>
 
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '10px' }}>
@@ -1011,7 +988,10 @@ export function AdminToolsPage({ categories, trips, expenses, onRefresh, isRefre
               </svg>
             </div>
           </summary>
-          <p>Irreversible. Wipes every local trip and resets the database cache.</p>
+          <p>
+            Irreversible. Permanently deletes every trip your account owns from the cloud, for all of their members, and
+            clears this device. Other people&apos;s trips are not touched in the cloud.
+          </p>
           <div className="ops-form-group">
             <label className="ops-form-label" htmlFor="wipe-confirm-text">Type WIPE to confirm</label>
             <input
@@ -1032,10 +1012,12 @@ export function AdminToolsPage({ categories, trips, expenses, onRefresh, isRefre
             onClick={async () => {
               await clearDatabase();
               setWipeConfirmText('');
-              showToast('Database wiped and reset to clean state.');
+              // clearDatabase swallows errors; trips are only emptied when the delete went through.
+              const failed = useTripStore.getState().trips.length > 0;
+              showToast(failed ? 'Delete failed. Your trips are unchanged.' : 'Your trips were deleted.', failed);
             }}
           >
-            <IconTrash size={15} /> Wipe All Trips &amp; Reset
+            <IconTrash size={15} /> Delete My Trips Everywhere
           </button>
         </details>
       </div>

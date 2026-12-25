@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../app/auth_state.dart';
+import 'keyword_rules.dart';
 import '../../../core/clock.dart';
 import '../../../core/storage/prefs.dart';
 import '../../../data/platform/receipt_picker.dart';
@@ -552,7 +553,11 @@ class ExpenseFormController extends Notifier<ExpenseFormState> {
     var next = state.copyWith(title: v, clearError: true);
     // Category follows the title until the user picks one (web "smart category").
     if (!editing && v.trim().isNotEmpty && _autoPicking) {
-      final suggested = autoSuggestCategory(v, _categories, _expenses);
+      final suggested = autoSuggestCategory(
+        v,
+        applyKeywordRules(_categories, ref.read(keywordRulesProvider)),
+        _expenses,
+      );
       if (suggested != null && suggested != state.category) {
         final name = _categories.where((c) => c.id == suggested).firstOrNull?.name;
         next = next.copyWith(category: suggested, autoCategoryName: name);

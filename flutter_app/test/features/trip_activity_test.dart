@@ -22,7 +22,7 @@ Future<void> goTo(WidgetTester tester, String path) async {
 String appBarTitle(WidgetTester tester) =>
     tester.widget<Text>(find.descendant(of: find.byType(AppBar), matching: find.byType(Text)).first).data ?? '';
 
-const compassOn = {'enableCompassNav', 'enableCompassSpend', 'enableCompassMoney'};
+const compassOn = {'enableCalmPassportUi'}; // as the app ships
 
 Future<void> clearNotes(WidgetTester t) async {
   final db = containerOf(t).read(appDatabaseProvider);
@@ -185,12 +185,12 @@ void main() {
   });
 
   group('Trip menu moved into the Trip tab', () {
-    testApp('Compass nav: no top-right menu; the trip page has Edit details and Money rules', (tester) async {
+    testApp('no top-right menu; the trip page has Edit details and Money rules', (tester) async {
       await pumpApp(tester, user: asha, flagsOn: compassOn);
       final s = await seedTrip(tester);
       await goTo(tester, '/trip/${s.tripId}/ledger');
       expect(key('action-trip-more'), findsNothing);
-      await tester.tap(find.descendant(of: key('calm-dock'), matching: find.text('Trip')));
+      await tester.tap(find.descendant(of: key('calm-dock'), matching: find.text('Hub')));
       await settle(tester, rounds: 14);
       for (final k in ['hub-edit', 'hub-mute', 'hub-manage', 'hub-invite', 'hub-live', 'hub-settings']) {
         await tester.ensureVisible(key(k));
@@ -198,13 +198,6 @@ void main() {
       }
       expect(key('hub-map'), findsNothing);
       expect(key('hub-app-settings'), findsNothing);
-    });
-
-    testApp('flag off: the old menu is still there', (tester) async {
-      await pumpApp(tester, user: asha);
-      final s = await seedTrip(tester);
-      await goTo(tester, '/trip/${s.tripId}/ledger');
-      expect(key('action-trip-more'), findsOneWidget);
     });
   });
 
@@ -254,6 +247,8 @@ void main() {
       await tester.tap(find.descendant(of: key('calm-dock'), matching: find.text('Balances')));
       await settle(tester, rounds: 12);
       await tester.tap(key('trip-title-actions'));
+      await settle(tester, rounds: 8);
+      await tester.tap(key('trip-action-switch'));
       await settle(tester, rounds: 8);
       await tester.tap(key('switch-to-$b'));
       await settle(tester, rounds: 16);

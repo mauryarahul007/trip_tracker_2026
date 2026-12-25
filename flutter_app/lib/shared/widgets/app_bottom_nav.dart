@@ -1,6 +1,5 @@
 import 'dart:ui' show ImageFilter;
 
-import 'package:animated_notch_bottom_bar/animated_notch_bottom_bar/animated_notch_bottom_bar.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/platform/motion.dart';
@@ -19,7 +18,7 @@ class AppNavItem {
   final IconData icon;
   final String label;
 
-  /// Filled variant shown while selected (polished dock only). Falls back to [icon].
+  /// Filled variant shown while selected. Falls back to [icon].
   final IconData? selectedIcon;
 
   /// Shows a small dot on the icon (e.g. unread chat).
@@ -30,9 +29,8 @@ class AppNavItem {
   final Key? badgeKey;
 }
 
-/// Trip and home bottom navigation: a floating dock where every item keeps its label. With [polish] (flag
-/// `enableNavPolish`) the selected item gets a soft pill behind its icon that slides between tabs, a filled icon, a
-/// press-down scale and a blurred bar; without it the selected item fills its whole cell with the accent colour.
+/// Trip and home bottom navigation: a floating, blurred dock where every item keeps its label. The selected item gets
+/// a soft pill behind its icon that slides between tabs, a filled icon and a press-down scale.
 /// [forceDock]: false selects the plain Material 3 [NavigationBar] (tests and previews).
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
@@ -40,8 +38,6 @@ class AppBottomNav extends StatelessWidget {
     required this.currentIndex,
     required this.onTap,
     this.forceDock,
-    this.polish = false,
-    this.notch = false,
     this.centerAction,
     this.centerLabel,
     this.compressed = false,
@@ -52,11 +48,6 @@ class AppBottomNav extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
   final bool? forceDock;
-  final bool polish;
-
-  /// Flag `enableNotchNav`: the animated notch bar (a bubble that slides under the selected icon). Used when there are
-  /// 2-5 items and no centre action to draw; otherwise the regular dock is built.
-  final bool notch;
 
   /// Round button between the two halves of the dock (e.g. New trip). Not drawn in the Calm theme, where the
   /// screen's primary action floats over the content ([CalmAddButton]).
@@ -77,17 +68,13 @@ class AppBottomNav extends StatelessWidget {
     final t = context.tokens;
     // Horizon (enableHorizonUi) draws the centre Add button inside the dock; Calm floats it over the content.
     final drawCenter = centerAction != null && (!t.calm || t.horizon);
-    final canNotch = notch && items.length >= 2 && items.length <= 5 && !drawCenter;
-    final Widget dock = canNotch
-        ? _NotchDock(items: items, currentIndex: currentIndex, onTap: onTap, labelInBubble: polish)
-        : _Dock(
-            items: items,
-            currentIndex: currentIndex,
-            onTap: onTap,
-            polish: polish,
-            centerAction: drawCenter ? centerAction : null,
-            centerLabel: centerLabel,
-          );
+    final Widget dock = _Dock(
+      items: items,
+      currentIndex: currentIndex,
+      onTap: onTap,
+      centerAction: drawCenter ? centerAction : null,
+      centerLabel: centerLabel,
+    );
     if (!compressed) return dock;
     final reduce = MediaQuery.disableAnimationsOf(context);
     // Scale only: fading the dock as well dropped the idle labels under WCAG AA contrast (4.17:1).
@@ -142,162 +129,6 @@ class _M3Bar extends StatelessWidget {
   }
 }
 
-/// The notch bar (package `animated_notch_bottom_bar`): a bubble slides under the selected icon. The package has no
-/// badges, semantics or text-scale handling, so those are added here: numbers and dots on the icons, a button label
-/// on every tab for screen readers, and text scale capped so labels cannot overflow the fixed-size items.
-class _NotchDock extends StatefulWidget {
-  const _NotchDock({required this.items, required this.currentIndex, required this.onTap, required this.labelInBubble});
-
-  final List<AppNavItem> items;
-  final int currentIndex;
-  final ValueChanged<int> onTap;
-
-  /// Flag `enableNavPolish`: the selected tab's name is drawn under its icon inside the bubble (the package draws none).
-  final bool labelInBubble;
-
-  @override
-  State<_NotchDock> createState() => _NotchDockState();
-}
-
-class _NotchDockState extends State<_NotchDock> {
-  static const double _iconSize = 24;
-  static const double _maxTextScale = 1.3;
-  static const double _tapTarget = 56;
-
-  // Mirrors the package's own layout maths (notch_bottom_bar.dart) so the overlay targets sit on its icons.
-  static const double _maxBarWidth = 500; // wider screens get a centred bar of this width
-  static const double _barMargin = 14;
-  static const double _circle = 30; // package kCircleRadius
-  static const double _circleMargin = 8;
-  static const double _inset = 0.1;
-
-  late final NotchBottomBarController _controller = NotchBottomBarController(index: _clamped(widget.currentIndex));
-
-  int _clamped(int i) => i.clamp(0, widget.items.length - 1);
-
-  @override
-  void didUpdateWidget(_NotchDock old) {
-    super.didUpdateWidget(old);
-    // The router (or a tab swipe) moved the selection: slide the bubble there without echoing it back through onTap.
-    if (_clamped(widget.currentIndex) != _controller.index) _controller.jumpTo(_clamped(widget.currentIndex));
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  /// Centre x of item [i] inside a bar [width] wide, as the package places it.
-  double _centerX(int i, double width) {
-    final first = (width - _barMargin * 2) * _inset;
-    final last = width - (width - _barMargin * 2) * _inset - (_circle + _circleMargin) * 2;
-    final distance = widget.items.length > 1 ? (last - first) / (widget.items.length - 1) : 0.0;
-    return _circleMargin + first + distance * i + _circle;
-  }
-
-  /// Icon above a one-line name, centred on the bubble; the package sizes this slot to the icon, so let it overflow.
-  Widget _bubbleContent(AppNavItem it, Color color) => OverflowBox(
-    maxWidth: 50,
-    maxHeight: 44,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _icon(it, color: color, icon: it.selectedIcon),
-        const SizedBox(height: 1),
-        Text(
-          it.label,
-          maxLines: 1,
-          overflow: TextOverflow.clip,
-          softWrap: false,
-          style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: color, height: 1.1),
-        ),
-      ],
-    ),
-  );
-
-  String _semanticLabel(AppNavItem it) {
-    if (it.count > 0) return '${it.label}, ${it.count > 99 ? '99+' : it.count} unread';
-    return it.badge ? '${it.label}, unread' : it.label;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    final idle = t.textMuted;
-    final active = Theme.of(context).brightness == Brightness.dark ? context.tokens.inkOnLight : Colors.white;
-    final mq = MediaQuery.of(context);
-    final width = mq.size.width <= _maxBarWidth ? mq.size.width : _maxBarWidth;
-    final selectedIndex = _clamped(widget.currentIndex);
-    return MediaQuery(
-      data: mq.copyWith(textScaler: mq.textScaler.clamp(maxScaleFactor: _maxTextScale)),
-      child: SafeArea(
-        top: false,
-        // heightFactor 1: a plain Center fills the whole slot a Scaffold offers its bottom bar and floats mid-screen.
-        child: Center(
-          heightFactor: 1,
-          child: SizedBox(
-            key: const Key('calm-dock'),
-            width: width,
-            child: Stack(
-              children: [
-                // The package has no accessibility support and gives the selected icon only a 24dp tap area, so its own
-                // semantics are hidden and the overlay below provides one 56dp button per tab.
-                ExcludeSemantics(
-                  child: AnimatedNotchBottomBar(
-                    notchBottomBarController: _controller,
-                    bottomBarItems: [
-                      for (final it in widget.items)
-                        BottomBarItem(
-                          inActiveItem: _icon(it, color: idle),
-                          activeItem: widget.labelInBubble
-                              ? _bubbleContent(it, active)
-                              : _icon(it, color: active, icon: it.selectedIcon),
-                          itemLabel: it.label,
-                        ),
-                    ],
-                    onTap: widget.onTap,
-                    kIconSize: _iconSize,
-                    kBottomRadius: 28,
-                    bottomBarHeight: 56,
-                    color: t.bgSurface,
-                    notchColor: t.primaryAccent,
-                    showLabel: true,
-                    itemLabelStyle: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: idle),
-                    showShadow: true,
-                    elevation: 6,
-                    durationInMilliSeconds: 300,
-                  ),
-                ),
-                for (var i = 0; i < widget.items.length; i++)
-                  Positioned(
-                    left: _centerX(i, width) - _tapTarget / 2,
-                    top: 14,
-                    width: _tapTarget,
-                    height: _tapTarget + 8,
-                    child: Semantics(
-                      button: true,
-                      selected: i == selectedIndex,
-                      label: _semanticLabel(widget.items[i]),
-                      child: GestureDetector(
-                        key: Key('notch-tab-$i'),
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () {
-                          if (i != selectedIndex) _controller.jumpTo(i);
-                          widget.onTap(i);
-                        },
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// The floating dock. Its height is just the bar: the screen's primary action floats over the content
 /// ([CalmAddButton]).
 class _Dock extends StatelessWidget {
@@ -305,7 +136,6 @@ class _Dock extends StatelessWidget {
     required this.items,
     required this.currentIndex,
     required this.onTap,
-    required this.polish,
     this.centerAction,
     this.centerLabel,
   });
@@ -313,7 +143,6 @@ class _Dock extends StatelessWidget {
   final List<AppNavItem> items;
   final int currentIndex;
   final ValueChanged<int> onTap;
-  final bool polish;
   final VoidCallback? centerAction;
   final String? centerLabel;
 
@@ -325,18 +154,7 @@ class _Dock extends StatelessWidget {
     final center = centerAction == null ? null : _DockCenter(label: centerLabel, onTap: centerAction!);
     final bar = Padding(
       padding: const EdgeInsets.all(8),
-      child: polish
-          ? _PolishRow(items: items, currentIndex: currentIndex, onTap: onTap, center: center)
-          : Row(
-              children: [
-                for (var i = 0; i < items.length; i++) ...[
-                  if (center != null && i == items.length ~/ 2) center,
-                  Expanded(
-                    child: _TileItem(item: items[i], selected: i == currentIndex, onTap: () => onTap(i)),
-                  ),
-                ],
-              ],
-            ),
+      child: _PolishRow(items: items, currentIndex: currentIndex, onTap: onTap, center: center),
     );
     return SafeArea(
       child: Padding(
@@ -344,29 +162,20 @@ class _Dock extends StatelessWidget {
         child: DecoratedBox(
           key: const Key('calm-dock'),
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(_radius), boxShadow: t.shadowLg),
-          child: polish
-              ? ClipRRect(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(_radius),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: t.bgSurface.withValues(alpha: 0.88),
                   borderRadius: BorderRadius.circular(_radius),
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: t.bgSurface.withValues(alpha: 0.88),
-                        borderRadius: BorderRadius.circular(_radius),
-                        border: Border.all(color: t.borderColor),
-                      ),
-                      child: bar,
-                    ),
-                  ),
-                )
-              : DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: t.bgSurface,
-                    borderRadius: BorderRadius.circular(_radius),
-                    border: Border.all(color: t.borderColor),
-                  ),
-                  child: bar,
+                  border: Border.all(color: t.borderColor),
                 ),
+                child: bar,
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -622,66 +431,6 @@ class CalmAddButton extends StatelessWidget {
                   ],
                 ),
               ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The original dock item (polish off): the selected item fills its whole cell with the accent colour.
-class _TileItem extends StatelessWidget {
-  const _TileItem({required this.item, required this.selected, required this.onTap});
-
-  final AppNavItem item;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.tokens;
-    // Selected: the teal pill (bright teal with ink in dark, deep teal with white in light).
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final teal = t.primaryAccent;
-    final color = selected ? (dark ? context.tokens.inkOnLight : Colors.white) : t.textMuted;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: item.label,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: AnimatedContainer(
-          duration: t.durationNormal,
-          curve: t.easeSpring,
-          constraints: const BoxConstraints(minHeight: 52),
-          margin: const EdgeInsets.symmetric(horizontal: 2),
-          decoration: BoxDecoration(
-            color: selected ? teal : Colors.transparent,
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: ExcludeSemantics(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                IconTheme(
-                  data: IconThemeData(color: color, size: 22),
-                  child: _icon(item, color: color),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  item.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                    color: color,
-                  ),
-                ),
-              ],
             ),
           ),
         ),

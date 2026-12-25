@@ -17829,7 +17829,7 @@ body:has(.settings-overlay-panel:not(.dir-out)) .nav-dock-scrim {
   border-color: var(--primary-accent);
 }
 
-/* enableNavPolish: soft icon-sized pill (positioned by NavTabs), filled active icon, press feedback. */
+/* Nav polish: soft icon-sized pill (positioned by NavTabs), filled active icon, press feedback. */
 .nav-tabs.nav-polish .nav-tabs-pill {
   border-radius: var(--border-radius-pill);
   box-shadow: none;

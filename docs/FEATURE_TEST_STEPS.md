@@ -21,6 +21,9 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
+| 2026-12-25 | unreleased | FLAG-CLEANUP-1-3 | [Web + Flutter: twelve layout flags retired](#web--flutter-twelve-layout-flags-retired) |
+| 2026-12-25 | unreleased | WEB-OPS-DECK-FIXES | [Web: Ops Deck data and wording fixes](#web-ops-deck-data-and-wording-fixes) |
+| 2026-12-25 | unreleased | FLUTTER-OPS-DECK-PARITY | [Flutter: Ops Deck parity with web](#flutter-ops-deck-parity-with-web) |
 | 2026-12-25 | 3.134.0 | FLUTTER-OPS-DECK-NAV | [Flutter: Superadmin Ops Deck Home, Bugs, Run, People, System](#flutter-ops-deck-nav) |
 | 2026-12-24 | 3.134.0 | WEB-TRIP-MORE-MENU | [Web: trip ⋯ menu is Trip, Activity, Map](#web-trip-more-menu) |
 | 2026-12-24 | 3.134.0 | REPEAT-LAST-TRIP-PAGE | [Repeat last only; Hub is one Trip page (web + Flutter)](#repeat-last-trip-page) |
@@ -6973,3 +6976,69 @@ Pass: past-trip numbers show shortly after home opens, and opening a trip still 
 - Every previous Ops Deck page is reachable in two taps or fewer.
 - Bugs stays a bottom tab.
 - No overflow at 360 px width.
+
+## Flutter: Ops Deck parity with web
+
+Superadmin-only, so no feature flag. Sign in with Superadmin login on a dev build (`--dart-define-from-file=env/dev.json`). Use test data: several steps change or delete cloud rows.
+
+1. Home has four tabs under the search bar. **Today**: status, counts, queue, actions. **Money**: spend chart (7D, 30D, 90D, YTD side by side), money tiles, categories. **Health**: loop health, packs, service ping. **Activity**: five latest events with filters, link to the audit log, calendar. With no spend the chart is empty, never sample figures.
+2. Bugs: filter by category, sort, select several and bulk resolve, export JSON. Open a bug: assignee, environment, console, history, git SHA, copy AI prompt, delete.
+3. Run, Flags: apply a recipe, save and delete a flag mix, turn a pack on and off (both confirm).
+4. Run, Trips: sort, select, bulk archive and export; open a trip and check totals, balances, categories, latest expenses.
+5. Run, Features: search, Board view, select and bulk change status.
+6. People, Users: broadcast to one trip (only its members get it); select and suspend, then restore; a user's sheet lists their trips. Superadmins cannot be selected.
+7. People, Audit: date range, counts, export CSV, tap an entry and copy it.
+8. System, Testing: tagging simulator, extra keyword (applies on this device only), integrity scan, demo trip, webhook test.
+9. System, Tools: backup, restore the file, fleet CSV, cover gallery (select two, save, check the web login screen), storage estimate.
+10. Tools, Danger zone: the button stays disabled until WIPE is typed. Run only on a throwaway superadmin: it deletes that account's cloud trips for all members.
+
+11. System, Analytics, Overview: total volume, active trips, settled share; Last 7 days shows this week against the prior week and a daily average.
+12. Bugs, Features and Users in Select mode: All picks everything shown (never superadmins); All again clears.
+
+**Negative checks:** a non-superadmin is rejected at Superadmin login. A traveller's screens are unchanged apart from device-local extra keywords.
+
+### Pass
+- Each step works and survives leaving and reopening the screen.
+- No overflow at 360 px width.
+
+## Web: Ops Deck data and wording fixes
+
+Superadmin-only bug fixes, no flag.
+
+1. Users: a traveller who joined a trip shows that trip's name under their row.
+2. Command Center with no spend: flat chart, total 0, "No spend yet" instead of sample categories.
+3. Command Center, YTD: months run from January to the current month of the current year.
+4. Tools, scanner: there is no "Auto-Heal" button; issues are listed only.
+5. Tools, Danger zone: the text says your cloud trips are deleted. On a throwaway superadmin, type WIPE and delete; offline, it reports failure.
+6. Analytics storage card says "Estimate, not measured".
+
+### Pass
+- No made-up figures appear anywhere in the Command Center.
+
+## Web + Flutter: twelve layout flags retired
+
+Removed from the registry (155 to 143): `enableCompassNav`, `enableCompassSpend`, `enableCompassMoney`, `enableCompassTripPages`, `enableCompassMe`, `enableCompassWeb`, `enableHorizonNav`, `enableNavPolish`, `enableNotchNav`, `enableInsightsV2`, `enableSummaryCollapse`, `enableSummaryFocus`. What was ON stays, permanently.
+
+### Before release
+1. In the Ops Deck, check that none of the twelve has an OFF override (global, trip or person). After this change an override does nothing.
+
+### Flutter
+1. Open a trip: the dock shows Balances, Spend, Activity, (Chat), Hub. Re-tapping the current tab scrolls to the top.
+2. Balances: Trip numbers starts folded. The simplify switch and settle rows work; the "You owe" bar appears only when you owe.
+3. Settle: big amount, Pays / Receives; date, note, UPI and share under "More options".
+4. Spend: days start open. The settle link on a row is easy to tap.
+5. Notes and Checklist: ticked items move into "Done"; a note card opens the editor.
+6. Chat: avatar and name once per run; system events are single lines.
+7. Trips home: dock at the bottom (rail at wide widths); the overflow menu offers "Join with code" only.
+8. Settings: no "Collapse Trip numbers" switch.
+9. Insights (`enableSpendInsights` ON): the new page. Flag OFF: no Insights link.
+10. With `enableWebCalmDesk` OFF and `enableHorizonUi` ON, "Add expense" still offers the Quick add / full form menu.
+11. TalkBack on Spend: rows are read with their title; no unnamed buttons at the screen edges.
+
+### Web
+1. Trip tabs, the chat unread count and the boarding pass hero look and behave as before.
+2. Ops Deck, Flags: the twelve flags are not listed.
+
+### Pass
+- With default flags nothing looks different from the previous build, apart from a taller "Settle" link and a darker category chip on Spend.
+

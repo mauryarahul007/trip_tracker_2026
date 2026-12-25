@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:trip_tracker/features/expenses/presentation/widgets/settle_ticket.dart' show TicketBarcode;
 import 'package:go_router/go_router.dart';
 import 'package:trip_tracker/data/local/app_database.dart';
 import 'package:trip_tracker/data/providers.dart';
@@ -110,12 +109,13 @@ Future<void> openSummaryNumbers(WidgetTester tester, Seed s) async {
   await settle(tester);
   await tester.tap(find.text('Goa Weekend'));
   await settle(tester, rounds: 14);
-  // Trip numbers is open by default, below the hero and the payments: scroll to it.
-  await tester.scrollUntilVisible(
-    find.byKey(const Key('stat-total')),
-    300,
-    scrollable: find.descendant(of: find.byKey(const Key('ledger-list')), matching: find.byType(Scrollable)),
-  );
+  // Trip numbers starts folded, below the hero and the payments: scroll to it and open it.
+  final list = find.descendant(of: find.byKey(const Key('ledger-list')), matching: find.byType(Scrollable));
+  await tester.scrollUntilVisible(find.byKey(const Key('section-analytics')), 300, scrollable: list);
+  await tester.ensureVisible(find.byKey(const Key('section-analytics')));
+  await tester.tap(find.byKey(const Key('section-analytics')));
+  await settle(tester, rounds: 4);
+  await tester.scrollUntilVisible(find.byKey(const Key('stat-total')), 300, scrollable: list);
 }
 
 void main() {
@@ -154,9 +154,7 @@ void main() {
     expect(tester.widget<Text>(find.byKey(const Key('stat-top'))).data, 'Stay & Hotel 75%');
   });
 
-  testApp('days start collapsed; tap a day or "Expand all days" to see rows; settlements get their own section', (
-    tester,
-  ) async {
+  testApp('days start open and a tap folds one; settlements get their own section', (tester) async {
     await pumpApp(tester, user: asha);
     final s = await seedTrip(tester);
     await addExpense(tester, s, title: 'Beach lunch', date: '2026-10-06');
@@ -164,17 +162,11 @@ void main() {
     await addExpense(tester, s, title: 'Settlement: Ben → Asha', amount: 50, split: [s.me], date: '2026-10-06');
     await openExpenses(tester, s);
 
-    expect(find.text('Beach lunch'), findsNothing); // collapsed like the web
-    expect(find.byKey(const Key('day-2026-10-06')), findsWidgets);
+    expect(find.text('Beach lunch'), findsOneWidget);
+    expect(find.text('Taxi'), findsOneWidget);
     await tester.tap(find.byKey(const Key('day-2026-10-06')).first);
     await settle(tester);
-    expect(find.text('Beach lunch'), findsOneWidget);
-    expect(find.text('Taxi'), findsNothing);
-
-    await tester.tap(find.byKey(const Key('tab-menu')));
-    await settle(tester);
-    await tester.tap(find.text('Expand all days'));
-    await settle(tester);
+    expect(find.text('Beach lunch'), findsNothing);
     expect(find.text('Taxi'), findsOneWidget);
     expect(find.text('Settlements'), findsWidgets); // the section header (a filter chip shares the word)
     expect(find.text('Settlement: Ben → Asha'), findsOneWidget);
@@ -191,27 +183,10 @@ void main() {
       // Payer removed from the trip: row is flagged for review.
       await addExpense(tester, s, title: 'Orphan', amount: 60, paidBy: 'gone-member');
       await openExpenses(tester, s);
-      await tester.tap(find.byKey(const Key('tab-menu')));
-      await settle(tester);
-      await tester.tap(find.text('Expand all days'));
-      await settle(tester);
       expect(find.textContaining('your share ₹ 40.00'), findsWidgets);
       expect(find.byKey(const Key('row-review')), findsOneWidget);
       expect(find.text('Payer was removed — assign a new payer.'), findsOneWidget);
       expect(c, isNotNull);
-    });
-
-    testApp('tidy rows drop the receipt barcode; flag off brings the boarding-receipt row back', (tester) async {
-      await pumpApp(tester, user: asha);
-      final s = await seedTrip(tester);
-      await addExpense(tester, s, title: 'Plain row', amount: 60, paidBy: s.ben);
-      await openExpenses(tester, s);
-      await tester.tap(find.byKey(const Key('tab-menu')));
-      await settle(tester);
-      await tester.tap(find.text('Expand all days'));
-      await settle(tester);
-      expect(find.byKey(const Key('row-amount')), findsOneWidget);
-      expect(find.byType(TicketBarcode), findsNothing);
     });
 
     testApp('Settle from Spend: shows where I still owe the payer, opens the settle sheet, hides when square', (
@@ -222,10 +197,6 @@ void main() {
       final owed = await addExpense(tester, s, title: 'Dinner', amount: 60, paidBy: s.ben);
       final solo = await addExpense(tester, s, title: 'My coffee', amount: 10, split: [s.me]);
       await openExpenses(tester, s);
-      await tester.tap(find.byKey(const Key('tab-menu')));
-      await settle(tester);
-      await tester.tap(find.text('Expand all days'));
-      await settle(tester);
       expect(find.byKey(Key('settle-from-spend-$owed')), findsOneWidget);
       expect(find.byKey(Key('settle-from-spend-$solo')), findsNothing); // nothing open on that pair
       await tester.ensureVisible(find.byKey(Key('settle-from-spend-$owed')));
@@ -239,10 +210,6 @@ void main() {
       final s = await seedTrip(tester);
       final owed = await addExpense(tester, s, title: 'Dinner', amount: 60, paidBy: s.ben);
       await openExpenses(tester, s);
-      await tester.tap(find.byKey(const Key('tab-menu')));
-      await settle(tester);
-      await tester.tap(find.text('Expand all days'));
-      await settle(tester);
       expect(find.byKey(Key('settle-from-spend-$owed')), findsNothing);
     });
 
@@ -255,18 +222,6 @@ void main() {
       expect(total, findsOneWidget);
       expect((tester.widget<Text>(total).style?.fontSize ?? 0), greaterThanOrEqualTo(17));
       expect(find.text('1 expense'), findsOneWidget);
-    });
-
-    testApp('flag off: the receipt row keeps its barcode', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableTidyExpenses'});
-      final s = await seedTrip(tester);
-      await addExpense(tester, s, title: 'Plain row', amount: 60, paidBy: s.ben);
-      await openExpenses(tester, s);
-      await tester.tap(find.byKey(const Key('tab-menu')));
-      await settle(tester);
-      await tester.tap(find.text('Expand all days'));
-      await settle(tester);
-      expect(find.byType(TicketBarcode), findsOneWidget);
     });
 
     testApp('badges: pending approval, dispute, pending sync, sync conflict', (tester) async {
@@ -283,10 +238,6 @@ void main() {
       );
       await addExpense(tester, s, title: 'Conflicted');
       await openExpenses(tester, s);
-      await tester.tap(find.byKey(const Key('tab-menu')));
-      await settle(tester);
-      await tester.tap(find.text('Expand all days'));
-      await settle(tester);
       // Local writes are queued: every row reads as pending sync.
       expect(find.byTooltip('Pending sync'), findsWidgets);
 
@@ -306,10 +257,6 @@ void main() {
       final s = await seedTrip(tester);
       await addExpense(tester, s, title: 'Sushi', amount: 872.5, currency: 'USD');
       await openExpenses(tester, s);
-      await tester.tap(find.byKey(const Key('tab-menu')));
-      await settle(tester);
-      await tester.tap(find.text('Expand all days'));
-      await settle(tester);
       expect(tester.widget<Text>(find.byKey(const Key('row-amount'))).data, '₹ 872.50');
       await tester.tap(find.byKey(const Key('row-currency-toggle')));
       await settle(tester);
@@ -352,10 +299,6 @@ void main() {
             ),
       );
       await openExpenses(tester, s);
-      await tester.tap(find.byKey(const Key('tab-menu')));
-      await settle(tester);
-      await tester.tap(find.text('Expand all days'));
-      await settle(tester);
       expect(find.byKey(const Key('row-refund-chip')), findsOneWidget);
       expect(find.byKey(const Key('row-refunded-badge')), findsOneWidget);
       expect(find.textContaining('Back to '), findsOneWidget);
@@ -391,10 +334,6 @@ void main() {
         date: '2026-10-04',
       );
       await openExpenses(tester, s);
-      await tester.tap(find.byKey(const Key('tab-menu')));
-      await settle(tester);
-      await tester.tap(find.text('Expand all days'));
-      await settle(tester);
       return s;
     }
 
@@ -565,10 +504,6 @@ void main() {
       final s = await seedTrip(tester);
       await addExpense(tester, s, title: 'Beach lunch');
       await openExpenses(tester, s);
-      await tester.tap(find.byKey(const Key('tab-menu')));
-      await settle(tester);
-      await tester.tap(find.text('Expand all days'));
-      await settle(tester);
 
       await tester.drag(find.text('Beach lunch'), const Offset(-600, 0));
       await settle(tester, rounds: 10);
@@ -631,10 +566,6 @@ void main() {
       final s = await seedTrip(tester);
       final id = await addExpense(tester, s, title: 'Beach lunch');
       await openExpenses(tester, s);
-      await tester.tap(find.byKey(const Key('tab-menu')));
-      await settle(tester);
-      await tester.tap(find.text('Expand all days'));
-      await settle(tester);
       await tester.drag(find.text('Beach lunch'), const Offset(600, 0));
       await settle(tester, rounds: 10);
       expect(where(tester), '/trip/${s.tripId}/expenses/$id/edit');
@@ -645,10 +576,6 @@ void main() {
       final s = await seedTrip(tester, owner: 'someone-else'); // asha is a plain traveler now
       await addExpense(tester, s, title: 'Their expense', userId: 'someone-else');
       await openExpenses(tester, s);
-      await tester.tap(find.byKey(const Key('tab-menu')));
-      await settle(tester);
-      await tester.tap(find.text('Expand all days'));
-      await settle(tester);
       expect(find.byType(Dismissible), findsNothing);
     });
   });
@@ -679,15 +606,6 @@ void main() {
 
     Future<void> openRow(WidgetTester tester, Seed s, String title) async {
       await openExpenses(tester, s);
-      await tester.tap(find.byKey(const Key('tab-menu')));
-      await settle(tester);
-      // A list of only settlements opens already expanded: the menu then offers "Collapse all days".
-      if (find.text('Expand all days').evaluate().isNotEmpty) {
-        await tester.tap(find.text('Expand all days'));
-      } else {
-        await tester.sendKeyEvent(LogicalKeyboardKey.escape); // close the menu
-      }
-      await settle(tester);
       await tester.tap(find.text(title));
       await settle(tester, rounds: 10);
     }
@@ -837,10 +755,6 @@ void main() {
       await addExpense(tester, s, title: 'Item $i', amount: 10, date: '2026-10-06');
     }
     await openExpenses(tester, s);
-    await tester.tap(find.byKey(const Key('tab-menu')));
-    await settle(tester);
-    await tester.tap(find.text('Expand all days'));
-    await settle(tester, rounds: 12);
     expect(button('Load more'), findsNothing); // not on screen yet (list is virtualised)
     await tester.dragUntilVisible(button('Load more'), find.byType(CustomScrollView), const Offset(0, -400));
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -200)); // clear the floating nav
@@ -870,20 +784,11 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('Compact rows'));
     await settle(tester);
-    await tester.tap(find.byKey(const Key('tab-menu')));
-    await settle(tester);
-    await tester.tap(find.text('Expand all days'));
-    await settle(tester);
     expect(find.text('Beach lunch'), findsOneWidget);
   });
 
   testApp('home preview: collapsing all stays collapsed after tapping View more', (tester) async {
-    await pumpApp(
-      tester,
-      user: asha,
-      legacyNav: false,
-      flagsOn: {'enableHorizonUi', 'enableTidyExpenses'},
-    );
+    await pumpApp(tester, user: asha, legacyNav: false, flagsOn: {'enableHorizonUi', 'enableTidyExpenses'});
     final s = await seedTrip(tester);
     // 7 expenses across 3 days so initial home preview hides the oldest day (2026-10-04).
     for (var i = 0; i < 3; i++) {
@@ -900,11 +805,7 @@ void main() {
     await settle(tester, rounds: 14);
 
     final collapseBtn = find.byKey(const Key('spend-expand-collapse-all'));
-    await tester.scrollUntilVisible(
-      collapseBtn,
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await tester.scrollUntilVisible(collapseBtn, 300, scrollable: find.byType(Scrollable).first);
     await settle(tester);
     expect(find.text('Day6 Item 0'), findsOneWidget);
     expect(find.text('Day4 Item 0'), findsNothing); // hidden behind View more

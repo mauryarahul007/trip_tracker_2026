@@ -27,7 +27,7 @@ import '../../../shared/widgets/ask_text.dart';
 import '../../../shared/widgets/daily_budget_pacing_card.dart';
 import 'widgets/expense_detail_sheet.dart';
 
-/// Flag `enableInsightsV2`: the upgraded Insights page in the Calm Passport look. Hero total, budget pace, daily
+/// The Insights page body in the Calm Passport look. Hero total, budget pace, daily
 /// bars, running total, ranked categories, who paid vs their share and the biggest expenses. Refunds are netted.
 class SpendInsightsV2Body extends ConsumerWidget {
   const SpendInsightsV2Body({required this.tripId, super.key});
@@ -605,31 +605,31 @@ class _HorizonDonut extends StatelessWidget {
               child: CustomPaint(
                 painter: _DonutPainter([for (final r in shown) (r.color, r.total)], t.borderColor),
                 child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    FittedBox(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 22),
-                        child: Text(
-                          centre,
-                          style: TextStyle(
-                            fontFamily: AppTypography.fontMono,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: t.textPrimary,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      FittedBox(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 22),
+                          child: Text(
+                            centre,
+                            style: TextStyle(
+                              fontFamily: AppTypography.fontMono,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              color: t.textPrimary,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    Text(
-                      caption,
-                      style: TextStyle(fontFamily: AppTypography.fontBody, fontSize: 11, color: t.textMuted),
-                    ),
-                  ],
+                      Text(
+                        caption,
+                        style: TextStyle(fontFamily: AppTypography.fontBody, fontSize: 11, color: t.textMuted),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
             ),
           ),
           const SizedBox(width: 16),

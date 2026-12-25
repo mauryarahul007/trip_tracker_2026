@@ -119,7 +119,10 @@ class _ReceiptTile extends ConsumerWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              if (preview == null) const Center(child: Icon(Icons.image_not_supported_outlined)) else _photo(preview, cacheWidth: (240 * MediaQuery.devicePixelRatioOf(context)).round()),
+              if (preview == null)
+                const Center(child: Icon(Icons.image_not_supported_outlined))
+              else
+                _photo(preview, cacheWidth: (240 * MediaQuery.devicePixelRatioOf(context)).round()),
               Positioned(
                 left: 0,
                 right: 0,

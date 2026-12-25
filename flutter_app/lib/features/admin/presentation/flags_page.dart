@@ -9,9 +9,11 @@ import '../../../shared/theme/app_tokens.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_sheet.dart';
+import '../../../shared/widgets/confirm_dialog.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../application/admin_providers.dart';
 import 'admin_widgets.dart';
+import 'flag_recipes_sheet.dart';
 
 /// Feature flags Executive Paper Console (`node_12173677398457073961`, `node_4843458979545096007`,
 /// `node_1730713870682143760`): global catalog by consumer pack, dedicated `By Trip` / `By Person`
@@ -33,6 +35,23 @@ class _FlagsPageState extends ConsumerState<FlagsPage> {
   Future<void> _refresh() async {
     ref.invalidate(adminFlagOverridesProvider);
     await ref.read(adminFlagOverridesProvider.future);
+  }
+
+  Future<void> _setPack(String title, List<String> keys, bool value) async {
+    final ok = await ConfirmDialog.show(
+      context: context,
+      title: '${value ? 'Turn on' : 'Turn off'} $title?',
+      message: 'Sets all ${keys.length} flags in this pack ${value ? 'ON' : 'OFF'} for everyone.',
+      confirmLabel: value ? 'Turn on' : 'Turn off',
+    );
+    if (!ok || !mounted) return;
+    try {
+      await writeGlobalFlags(ref.read(adminRepositoryProvider), {for (final k in keys) k: value});
+      if (mounted) adminToast(context, '$title ${value ? 'ON' : 'OFF'}');
+    } catch (e) {
+      if (mounted) adminToast(context, 'Some flags may not have changed. $e');
+    }
+    ref.invalidate(adminFlagOverridesProvider);
   }
 
   Future<void> _setOverride(String scope, String scopeId, String key, bool? value) async {
@@ -231,12 +250,7 @@ class _FlagsPageState extends ConsumerState<FlagsPage> {
                         value: effectiveVal,
                         onChanged: _busy.contains(busyKey) || (isScoped && effectiveTarget.isEmpty)
                             ? null
-                            : (v) => _setOverride(
-                                isScoped ? _mode : 'global',
-                                isScoped ? effectiveTarget : '',
-                                k,
-                                v,
-                              ),
+                            : (v) => _setOverride(isScoped ? _mode : 'global', isScoped ? effectiveTarget : '', k, v),
                       ),
                     ],
                   ),
@@ -290,6 +304,15 @@ class _FlagsPageState extends ConsumerState<FlagsPage> {
                       color: t.textSecondary,
                     ),
                   ),
+                ),
+                TextButton(
+                  key: const Key('flag-recipes-open'),
+                  onPressed: () => AppSheet.show<void>(
+                    context: context,
+                    title: 'Recipes and saved mixes',
+                    builder: (_) => const FlagRecipesSheet(),
+                  ),
+                  child: const Text('Recipes'),
                 ),
                 TextButton(
                   key: const Key('flag-cleanup-open'),
@@ -462,6 +485,22 @@ class _FlagsPageState extends ConsumerState<FlagsPage> {
                       ),
                       const SizedBox(height: 2),
                       Text(s.tagline, style: TextStyle(fontSize: 12.5, color: t.textSecondary)),
+                      // Acts on the whole pack, so hidden while a search narrows the rows.
+                      if (_mode == 'global' && s.id != 'other' && q.isEmpty)
+                        Row(
+                          children: [
+                            TextButton(
+                              key: Key('flag-pack-on-${s.id}'),
+                              onPressed: () => _setPack(s.title, s.keys, true),
+                              child: const Text('All on'),
+                            ),
+                            TextButton(
+                              key: Key('flag-pack-off-${s.id}'),
+                              onPressed: () => _setPack(s.title, s.keys, false),
+                              child: const Text('All off'),
+                            ),
+                          ],
+                        ),
                     ],
                   ),
                 ),
@@ -478,27 +517,17 @@ class _FlagsPageState extends ConsumerState<FlagsPage> {
 class FlagCleanupSheet extends StatelessWidget {
   const FlagCleanupSheet({super.key});
 
+  /// Flags that choose between whole looks. Retire them only after picking the look to keep.
   static const _shellFlags = [
     'enableCalmPassportUi',
     'enableHorizonUi',
-    'enableHorizonNav',
     'enableWebVisualPolish',
     'enableWebTealTheme',
     'enableWebCalmDesk',
-    'enableCompassNav',
-    'enableCompassSpend',
-    'enableCompassMoney',
-    'enableCompassTripPages',
-    'enableCompassMe',
-    'enableCompassWeb',
-    'enableNotchNav',
-    'enableNavPolish',
   ];
 
-  static const _duplicatePairs = [
-    'enableSpendInsights ↔ enableInsightsV2',
-    'enableSummaryCollapse ↔ enableSummaryFocus',
-  ];
+  /// Flags that no longer change anything with the current defaults.
+  static const _inertFlags = ['enableCategoryColorRings', 'enableTidyExpenses'];
 
   @override
   Widget build(BuildContext context) {
@@ -512,8 +541,8 @@ class FlagCleanupSheet extends StatelessWidget {
       '1. Overlapping UI/Shell Flags (${_shellFlags.length}):',
       ..._shellFlags.map((f) => '  - $f'),
       '',
-      '2. Duplicate Pairs (${_duplicatePairs.length}):',
-      ..._duplicatePairs.map((f) => '  - $f'),
+      '2. Flags with no effect (${_inertFlags.length}):',
+      ..._inertFlags.map((f) => '  - $f'),
     ].join('\n');
 
     Widget clusterCard(String title, String badge, List<String> items) => Container(
@@ -530,7 +559,10 @@ class FlagCleanupSheet extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(title, style: TextStyle(fontWeight: FontWeight.w700, color: t.textPrimary)),
+                child: Text(
+                  title,
+                  style: TextStyle(fontWeight: FontWeight.w700, color: t.textPrimary),
+                ),
               ),
               AdminPill(badge, color: t.colorWarning),
             ],
@@ -594,7 +626,7 @@ class FlagCleanupSheet extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           clusterCard('Overlapping UI & Shell Flags', '${_shellFlags.length} FLAGS', _shellFlags),
-          clusterCard('Duplicate / Superseded Pairs', '${_duplicatePairs.length} PAIRS', _duplicatePairs),
+          clusterCard('No Effect Today', '${_inertFlags.length} FLAGS', _inertFlags),
           AppButton(
             key: const Key('flag-cleanup-copy'),
             label: 'Copy cleanup plan',
@@ -741,10 +773,7 @@ class _FlagDetailSheetState extends ConsumerState<FlagDetailSheet> {
                   leading: Container(
                     width: 7,
                     height: 7,
-                    decoration: BoxDecoration(
-                      color: o.value ? t.colorSuccess : t.colorDanger,
-                      shape: BoxShape.circle,
-                    ),
+                    decoration: BoxDecoration(color: o.value ? t.colorSuccess : t.colorDanger, shape: BoxShape.circle),
                   ),
                   title: Text(name(o), style: const TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: Text(

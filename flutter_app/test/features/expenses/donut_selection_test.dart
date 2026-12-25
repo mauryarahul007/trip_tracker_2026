@@ -24,6 +24,12 @@ void main() {
     await addExpense(tester, s, title: 'Lunch', amount: 90);
     await addExpense(tester, s, title: 'Bus', amount: 30, category: 'cat-transport');
     await goTo(tester, '/trip/${s.tripId}/ledger');
+    // Trip numbers starts folded.
+    final list = find.descendant(of: key('ledger-list'), matching: find.byType(Scrollable));
+    await tester.scrollUntilVisible(key('section-analytics'), 300, scrollable: list);
+    await centre(tester, key('section-analytics'));
+    await tester.tap(key('section-analytics'));
+    await settle(tester, rounds: 4);
     await tester.scrollUntilVisible(
       key('spend-donut'),
       300,
@@ -61,5 +67,4 @@ void main() {
     await settle(tester, rounds: 12);
     expect(containerOf(tester).read(expenseFiltersProvider(s.tripId)).categoryId, 'cat-transport');
   });
-
 }

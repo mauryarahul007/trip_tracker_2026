@@ -16,7 +16,6 @@ import '../../../data/providers.dart';
 import '../../../domain/logic/flag_defaults.g.dart';
 import '../../../domain/logic/ics_export_service.dart';
 import '../../../domain/logic/pass_sort.dart';
-import '../../../domain/logic/summary_features.dart';
 import '../../../domain/logic/travel_status_service.dart';
 import '../../../domain/logic/trip_utilities.dart';
 import '../../../domain/models/checklist_item.dart';
@@ -217,7 +216,6 @@ class _NotesTabState extends ConsumerState<NotesTab> {
     // In Horizon mode the bottom dock already carries a prominent center "+" button, so avoid a duplicate floating
     // teal "+ Add item" FAB right next to it on Checklist. Notes/Passes keep their quick FAB.
     final fabOn =
-        _contextFab &&
         ((_pane == 'checklist' && !context.tokens.horizon) || _pane == 'notes' || (_calm && _pane == 'passes'));
     final withFab = !fabOn
         ? content
@@ -266,11 +264,6 @@ class _NotesTabState extends ConsumerState<NotesTab> {
 
   /// One floating Add per pane (always on).
   bool get _calm => ref.watch(compassFlagProvider((calmPassportFlag, widget.tripId)));
-
-  /// The Compass dock owns the one primary Add (centre button), so no pane FAB on top of it.
-  bool get _compassDockAdd => !_calm && ref.watch(compassFlagProvider((compassNavFlag, widget.tripId)));
-
-  bool get _contextFab => !_compassDockAdd;
 
   bool _flag(String key) => ref.watch(flagProvider((key, widget.tripId))).value ?? (defaultFeatureFlags[key] ?? false);
 
@@ -445,19 +438,14 @@ class _NotesTabState extends ConsumerState<NotesTab> {
     ];
     final done = items.where((i) => (_pendingDone[i.id] ?? i.completed)).length;
     final dest = trip?.destination?.isNotEmpty == true ? trip!.destination : trip?.name;
-    final pages = _flag(compassTripPagesFlag);
-    final todo = pages
-        ? [
-            for (final i in shown)
-              if (!(_pendingDone[i.id] ?? i.completed)) i,
-          ]
-        : shown;
-    final finished = pages
-        ? [
-            for (final i in shown)
-              if (_pendingDone[i.id] ?? i.completed) i,
-          ]
-        : const <ChecklistItem>[];
+    final todo = [
+      for (final i in shown)
+        if (!(_pendingDone[i.id] ?? i.completed)) i,
+    ];
+    final finished = [
+      for (final i in shown)
+        if (_pendingDone[i.id] ?? i.completed) i,
+    ];
     return ListView(
       key: const Key('checklist'),
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 88), // clear of the floating Add
@@ -586,66 +574,6 @@ class _NotesTabState extends ConsumerState<NotesTab> {
         const SizedBox(height: 12),
         // Add sits right under the progress, not at the end of a long list. With the floating Add item button on
         // screen there is no second one here.
-        if (!_contextFab)
-          AppButton(
-            key: const Key('check-add'),
-            label: l10n.notesAddItem,
-            icon: Icons.add_rounded,
-            isFullWidth: true,
-            onPressed: () => _editItem(context, items),
-          ),
-        if (items.isNotEmpty && !pages) ...[
-          const SizedBox(height: 12),
-          Column(
-            key: const Key('checklist-category-progress'),
-            children: [
-              for (final p in categoryProgress([
-                for (final i in items) (category: i.category ?? 'general', done: _pendingDone[i.id] ?? i.completed),
-              ], _categories))
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 92,
-                        child: Text(
-                          p.category[0].toUpperCase() + p.category.substring(1),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: t.textSecondary),
-                        ),
-                      ),
-                      Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(99),
-                          child: TweenAnimationBuilder<double>(
-                            tween: Tween(end: p.done / p.total),
-                            duration: AppMotion.of(context, AppMotion.base),
-                            curve: Curves.easeOutCubic,
-                            builder: (_, v, _) => LinearProgressIndicator(
-                              value: v,
-                              minHeight: 6,
-                              backgroundColor: t.borderColor,
-                              color: p.done == p.total ? t.colorSuccess : t.primaryAccent,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      SizedBox(
-                        width: 44,
-                        child: Text(
-                          '${p.done}/${p.total}',
-                          textAlign: TextAlign.end,
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        ],
         const SizedBox(height: 12),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -949,11 +877,9 @@ class _NotesTabState extends ConsumerState<NotesTab> {
                         spacing: 6,
                         runSpacing: 4,
                         children: [
-                          // Compass: the category is already the filter and "Anyone" is the default, so say neither.
-                          if (item.category != null && !(_flag(compassTripPagesFlag) && _category != 'all'))
-                            pill(null, item.category!),
-                          if (assignee != null || !_flag(compassTripPagesFlag))
-                            pill(Icons.person_outline_rounded, assignee ?? l10n.notesItemAnyone),
+                          // The category is already the filter and "Anyone" is the default, so say neither.
+                          if (item.category != null && _category == 'all') pill(null, item.category!),
+                          if (assignee != null) pill(Icons.person_outline_rounded, assignee),
                         ],
                       ),
                     ],
@@ -1019,7 +945,6 @@ class _NotesTabState extends ConsumerState<NotesTab> {
 
   Widget _notes(BuildContext context, List<TripNote> notes) {
     final l10n = context.l10n;
-    final fab = _contextFab; // the floating Add note button is on screen: no second one in the page
     if (notes.isEmpty) {
       return ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -1031,22 +956,9 @@ class _NotesTabState extends ConsumerState<NotesTab> {
               icon: Icons.sticky_note_2_outlined,
               title: l10n.coachNotesTitle,
               subtitle: l10n.coachNotesBody,
-              action: fab
-                  ? null
-                  : AppButton(
-                      key: const Key('note-add'),
-                      label: l10n.notesAddNote,
-                      onPressed: () => _addNote(context, notes),
-                    ),
             )
           else ...[
             Padding(padding: const EdgeInsets.all(24), child: Text(l10n.notesEmptyNotes)),
-            if (!fab)
-              AppButton(
-                key: const Key('note-add'),
-                label: l10n.notesAddNote,
-                onPressed: () => _addNote(context, notes),
-              ),
           ],
         ],
       );
@@ -1072,12 +984,10 @@ class _NotesTabState extends ConsumerState<NotesTab> {
               onDelete: () => _deleteNote(context, notes, n),
               onContent: (text) =>
                   _saveNotes([for (final x in notes) x.id == n.id ? x.copyWith(content: text, updatedAt: _now()) : x]),
-              onOpen: _flag(compassTripPagesFlag) ? () => _editNote(context, notes, n) : null,
+              onOpen: () => _editNote(context, notes, n),
             ),
           ),
-        if (!fab)
-          AppButton(key: const Key('note-add'), label: l10n.notesAddNote, onPressed: () => _addNote(context, notes)),
-        if (fab) const SizedBox(height: 72), // room under the last note for the floating button
+        const SizedBox(height: 72), // room under the last note for the floating button
       ],
     );
   }

@@ -10,7 +10,7 @@ import '../../../notifications/presentation/notification_bell.dart';
 import '../../../trips/presentation/widgets/sync_chip.dart';
 import '../../application/trip_nav.dart';
 
-/// Which trip top bar to build. Compass nav (`enableCompassNav`) shows sync and the bell only; the clean bar
+/// Which trip top bar to build. Calm Passport shows sync and the bell only; the clean bar
 /// (`enableCleanTopBar`) adds one More menu; legacy is the older row of separate buttons.
 ///
 /// Horizon (`enableHorizonUi`) shows only the bell in a round outline, as in the mockups; trip actions open from

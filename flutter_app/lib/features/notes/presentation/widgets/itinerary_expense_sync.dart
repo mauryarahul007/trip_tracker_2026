@@ -10,7 +10,11 @@ bool itineraryHasLinkedStops(List<ItineraryItem> activities) =>
     activities.any((a) => a.linkedExpenseId != null && a.linkedExpenseId!.isNotEmpty);
 
 bool itineraryHasEligibleExpenses(List<Expense> expenses) => expenses.any(
-  (e) => e.deletedAt == null && !e.isSettlementEntry && e.approvalStatus != 'pending_approval' && e.title.trim().isNotEmpty,
+  (e) =>
+      e.deletedAt == null &&
+      !e.isSettlementEntry &&
+      e.approvalStatus != 'pending_approval' &&
+      e.title.trim().isNotEmpty,
 );
 
 /// Runs Build / Refresh sync and shows a short snackbar summary.

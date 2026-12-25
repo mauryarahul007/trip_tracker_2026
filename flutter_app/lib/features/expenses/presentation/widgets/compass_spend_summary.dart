@@ -16,7 +16,7 @@ import '../../../../shared/widgets/rolling_money.dart';
 import '../../../trip_details/application/trip_nav.dart';
 import '../../application/expenses_providers.dart';
 
-/// Compass Spend header (flag `enableCompassSpend`): total spent, per person and the top category. No budget
+/// Compass Spend header: total spent, per person and the top category. No budget
 /// bar: trips have no budget on this screen yet.
 class CompassSpendSummary extends ConsumerWidget {
   const CompassSpendSummary({required this.tripId, super.key});
@@ -102,7 +102,12 @@ class CompassSpendSummary extends ConsumerWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         child: Text(
                           '${top.name} ${top.percentage.round()}%',
-                          style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: t.sun),
+                          // Plain sun on its soft tint is 4.0:1; pulled towards the text colour to pass at this size.
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: Color.lerp(t.sun, t.textPrimary, 0.25),
+                          ),
                         ),
                       ),
                     ),

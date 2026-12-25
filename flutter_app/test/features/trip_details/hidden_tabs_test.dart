@@ -14,7 +14,7 @@ void main() {
       tester,
       user: asha,
       legacyNav: false,
-      flagsOn: {'enableCompassNav', 'enableCalmPassportUi', 'enableHorizonUi'},
+      flagsOn: {'enableCalmPassportUi', 'enableHorizonUi'},
     );
     final c = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
     final id = await real(

@@ -81,10 +81,6 @@ void main() {
         await addExpense(tester, s, title: 'Item $i', amount: 10.0 + i, date: today);
       }
       await goTo(tester, '/trip/${s.tripId}/expenses');
-      await tester.tap(find.byKey(const Key('tab-menu')));
-      await settle(tester);
-      await tester.tap(find.text('Expand all days'));
-      await settle(tester);
       expect(key('jump-today'), findsNothing); // already at the top
       await tester.drag(find.byType(CustomScrollView).first, const Offset(0, -1200));
       await settle(tester, rounds: 6);
@@ -97,7 +93,7 @@ void main() {
 
   group('Summary focus', () {
     testApp('Trip numbers start folded away; the header opens them', (tester) async {
-      await pumpApp(tester, user: asha, flagsOn: {'enableSummaryFocus'}, flagsOff: {'enableSummaryUpgrades'});
+      await pumpApp(tester, user: asha, flagsOff: {'enableSummaryUpgrades'});
       final s = await seedTrip(tester);
       await addExpense(tester, s, amount: 90);
       await goTo(tester, '/trip/${s.tripId}/ledger');

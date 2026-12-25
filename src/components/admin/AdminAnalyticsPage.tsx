@@ -821,12 +821,12 @@ export function AdminAnalyticsPage({ trips, expenses, members, categories, bugs,
             </h3>
             <p className="ops-section-sub">Supabase Storage buckets usage for receipts, traveler avatars, and cover photos.</p>
           </div>
-          <span className="ops-badge safe">Tier Status: Healthy (1.4% Quota)</span>
+          <span className="ops-badge">Estimate, not measured</span>
         </div>
 
         <div className="ops-storage-gauge" style={{ marginTop: '10px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: 600 }}>
-            <span>Total Storage Consumed: <strong>{((totalReceiptsUploaded * 0.42) + ((totalUniqueMembers + trips.length) * 0.08)).toFixed(2)} MB</strong></span>
+            <span>Estimated storage used: <strong>{((totalReceiptsUploaded * 0.42) + ((totalUniqueMembers + trips.length) * 0.08)).toFixed(2)} MB</strong></span>
             <span style={{ color: 'var(--text-tertiary)' }}>Quota: 50.00 GB</span>
           </div>
 

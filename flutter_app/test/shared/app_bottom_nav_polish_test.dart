@@ -24,18 +24,14 @@ const items = [
 ];
 
 void main() {
-  group('polished dock (enableNavPolish)', () {
+  group('dock', () {
     testWidgets('slides a pill to the tapped tab and shows the filled icon', (tester) async {
       var current = 0;
       await tester.pumpWidget(
         host(
           StatefulBuilder(
-            builder: (context, setState) => AppBottomNav(
-              polish: true,
-              items: items,
-              currentIndex: current,
-              onTap: (i) => setState(() => current = i),
-            ),
+            builder: (context, setState) =>
+                AppBottomNav(items: items, currentIndex: current, onTap: (i) => setState(() => current = i)),
           ),
         ),
       );
@@ -52,14 +48,9 @@ void main() {
     });
 
     testWidgets('shows a capped number on counted tabs and a dot on badged tabs', (tester) async {
-      await tester.pumpWidget(host(AppBottomNav(polish: true, items: items, currentIndex: 0, onTap: (_) {})));
+      await tester.pumpWidget(host(AppBottomNav(items: items, currentIndex: 0, onTap: (_) {})));
       expect(find.text('99+'), findsOneWidget);
       expect(find.byType(Badge), findsNWidgets(2));
-    });
-
-    testWidgets('without polish there is no pill', (tester) async {
-      await tester.pumpWidget(host(AppBottomNav(items: items, currentIndex: 0, onTap: (_) {})));
-      expect(find.byKey(const Key('dock-pill')), findsNothing);
     });
   });
 

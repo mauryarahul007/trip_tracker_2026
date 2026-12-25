@@ -381,10 +381,7 @@ Widget? _horizonStats(BuildContext context, List<TripNetPosition> positions) {
           Container(
             key: const Key('horizon-global-net-hero'),
             padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-            decoration: BoxDecoration(
-              color: const Color(0xFF0E2924),
-              borderRadius: BorderRadius.circular(20),
-            ),
+            decoration: BoxDecoration(color: const Color(0xFF0E2924), borderRadius: BorderRadius.circular(20)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

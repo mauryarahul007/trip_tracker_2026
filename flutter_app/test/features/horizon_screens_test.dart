@@ -139,14 +139,8 @@ void main() {
       expect(find.text('₹ 90.00'), findsWidgets); // you paid and the trip total
     });
 
-    testApp('Calm desk Balances hero: progress ring, status line, paid/share, who + Settle CTA', (
-      tester,
-    ) async {
-      await pumpApp(
-        tester,
-        user: asha,
-        flagsOn: {'enableHorizonUi', 'enableWebTealTheme', 'enableWebCalmDesk'},
-      );
+    testApp('Calm desk Balances hero: progress ring, status line, paid/share, who + Settle CTA', (tester) async {
+      await pumpApp(tester, user: asha, flagsOn: {'enableHorizonUi', 'enableWebTealTheme', 'enableWebCalmDesk'});
       final s = await seedTrip(tester);
       await addExpense(tester, s, amount: 90);
       await go(tester, '/trip/${s.tripId}/ledger');

@@ -166,22 +166,6 @@ void main() {
       expect(AppMotion.reduce, isTrue);
     });
 
-    testApp('collapse trip numbers switch saves the setting; hidden with its flag off', (tester) async {
-      final app = await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings'});
-      await go(tester, '/settings');
-      await openRow(tester, 'appearance');
-      await tester.tap(find.byKey(const Key('settings-summary-collapse')));
-      await settle(tester);
-      expect(app.prefs.getBool('settings.summary_collapse'), isTrue);
-    });
-
-    testApp('collapse trip numbers switch is hidden with its flag off', (tester) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings', 'enableSummaryCollapse'});
-      await go(tester, '/settings');
-      await openRow(tester, 'appearance');
-      expect(find.byKey(const Key('settings-summary-collapse')), findsNothing);
-    });
-
     testApp('sound feedback switch: off by default, turns the click on; hidden with its flag off', (tester) async {
       final app = await pumpApp(tester, user: asha, flagsOff: {'enableTabbedSettings'});
       addTearDown(() => AppFeedback.sound = false);

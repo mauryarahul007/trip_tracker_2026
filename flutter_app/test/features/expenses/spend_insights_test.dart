@@ -33,10 +33,10 @@ Expense _e(
   updatedAt: 1,
 );
 
-Widget _host(List<Expense> expenses, {bool v2 = false}) => ProviderScope(
+Widget _host(List<Expense> expenses) => ProviderScope(
   overrides: [
-    // Only the Insights upgrade flag is driven here; budget and the rest stay off.
-    flagProvider.overrideWith((ref, k) => Stream.value(k.$1 == 'enableInsightsV2' && v2)),
+    // Budget and the rest stay off.
+    flagProvider.overrideWith((ref, k) => Stream.value(false)),
     tripMembersProvider('t-1')
         .overrideWith((ref) => Stream.value(const [Member(id: 'm-1', name: 'Asha'), Member(id: 'm-2', name: 'Ben')])),
     tripExpensesProvider('t-1').overrideWith((ref) => Stream.value(expenses)),
@@ -58,16 +58,7 @@ void main() {
     expect(find.text('Add some expenses to see insights.'), findsOneWidget);
   });
 
-  testWidgets('shows daily average, biggest day, line and donut for spending', (tester) async {
-    await tester.pumpWidget(_host([_e('a', 100, 'cat-food', '2026-11-12'), _e('b', 300, 'cat-stay', '2026-11-13')]));
-    await tester.pump();
-    expect(find.byKey(const Key('insight-avg')), findsOneWidget);
-    expect(find.byKey(const Key('insight-biggest')), findsOneWidget);
-    expect(find.byKey(const Key('insight-line')), findsOneWidget);
-    expect(find.byKey(const Key('insight-donut')), findsOneWidget);
-  });
-
-  group('Insights upgrade (enableInsightsV2)', () {
+  group('Insights page', () {
     final spend = [
       _e('hotel', 300, 'cat-stay', '2026-11-12', split: ['m-1', 'm-2']),
       _e('cab', 50, 'cat-travel', '2026-11-13', paidBy: 'm-2', split: ['m-1', 'm-2']),
@@ -79,7 +70,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(_host(spend, v2: true));
+      await tester.pumpWidget(_host(spend));
       await tester.pump();
       expect(find.byKey(const Key('insights-v2')), findsOneWidget);
       expect(find.byKey(const Key('insight-hero')), findsOneWidget);
@@ -99,7 +90,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(_host(spend, v2: true));
+      await tester.pumpWidget(_host(spend));
       await tester.pump();
       String readout() => tester.widget<Text>(find.byKey(const Key('insight-daily-readout'))).data!;
       expect(readout(), startsWith('Biggest'));
@@ -107,13 +98,6 @@ void main() {
       await tester.tapAt(Offset(bars.right - 5, bars.center.dy));
       await tester.pump();
       expect(readout(), '13 Nov');
-    });
-
-    testWidgets('flag off keeps the older screen', (tester) async {
-      await tester.pumpWidget(_host(spend));
-      await tester.pump();
-      expect(find.byKey(const Key('insights-v2')), findsNothing);
-      expect(find.byKey(const Key('insight-donut')), findsOneWidget);
     });
   });
 }

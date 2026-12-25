@@ -11,7 +11,6 @@ import '../../../app/auth_state.dart';
 import '../../../core/clock.dart';
 import '../../../core/format/money.dart';
 import '../../../core/platform/feedback.dart';
-import '../../../core/settings/app_settings.dart' show summaryCollapsePrefProvider;
 import '../../../core/platform/motion.dart';
 import '../../../shared/widgets/flip_card.dart';
 import '../../../core/platform/share_service.dart';
@@ -43,7 +42,6 @@ import '../../../shared/widgets/app_surface.dart';
 import '../../../shared/widgets/bento_tile.dart';
 import '../../../shared/widgets/boarding_pass_card.dart';
 import '../../../shared/widgets/flight_progress_runway.dart';
-import '../../../shared/widgets/luggage_stub_tile.dart';
 import '../../../shared/widgets/status_stamp.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../trip_details/application/trip_nav.dart';
@@ -74,7 +72,6 @@ import '../../trips/application/trips_providers.dart' show refreshTripsProvider;
 import '../../trips/application/trip_accent.dart';
 import '../application/trip_budget.dart';
 import '../../trips/presentation/widgets/trip_card.dart' show tripHeadline;
-import 'closeout_sheet.dart';
 import 'widgets/summary_extras.dart';
 import 'widgets/settlement_card.dart';
 import 'widgets/settle_sheet.dart';
@@ -257,22 +254,9 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
     final tokens = context.tokens;
     final id = widget.tripId;
     if (!_collapseChecked) {
-      final collapseFlag = ref.watch(flagProvider(('enableSummaryCollapse', null))).value;
-      final focusFlag = ref.watch(flagProvider(('enableSummaryFocus', id))).value;
-      final compactSummary = ref.watch(flagProvider(('enableCompactSummary', id))).value;
-      final calmDeskFlag = ref.watch(flagProvider((webCalmDeskFlag, id))).value;
-      // While flags load, keep charts folded (calm first paint) without locking the traveler's real preference.
-      if (collapseFlag == null || focusFlag == null || compactSummary == null || calmDeskFlag == null) {
-        _open.remove('analytics');
-      } else {
-        _collapseChecked = true;
-        // Hero + who-owes first; Trip numbers stay folded until tapped (calm desk / focus / compact / prefs).
-        if (calmDeskFlag || focusFlag || compactSummary || (collapseFlag && ref.read(summaryCollapsePrefProvider))) {
-          _open.remove('analytics');
-        } else {
-          _open.add('analytics');
-        }
-      }
+      // Hero and who-owes first; Trip numbers stay folded until tapped.
+      _collapseChecked = true;
+      _open.remove('analytics');
     }
     final trip = ref.watch(tripProvider(id)).value;
     final result = ref.watch(tripSettlementProvider(id));
@@ -402,9 +386,6 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
     // "Settled" is a fact about the whole trip (nobody owes anybody), never about one person's balance.
     final tripSettled = outstanding < 0.01;
     // Everyone square after there were payments: a small celebration, and a tap the moment it happens.
-    final compassMoney = ref.watch(compassFlagProvider((compassMoneyFlag, id)));
-    // Compass pages: say "settled" once (the pass stamp) and drop blocks that only repeat it.
-    final calm = ref.watch(compassFlagProvider((compassTripPagesFlag, id)));
     final celebrateOn = tripSettled && hasSpend && result.balances.isNotEmpty;
     final becameSettled = _wasSettled == false && tripSettled;
     _wasSettled = tripSettled;
@@ -517,7 +498,6 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
     final phase = tripStatus(trip.startDate, trip.endDate, nowDt).phase;
     final todayOn = phase == TripPhase.active || phase == TripPhase.upcoming;
     final upNext = todayOn ? nextPass(trip.passes, nowDt) : null;
-    final closeoutOn = phase == TripPhase.ended && !trip.closed && !trip.archived;
 
     Widget moneyCard(IconData icon, BentoTone tone, String label, double amount, Key key) {
       final split = _splitMoney(formatMoney(context, amount, cur));
@@ -1043,46 +1023,6 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
         ),
     ];
 
-    // Compact summary: the "all square" celebration sits under Who pays whom, not above it.
-    final compactSummaryOn = ref.watch(flagProvider(('enableCompactSummary', id))).value ?? true;
-    final Widget? celebration = celebrateOn && totals.totalSpent > 0 && !calm
-        ? Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: BentoTile(
-              key: const Key('settled-celebration'),
-              tone: BentoTone.mint,
-              padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
-              child: Row(
-                children: [
-                  TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0, end: 1),
-                    duration: AppMotion.of(context, const Duration(milliseconds: 700)),
-                    curve: Curves.elasticOut,
-                    builder: (_, v, child) => Transform.scale(scale: v, child: child),
-                    child: Icon(Icons.verified_rounded, size: 40, color: tokens.colorSuccess),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(l10n.celebrateTitle, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-                        Text(l10n.celebrateBody, style: TextStyle(fontSize: 13, color: tokens.textSecondary)),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    key: const Key('celebrate-share'),
-                    tooltip: l10n.ledShareSummary,
-                    constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                    icon: const Icon(Icons.ios_share_rounded),
-                    onPressed: () => _shareSummary(trip, totals.totalSpent, totals.averageCost, transfers),
-                  ),
-                ],
-              ),
-            ),
-          )
-        : null;
     // The Summary in two lists so a wide screen can show them side by side (flag `enableSummaryTwoPane`).
     // Horizon (enableHorizonUi): Budget pace and the settle plan sit right under the position hero.
     final calmDesk = tokens.horizon && ref.watch(calmDeskProvider(id));
@@ -1212,7 +1152,7 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
     }
     final topChildren = <Widget>[
       if (!widget.numbersOnly && !(tokens.horizon && widget.embedded)) const LastSyncedCaption(),
-      if (upgradesOn && !(calm && tripSettled) && !tokens.horizon)
+      if (upgradesOn && !tripSettled && !tokens.horizon)
         SummaryAttentionBar(tripId: id, onTransfers: () => setState(() => _open.add('transfers'))),
       if (todayOn && !tokens.horizon)
         Padding(
@@ -1283,68 +1223,6 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
           ),
         ),
       // Gone once everything is settled: nothing is left to prompt (Close out trip stays in the chips above).
-      // Compass Balances drops this yellow checklist card; Close out trip stays in the chips above.
-      if (closeoutOn && !tripSettled && !compassMoney)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 16),
-          child: BentoTile(
-            key: const Key('closeout-prompt'),
-            tone: BentoTone.butter,
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.closeoutPromptTitle, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    Icon(
-                      allEven ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                      size: 20,
-                      color: allEven ? tokens.colorSuccess : tokens.textSecondary,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        allEven ? l10n.closeoutStepSettled : l10n.closeoutStepSettle(transfers.length),
-                        key: const Key('closeout-settle-step'),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    if (!allEven && settleAllOn)
-                      TextButton(
-                        key: const Key('closeout-settle-all'),
-                        onPressed: () => _settleAll(context, myPays, cur),
-                        child: Text(l10n.ledSettleAllConfirm),
-                      ),
-                    TextButton.icon(
-                      key: const Key('closeout-share'),
-                      icon: const Icon(Icons.ios_share_rounded, size: 18),
-                      label: Text(l10n.ledShareSummary),
-                      onPressed: () => _shareSummary(trip, totals.totalSpent, totals.averageCost, transfers),
-                    ),
-                    TextButton.icon(
-                      key: const Key('closeout-close'),
-                      icon: const Icon(Icons.lock_outline_rounded, size: 18),
-                      label: Text(l10n.closeoutClose),
-                      onPressed: () => AppSheet.show<void>(
-                        context: context,
-                        builder: (_) => CloseoutSheet(tripId: id),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      if (celebration != null && !compactSummaryOn) celebration,
       if (nextOn && !tokens.horizon && (nextPay != null || owedToMe.isNotEmpty))
         Padding(
           padding: const EdgeInsets.only(bottom: 16),
@@ -1587,9 +1465,9 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
               }
               final paid = spend.paid[mine] ?? 0.0, share = spend.share[mine] ?? 0.0;
               final before = double.parse((paid - share).toStringAsFixed(2));
-              // Calm pages: the third cell is what is really still due (recorded payments included), in plain words.
-              final net = calm ? double.parse(myNet.toStringAsFixed(2)) : before;
-              final shown = calm ? net : before;
+              // The third cell is what is really still due (recorded payments included), in plain words.
+              final net = double.parse(myNet.toStringAsFixed(2));
+              final shown = net;
               final even = shown.abs() < 0.01;
               final moved = double.parse((net - before).toStringAsFixed(2));
               final groupDiff = myGroup?.balance ?? 0.0;
@@ -1605,15 +1483,13 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
                 labels: (
                   l10n.ledYouPaid,
                   l10n.ledYourShare,
-                  calm
-                      ? (even ? l10n.ledNetSquare : (shown > 0 ? l10n.ledNetOwed : l10n.ledNetOwe))
-                      : l10n.ledDifference,
+                  even ? l10n.ledNetSquare : (shown > 0 ? l10n.ledNetOwed : l10n.ledNetOwe),
                 ),
-                explainLabel: calm ? l10n.ledHowWorked : l10n.ledExplainTitle,
-                settlementsNote: calm && moved.abs() >= 0.01
+                explainLabel: l10n.ledHowWorked,
+                settlementsNote: moved.abs() >= 0.01
                     ? l10n.ledSettlementsSoFar('${moved > 0 ? '+' : '-'}${formatMoney(context, moved.abs(), cur)}')
                     : null,
-                groupNote: calm && myGroup != null && groupDiff.abs() >= 0.01
+                groupNote: myGroup != null && groupDiff.abs() >= 0.01
                     ? (groupDiff > 0 ? l10n.ledGroupNoteOwed : l10n.ledGroupNoteOwes)(
                         myGroup.name,
                         formatMoney(context, groupDiff.abs(), cur),
@@ -1687,20 +1563,12 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
                     flex: 5,
                     child: Row(
                       children: [
-                        if (calm) ...[
-                          // Three questions: how big, how far along, what is left. Whole rupees; paise stay on the hero.
-                          field(l10n.ledStubSpent, stubMoney(totals.totalSpent)),
-                          const SizedBox(width: 12),
-                          field(l10n.ledStubSettled, stubMoney(settledSoFar)),
-                          const SizedBox(width: 12),
-                          field(l10n.ledStubPending, l10n.ledStubPayments(result.transfers.length)),
-                        ] else ...[
-                          field(l10n.expTotalSpent, formatMoney(context, totals.totalSpent, cur)),
-                          const SizedBox(width: 12),
-                          field(l10n.expPerPerson, formatMoney(context, totals.averageCost, cur)),
-                          const SizedBox(width: 12),
-                          field(l10n.ledHeroOpen, '${result.transfers.length}'),
-                        ],
+                        // Three questions: how big, how far along, what is left. Whole rupees; paise stay on the hero.
+                        field(l10n.ledStubSpent, stubMoney(totals.totalSpent)),
+                        const SizedBox(width: 12),
+                        field(l10n.ledStubSettled, stubMoney(settledSoFar)),
+                        const SizedBox(width: 12),
+                        field(l10n.ledStubPending, l10n.ledStubPayments(result.transfers.length)),
                       ],
                     ),
                   ),
@@ -1750,7 +1618,7 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
       // Settlement progress, like a goal: how much of what was owed is already paid.
       if (tokens.horizon)
         ...horizonBelowHero
-      else if (progressTotal > 0.005 && !(calm && tripSettled))
+      else if (progressTotal > 0.005 && !tripSettled)
         Padding(
           key: const Key('settle-progress'),
           padding: const EdgeInsets.only(bottom: 20),
@@ -1881,29 +1749,15 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
                 Padding(
                   key: Key('transfer-$i'),
                   padding: EdgeInsets.only(bottom: upgradesOn ? 0 : 14),
-                  child: compassMoney
-                      ? CompassTransferRow(
-                          from: t.fromLabel,
-                          to: t.toLabel,
-                          amount: formatMoney(context, t.amount, cur),
-                          actionLabel: l10n.ledSettle,
-                          actionKey: Key('settle-$i'),
-                          primary: isMe(t.from),
-                          onAction: () => _settle(context, t),
-                        )
-                      : LuggageStubTile(
-                          tone: isMe(t.from) ? BentoTone.peach : (isMe(t.to) ? BentoTone.mint : toneFor(t.from)),
-                          badge: isMe(t.from) ? l10n.ledYouPay : (isMe(t.to) ? l10n.ledPaysYou : null),
-                          fromName: t.fromLabel,
-                          toName: t.toLabel,
-                          fromLabel: l10n.ledFrom,
-                          toLabel: l10n.ledTo,
-                          caption: l10n.ledTransfer(t.fromLabel, t.toLabel),
-                          amountText: formatMoney(context, t.amount, cur),
-                          settleLabel: l10n.ledSettle,
-                          settleKey: Key('settle-$i'),
-                          onSettle: () => _settle(context, t),
-                        ),
+                  child: CompassTransferRow(
+                    from: t.fromLabel,
+                    to: t.toLabel,
+                    amount: formatMoney(context, t.amount, cur),
+                    actionLabel: l10n.ledSettle,
+                    actionKey: Key('settle-$i'),
+                    primary: isMe(t.from),
+                    onAction: () => _settle(context, t),
+                  ),
                 ),
                 if (upgradesOn)
                   Padding(
@@ -1929,7 +1783,6 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
           ],
           bare: true,
         ),
-      if (celebration != null && compactSummaryOn && !widget.numbersOnly) celebration,
       // 3. Trip analytics: totals, where the money went, who paid, and each person's balance.
       if (!hideFolds)
         section(
@@ -2340,7 +2193,7 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
                   : const SizedBox.shrink(),
             ),
           ),
-        if (compassMoney && myPays.isNotEmpty && !tokens.horizon)
+        if (myPays.isNotEmpty && !tokens.horizon)
           Positioned(
             left: 12,
             right: 12,

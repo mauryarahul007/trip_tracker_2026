@@ -34,10 +34,10 @@ class AddExpenseFab extends ConsumerWidget {
     // Loaded before the dial opens, so "Clone last" knows whether it applies without waiting.
     ref.watch(flagProvider(('enableCloneLastExpense', tripId)));
     ref.watch(tripExpensesProvider(tripId));
+    ref.watch(calmDeskProvider(tripId));
     // Compass nav has its own orange Add button in the trip dock.
     // Calm Passport has the same Add button above its dock.
     if (ref.watch(compassFlagProvider((calmPassportFlag, tripId)))) return const SizedBox.shrink();
-    if (ref.watch(compassFlagProvider((compassNavFlag, tripId)))) return const SizedBox.shrink();
     return Positioned(
       right: 16,
       bottom: 16,

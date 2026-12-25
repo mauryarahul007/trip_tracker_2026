@@ -24,14 +24,7 @@ import '../domain/trip_tabs.dart';
 enum _HubHaptic { selection, medium, light }
 
 class _HubRow {
-  const _HubRow(
-    this.key,
-    this.icon,
-    this.title,
-    this.subtitle,
-    this.onTap, {
-    this.hapticType = _HubHaptic.selection,
-  });
+  const _HubRow(this.key, this.icon, this.title, this.subtitle, this.onTap, {this.hapticType = _HubHaptic.selection});
 
   final String key;
   final IconData icon;
@@ -107,20 +100,13 @@ class TripHubScreen extends ConsumerWidget {
     ];
 
     final thisTrip = <_HubRow>[
-      _HubRow(
-        'hub-edit',
-        Icons.edit_outlined,
-        'Edit details',
-        'Name, dates, destination',
-        () {
-          AppSheet.show<bool>(
-            context: context,
-            title: 'Edit Trip',
-            builder: (_) => EditTripSheet(tripId: tripId),
-          );
-        },
-        hapticType: _HubHaptic.medium,
-      ),
+      _HubRow('hub-edit', Icons.edit_outlined, 'Edit details', 'Name, dates, destination', () {
+        AppSheet.show<bool>(
+          context: context,
+          title: 'Edit Trip',
+          builder: (_) => EditTripSheet(tripId: tripId),
+        );
+      }, hapticType: _HubHaptic.medium),
       if (showPlans)
         _HubRow(
           'hub-plans',
@@ -143,13 +129,7 @@ class TripHubScreen extends ConsumerWidget {
         l10n.horizonHubInsightsSub,
         () => context.push('/trip/$tripId/insights'),
       ),
-      _HubRow(
-        'hub-settings',
-        AppIcons.settings,
-        'Money rules',
-        'Currency, split, freeze',
-        openSettings,
-      ),
+      _HubRow('hub-settings', AppIcons.settings, 'Money rules', 'Currency, split, freeze', openSettings),
     ];
 
     final you = <_HubRow>[
@@ -175,19 +155,12 @@ class TripHubScreen extends ConsumerWidget {
     ];
 
     final more = <_HubRow>[
-      _HubRow(
-        'hub-tools',
-        Icons.build_circle_outlined,
-        'Tools',
-        'Export, import, wrapped',
-        () {
-          AppSheet.show<void>(
-            context: context,
-            builder: (_) => TripToolsSheet(tripId: tripId),
-          );
-        },
-        hapticType: _HubHaptic.medium,
-      ),
+      _HubRow('hub-tools', Icons.build_circle_outlined, 'Tools', 'Export, import, wrapped', () {
+        AppSheet.show<void>(
+          context: context,
+          builder: (_) => TripToolsSheet(tripId: tripId),
+        );
+      }, hapticType: _HubHaptic.medium),
       _HubRow(
         'hub-manage',
         Icons.inventory_2_outlined,
@@ -195,13 +168,7 @@ class TripHubScreen extends ConsumerWidget {
         'Owner actions for this trip',
         openSettings,
       ),
-      _HubRow(
-        'hub-home',
-        Icons.home_outlined,
-        'All trips',
-        'Back to your trips',
-        () => context.go('/'),
-      ),
+      _HubRow('hub-home', Icons.home_outlined, 'All trips', 'Back to your trips', () => context.go('/')),
     ];
 
     void trigger(_HubRow row) {

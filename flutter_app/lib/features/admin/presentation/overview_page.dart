@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/auth_state.dart';
+import '../../../core/platform/share_service.dart';
 import '../../../domain/logic/flag_defaults.g.dart';
 import '../../../domain/models/admin.dart';
 import '../../../shared/theme/app_tokens.dart';
@@ -12,13 +15,15 @@ import '../../../shared/widgets/confirm_dialog.dart';
 import '../application/admin_providers.dart';
 import 'admin_widgets.dart';
 import 'bug_ledger_page.dart';
+import 'command_center.dart';
 import 'controls_page.dart';
+import 'features_page.dart';
 import 'flags_page.dart';
 import 'more_page.dart';
 import 'trips_page.dart';
 import 'users_page.dart';
 
-/// Command Center home: search, status, exception queue, shortcuts, quiet fleet counts.
+/// Command Center home: search over four tabs. Today holds what needs action; the rest are read-only panels.
 class OverviewPage extends ConsumerStatefulWidget {
   const OverviewPage({required this.onGoTab, super.key});
 
@@ -29,14 +34,47 @@ class OverviewPage extends ConsumerStatefulWidget {
   ConsumerState<OverviewPage> createState() => _OverviewPageState();
 }
 
+const _homeTabs = ['Today', 'Money', 'Health', 'Activity'];
+
 class _OverviewPageState extends ConsumerState<OverviewPage> {
   String _query = '';
+  String _tab = _homeTabs.first;
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _show(String tab) {
+    setState(() => _tab = tab);
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  Future<void> _exportBugs() async {
+    try {
+      final rows = await ref.read(adminRepositoryProvider).exportBugs();
+      await ref
+          .read(shareServiceProvider)
+          .shareFile(
+            utf8.encode(const JsonEncoder.withIndent('  ').convert(rows)),
+            fileName: 'trip-tracker-bugs.json',
+            mimeType: 'application/json',
+          );
+    } catch (e) {
+      if (mounted) adminToast(context, '$e');
+    }
+  }
 
   Future<void> _refresh() async {
     ref.invalidate(adminBugsProvider);
     ref.invalidate(adminUsersProvider);
     ref.invalidate(adminTripsProvider);
     ref.invalidate(adminFlagOverridesProvider);
+    ref.invalidate(adminFleetProvider);
+    ref.invalidate(adminAuditProvider);
+    ref.invalidate(adminFeaturesProvider);
     await Future.wait([
       ref.read(adminBugsProvider.future),
       ref.read(adminUsersProvider.future),
@@ -102,6 +140,8 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
       onRefresh: _refresh,
       child: ListView(
         key: const Key('admin-overview'),
+        controller: _scroll,
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 110),
         children: [
           AdminSearchField(
@@ -113,6 +153,24 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
           if (q.isNotEmpty)
             ..._searchHits(context, q, bugs.value, users.value, trips.value)
           else ...[
+            Wrap(
+              runSpacing: 8,
+              children: [
+                for (final name in _homeTabs)
+                  AdminFilterChip(
+                    key: Key('home-tab-${name.toLowerCase()}'),
+                    label: name,
+                    selected: _tab == name,
+                    onTap: () => _show(name),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            if (_tab == 'Money') const CommandCenter(section: CommandSection.money),
+            if (_tab == 'Health') const CommandCenter(section: CommandSection.health),
+            if (_tab == 'Activity') const CommandCenter(section: CommandSection.activity),
+          ],
+          if (q.isEmpty && _tab == 'Today') ...[
             Container(
               key: const Key('ov-status'),
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
@@ -128,10 +186,7 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
                     width: 8,
                     height: 8,
                     margin: const EdgeInsets.only(top: 6),
-                    decoration: BoxDecoration(
-                      color: healthy ? t.colorSuccess : t.colorWarning,
-                      shape: BoxShape.circle,
-                    ),
+                    decoration: BoxDecoration(color: healthy ? t.colorSuccess : t.colorWarning, shape: BoxShape.circle),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -161,6 +216,35 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
                   ),
                 ],
               ),
+            ),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                _QuietCount(
+                  key: const Key('ov-bugs'),
+                  label: 'Bugs',
+                  value: v(bugs, (b) => '${b.where((x) => x.isOpen).length}'),
+                  onTap: () => widget.onGoTab(1),
+                ),
+                _QuietCount(
+                  key: const Key('ov-users'),
+                  label: 'Users',
+                  value: v(users, (u) => '${u.length}'),
+                  onTap: () => openAdminPage(context, 'Users', const UsersPage()),
+                ),
+                _QuietCount(
+                  key: const Key('ov-trips'),
+                  label: 'Trips',
+                  value: v(trips, (x) => '${x.length}'),
+                  onTap: () => openAdminPage(context, 'Trips', const TripsPage()),
+                ),
+                _QuietCount(
+                  key: const Key('ov-flags'),
+                  label: 'Overrides',
+                  value: v(flags, (f) => '${f.length}'),
+                  onTap: () => openAdminPage(context, 'Flags', const FlagsPage()),
+                ),
+              ],
             ),
             const AdminSectionLabel('Queue'),
             if (urgent.isEmpty && grounded.isEmpty)
@@ -221,60 +305,43 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
                   ),
                 ),
               ),
-            const AdminSectionLabel('Shortcuts'),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                AdminFilterChip(
-                  label: 'Arm a flag',
-                  selected: false,
-                  onTap: () => openAdminPage(context, 'Flags', const FlagsPage()),
-                ),
-                AdminFilterChip(
-                  label: 'Find a user',
-                  selected: false,
-                  onTap: () => openAdminPage(context, 'Users', const UsersPage()),
-                ),
-                AdminFilterChip(
-                  label: 'Pause sign-in',
-                  selected: false,
-                  onTap: () => openAdminPage(context, 'Controls', const ControlsPage()),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                _QuietCount(
-                  key: const Key('ov-bugs'),
-                  label: 'Bugs',
-                  value: v(bugs, (b) => '${b.where((x) => x.isOpen).length}'),
-                  onTap: () => widget.onGoTab(1),
-                ),
-                _QuietCount(
-                  key: const Key('ov-users'),
-                  label: 'Users',
-                  value: v(users, (u) => '${u.length}'),
-                  onTap: () => openAdminPage(context, 'Users', const UsersPage()),
-                ),
-                _QuietCount(
-                  key: const Key('ov-trips'),
-                  label: 'Trips',
-                  value: v(trips, (x) => '${x.length}'),
-                  onTap: () => openAdminPage(context, 'Trips', const TripsPage()),
-                ),
-                _QuietCount(
-                  key: const Key('ov-flags'),
-                  label: 'Overrides',
-                  value: v(flags, (f) => '${f.length}'),
-                  onTap: () => openAdminPage(context, 'Flags', const FlagsPage()),
-                ),
-              ],
-            ),
+            const AdminSectionLabel('Actions'),
+            _actions(context),
           ],
         ],
       ),
+    );
+  }
+
+  Widget _actions(BuildContext context) {
+    final open = ref
+        .watch(adminFeaturesProvider)
+        .value
+        ?.where((f) => f.status != 'shipped' && f.status != 'wont_do')
+        .length;
+    Widget button(String key, String label, VoidCallback onTap) => Expanded(
+      child: AppButton(key: Key(key), label: label, variant: AppButtonVariant.secondary, onPressed: onTap),
+    );
+    Widget row(Widget a, Widget b) => Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(children: [a, const SizedBox(width: 8), b]),
+    );
+    return Column(
+      children: [
+        row(
+          button('cc-broadcast', 'Broadcast', () => openAdminPage(context, 'Users', const UsersPage())),
+          button('ov-arm-flag', 'Arm a flag', () => openAdminPage(context, 'Flags', const FlagsPage())),
+        ),
+        row(
+          button('ov-pause', 'Pause sign-in', () => openAdminPage(context, 'Controls', const ControlsPage())),
+          button(
+            'cc-features',
+            'Features (${open ?? '…'})',
+            () => openAdminPage(context, 'Features', const FeaturesPage()),
+          ),
+        ),
+        row(button('cc-export-bugs', 'Export bugs', _exportBugs), const Expanded(child: SizedBox.shrink())),
+      ],
     );
   }
 
@@ -305,18 +372,17 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
       return [
         Padding(
           padding: const EdgeInsets.only(top: 24),
-          child: Text('No matching bugs, users, trips, or flags.', style: TextStyle(color: context.tokens.textSecondary)),
+          child: Text(
+            'No matching bugs, users, trips, or flags.',
+            style: TextStyle(color: context.tokens.textSecondary),
+          ),
         ),
       ];
     }
     return [
       if (bugHits.isNotEmpty) const AdminSectionLabel('Bugs'),
       for (final b in bugHits.take(5))
-        ListTile(
-          title: Text(b.title),
-          subtitle: Text(b.id),
-          onTap: () => widget.onGoTab(1),
-        ),
+        ListTile(title: Text(b.title), subtitle: Text(b.id), onTap: () => widget.onGoTab(1)),
       if (userHits.isNotEmpty) const AdminSectionLabel('Users'),
       for (final u in userHits.take(5))
         ListTile(
@@ -417,7 +483,10 @@ class _QueueCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: TextStyle(fontWeight: FontWeight.w700, color: t.textPrimary)),
+                  Text(
+                    title,
+                    style: TextStyle(fontWeight: FontWeight.w700, color: t.textPrimary),
+                  ),
                   Text(sub, style: TextStyle(fontSize: 12, color: t.textSecondary)),
                 ],
               ),
@@ -429,7 +498,9 @@ class _QueueCard extends StatelessWidget {
                   child: AppButton(label: secondary, variant: AppButtonVariant.secondary, onPressed: onSecondary),
                 ),
                 const SizedBox(width: 8),
-                Expanded(child: AppButton(label: primary, onPressed: onPrimary)),
+                Expanded(
+                  child: AppButton(label: primary, onPressed: onPrimary),
+                ),
               ],
             ),
           ],

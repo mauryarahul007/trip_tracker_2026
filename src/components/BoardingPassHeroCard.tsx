@@ -57,7 +57,7 @@ interface BoardingPassHeroCardProps {
   travelerNames: string[];
   /** Most recent write across this trip's expenses/settlements, epoch ms. */
   lastUpdatedAt: number;
-  /** Trip money so far, shown in the front stub (enableCompassTripPages). Omitted = the older members / transfers stub. */
+  /** Trip money so far, shown in the front stub. Omitted = the older members / transfers stub. */
   totalSpent?: number;
   settledSoFar?: number;
 }
@@ -406,7 +406,6 @@ export function BoardingPassHeroCard({
   settledSoFar,
 }: BoardingPassHeroCardProps) {
   const isNewBack = true;
-  const calmStub = useTripStore((s) => s.isFeatureEnabled('enableCompassTripPages', { tripId: trip.id }));
   const [isFlipped, setIsFlipped] = useState(false);
   // One-time cue on the front: the pass flips, and the back has your own balance.
   const [showFlipCue, dismissFlipCue] = useFeatureNudge('pass-flip-cue');
@@ -607,7 +606,7 @@ export function BoardingPassHeroCard({
 
           {/* Bottom Footer Stub */}
           <div className="bp-foot" style={S_FRONT_FOOT}>
-            {calmStub && totalSpent !== undefined && settledSoFar !== undefined ? (
+            {totalSpent !== undefined && settledSoFar !== undefined ? (
               <>
                 <span>Spent {wholeMoney(totalSpent, currencySymbol)} · Settled {wholeMoney(settledSoFar, currencySymbol)}</span>
                 <span>{transfers.length === 0 ? 'All paid' : `${transfers.length} payment${transfers.length === 1 ? '' : 's'} left`}</span>

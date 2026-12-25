@@ -13,38 +13,38 @@ Future<void> goTo(WidgetTester tester, String path) async {
   await settle(tester, rounds: 14);
 }
 
-const compassOn = {'enableCompassNav', 'enableCompassSpend', 'enableCompassMoney'};
+const compassOn = {'enableCalmPassportUi'}; // as the app ships
 
 void main() {
   group('Compass trip navigation', () {
-    testApp('flag on: dock is Balances, Spend, Activity, Trip with the orange Add button', (tester) async {
+    testApp('dock is Balances, Spend, Activity, Hub with the orange Add button', (tester) async {
       await pumpApp(tester, user: asha, flagsOn: compassOn);
       final s = await seedTrip(tester);
       await goTo(tester, '/trip/${s.tripId}/expenses');
       expect(key('calm-dock'), findsOneWidget);
       expect(key('dock-center'), findsOneWidget);
-      for (final l in ['Balances', 'Spend', 'Activity', 'Trip']) {
+      for (final l in ['Balances', 'Spend', 'Activity', 'Hub']) {
         expect(find.descendant(of: key('calm-dock'), matching: find.text(l)), findsOneWidget);
       }
       expect(key('compass-spend-summary'), findsOneWidget);
     });
 
-    testApp('flag on: Activity opens in the dock, Chat moves to a Trip hub tile', (tester) async {
+    testApp('Activity opens in the dock, Chat moves to a Trip hub tile', (tester) async {
       await pumpApp(tester, user: asha, flagsOn: {...compassOn, 'enableTripChat'});
       final s = await seedTrip(tester);
       await goTo(tester, '/trip/${s.tripId}/ledger');
       await tester.tap(find.descendant(of: key('calm-dock'), matching: find.text('Activity')));
       await settle(tester, rounds: 14);
       expect(find.text('No activity yet'), findsOneWidget);
-      await tester.tap(find.descendant(of: key('calm-dock'), matching: find.text('Trip')));
+      await tester.tap(find.descendant(of: key('calm-dock'), matching: find.text('Hub')));
       await settle(tester, rounds: 14);
       await tester.ensureVisible(key('hub-home'));
       expect(key('hub-home'), findsOneWidget);
       expect(key('hub-chat'), findsNothing); // Chat lives inside Notes, not as its own entry
     });
 
-    testApp('money flag: Balances keeps the settlement pass and drops the yellow close-out card', (tester) async {
-      await pumpApp(tester, user: asha, flagsOn: {...compassOn});
+    testApp('Balances keeps the settlement pass and drops the yellow close-out card', (tester) async {
+      await pumpApp(tester, user: asha, flagsOn: compassOn);
       final s = await seedTrip(tester);
       await addExpense(tester, s);
       await goTo(tester, '/trip/${s.tripId}/ledger');
@@ -53,15 +53,7 @@ void main() {
       expect(key('closeout-prompt'), findsNothing);
     });
 
-    testApp('compass money off: the close-out card is still there', (tester) async {
-      await pumpApp(tester, user: asha, flagsOn: const {});
-      final s = await seedTrip(tester);
-      await addExpense(tester, s);
-      await goTo(tester, '/trip/${s.tripId}/ledger');
-      expect(key('closeout-prompt'), findsOneWidget);
-    });
-
-    testApp('compass spend: days start open and Collapse all / Expand all still work', (tester) async {
+    testApp('days start open and Collapse all / Expand all still work', (tester) async {
       await pumpApp(tester, user: asha, flagsOn: compassOn);
       final s = await seedTrip(tester);
       await addExpense(tester, s, title: 'Beach lunch');
@@ -79,11 +71,11 @@ void main() {
       expect(find.text('Beach lunch'), findsOneWidget);
     });
 
-    testApp('flag on: Trip opens the hub and People opens from it, keeping Trip lit', (tester) async {
+    testApp('Trip opens the hub and People opens from it, keeping Hub lit', (tester) async {
       await pumpApp(tester, user: asha, flagsOn: compassOn);
       final s = await seedTrip(tester);
       await goTo(tester, '/trip/${s.tripId}/expenses');
-      await tester.tap(find.descendant(of: key('calm-dock'), matching: find.text('Trip')));
+      await tester.tap(find.descendant(of: key('calm-dock'), matching: find.text('Hub')));
       await settle(tester, rounds: 14);
       expect(key('trip-hub'), findsOneWidget);
       await tester.tap(key('hub-people'));
@@ -92,20 +84,12 @@ void main() {
       expect(key('calm-dock'), findsOneWidget); // still inside the trip, dock stays
     });
 
-    testApp('flag on: a direct link to Notes still opens it (old URLs keep working)', (tester) async {
+    testApp('a direct link to Notes still opens it (old URLs keep working)', (tester) async {
       await pumpApp(tester, user: asha, flagsOn: compassOn);
       final s = await seedTrip(tester);
       await goTo(tester, '/trip/${s.tripId}/notes');
       expect(key('calm-dock'), findsOneWidget);
       expect(find.byType(Scaffold), findsWidgets);
-    });
-
-    testApp('flag off: the previous tab bar, no hub, no centre Add', (tester) async {
-      await pumpApp(tester, user: asha);
-      final s = await seedTrip(tester);
-      await goTo(tester, '/trip/${s.tripId}/expenses');
-      expect(key('compass-spend-summary'), findsNothing);
-      expect(key('dock-center'), findsNothing);
     });
   });
 

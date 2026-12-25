@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/auth_state.dart';
 import '../../../../core/clock.dart';
-import '../../../../core/flags/compass_flags.dart';
 import '../../../../core/format/money.dart';
 import '../../../../core/platform/external_launcher.dart';
 import '../../../../core/platform/feedback.dart';
@@ -375,15 +374,11 @@ class SettleSheetState extends ConsumerState<SettleSheet> {
     final payRailsOn = upiOn || globalRailsOn;
     final shareOn = ref.watch(flagProvider(('enableWhatsAppSettlementShare', widget.tripId))).value ?? false;
     const roundingOn = true;
-    final compactSummaryOn = ref.watch(flagProvider(('enableCompactSummary', widget.tripId))).value ?? true;
     final round = roundDownToClean(t.amount);
-    final calm = ref.watch(compassFlagProvider((compassTripPagesFlag, widget.tripId)));
-    final foldSecondary = calm || compactSummaryOn;
     final tk = context.tokens;
-    // One big, centred amount in both layouts. Non-calm already prints "Remaining" below, so its helper
-    // stays quiet while a partial amount is typed.
+    // One big, centred amount.
     final helper = partial
-        ? (calm ? l10n.ledRemaining(formatMoney(context, t.amount - v, widget.currency)) : null)
+        ? l10n.ledRemaining(formatMoney(context, t.amount - v, widget.currency))
         : l10n.settleEditToPayPart;
     final amountField = KeyedSubtree(
       key: const Key('settle-amount'),
@@ -418,46 +413,20 @@ class SettleSheetState extends ConsumerState<SettleSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (calm) ...[
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SettlePerson(name: t.fromLabel, caption: 'Pays'),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                    child: Icon(Icons.arrow_forward_rounded, color: tk.textMuted),
-                  ),
-                  SettlePerson(name: t.toLabel, caption: 'Receives'),
-                ],
-              ),
-              const SizedBox(height: 20),
-              amountField,
-            ] else ...[
-              // Always keep payer→payee mapping visible (avatars + arrow); never replace with a list picker.
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SettlePerson(name: t.fromLabel, caption: 'Pays'),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                    child: Icon(Icons.arrow_forward_rounded, color: context.tokens.textMuted),
-                  ),
-                  SettlePerson(name: t.toLabel, caption: 'Receives'),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(
-                partial ? l10n.ledSettlePartialTitle : l10n.ledSettleTitle,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 4),
-              Text(partial ? l10n.ledSettlePartialBody : l10n.ledSettleBody, key: const Key('settle-body')),
-              const SizedBox(height: 12),
-              amountField,
-            ],
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SettlePerson(name: t.fromLabel, caption: 'Pays'),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: Icon(Icons.arrow_forward_rounded, color: tk.textMuted),
+                ),
+                SettlePerson(name: t.toLabel, caption: 'Receives'),
+              ],
+            ),
+            const SizedBox(height: 20),
+            amountField,
             if (roundingOn && round != null && !(v != null && (v - round).abs() < 0.005))
               Align(
                 alignment: Alignment.centerLeft,
@@ -470,164 +439,86 @@ class SettleSheetState extends ConsumerState<SettleSheet> {
                   child: Text(l10n.settleRound(formatMoney(context, round, widget.currency))),
                 ),
               ),
-            if (partial && !calm)
+            if (_error != null)
               Padding(
-                padding: const EdgeInsets.only(top: 4),
+                padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  l10n.ledRemaining(formatMoney(context, t.amount - v, widget.currency)),
-                  key: const Key('settle-remaining'),
+                  _error!,
+                  key: const Key('settle-error'),
+                  style: TextStyle(color: context.tokens.colorDanger),
                 ),
               ),
-            if (foldSecondary) ...[
-              if (_error != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    _error!,
-                    key: const Key('settle-error'),
-                    style: TextStyle(color: context.tokens.colorDanger),
-                  ),
-                ),
-              const SizedBox(height: 12),
-              AppButton(
-                key: const Key('settle-confirm'),
-                label: partial ? l10n.ledMarkPartial : l10n.ledMarkSettled,
-                isLoading: _busy,
-                onPressed: _busy ? null : _submit,
-              ),
-              if (dateNote || upiOn || shareOn)
-                Theme(
-                  data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-                  child: ExpansionTile(
-                    key: const Key('settle-more'),
-                    tilePadding: EdgeInsets.zero,
-                    title: const Text('More options'),
-                    children: [
-                      if (dateNote) ...[
-                        const SizedBox(height: 8),
-                        OutlinedButton(
-                          key: const Key('settle-date'),
-                          onPressed: _pickDate,
-                          child: Text('${l10n.ledDate}: $_date'),
-                        ),
-                        const SizedBox(height: 8),
-                        AppTextField(key: const Key('settle-note'), controller: _note, label: l10n.ledNote),
-                      ],
-                      if (payRailsOn) ...[
-                        const SizedBox(height: 8),
-                        AppTextField(
-                          key: const Key('settle-upi'),
-                          controller: _upi,
-                          label: l10n.upiHint,
-                          onChanged: (_) => setState(() => _error = null),
-                        ),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: AppButton(
-                                key: const Key('settle-upi-pay'),
-                                label: l10n.upiPay,
-                                variant: AppButtonVariant.secondary,
-                                onPressed: _payUpi,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: AppButton(
-                                key: const Key('settle-upi-apps'),
-                                label: (globalRailsOn && widget.currency.toUpperCase() != 'INR')
-                                    ? 'Pay Rails'
-                                    : 'Apps & QR',
-                                icon: Icons.qr_code_2_rounded,
-                                variant: AppButtonVariant.secondary,
-                                onPressed: _openUpiSheet,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                      if (shareOn) ...[
-                        const SizedBox(height: 8),
-                        AppButton(
-                          key: const Key('settle-share'),
-                          label: l10n.shareCard,
-                          variant: AppButtonVariant.secondary,
-                          onPressed: _share,
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-            ] else ...[
-              if (dateNote) ...[
-                const SizedBox(height: 8),
-                OutlinedButton(
-                  key: const Key('settle-date'),
-                  onPressed: _pickDate,
-                  child: Text('${l10n.ledDate}: $_date'),
-                ),
-                const SizedBox(height: 8),
-                AppTextField(key: const Key('settle-note'), controller: _note, label: l10n.ledNote),
-              ],
-              if (payRailsOn) ...[
-                const SizedBox(height: 8),
-                AppTextField(
-                  key: const Key('settle-upi'),
-                  controller: _upi,
-                  label: l10n.upiHint,
-                  onChanged: (_) => setState(() => _error = null),
-                ),
-                const SizedBox(height: 8),
-                Row(
+            const SizedBox(height: 12),
+            AppButton(
+              key: const Key('settle-confirm'),
+              label: partial ? l10n.ledMarkPartial : l10n.ledMarkSettled,
+              isLoading: _busy,
+              onPressed: _busy ? null : _submit,
+            ),
+            if (dateNote || upiOn || shareOn)
+              Theme(
+                data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                child: ExpansionTile(
+                  key: const Key('settle-more'),
+                  tilePadding: EdgeInsets.zero,
+                  title: const Text('More options'),
                   children: [
-                    Expanded(
-                      child: AppButton(
-                        key: const Key('settle-upi-pay'),
-                        label: l10n.upiPay,
-                        variant: AppButtonVariant.secondary,
-                        onPressed: _payUpi,
+                    if (dateNote) ...[
+                      const SizedBox(height: 8),
+                      OutlinedButton(
+                        key: const Key('settle-date'),
+                        onPressed: _pickDate,
+                        child: Text('${l10n.ledDate}: $_date'),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: AppButton(
-                        key: const Key('settle-upi-apps'),
-                        label: (globalRailsOn && widget.currency.toUpperCase() != 'INR') ? 'Pay Rails' : 'Apps & QR',
-                        icon: Icons.qr_code_2_rounded,
-                        variant: AppButtonVariant.secondary,
-                        onPressed: _openUpiSheet,
+                      const SizedBox(height: 8),
+                      AppTextField(key: const Key('settle-note'), controller: _note, label: l10n.ledNote),
+                    ],
+                    if (payRailsOn) ...[
+                      const SizedBox(height: 8),
+                      AppTextField(
+                        key: const Key('settle-upi'),
+                        controller: _upi,
+                        label: l10n.upiHint,
+                        onChanged: (_) => setState(() => _error = null),
                       ),
-                    ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: AppButton(
+                              key: const Key('settle-upi-pay'),
+                              label: l10n.upiPay,
+                              variant: AppButtonVariant.secondary,
+                              onPressed: _payUpi,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: AppButton(
+                              key: const Key('settle-upi-apps'),
+                              label: (globalRailsOn && widget.currency.toUpperCase() != 'INR')
+                                  ? 'Pay Rails'
+                                  : 'Apps & QR',
+                              icon: Icons.qr_code_2_rounded,
+                              variant: AppButtonVariant.secondary,
+                              onPressed: _openUpiSheet,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                    if (shareOn) ...[
+                      const SizedBox(height: 8),
+                      AppButton(
+                        key: const Key('settle-share'),
+                        label: l10n.shareCard,
+                        variant: AppButtonVariant.secondary,
+                        onPressed: _share,
+                      ),
+                    ],
                   ],
                 ),
-              ],
-              if (shareOn) ...[
-                const SizedBox(height: 8),
-                AppButton(
-                  key: const Key('settle-share'),
-                  label: l10n.shareCard,
-                  variant: AppButtonVariant.secondary,
-                  onPressed: _share,
-                ),
-              ],
-              if (_error != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    _error!,
-                    key: const Key('settle-error'),
-                    style: TextStyle(color: context.tokens.colorDanger),
-                  ),
-                ),
-              const SizedBox(height: 12),
-              AppButton(
-                key: const Key('settle-confirm'),
-                label: partial ? l10n.ledMarkPartial : l10n.ledMarkSettled,
-                isLoading: _busy,
-                onPressed: _busy ? null : _submit,
               ),
-            ],
           ],
         ),
       ),

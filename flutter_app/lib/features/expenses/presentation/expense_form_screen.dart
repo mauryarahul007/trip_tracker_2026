@@ -159,7 +159,10 @@ class ExpenseFormScreen extends ConsumerWidget {
               expenseId == null &&
               ready &&
               flags.value?.cloneLast == true &&
-              latestNonSettlementExpense(ref.watch(tripExpensesProvider(tripId)).value ?? const <Expense>[], tripId: tripId) !=
+              latestNonSettlementExpense(
+                    ref.watch(tripExpensesProvider(tripId)).value ?? const <Expense>[],
+                    tripId: tripId,
+                  ) !=
                   null)
             TextButton.icon(
               key: const Key('horizon-repeat-last'),
@@ -1462,11 +1465,7 @@ class _FormBodyState extends ConsumerState<_FormBody> {
       _ => 'Custom split ($splitCount)',
     };
     final previewText = calmDesk && splitCount > 1
-        ? [
-            payerLabel,
-            splitLabel,
-            if (equalShare != null) '${_fmt(context, equalShare, s.currency)} each',
-          ].join(' · ')
+        ? [payerLabel, splitLabel, if (equalShare != null) '${_fmt(context, equalShare, s.currency)} each'].join(' · ')
         : null;
     return HorizonAmountFirst(
       amountText: s.amount,

@@ -96,7 +96,8 @@ class _EdgeZone extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(behavior: HitTestBehavior.opaque, onTap: _noop);
+    // Only there to win the hit test, so screen readers skip it.
+    return GestureDetector(behavior: HitTestBehavior.opaque, excludeFromSemantics: true, onTap: _noop);
   }
 }
 

@@ -489,7 +489,12 @@ class _DashedPerfRule extends StatelessWidget {
       return Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          for (var i = 0; i < count; i++) SizedBox(width: dashW, height: 1, child: ColoredBox(color: color)),
+          for (var i = 0; i < count; i++)
+            SizedBox(
+              width: dashW,
+              height: 1,
+              child: ColoredBox(color: color),
+            ),
         ],
       );
     },
@@ -663,130 +668,130 @@ class HorizonWhoOwesBlock extends StatelessWidget {
       child: Semantics(
         label: summary,
         child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Who owes you',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: t.textPrimary),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Who owes you',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: t.textPrimary),
+                  ),
                 ),
-              ),
-              TextButton(
-                key: const Key('horizon-remind-all'),
-                onPressed: onRemindAll,
-                child: const Text(
-                  'Remind all',
-                  style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF1B5C4A)),
+                TextButton(
+                  key: const Key('horizon-remind-all'),
+                  onPressed: onRemindAll,
+                  child: const Text(
+                    'Remind all',
+                    style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF1B5C4A)),
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          LayoutBuilder(
-            builder: (context, box) {
-              const gap = 10.0;
-              final shown = people.take(6).toList();
-              final n = shown.length;
-              final cols = n == 4 ? 2 : 3;
-              final tileW = (box.maxWidth - gap * (cols - 1)) / cols;
-              const fills = [
-                Color(0xFFD7E8F8),
-                Color(0xFFF5DCC8),
-                Color(0xFFE6D7F5),
-                Color(0xFFD4EFE4),
-                Color(0xFFF5D6DE),
-              ];
-              const inks = [
-                Color(0xFF3A6A9A),
-                Color(0xFF9A5A32),
-                Color(0xFF6B4A9A),
-                Color(0xFF2F6B54),
-                Color(0xFF8A3A54),
-              ];
-              const remindGreen = Color(0xFF1B5C4A);
-              Widget tile(HorizonOwedPerson p) {
-                final first = p.name.split(RegExp(r'\s+')).first;
-                final i = AppAvatar.colorForNameIndex(p.name) % fills.length;
-                final letter = first.isEmpty ? '?' : first[0].toUpperCase();
-                return SizedBox(
-                  width: tileW,
-                  child: Material(
-                    color: t.bgSurface,
-                    clipBehavior: Clip.antiAlias,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                      side: BorderSide(color: t.borderColor),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(10, 14, 10, 12),
-                      child: Column(
-                        children: [
-                          Container(
-                            width: 48,
-                            height: 48,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(color: fills[i], shape: BoxShape.circle),
-                            child: Text(
-                              letter,
-                              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: inks[i]),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            first,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.textPrimary),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            p.amount,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontFamily: AppTypography.fontMono,
-                              fontFeatures: AppTypography.tabularFigures,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: t.colorSuccess,
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          SizedBox(
-                            width: double.infinity,
-                            child: FilledButton(
-                              key: Key('horizon-remind-${p.id}'),
-                              style: FilledButton.styleFrom(
-                                backgroundColor: remindGreen,
-                                foregroundColor: Colors.white,
-                                minimumSize: const Size(0, 34),
-                                padding: const EdgeInsets.symmetric(horizontal: 8),
-                                shape: const StadiumBorder(),
-                                textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+              ],
+            ),
+            const SizedBox(height: 10),
+            LayoutBuilder(
+              builder: (context, box) {
+                const gap = 10.0;
+                final shown = people.take(6).toList();
+                final n = shown.length;
+                final cols = n == 4 ? 2 : 3;
+                final tileW = (box.maxWidth - gap * (cols - 1)) / cols;
+                const fills = [
+                  Color(0xFFD7E8F8),
+                  Color(0xFFF5DCC8),
+                  Color(0xFFE6D7F5),
+                  Color(0xFFD4EFE4),
+                  Color(0xFFF5D6DE),
+                ];
+                const inks = [
+                  Color(0xFF3A6A9A),
+                  Color(0xFF9A5A32),
+                  Color(0xFF6B4A9A),
+                  Color(0xFF2F6B54),
+                  Color(0xFF8A3A54),
+                ];
+                const remindGreen = Color(0xFF1B5C4A);
+                Widget tile(HorizonOwedPerson p) {
+                  final first = p.name.split(RegExp(r'\s+')).first;
+                  final i = AppAvatar.colorForNameIndex(p.name) % fills.length;
+                  final letter = first.isEmpty ? '?' : first[0].toUpperCase();
+                  return SizedBox(
+                    width: tileW,
+                    child: Material(
+                      color: t.bgSurface,
+                      clipBehavior: Clip.antiAlias,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18),
+                        side: BorderSide(color: t.borderColor),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(10, 14, 10, 12),
+                        child: Column(
+                          children: [
+                            Container(
+                              width: 48,
+                              height: 48,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(color: fills[i], shape: BoxShape.circle),
+                              child: Text(
+                                letter,
+                                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: inks[i]),
                               ),
-                              onPressed: p.onRemind,
-                              child: const Text('Remind'),
                             ),
-                          ),
-                        ],
+                            const SizedBox(height: 8),
+                            Text(
+                              first,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.textPrimary),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              p.amount,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontFamily: AppTypography.fontMono,
+                                fontFeatures: AppTypography.tabularFigures,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: t.colorSuccess,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            SizedBox(
+                              width: double.infinity,
+                              child: FilledButton(
+                                key: Key('horizon-remind-${p.id}'),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: remindGreen,
+                                  foregroundColor: Colors.white,
+                                  minimumSize: const Size(0, 34),
+                                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                                  shape: const StadiumBorder(),
+                                  textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                                ),
+                                onPressed: p.onRemind,
+                                child: const Text('Remind'),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                );
-              }
+                  );
+                }
 
-              return Wrap(
-                alignment: n < 3 ? WrapAlignment.center : WrapAlignment.start,
-                spacing: gap,
-                runSpacing: gap,
-                children: [for (final p in shown) tile(p)],
-              );
-            },
-          ),
-        ],
-      ),
+                return Wrap(
+                  alignment: n < 3 ? WrapAlignment.center : WrapAlignment.start,
+                  spacing: gap,
+                  runSpacing: gap,
+                  children: [for (final p in shown) tile(p)],
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

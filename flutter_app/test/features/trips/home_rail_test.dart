@@ -6,8 +6,7 @@ import 'package:trip_tracker/l10n/app_localizations.dart';
 import 'package:trip_tracker/shared/theme/app_theme.dart';
 import 'package:trip_tracker/shared/widgets/app_bottom_nav.dart';
 
-Widget _host({required bool horizon, HomeTab tab = HomeTab.trips}) => ProviderScope(
-  overrides: [horizonNavProvider.overrideWithValue(horizon)],
+Widget _host({HomeTab tab = HomeTab.trips}) => ProviderScope(
   child: MaterialApp(
     theme: AppTheme.light(),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -22,45 +21,35 @@ Widget _host({required bool horizon, HomeTab tab = HomeTab.trips}) => ProviderSc
 );
 
 void main() {
-  testWidgets('wide window with Horizon nav: left rail, no bottom dock', (tester) async {
+  testWidgets('wide window left rail, no bottom dock', (tester) async {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(_host(horizon: true));
+    await tester.pumpWidget(_host());
     expect(find.byType(AppSideNav), findsOneWidget);
     expect(find.byKey(const Key('rail-new-trip')), findsOneWidget);
     expect(find.byType(AppBottomNav), findsNothing);
     expect(find.text('page body'), findsOneWidget);
   });
 
-  testWidgets('narrow window with Horizon nav: bottom dock, no rail', (tester) async {
+  testWidgets('narrow window bottom dock, no rail', (tester) async {
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(_host(horizon: true));
+    await tester.pumpWidget(_host());
     expect(find.byType(AppSideNav), findsNothing);
     expect(find.byType(AppBottomNav), findsOneWidget);
-  });
-
-  testWidgets('flag off: neither rail nor dock at any width', (tester) async {
-    tester.view.physicalSize = const Size(1280, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(_host(horizon: false));
-    expect(find.byType(AppSideNav), findsNothing);
-    expect(find.byType(AppBottomNav), findsNothing);
-    expect(find.text('page body'), findsOneWidget);
   });
 
   testWidgets('back from a non-Trips tab is intercepted (goes to Trips), Trips itself is not', (tester) async {
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(_host(horizon: true, tab: HomeTab.me));
+    await tester.pumpWidget(_host(tab: HomeTab.me));
     final inBody = find.descendant(of: find.byType(Scaffold), matching: find.byWidgetPredicate((w) => w is PopScope));
     final guarded = tester.widgetList<Widget>(inBody).cast<PopScope>().any((p) => !p.canPop);
     expect(guarded, isTrue);
-    await tester.pumpWidget(_host(horizon: true, tab: HomeTab.trips));
+    await tester.pumpWidget(_host(tab: HomeTab.trips));
     await tester.pump();
     expect(tester.widgetList<Widget>(inBody).cast<PopScope>().any((p) => !p.canPop), isFalse);
   });

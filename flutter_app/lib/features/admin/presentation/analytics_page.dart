@@ -600,17 +600,30 @@ class _OverviewTab extends ConsumerWidget {
           final stale = staleTrips(d, now: now);
           final join = computeJoinFunnel(d);
           final trend = computeSevenDayTrend(ex, now: now);
+          final health = computeSettlementHealth(d);
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _Card(
                 'Fleet at a glance',
                 key: const Key('ov-glance'),
-                Row(
+                Column(
                   children: [
-                    _Stat('Transactions', '${ex.length}'),
-                    _Stat('Members', '${d.members.length}'),
-                    _Stat('Trips', '${d.trips.length}'),
+                    Row(
+                      children: [
+                        _Stat('Total volume', compactNumber(ex.fold(0.0, (a, e) => a + e.amount))),
+                        _Stat('Active trips', '${d.trips.where((f) => !f.trip.archived).length}'),
+                        _Stat('Settled', _pct(health.settledPct)),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        _Stat('Transactions', '${ex.length}'),
+                        _Stat('Members', '${d.members.length}'),
+                        _Stat('Trips', '${d.trips.length}'),
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -632,7 +645,8 @@ class _OverviewTab extends ConsumerWidget {
                   left: '7d ago',
                   right: 'today',
                   summary:
-                      '${trend.thisWeekCount} expenses · ${trend.pctChange >= 0 ? '+' : ''}${trend.pctChange.round()}% vs prior week',
+                      '${trend.thisWeekCount} expenses · ${compactNumber(trend.thisWeekSpend)} vs ${compactNumber(trend.lastWeekSpend)} '
+                      'prior week (${trend.pctChange >= 0 ? '+' : ''}${trend.pctChange.round()}%) · ${compactNumber(trend.dailyAvg)} per day',
                 ),
               ),
               _Card(

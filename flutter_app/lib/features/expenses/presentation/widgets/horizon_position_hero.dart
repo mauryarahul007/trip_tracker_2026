@@ -150,9 +150,7 @@ class HorizonPositionHero extends StatelessWidget {
     final share = detailItems.length > 1 ? detailItems[1] : null;
 
     Widget metric(({String label, String value}) item) {
-      final label = item.label.endsWith(':')
-          ? item.label.substring(0, item.label.length - 1)
-          : item.label;
+      final label = item.label.endsWith(':') ? item.label.substring(0, item.label.length - 1) : item.label;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -213,13 +211,7 @@ class HorizonPositionHero extends StatelessWidget {
             stops: const [0.0, 0.45, 1.0],
           ),
           border: Border.all(color: _paper.withValues(alpha: 0.22)),
-          boxShadow: [
-            BoxShadow(
-              color: cardMid.withValues(alpha: 0.28),
-              blurRadius: 18,
-              offset: const Offset(0, 8),
-            ),
-          ],
+          boxShadow: [BoxShadow(color: cardMid.withValues(alpha: 0.28), blurRadius: 18, offset: const Offset(0, 8))],
         ),
         child: Padding(
           padding: EdgeInsets.fromLTRB(16, 18, 16, showInlineSettle ? 12 : 18),
@@ -357,10 +349,7 @@ class HorizonPositionHero extends StatelessWidget {
                                             child: Container(
                                               decoration: BoxDecoration(
                                                 shape: BoxShape.circle,
-                                                border: Border.all(
-                                                  color: cardEnd.withValues(alpha: 0.85),
-                                                  width: 1.2,
-                                                ),
+                                                border: Border.all(color: cardEnd.withValues(alpha: 0.85), width: 1.2),
                                               ),
                                               child: AppAvatar(
                                                 name: name,

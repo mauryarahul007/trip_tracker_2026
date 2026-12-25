@@ -94,13 +94,7 @@ class TestApp {
   bool launchResult = false;
 }
 
-const _compassFlags = [
-  'enableCompassNav',
-  'enableCompassSpend',
-  'enableCompassMoney',
-  'enableCompassTripPages',
-  'enableCompassMe',
-  'enableCompassWeb',
+const _offByDefaultInTests = [
   'enableCalmPassportUi', // Calm Passport look; its own tests opt in
   'enableTripGetStarted', // new-trip start card; tests of blank trips expect the older empty screens
   'enableDockedKeypad', // older form tests type into the amount field; the docked keypad has its own tests
@@ -150,18 +144,15 @@ Future<TestApp> pumpApp(
     auth: FakeAuthRepository(user: user, paused: signInsPaused),
     social: FakeSocialAuth(hasApple: appleAvailable),
     biometric: FakeBiometric()..passes = biometricPasses,
-    // Summary focus folds Trip numbers away; the older tests read those numbers, so they start with it off.
-    // The Compass redesign flags default ON in the registry; the older tests assert the previous layouts, so they
-    // start with Compass off. Compass tests opt in with flagsOn.
+    // Flags that default ON in the registry but that older tests expect OFF; tests opt in with flagsOn.
     flags: FakeFlags(flagsOn, {
       ...flagsOff,
-      if (!flagsOn.contains('enableSummaryFocus')) 'enableSummaryFocus',
       // Map peek is gone; keep the old flag off so leftover flag reads stay quiet.
       if (!flagsOn.contains('enableMapPeekThenExpand')) 'enableMapPeekThenExpand',
       // Calm teal & calm desk default ON in the registry; legacy Horizon tests opt in explicitly via flagsOn.
       if (!flagsOn.contains('enableWebTealTheme')) 'enableWebTealTheme',
       if (!flagsOn.contains('enableWebCalmDesk')) 'enableWebCalmDesk',
-      for (final k in _compassFlags)
+      for (final k in _offByDefaultInTests)
         if (!flagsOn.contains(k)) k,
     }),
     prefs: prefs,
@@ -214,7 +205,7 @@ Future<TestApp> pumpApp(
         notificationPrefsRepositoryProvider.overrideWithValue(t.notifPrefs),
         appVersionProvider.overrideWith((ref) async => const AppVersionInfo('3.45.0', '1')),
         gatePlatformProvider.overrideWithValue('android'),
-        // Most widget tests still drive the legacy and Compass docks; the shipped app ignores those flags.
+        // Most widget tests still drive the legacy docks; the shipped app ignores that flag.
         legacyNavAllowedProvider.overrideWithValue(legacyNav),
         ...overrides,
       ],

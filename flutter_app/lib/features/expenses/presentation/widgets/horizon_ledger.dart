@@ -312,6 +312,7 @@ class HorizonHomeGlanceTiles extends StatelessWidget {
 
   final String numbersValue;
   final int expenseCount;
+
   /// Your share of total spend, 0–100. Null hides the share fragment.
   final double? sharePercent;
   final List<double> categoryFractions;
@@ -358,15 +359,11 @@ class HorizonHomeGlanceTiles extends StatelessWidget {
     Widget categoryBar() {
       final segments = <(double, Color)>[
         for (var i = 0; i < categoryFractions.length; i++)
-          if (categoryFractions[i] > 0.001)
-            (categoryFractions[i], i < categoryColors.length ? categoryColors[i] : ink),
+          if (categoryFractions[i] > 0.001) (categoryFractions[i], i < categoryColors.length ? categoryColors[i] : ink),
       ];
       return Container(
         height: 8,
-        decoration: BoxDecoration(
-          color: ink.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(99),
-        ),
+        decoration: BoxDecoration(color: ink.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(99)),
         clipBehavior: Clip.antiAlias,
         child: segments.isEmpty
             ? null
@@ -390,9 +387,7 @@ class HorizonHomeGlanceTiles extends StatelessWidget {
       spendMeta.write(' • Share ${sharePercent!.toStringAsFixed(0)}%');
     }
 
-    final settlePill = settledCount <= 0
-        ? (settled ? 'All settled' : 'Settle now')
-        : '$settledCount settled up';
+    final settlePill = settledCount <= 0 ? (settled ? 'All settled' : 'Settle now') : '$settledCount settled up';
 
     Widget card({required Key key, required VoidCallback onTap, required Widget child}) {
       return Material(

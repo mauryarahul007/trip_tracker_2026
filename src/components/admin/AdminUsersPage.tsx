@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import type { Trip } from '../../types';
+import type { Trip, Member } from '../../types';
 import type { AdminUserRow } from '../../types/admin';
 import { setUserBanned, deleteUserAccount, broadcastNotification } from '../../services/tripApi';
 import { IconAlertCircle, IconRefresh } from '../Icons';
@@ -14,6 +14,7 @@ import { useOpsToast } from './useOpsToast';
 interface Props {
   users: AdminUserRow[];
   trips: Trip[];
+  members: Record<string, Member>;
   superadminIds: string[];
   onUsersChanged: () => void;
   onRefresh: () => void | Promise<void>;
@@ -23,7 +24,7 @@ interface Props {
 
 const PAGE_SIZE = 25;
 
-export function AdminUsersPage({ users, trips, superadminIds, onUsersChanged, onRefresh, isRefreshing, onRequestConfirm }: Props) {
+export function AdminUsersPage({ users, trips, members, superadminIds, onUsersChanged, onRefresh, isRefreshing, onRequestConfirm }: Props) {
   const superadminIdSet = new Set(superadminIds);
   const [searchQuery, setSearchQuery] = useState('');
   const { showToast, toastNode } = useOpsToast();
@@ -299,7 +300,8 @@ export function AdminUsersPage({ users, trips, superadminIds, onUsersChanged, on
               <tbody>
                 {pagedUsers.map((u) => {
                   const isSuperadmin = superadminIdSet.has(u.id);
-                  const userTrips = trips.filter((t) => t.memberIds.includes(u.id));
+                  // memberIds are per-trip member rows; the account is on the member's linkedUserId.
+                  const userTrips = trips.filter((t) => t.memberIds.some((id) => members[id]?.linkedUserId === u.id));
 
                   return (
                     <tr key={u.id}>

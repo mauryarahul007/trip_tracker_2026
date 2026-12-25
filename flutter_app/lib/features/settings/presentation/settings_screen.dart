@@ -17,7 +17,6 @@ import '../../../data/providers.dart';
 import '../../../domain/logic/changelog.g.dart';
 import '../../../domain/logic/currency.dart' show defaultExchangeRates;
 import '../../../domain/logic/csv_export.dart' show summarizeBackup;
-import '../../../shared/theme/app_icons.dart';
 import '../../../shared/theme/system_accent.dart';
 import '../../../shared/theme/app_tokens.dart';
 import '../../../shared/widgets/app_scaffold.dart';
@@ -304,15 +303,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           subtitle: 'Numbers, bars and sections jump to their final state instead of animating',
           value: r.watch(reduceMotionPrefProvider),
           onChanged: (v) => r.read(reduceMotionPrefProvider.notifier).set(v),
-        ),
-      if (r.watch(flagProvider(('enableSummaryCollapse', null))).value ?? true)
-        SettingsSwitchTile(
-          key: const Key('settings-summary-collapse'),
-          icon: Icons.unfold_less_rounded,
-          title: 'Collapse Trip numbers',
-          subtitle: 'Open the Summary with the numbers and charts folded away; tap to expand',
-          value: r.watch(summaryCollapsePrefProvider),
-          onChanged: (v) => r.read(summaryCollapsePrefProvider.notifier).set(v),
         ),
       if (r.watch(flagProvider(('enableFeedbackPack', null))).value ?? true)
         SettingsSwitchTile(
@@ -743,7 +733,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         : lastSynced == null
         ? null
         : 'Synced ${formatRelativeTime(lastSynced.millisecondsSinceEpoch)}';
-    final horizon = ref.watch(horizonNavProvider);
     final tabbed = ref.watch(flagProvider(('enableTabbedSettings', null))).value ?? true;
     final showSearch = !tabbed || _searching;
     return wrapHomeBody(
@@ -753,7 +742,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       AppScaffold(
         backgroundColor: tokens.bgSurface,
         appBar: AppBar(
-          title: Text(horizon ? context.l10n.horizonMeTitle : 'Settings'),
+          title: Text(context.l10n.horizonMeTitle),
           actions: [
             if (tabbed)
               IconButton(
@@ -767,15 +756,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 }),
               ),
           ],
-          // Under the Horizon dock this is a top-level tab, so there is nothing to go back to.
+          // Under the home dock this is a top-level tab, so there is nothing to go back to.
           automaticallyImplyLeading: false,
-          leading: horizon
-              ? null
-              : IconButton(
-                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                  icon: const Icon(AppIcons.back, size: 20),
-                  onPressed: () => context.pop(),
-                ),
         ),
         bottomNavigationBar: buildHomeDock(context, ref, HomeTab.me),
         body: Align(

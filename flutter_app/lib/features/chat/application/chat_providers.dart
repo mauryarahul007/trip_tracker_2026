@@ -54,7 +54,7 @@ int unreadMessageCount(List<TripMessage> messages, {required String? seenId, req
   return count;
 }
 
-/// The number behind [chatUnreadProvider], shown on the Chat tab when `enableNavPolish` is on.
+/// The number behind [chatUnreadProvider], shown on the Chat tab.
 final chatUnreadCountProvider = Provider.family<int, String>((ref, tripId) {
   if (!ref.watch(chatUnreadProvider(tripId))) return 0;
   return unreadMessageCount(

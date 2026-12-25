@@ -84,7 +84,7 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
   int _visible = _pageSize;
 
   /// Explicit expand/collapse per day key. Missing → `_defaultDaysExpanded` if the user
-  /// tapped Expand/Collapse all, else default (compass spend / settlements open).
+  /// tapped Expand/Collapse all, else default (spend days and settlements open).
   /// Never mutated during build — Expand/Collapse all and header taps write here so one tap always works.
   final _dayExpanded = <String, bool>{};
   bool? _defaultDaysExpanded;
@@ -455,7 +455,6 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
       for (final r in active)
         if (isRefund(r) && r.deletedAt == null) r.refundOfExpenseId!,
     };
-    final compassSpend = ref.watch(compassFlagProvider((compassSpendFlag, id)));
     const sectionChipsOn = true;
     final showExpenseDays = !sectionChipsOn || _section != _SpendSection.settlements;
     final showSettlements = !sectionChipsOn || _section == _SpendSection.all || _section == _SpendSection.settlements;
@@ -465,9 +464,6 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
         : const <DayGroup>[];
     String dayKey(DayGroup g, {required bool settlement}) => settlement ? 'settlement:${g.date}' : g.date;
     _resetExpandStateIfNeeded(id);
-    // Only true after the flag stream settles ON — while loading, expense days stay collapsed
-    // (avoids flicker). Overrides in `_dayExpanded` always win after the user taps.
-    final compassDaysOpen = ref.watch(flagProvider((compassSpendFlag, id))).value == true;
     final expenseKeys = [for (final g in dayGroups) dayKey(g, settlement: false)];
     final settlementKeys = [for (final g in settlementGroups) dayKey(g, settlement: true)];
     final allKeys = [...expenseKeys, ...settlementKeys];
@@ -510,15 +506,8 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
 
     final sticky = _flag(ref, 'enableStickyDayHeaders', id);
 
-    // Compass spend uses the flat tile rows and day cards of the redesign (what the tidy flag already draws).
-    // One row language: tidy tiles whenever the flag is ON (its default), Compass or not. The boarding-receipt
-    // layout only returns when Superadmin turns the flag OFF. While the flag is loading it reads as its default,
-    // so first paint never flashes the receipt rows.
-    final tidyOn =
-        (ref.watch(flagProvider(('enableTidyExpenses', id))).value ??
-            defaultFeatureFlags['enableTidyExpenses'] ??
-            true) ||
-        compassSpend;
+    // One row language: flat tiles and day cards. (`enableTidyExpenses` has no effect here.)
+    const tidyOn = true;
     final vectorIconsOn =
         ref.watch(flagProvider(('enableCategoryVectorIcons', id))).value ??
         defaultFeatureFlags['enableCategoryVectorIcons'] ??
@@ -527,7 +516,7 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
     // Horizon (enableHorizonUi): plain day labels and one card per day, as in the Spend mockup.
     final horizonSpend = tokens.horizon && tidyOn && !wide;
     bool dayOpen(String key, {required bool settlement}) =>
-        _isDayExpanded(key, settlement: settlement, compassOn: compassDaysOpen || horizonSpend);
+        _isDayExpanded(key, settlement: settlement, compassOn: true);
     final allExpanded =
         allKeys.isNotEmpty &&
         expenseKeys.every((k) => dayOpen(k, settlement: false)) &&
@@ -562,8 +551,7 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
         categories: categories,
         myMemberId: myMember,
         compact: compactActive,
-        colorRings:
-            _flag(ref, 'enableCategoryColorRings', id) || ref.watch(compassFlagProvider((compassSpendFlag, id))),
+        colorRings: true,
         tidy: tidyOn,
         vectorIcons: vectorIconsOn,
         // Optimistic: just-saved rows show the pending tick immediately, before the outbox stream catches up.
@@ -646,16 +634,20 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
       }
 
       if (selecting) return withPick(shown);
-      return withPick(
-        ExpenseSwipe(
-          itemKey: ValueKey('swipe-${e.id}'),
-          onEdit: isActualExpense(e) && e.refundOfExpenseId == null ? () => _edit(e) : null,
-          onTogglePersonal: personalOn && isActualExpense(e) && e.refundOfExpenseId == null
-              ? () => unawaited(_togglePersonal(e))
-              : null,
-          isPersonal: e.excludeFromTotals,
-          onDelete: () => unawaited(_delete(e)),
-          child: shown,
+      // The swipe and press-and-hold gestures form their own node for screen readers: name it after the expense.
+      return Semantics(
+        label: e.title,
+        child: withPick(
+          ExpenseSwipe(
+            itemKey: ValueKey('swipe-${e.id}'),
+            onEdit: isActualExpense(e) && e.refundOfExpenseId == null ? () => _edit(e) : null,
+            onTogglePersonal: personalOn && isActualExpense(e) && e.refundOfExpenseId == null
+                ? () => unawaited(_togglePersonal(e))
+                : null,
+            isPersonal: e.excludeFromTotals,
+            onDelete: () => unawaited(_delete(e)),
+            child: shown,
+          ),
         ),
       );
     }
@@ -733,7 +725,11 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
             );
           }
           final row = rowFor(e, lastInGroup: i == g.expenses.length - 1, firstInGroup: i == 0);
-          return !removing && !isSettlement && i == 0 && g.date == todayGroupDate && g == groups.firstWhere((x) => x.date == todayGroupDate)
+          return !removing &&
+                  !isSettlement &&
+                  i == 0 &&
+                  g.date == todayGroupDate &&
+                  g == groups.firstWhere((x) => x.date == todayGroupDate)
               ? KeyedSubtree(key: _todayKey, child: row)
               : row;
         },
@@ -940,9 +936,8 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (ref.watch(compassFlagProvider((compassSpendFlag, id))) || context.tokens.calm)
-                  CompassSpendSummary(tripId: id),
-                if (ref.watch(compassFlagProvider((compassSpendFlag, id)))) CompassActiveFilters(tripId: id),
+                CompassSpendSummary(tripId: id),
+                CompassActiveFilters(tripId: id),
                 MealNudgeCard(tripId: id),
                 if (widget.homePreview)
                   Padding(
@@ -1252,11 +1247,7 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
 
     // Room under the last row for whichever Add is floating: the legacy tab FAB needs the most, Calm's shell
     // button a little less, and the Compass dock's centre Add floats over nothing.
-    final bottomClear = ref.watch(compassFlagProvider((calmPassportFlag, id)))
-        ? 96.0
-        : ref.watch(compassFlagProvider((compassNavFlag, id)))
-        ? 24.0
-        : 200.0;
+    final bottomClear = ref.watch(compassFlagProvider((calmPassportFlag, id))) ? 96.0 : 200.0;
 
     final spendScroll = CustomScrollView(
       controller: widget.embedded ? null : _scroll,

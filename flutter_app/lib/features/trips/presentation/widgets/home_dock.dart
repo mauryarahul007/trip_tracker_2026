@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/flags/compass_flags.dart';
-import '../../../../data/providers.dart';
 import '../../../../l10n/l10n_ext.dart';
 import '../../../../shared/theme/app_icons.dart';
 import '../../../../shared/theme/app_tokens.dart';
@@ -22,9 +21,6 @@ const _paths = {
   HomeTab.activity: '/notifications',
   HomeTab.me: '/settings',
 };
-
-/// Superadmin flag `enableHorizonNav`. Off = the legacy Trips screen with its overflow menu.
-final horizonNavProvider = Provider<bool>((ref) => ref.watch(flagProvider(('enableHorizonNav', null))).value ?? false);
 
 /// Opens the create-trip sheet from any top-level screen, then jumps into the new trip.
 Future<void> createTripFlow(BuildContext context, {String? initialDestination}) async {
@@ -78,20 +74,15 @@ void _goTab(BuildContext context, HomeTab current, int i) {
   if (tab != current) context.go(_paths[tab]!);
 }
 
-/// Bottom dock for the four top-level screens, or null while `enableHorizonNav` is off (so the
-/// scaffold keeps its normal safe-area handling) and on wide windows (see [wrapHomeBody]).
+/// Bottom dock for the four top-level screens, or null on wide windows (see [wrapHomeBody]).
 ///
 /// Pass [compressed] when `enableScrollCompressDock` is on and the list is scrolling down.
 Widget? buildHomeDock(BuildContext context, WidgetRef ref, HomeTab current, {bool compressed = false}) {
-  if (!ref.watch(horizonNavProvider) || isWideHome(context)) return null;
+  if (isWideHome(context)) return null;
   final l10n = context.l10n;
-  final polish = ref.watch(compassFlagProvider((navPolishFlag, null)));
   return AppBottomNav(
     centerAction: () => unawaited(createTripFlow(context)),
     centerLabel: l10n.tripsNewTrip,
-    polish: polish,
-    // Shipping chrome is the polished dock. Notch stays Labs: only when polish is off.
-    notch: !polish && ref.watch(compassFlagProvider((notchNavFlag, null))),
     compressed: compressed,
     items: _homeItems(context),
     currentIndex: current.index,
@@ -106,7 +97,7 @@ Widget? buildHomeDock(BuildContext context, WidgetRef ref, HomeTab current, {boo
 /// leaving the app. Pass
 /// `enabled: false` for a pushed variant of a screen (e.g. the per-trip notification list).
 Widget wrapHomeBody(BuildContext context, WidgetRef ref, HomeTab current, Widget body, {bool enabled = true}) {
-  if (!enabled || !ref.watch(horizonNavProvider)) return body;
+  if (!enabled) return body;
   if (current != HomeTab.trips) {
     body = PopScope(
       canPop: false,

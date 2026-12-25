@@ -60,20 +60,19 @@ export function useTripChatUnread(options: {
 }
 
 /**
- * The number behind `useTripChatUnread`, for the Chat tab badge (flag `enableNavPolish`). Only queries while there
+ * The number behind `useTripChatUnread`, for the Chat tab badge. Only queries while there
  * is something unread, and refreshes as messages arrive.
  */
 export function useTripChatUnreadCount(options: {
   tripId: string | undefined;
   memberId: string | null;
   hasUnread: boolean;
-  enabled: boolean;
 }): number {
-  const { tripId, memberId, hasUnread, enabled } = options;
+  const { tripId, memberId, hasUnread } = options;
   const [count, setCount] = useState(0);
 
   useEffect(() => {
-    if (!enabled || !hasUnread || !tripId || !memberId) {
+    if (!hasUnread || !tripId || !memberId) {
       setCount(0);
       return;
     }
@@ -95,7 +94,7 @@ export function useTripChatUnreadCount(options: {
       cancelled = true;
       void supabase.removeChannel(channel);
     };
-  }, [enabled, hasUnread, tripId, memberId]);
+  }, [hasUnread, tripId, memberId]);
 
   return count;
 }

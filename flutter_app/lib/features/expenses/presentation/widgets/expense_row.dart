@@ -495,8 +495,7 @@ class _ExpenseRowState extends State<ExpenseRow> {
       key: Key('settle-from-spend-${widget.expense.id}'),
       onPressed: widget.onSettle,
       style: TextButton.styleFrom(
-        visualDensity: VisualDensity.compact,
-        minimumSize: const Size(48, 40),
+        minimumSize: const Size(48, 48),
         padding: const EdgeInsets.symmetric(horizontal: 8),
         foregroundColor: tokens.primaryAccent,
         textStyle: const TextStyle(fontFamily: AppTypography.fontBody, fontSize: 13, fontWeight: FontWeight.w700),

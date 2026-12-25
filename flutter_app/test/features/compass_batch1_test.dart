@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:trip_tracker/data/providers.dart';
 import 'package:trip_tracker/domain/logic/expense_list_logic.dart';
 import 'package:trip_tracker/domain/models/expense.dart';
 import 'package:trip_tracker/features/expenses/application/expenses_providers.dart';
@@ -17,45 +16,11 @@ Future<void> goTo(WidgetTester tester, String path) async {
   await settle(tester, rounds: 14);
 }
 
-const compassOn = {'enableCompassNav', 'enableCompassSpend', 'enableCompassMoney'};
+const compassOn = {'enableCalmPassportUi'}; // as the app ships
 
 void main() {
-  group('Trip name menu has no duplicates under Compass nav', () {
-    testApp('with two trips the title opens the switcher directly, not the old action sheet', (tester) async {
-      await pumpApp(tester, user: asha, flagsOn: compassOn);
-      final a = await seedTrip(tester);
-      await real(
-        tester,
-        () => containerOf(tester)
-            .read(tripRepositoryProvider)
-            .createTrip(
-              name: 'Second Trip',
-              startDate: '2026-11-01',
-              endDate: '2026-11-03',
-              baseCurrency: 'INR',
-              ownerId: 'u1',
-              creatorName: 'Asha',
-            ),
-      );
-      await goTo(tester, '/trip/${a.tripId}/ledger');
-      await tester.tap(key('trip-title-actions'));
-      await settle(tester, rounds: 8);
-      expect(key('trip-action-share'), findsNothing);
-      expect(key('trip-action-edit'), findsNothing);
-      expect(find.byKey(Key('switch-to-${a.tripId}')), findsOneWidget);
-    });
-
-    testApp('with one trip the title does nothing and shows no arrow', (tester) async {
-      await pumpApp(tester, user: asha, flagsOn: compassOn);
-      final a = await seedTrip(tester);
-      await goTo(tester, '/trip/${a.tripId}/ledger');
-      await tester.tap(key('trip-title-actions'));
-      await settle(tester, rounds: 8);
-      expect(key('trip-action-share'), findsNothing);
-      expect(find.byIcon(Icons.expand_more_rounded), findsNothing);
-    });
-
-    testApp('flag off: the old action sheet is unchanged', (tester) async {
+  group('Trip name menu', () {
+    testApp('the title opens the action sheet', (tester) async {
       await pumpApp(tester, user: asha);
       final a = await seedTrip(tester);
       await goTo(tester, '/trip/${a.tripId}/ledger');
@@ -82,15 +47,6 @@ void main() {
       final s = await seedTrip(tester);
       await addExpense(tester, s, title: 'Dinner', amount: 900); // Asha paid
       await goTo(tester, '/trip/${s.tripId}/ledger');
-      expect(key('compass-settle-bar'), findsNothing);
-    });
-
-    testApp('flag off: neither shows', (tester) async {
-      await pumpApp(tester, user: asha);
-      final s = await seedTrip(tester);
-      await addExpense(tester, s, title: 'Hotel', amount: 900, paidBy: s.ben);
-      await goTo(tester, '/trip/${s.tripId}/ledger');
-      expect(key('compass-summary-strip'), findsNothing);
       expect(key('compass-settle-bar'), findsNothing);
     });
   });

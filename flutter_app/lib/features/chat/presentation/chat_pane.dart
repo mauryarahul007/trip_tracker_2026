@@ -176,7 +176,6 @@ class _ChatPaneState extends ConsumerState<ChatPane> {
     final showLiveBanner = ref.watch(flagProvider(('enableLiveLocationShare', widget.tripId))).value ?? false;
     final outboxTicksOn = ref.watch(flagProvider(('enableChatOfflineOutbox', widget.tripId))).value ?? false;
     final readReceiptsOn = ref.watch(flagProvider(('enableChatReadReceipts', widget.tripId))).value ?? false;
-    final pages = ref.watch(compassFlagProvider((compassTripPagesFlag, widget.tripId)));
     const pollsOn = true;
     final reactionsOn = ref.watch(flagProvider(('enableChatReactionsAndReplies', widget.tripId))).value ?? false;
     final focus = ref.watch(activityFocusProvider);
@@ -307,9 +306,7 @@ class _ChatPaneState extends ConsumerState<ChatPane> {
                           else if (m.eventKind == 'poll' && pollsOn && pollFromPayload(m.payload) != null)
                             _pollCard(context, m, members[m.memberId]?.name ?? '')
                           else if (_isEvent(m))
-                            pages
-                                ? _eventLine(context, m, dirty.contains(m.id))
-                                : _event(context, m, dirty.contains(m.id))
+                            _eventLine(context, m, dirty.contains(m.id))
                           else
                             _bubble(
                               context,
@@ -320,9 +317,9 @@ class _ChatPaneState extends ConsumerState<ChatPane> {
                               failed: failed.contains(m.id),
                               outboxTicksOn: outboxTicksOn,
                               readReceiptsOn: readReceiptsOn,
-                              // Compass: avatar on the first message of a run, name shown once per run.
-                              firstOfRun: pages && !(!showDay && i > 0 && _sameRun(messages[i - 1], m)),
-                              showAvatar: pages,
+                              // Avatar on the first message of a run, name shown once per run.
+                              firstOfRun: !(!showDay && i > 0 && _sameRun(messages[i - 1], m)),
+                              showAvatar: true,
                               reactionsOn: reactionsOn,
                             ),
                         ],
@@ -369,9 +366,7 @@ class _ChatPaneState extends ConsumerState<ChatPane> {
                   onPressed: _send,
                   style: IconButton.styleFrom(
                     minimumSize: const Size(48, 48),
-                    backgroundColor: pages && v.text.trim().isEmpty
-                        ? context.tokens.borderColor
-                        : context.tokens.primaryAccent,
+                    backgroundColor: v.text.trim().isEmpty ? context.tokens.borderColor : context.tokens.primaryAccent,
                   ),
                   icon: const Icon(Icons.send_rounded, size: 20),
                 ),
@@ -785,116 +780,6 @@ class _ChatPaneState extends ConsumerState<ChatPane> {
               ),
               if (pending) Text('  ${context.l10n.chatPending}', style: TextStyle(fontSize: 10.5, color: t.textMuted)),
               if (expenseId != null) Icon(Icons.chevron_right_rounded, size: 16, color: t.textMuted),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _event(BuildContext context, TripMessage m, bool pending) {
-    final t = context.tokens;
-    final expenseId = m.payload?['expenseId'] as String?;
-    final isRefund = m.eventKind == 'refund_recorded' || (m.eventKind?.contains('refund') ?? false);
-    final isExpense = expenseId != null || (m.eventKind?.contains('expense') ?? false);
-    final isSettlement = m.eventKind?.contains('settle') ?? false;
-
-    final tintColor = isRefund ? t.colorSuccess : (isSettlement ? context.tokens.colorSuccess : t.primaryAccent);
-    final iconEmoji = isRefund ? '↩️' : (isSettlement ? '🤝' : (isExpense ? '🧾' : '📌'));
-    final badgeLabel = isRefund ? 'Refund' : (isSettlement ? 'Settlement' : (isExpense ? 'Expense' : 'Event'));
-
-    final title = m.payload?['title'] as String?;
-    final amount = m.payload?['amount'] as num?;
-    final currency = m.payload?['currency'] as String?;
-    final formattedAmount = (amount != null && currency != null) ? '$currency ${amount.toStringAsFixed(2)}' : null;
-
-    return Align(
-      alignment: Alignment.center,
-      child: InkWell(
-        key: Key('chat-event-${m.id}'),
-        onTap: expenseId == null ? null : () => _openExpense(expenseId),
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          margin: const EdgeInsets.symmetric(vertical: 6),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          constraints: const BoxConstraints(maxWidth: 340),
-          decoration: BoxDecoration(
-            color: t.bgSurface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: tintColor.withValues(alpha: 0.28)),
-            boxShadow: t.shadowSm,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 26,
-                        height: 26,
-                        decoration: BoxDecoration(
-                          color: tintColor.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Center(child: Text(iconEmoji, style: const TextStyle(fontSize: 13))),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: tintColor.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          badgeLabel,
-                          style: TextStyle(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.4,
-                            color: tintColor,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (formattedAmount != null)
-                    Text(
-                      formattedAmount,
-                      style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: t.textPrimary),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                title ?? m.body,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: t.textPrimary),
-              ),
-              if (expenseId != null) ...[
-                const SizedBox(height: 8),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Text(
-                      isRefund ? 'View refund details' : 'View transaction',
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: tintColor),
-                    ),
-                    const SizedBox(width: 3),
-                    Icon(Icons.arrow_forward_ios_rounded, size: 9, color: tintColor),
-                  ],
-                ),
-              ],
-              if (pending)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text(context.l10n.chatPending, style: TextStyle(fontSize: 10.5, color: t.textMuted)),
-                ),
             ],
           ),
         ),

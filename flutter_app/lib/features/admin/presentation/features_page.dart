@@ -24,10 +24,47 @@ class FeaturesPage extends ConsumerStatefulWidget {
 
 class _FeaturesPageState extends ConsumerState<FeaturesPage> {
   String _status = 'all';
+  String _query = '';
+  bool _board = false;
+
+  /// Non-null while picking features for a bulk status change.
+  Set<String>? _picked;
+
+  Future<void> _bulk(String status) async {
+    final ids = [...?_picked];
+    var done = 0;
+    try {
+      for (final id in ids) {
+        await ref
+            .read(adminRepositoryProvider)
+            .updateFeature(
+              id,
+              status: status,
+              shippedBy: status == 'shipped' ? ref.read(authStateProvider).user?.email ?? 'superadmin' : null,
+            );
+        done++;
+      }
+      if (mounted) adminToast(context, 'Updated $done');
+    } catch (e) {
+      if (mounted) adminToast(context, 'Updated $done of ${ids.length}. $e');
+    }
+    if (!mounted) return;
+    setState(() => _picked = null);
+    ref.invalidate(adminFeaturesProvider);
+  }
 
   Future<void> _refresh() async {
     ref.invalidate(adminFeaturesProvider);
     await ref.read(adminFeaturesProvider.future);
+  }
+
+  Future<void> _openFeature(BuildContext context, AdminFeature f) async {
+    final changed = await AppSheet.show<bool>(
+      context: context,
+      title: f.id,
+      builder: (_) => _FeatureSheet(feature: f),
+    );
+    if (changed == true) ref.invalidate(adminFeaturesProvider);
   }
 
   @override
@@ -55,10 +92,16 @@ class _FeaturesPageState extends ConsumerState<FeaturesPage> {
         value: ref.watch(adminFeaturesProvider),
         onRefresh: _refresh,
         builder: (context, all) {
+          final q = _query.trim().toLowerCase();
           final shown = [
             for (final f in all)
-              if (_status == 'all' || f.status == _status) f,
+              if ((_board || _status == 'all' || f.status == _status) &&
+                  (q.isEmpty || [f.id, f.title, f.description, f.requestedBy].any((s) => s.toLowerCase().contains(q))))
+                f,
           ];
+          final picked = _picked;
+          final requested = all.where((f) => f.status == 'requested').length;
+          final inFlight = all.where((f) => f.status == 'planned' || f.status == 'in_progress').length;
           final shipped = all.where((f) => f.status == 'shipped').length;
           final total = all.where((f) => f.status != 'wont_do').length;
           return ListView(
@@ -66,6 +109,7 @@ class _FeaturesPageState extends ConsumerState<FeaturesPage> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
             children: [
               Text('$shipped of $total shipped', style: TextStyle(color: t.textSecondary)),
+              Text('$requested requested · $inFlight in flight', style: TextStyle(fontSize: 12, color: t.textMuted)),
               const SizedBox(height: 8),
               LinearProgressIndicator(
                 value: total == 0 ? 0 : shipped / total,
@@ -73,22 +117,88 @@ class _FeaturesPageState extends ConsumerState<FeaturesPage> {
                 borderRadius: BorderRadius.circular(99),
               ),
               const SizedBox(height: 10),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    for (final s in ['all', ...adminFeatureStatuses])
-                      AdminFilterChip(
-                        key: Key('feature-status-$s'),
-                        label: s == 'all' ? 'All' : s.replaceAll('_', ' '),
-                        selected: _status == s,
-                        onTap: () => setState(() => _status = s),
+              AdminSearchField(hint: 'Search features', onChanged: (v) => setState(() => _query = v)),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  AdminFilterChip(
+                    key: const Key('feature-view-list'),
+                    label: 'List',
+                    selected: !_board,
+                    onTap: () => setState(() => _board = false),
+                  ),
+                  AdminFilterChip(
+                    key: const Key('feature-view-board'),
+                    label: 'Board',
+                    selected: _board,
+                    onTap: () => setState(() {
+                      _board = true;
+                      _picked = null;
+                    }),
+                  ),
+                  if (!_board)
+                    TextButton(
+                      key: const Key('feature-select'),
+                      onPressed: () => setState(() => _picked = picked == null ? <String>{} : null),
+                      child: Text(picked == null ? 'Select' : 'Cancel'),
+                    ),
+                  if (picked != null)
+                    TextButton(
+                      key: const Key('feature-select-all'),
+                      onPressed: () => setState(() => _picked = toggleAll(picked, shown.map((f) => f.id))),
+                      child: const Text('All'),
+                    ),
+                  if (picked != null)
+                    for (final (s, label) in const [
+                      ('planned', 'Plan'),
+                      ('in_progress', 'Start'),
+                      ('shipped', 'Ship'),
+                      ('wont_do', "Won't do"),
+                    ])
+                      TextButton(
+                        key: Key('feature-bulk-$s'),
+                        onPressed: picked.isEmpty ? null : () => _bulk(s),
+                        child: Text(label),
                       ),
-                  ],
-                ),
+                ],
               ),
+              const SizedBox(height: 8),
+              if (!_board)
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final s in ['all', ...adminFeatureStatuses])
+                        AdminFilterChip(
+                          key: Key('feature-status-$s'),
+                          label: s == 'all' ? 'All' : s.replaceAll('_', ' '),
+                          selected: _status == s,
+                          onTap: () => setState(() => _status = s),
+                        ),
+                    ],
+                  ),
+                ),
               const SizedBox(height: 12),
-              if (shown.isEmpty)
+              if (_board)
+                for (final (title, statuses) in const [
+                  ('Requested', ['requested']),
+                  ('Planned and in progress', ['planned', 'in_progress']),
+                  ('Shipped', ['shipped']),
+                ]) ...[
+                  AdminSectionLabel('$title (${shown.where((f) => statuses.contains(f.status)).length})'),
+                  for (final f in shown.where((f) => statuses.contains(f.status)))
+                    ListTile(
+                      key: Key('feature-${f.id}'),
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(f.title),
+                      subtitle: Text('${f.id} · ${f.category}'),
+                      onTap: () => _openFeature(context, f),
+                    ),
+                ]
+              else if (shown.isEmpty)
                 const EmptyState(
                   icon: Icons.lightbulb_outline,
                   title: 'Nothing here',
@@ -107,14 +217,9 @@ class _FeaturesPageState extends ConsumerState<FeaturesPage> {
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
-                        onTap: () async {
-                          final changed = await AppSheet.show<bool>(
-                            context: context,
-                            title: f.id,
-                            builder: (_) => _FeatureSheet(feature: f),
-                          );
-                          if (changed == true) ref.invalidate(adminFeaturesProvider);
-                        },
+                        onTap: picked == null
+                            ? () => _openFeature(context, f)
+                            : () => setState(() => picked.contains(f.id) ? picked.remove(f.id) : picked.add(f.id)),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -136,6 +241,16 @@ class _FeaturesPageState extends ConsumerState<FeaturesPage> {
                                         ),
                                       ),
                                       const SizedBox(width: 7),
+                                      if (picked != null) ...[
+                                        Icon(
+                                          picked.contains(f.id)
+                                              ? Icons.check_box_rounded
+                                              : Icons.check_box_outline_blank_rounded,
+                                          size: 16,
+                                          color: t.primaryAccent,
+                                        ),
+                                        const SizedBox(width: 6),
+                                      ],
                                       Text(
                                         f.id,
                                         style: TextStyle(

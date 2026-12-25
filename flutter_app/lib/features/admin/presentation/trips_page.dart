@@ -1,8 +1,12 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/platform/share_service.dart';
 import '../../../domain/logic/flag_defaults.g.dart';
 import '../../../domain/models/admin.dart';
+import '../../../domain/models/expense.dart';
 import '../../../shared/theme/app_tokens.dart';
 import '../../../shared/theme/app_typography.dart';
 import '../../../shared/widgets/app_button.dart';
@@ -11,6 +15,7 @@ import '../../../shared/widgets/confirm_dialog.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../application/admin_providers.dart';
 import 'admin_widgets.dart';
+import 'trip_inspector.dart';
 
 /// Every trip on the platform. "Ground" freezes a trip (nobody can add or edit expenses); archive hides it.
 class TripsPage extends ConsumerStatefulWidget {
@@ -23,6 +28,77 @@ class TripsPage extends ConsumerStatefulWidget {
 class _TripsPageState extends ConsumerState<TripsPage> {
   String _query = '';
   String _status = 'all';
+  String _sort = 'newest';
+
+  /// Non-null while picking trips for a bulk action.
+  Set<String>? _picked;
+
+  Future<void> _bulkArchive(List<AdminTrip> all) async {
+    final targets = [
+      for (final x in all)
+        if ((_picked?.contains(x.id) ?? false) && !x.archived) x,
+    ];
+    if (targets.isEmpty) return adminToast(context, 'Nothing to archive in this selection.');
+    final ok = await ConfirmDialog.show(
+      context: context,
+      title: 'Archive ${targets.length} trip${targets.length == 1 ? '' : 's'}?',
+      message: 'Archived trips are hidden from their members until restored.',
+      confirmLabel: 'Archive',
+    );
+    if (!ok || !mounted) return;
+    var done = 0;
+    try {
+      for (final x in targets) {
+        await ref.read(adminRepositoryProvider).setTripArchived(x, true);
+        done++;
+      }
+      if (mounted) adminToast(context, 'Archived $done trip${done == 1 ? '' : 's'}');
+    } catch (e) {
+      if (mounted) adminToast(context, 'Archived $done of ${targets.length}. $e');
+    }
+    if (!mounted) return;
+    setState(() => _picked = null);
+    ref.invalidate(adminTripsProvider);
+  }
+
+  Future<void> _bulkExport(List<AdminTrip> all) async {
+    try {
+      final fleet = await ref.read(adminFleetProvider.future);
+      final currency = {for (final f in fleet.trips) f.id: f.trip.baseCurrency};
+      final volume = _volumes(fleet.expenses);
+      final rows = [
+        for (final x in all)
+          if (_picked?.contains(x.id) ?? false)
+            {
+              'id': x.id,
+              'name': x.name,
+              'currency': currency[x.id],
+              'startDate': x.startDate,
+              'endDate': x.endDate,
+              'membersCount': x.memberCount,
+              'volume': volume[x.id] ?? 0,
+              'status': x.status,
+            },
+      ];
+      await ref
+          .read(shareServiceProvider)
+          .shareFile(
+            utf8.encode(const JsonEncoder.withIndent('  ').convert(rows)),
+            fileName: 'trips-export.json',
+            mimeType: 'application/json',
+          );
+    } catch (e) {
+      if (mounted) adminToast(context, '$e');
+    }
+  }
+
+  Map<String, double> _volumes(List<Expense> expenses) {
+    final out = <String, double>{};
+    for (final e in expenses) {
+      if (!e.isSettlement) out[e.tripId] = (out[e.tripId] ?? 0) + e.amount;
+    }
+    return out;
+  }
 
   Future<void> _refresh() async {
     ref.invalidate(adminTripsProvider);
@@ -51,6 +127,14 @@ class _TripsPageState extends ConsumerState<TripsPage> {
                 (q.isEmpty || x.name.toLowerCase().contains(q) || (x.destination ?? '').toLowerCase().contains(q)))
               x,
         ];
+        // Volume needs every expense, so it is only loaded when asked for.
+        final volume = _sort == 'volume'
+            ? _volumes(ref.watch(adminFleetProvider).value?.expenses ?? const [])
+            : const <String, double>{};
+        if (_sort == 'name') shown.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+        if (_sort == 'members') shown.sort((a, b) => b.memberCount.compareTo(a.memberCount));
+        if (_sort == 'volume') shown.sort((a, b) => (volume[b.id] ?? 0).compareTo(volume[a.id] ?? 0));
+        final picked = _picked;
         return ListView(
           key: const Key('trip-list'),
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
@@ -59,7 +143,11 @@ class _TripsPageState extends ConsumerState<TripsPage> {
               padding: const EdgeInsets.fromLTRB(2, 0, 2, 10),
               child: Row(
                 children: [
-                  Container(width: 7, height: 7, decoration: BoxDecoration(color: t.colorSuccess, shape: BoxShape.circle)),
+                  Container(
+                    width: 7,
+                    height: 7,
+                    decoration: BoxDecoration(color: t.colorSuccess, shape: BoxShape.circle),
+                  ),
                   const SizedBox(width: 7),
                   Text(
                     '$activeCount ACTIVE',
@@ -72,7 +160,10 @@ class _TripsPageState extends ConsumerState<TripsPage> {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  Text('·', style: TextStyle(color: t.textMuted, fontWeight: FontWeight.w700)),
+                  Text(
+                    '·',
+                    style: TextStyle(color: t.textMuted, fontWeight: FontWeight.w700),
+                  ),
                   const SizedBox(width: 10),
                   Text(
                     '$groundedCount GROUNDED · ${all.length} TOTAL',
@@ -103,7 +194,47 @@ class _TripsPageState extends ConsumerState<TripsPage> {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                PopupMenuButton<String>(
+                  key: const Key('trip-sort'),
+                  onSelected: (v) => setState(() => _sort = v),
+                  itemBuilder: (_) => [
+                    for (final v in const ['newest', 'name', 'members', 'volume'])
+                      PopupMenuItem(value: v, child: Text(v)),
+                  ],
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [Text('Sort: $_sort'), const Icon(Icons.arrow_drop_down_rounded)],
+                    ),
+                  ),
+                ),
+                TextButton(
+                  key: const Key('trip-select'),
+                  onPressed: () => setState(() => _picked = picked == null ? <String>{} : null),
+                  child: Text(picked == null ? 'Select' : 'Cancel'),
+                ),
+                if (picked != null) ...[
+                  Text('${picked.length} selected', style: TextStyle(color: t.textSecondary)),
+                  TextButton(
+                    key: const Key('trip-bulk-archive'),
+                    onPressed: picked.isEmpty ? null : () => _bulkArchive(all),
+                    child: const Text('Archive'),
+                  ),
+                  TextButton(
+                    key: const Key('trip-bulk-export'),
+                    onPressed: picked.isEmpty ? null : () => _bulkExport(all),
+                    child: const Text('Export'),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 8),
             if (shown.isEmpty)
               const EmptyState(
                 icon: Icons.luggage_rounded,
@@ -123,7 +254,9 @@ class _TripsPageState extends ConsumerState<TripsPage> {
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
-                      onTap: () => _open(context, x),
+                      onTap: picked == null
+                          ? () => _open(context, x)
+                          : () => setState(() => picked.contains(x.id) ? picked.remove(x.id) : picked.add(x.id)),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -134,6 +267,16 @@ class _TripsPageState extends ConsumerState<TripsPage> {
                               children: [
                                 Row(
                                   children: [
+                                    if (picked != null) ...[
+                                      Icon(
+                                        picked.contains(x.id)
+                                            ? Icons.check_box_rounded
+                                            : Icons.check_box_outline_blank_rounded,
+                                        size: 18,
+                                        color: t.primaryAccent,
+                                      ),
+                                      const SizedBox(width: 8),
+                                    ],
                                     Container(
                                       width: 7,
                                       height: 7,
@@ -148,7 +291,11 @@ class _TripsPageState extends ConsumerState<TripsPage> {
                                         x.name,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: t.textPrimary),
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w800,
+                                          color: t.textPrimary,
+                                        ),
                                       ),
                                     ),
                                     if ((overrideCounts[x.id] ?? 0) > 0)
@@ -304,6 +451,7 @@ class _TripActionsSheetState extends ConsumerState<TripActionsSheet> {
             'ID ${x.id}',
             style: TextStyle(fontFamily: AppTypography.fontMono, fontSize: 10.5, color: t.textMuted),
           ),
+          TripInspector(tripId: x.id),
           const AdminSectionLabel('Flag overrides'),
           if (tripOverrides.isNotEmpty)
             for (final o in tripOverrides)

@@ -35,7 +35,7 @@ void main() {
     await openLedger(tester, s);
     // Top of the page first: the hero boarding pass and the payment tickets.
     expect(find.descendant(of: key('sticky-balance'), matching: find.text('YOU ARE OWED')), findsOneWidget);
-    expect(find.text('Ben pays Asha'), findsOneWidget);
+    expect(find.text('Ben to Asha'), findsOneWidget);
     // The per-person balance list is gone (it disagreed with the group view).
     expect(find.byKey(Key('balance-${s.me}')), findsNothing);
   });
@@ -47,6 +47,8 @@ void main() {
     await openLedger(tester, s);
     await centre(tester, key('settle-0'));
     await tester.tap(key('settle-0'));
+    await settle(tester, rounds: 6);
+    await tester.tap(key('settle-more'));
     await settle(tester, rounds: 6);
     expect(key('settle-upi'), findsOneWidget);
     expect(key('settle-share'), findsOneWidget);
@@ -160,11 +162,12 @@ void main() {
     final s = await seedTrip(tester);
     await addExpense(tester, s, title: 'Beach lunch');
     await openExpenses(tester, s);
-    expect(tester.widget<SliverPersistentHeader>(find.byType(SliverPersistentHeader)).pinned, isFalse);
-    await tester.tap(key('day-2026-10-06'));
-    await settle(tester, rounds: 4);
+    // Days start open: the header is pinned until its day is folded.
     expect(tester.widget<SliverPersistentHeader>(find.byType(SliverPersistentHeader)).pinned, isTrue);
     expect(find.text('Beach lunch'), findsOneWidget);
+    await tester.tap(key('day-2026-10-06'));
+    await settle(tester, rounds: 4);
+    expect(tester.widget<SliverPersistentHeader>(find.byType(SliverPersistentHeader)).pinned, isFalse);
   });
 
   testApp('cross-trip search lists a match on another trip', (tester) async {
@@ -246,6 +249,12 @@ void main() {
       });
     });
     await openExpenses(tester, s);
+    await tester.dragUntilVisible(
+      find.text('Load more'),
+      find.byType(CustomScrollView),
+      const Offset(0, -600),
+      maxIteration: 200,
+    );
     expect(find.text('Load more'), findsOneWidget);
     expect(find.text('Row 499'), findsNothing);
   });
@@ -259,11 +268,11 @@ void main() {
     await openLedger(tester, s);
     // At 200% the hero ticket fills the screen, so the first payment is below the fold: scroll to it.
     await tester.scrollUntilVisible(
-      find.text('Ben pays Asha'),
+      find.text('Ben to Asha'),
       200,
       scrollable: find.descendant(of: find.byKey(const Key('ledger-list')), matching: find.byType(Scrollable)),
     );
-    expect(find.text('Ben pays Asha'), findsOneWidget);
+    expect(find.text('Ben to Asha'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

@@ -81,7 +81,10 @@ void main() {
             addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
           }
           final handle = tester.ensureSemantics();
+          // Tall view, so nothing is measured while scrolled under the floating "You owe" bar.
           await _open(tester, e.value);
+          tester.view.physicalSize = const Size(430, 2400);
+          await settle(tester, rounds: 6);
           await guidelines(tester);
           handle.dispose();
         });

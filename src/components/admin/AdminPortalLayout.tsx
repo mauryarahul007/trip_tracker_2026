@@ -771,6 +771,7 @@ export function AdminPortalLayout({
             <AdminUsersPage
               users={users}
               trips={trips}
+              members={members}
               superadminIds={superadminIds}
               onUsersChanged={reloadFleetData}
               onRefresh={handleRefreshAll}

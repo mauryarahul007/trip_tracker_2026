@@ -107,9 +107,7 @@ class SkeletonPage extends ConsumerWidget {
         decoration: BoxDecoration(color: t.bgSurface, borderRadius: BorderRadius.circular(t.radiusMd)),
       ),
     );
-    final children = shape == SkeletonShape.list
-        ? [block(120), for (var i = 0; i < rows; i++) block(64)]
-        : _shaped(t);
+    final children = shape == SkeletonShape.list ? [block(120), for (var i = 0; i < rows; i++) block(64)] : _shaped(t);
     return SkeletonLoader(
       child: ListView(
         key: const Key('skeleton-page'),

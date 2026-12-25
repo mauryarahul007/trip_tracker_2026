@@ -3,7 +3,6 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/flags/compass_flags.dart';
 import '../../../../core/network/connectivity_provider.dart';
 import '../../../../core/platform/motion.dart';
 import '../../../../data/providers.dart';
@@ -124,10 +123,7 @@ class TripDashboardHeader extends ConsumerWidget {
             if (!x.archived) x,
         ];
         final canSwitch = others.length > 1 && others.any((x) => x.id == trip?.id);
-
-        final calm = ref.watch(compassFlagProvider((calmPassportFlag, trip?.id ?? '')));
-        final compass = !calm && ref.watch(compassFlagProvider((compassNavFlag, trip?.id ?? '')));
-        final showArrow = compass ? canSwitch : (actionsOn || canSwitch);
+        final showArrow = actionsOn || canSwitch;
 
         // Quiet single-line sync pill in the header subtitle row under Calm Teal.
         final l10n = AppLocalizations.of(context);
@@ -152,120 +148,172 @@ class TripDashboardHeader extends ConsumerWidget {
           shadowColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
           child: Container(
-          decoration: BoxDecoration(
-            border: t.horizon
-                ? null
-                : Border(
-                    bottom: BorderSide(
-                      color: isSqueezed ? t.textSecondary.withValues(alpha: 0.15) : Colors.transparent,
-                      width: 1.0,
+            decoration: BoxDecoration(
+              border: t.horizon
+                  ? null
+                  : Border(
+                      bottom: BorderSide(
+                        color: isSqueezed ? t.textSecondary.withValues(alpha: 0.15) : Colors.transparent,
+                        width: 1.0,
+                      ),
                     ),
-                  ),
-            gradient: t.horizon || clampedProgress >= 0.9
-                ? null
-                : LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.black.withValues(alpha: 0.65 * (1.0 - clampedProgress)),
-                      Colors.black.withValues(alpha: 0.25 * (1.0 - clampedProgress)),
-                      Colors.transparent,
-                    ],
-                  ),
-          ),
-          padding: EdgeInsets.fromLTRB(8, safeTop + 4, 8, 4),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Top Row (Always visible): Back Button + Title + Actions
-              SizedBox(
-                height: 52,
-                child: t.horizon
-                    ? Row(
-                        children: [
-                          IconButton(
+              gradient: t.horizon || clampedProgress >= 0.9
+                  ? null
+                  : LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withValues(alpha: 0.65 * (1.0 - clampedProgress)),
+                        Colors.black.withValues(alpha: 0.25 * (1.0 - clampedProgress)),
+                        Colors.transparent,
+                      ],
+                    ),
+            ),
+            padding: EdgeInsets.fromLTRB(8, safeTop + 4, 8, 4),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Top Row (Always visible): Back Button + Title + Actions
+                SizedBox(
+                  height: 52,
+                  child: t.horizon
+                      ? Row(
+                          children: [
+                            IconButton(
+                              tooltip: backTooltip,
+                              icon: Icon(AppIcons.back, size: 20, color: iconColor),
+                              onPressed: onBack,
+                            ),
+                            Expanded(
+                              child: KeyedSubtree(
+                                key: const Key('trip-title'),
+                                child: titleActionKey != null
+                                    ? InkWell(
+                                        key: titleActionKey,
+                                        onTap: onTitleTap,
+                                        borderRadius: BorderRadius.circular(8),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                          child: _HorizonTitle(
+                                            name: trip?.name ?? '',
+                                            subtitle: horizonSub,
+                                            color: titleColor,
+                                            crewNames: tab == 'ledger' && t.calmTeal
+                                                ? const []
+                                                : [for (final m in crew) m.name],
+                                            quietSync: quietSync,
+                                          ),
+                                        ),
+                                      )
+                                    : Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                        child: _HorizonTitle(
+                                          name: trip?.name ?? '',
+                                          subtitle: horizonSub,
+                                          color: titleColor,
+                                          crewNames: tab == 'ledger' && t.calmTeal
+                                              ? const []
+                                              : [for (final m in crew) m.name],
+                                          quietSync: quietSync,
+                                        ),
+                                      ),
+                              ),
+                            ),
+                            Theme(
+                              data: Theme.of(context).copyWith(iconTheme: IconThemeData(color: iconColor, size: 20)),
+                              child: Row(mainAxisSize: MainAxisSize.min, children: actions),
+                            ),
+                          ],
+                        )
+                      : AppBar(
+                          // The header already pads for the status bar; AppBar adding it again pushed the title row under the sheet.
+                          primary: false,
+                          backgroundColor: Colors.transparent,
+                          forceMaterialTransparency: true,
+                          elevation: 0,
+                          scrolledUnderElevation: 0,
+                          shadowColor: Colors.transparent,
+                          surfaceTintColor: Colors.transparent,
+                          shape: const Border(),
+                          toolbarHeight: 52,
+                          automaticallyImplyLeading: false,
+                          leading: IconButton(
                             tooltip: backTooltip,
                             icon: Icon(AppIcons.back, size: 20, color: iconColor),
                             onPressed: onBack,
                           ),
-                          Expanded(
-                            child: KeyedSubtree(
-                              key: const Key('trip-title'),
+                          titleSpacing: 0,
+                          title: KeyedSubtree(
+                            key: const Key('trip-title'),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(minHeight: t.horizon ? 40 : 48),
                               child: titleActionKey != null
                                   ? InkWell(
                                       key: titleActionKey,
                                       onTap: onTitleTap,
                                       borderRadius: BorderRadius.circular(8),
                                       child: Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                                        child: _HorizonTitle(
-                                          name: trip?.name ?? '',
-                                          subtitle: horizonSub,
-                                          color: titleColor,
-                                          crewNames: tab == 'ledger' && t.calmTeal ? const [] : [for (final m in crew) m.name],
-                                          quietSync: quietSync,
+                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Flexible(
+                                              child: t.horizon
+                                                  ? _HorizonTitle(
+                                                      name: trip?.name ?? '',
+                                                      subtitle: horizonSub,
+                                                      color: titleColor,
+                                                      crewNames: tab == 'ledger' && t.calmTeal
+                                                          ? const []
+                                                          : [for (final m in crew) m.name],
+                                                    )
+                                                  : AppMotion.hero(
+                                                      context: context,
+                                                      tag: 'trip-title-${trip?.id ?? ""}',
+                                                      child: Material(
+                                                        type: MaterialType.transparency,
+                                                        child: Text(
+                                                          trip?.name ?? '',
+                                                          maxLines: 1,
+                                                          overflow: TextOverflow.ellipsis,
+                                                          style:
+                                                              AppTypography.tripTitle(
+                                                                color: titleColor,
+                                                                fontSize: titleFontSize,
+                                                              ).copyWith(
+                                                                shadows: clampedProgress < 0.5
+                                                                    ? [
+                                                                        Shadow(
+                                                                          color: Colors.black.withValues(alpha: 0.6),
+                                                                          blurRadius: 4,
+                                                                          offset: const Offset(0, 1),
+                                                                        ),
+                                                                      ]
+                                                                    : null,
+                                                              ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                            ),
+                                            if (showArrow && !t.horizon) ...[
+                                              const SizedBox(width: 4),
+                                              Icon(
+                                                Icons.expand_more_rounded,
+                                                size: 20,
+                                                color: iconColor.withValues(alpha: 0.8),
+                                              ),
+                                            ],
+                                          ],
                                         ),
                                       ),
                                     )
                                   : Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                                      child: _HorizonTitle(
-                                        name: trip?.name ?? '',
-                                        subtitle: horizonSub,
-                                        color: titleColor,
-                                        crewNames: tab == 'ledger' && t.calmTeal ? const [] : [for (final m in crew) m.name],
-                                        quietSync: quietSync,
-                                      ),
-                                    ),
-                            ),
-                          ),
-                          Theme(
-                            data: Theme.of(context).copyWith(iconTheme: IconThemeData(color: iconColor, size: 20)),
-                            child: Row(mainAxisSize: MainAxisSize.min, children: actions),
-                          ),
-                        ],
-                      )
-                    : AppBar(
-                  // The header already pads for the status bar; AppBar adding it again pushed the title row under the sheet.
-                  primary: false,
-                  backgroundColor: Colors.transparent,
-                  forceMaterialTransparency: true,
-                  elevation: 0,
-                  scrolledUnderElevation: 0,
-                  shadowColor: Colors.transparent,
-                  surfaceTintColor: Colors.transparent,
-                  shape: const Border(),
-                  toolbarHeight: 52,
-                  automaticallyImplyLeading: false,
-                  leading: IconButton(
-                    tooltip: backTooltip,
-                    icon: Icon(AppIcons.back, size: 20, color: iconColor),
-                    onPressed: onBack,
-                  ),
-                  titleSpacing: 0,
-                  title: KeyedSubtree(
-                    key: const Key('trip-title'),
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(minHeight: t.horizon ? 40 : 48),
-                      child: titleActionKey != null
-                          ? InkWell(
-                              key: titleActionKey,
-                              onTap: onTitleTap,
-                              borderRadius: BorderRadius.circular(8),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Flexible(
-                                      child: t.horizon
-                                          ? _HorizonTitle(
-                                              name: trip?.name ?? '',
-                                              subtitle: horizonSub,
-                                              color: titleColor,
-                                              crewNames: tab == 'ledger' && t.calmTeal ? const [] : [for (final m in crew) m.name],
-                                            )
-                                          : AppMotion.hero(
+                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Flexible(
+                                            child: AppMotion.hero(
                                               context: context,
                                               tag: 'trip-title-${trip?.id ?? ""}',
                                               child: Material(
@@ -274,134 +322,91 @@ class TripDashboardHeader extends ConsumerWidget {
                                                   trip?.name ?? '',
                                                   maxLines: 1,
                                                   overflow: TextOverflow.ellipsis,
-                                                  style:
-                                                      AppTypography.tripTitle(
-                                                        color: titleColor,
-                                                        fontSize: titleFontSize,
-                                                      ).copyWith(
-                                                        shadows: clampedProgress < 0.5
-                                                            ? [
-                                                                Shadow(
-                                                                  color: Colors.black.withValues(alpha: 0.6),
-                                                                  blurRadius: 4,
-                                                                  offset: const Offset(0, 1),
-                                                                ),
-                                                              ]
-                                                            : null,
-                                                      ),
+                                                  style: AppTypography.tripTitle(
+                                                    color: titleColor,
+                                                    fontSize: titleFontSize,
+                                                  ),
                                                 ),
                                               ),
                                             ),
-                                    ),
-                                    if (showArrow && !t.horizon) ...[
-                                      const SizedBox(width: 4),
-                                      Icon(
-                                        Icons.expand_more_rounded,
-                                        size: 20,
-                                        color: iconColor.withValues(alpha: 0.8),
+                                          ),
+                                        ],
                                       ),
-                                    ],
-                                  ],
+                                    ),
+                            ),
+                          ),
+                          actions: [
+                            Theme(
+                              data: Theme.of(context).copyWith(iconTheme: IconThemeData(color: iconColor, size: 20)),
+                              child: Row(mainAxisSize: MainAxisSize.min, children: actions),
+                            ),
+                          ],
+                        ),
+                ),
+
+                // Bottom Row (Squeezable Metadata): Dates + Counts + Status Badge (non-Horizon only)
+                if (actionsOn && !t.horizon)
+                  ClipRect(
+                    child: SizedBox(
+                      height: subRowHeight,
+                      child: OverflowBox(
+                        minHeight: 0,
+                        maxHeight: 26,
+                        alignment: Alignment.centerLeft,
+                        child: Opacity(
+                          opacity: subRowOpacity,
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 48, right: 16),
+                            child: Row(
+                              children: [
+                                Container(
+                                  key: const Key('trip-status-dot'),
+                                  width: 7,
+                                  height: 7,
+                                  decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle),
                                 ),
-                              ),
-                            )
-                          : Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Flexible(
-                                    child: AppMotion.hero(
-                                      context: context,
-                                      tag: 'trip-title-${trip?.id ?? ""}',
-                                      child: Material(
-                                        type: MaterialType.transparency,
-                                        child: Text(
-                                          trip?.name ?? '',
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: AppTypography.tripTitle(color: titleColor, fontSize: titleFontSize),
-                                        ),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    meta,
+                                    key: const Key('trip-meta'),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: clampedProgress < 0.5 ? Colors.white70 : t.textSecondary,
+                                    ),
+                                  ),
+                                ),
+                                if (!isSqueezed && statusLabel.isNotEmpty) ...[
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: statusColor.withValues(alpha: 0.22),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: Text(
+                                      statusLabel,
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                        color: clampedProgress < 0.5 ? Colors.white : statusColor,
                                       ),
                                     ),
                                   ),
                                 ],
-                              ),
-                            ),
-                    ),
-                  ),
-                  actions: [
-                    Theme(
-                      data: Theme.of(context).copyWith(iconTheme: IconThemeData(color: iconColor, size: 20)),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: actions),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Bottom Row (Squeezable Metadata): Dates + Counts + Status Badge (non-Horizon only)
-              if (actionsOn && !t.horizon)
-                ClipRect(
-                  child: SizedBox(
-                    height: subRowHeight,
-                    child: OverflowBox(
-                      minHeight: 0,
-                      maxHeight: 26,
-                      alignment: Alignment.centerLeft,
-                      child: Opacity(
-                        opacity: subRowOpacity,
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: 48, right: 16),
-                          child: Row(
-                            children: [
-                              Container(
-                                key: const Key('trip-status-dot'),
-                                width: 7,
-                                height: 7,
-                                decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle),
-                              ),
-                              const SizedBox(width: 6),
-                              Flexible(
-                                child: Text(
-                                  meta,
-                                  key: const Key('trip-meta'),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: clampedProgress < 0.5 ? Colors.white70 : t.textSecondary,
-                                  ),
-                                ),
-                              ),
-                              if (!isSqueezed && statusLabel.isNotEmpty) ...[
-                                const SizedBox(width: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: statusColor.withValues(alpha: 0.22),
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: Text(
-                                    statusLabel,
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w700,
-                                      color: clampedProgress < 0.5 ? Colors.white : statusColor,
-                                    ),
-                                  ),
-                                ),
                               ],
-                            ],
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
-        ),
         );
       },
     );

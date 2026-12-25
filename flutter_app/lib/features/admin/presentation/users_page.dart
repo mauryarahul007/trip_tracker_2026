@@ -25,6 +25,39 @@ class UsersPage extends ConsumerStatefulWidget {
 class _UsersPageState extends ConsumerState<UsersPage> {
   String _query = '';
 
+  /// Non-null while picking users for a bulk suspend or restore.
+  Set<String>? _picked;
+
+  Future<void> _bulkBan(List<AdminUser> all, bool banned) async {
+    final targets = [
+      for (final u in all)
+        if ((_picked?.contains(u.id) ?? false) && !u.isSuperadmin && u.banned != banned) u,
+    ];
+    if (targets.isEmpty) return adminToast(context, 'Nothing to change in this selection.');
+    final verb = banned ? 'Suspend' : 'Restore';
+    final ok = await ConfirmDialog.show(
+      context: context,
+      title: '$verb ${targets.length} user${targets.length == 1 ? '' : 's'}?',
+      message: banned ? 'They lose access to every trip immediately.' : 'They get their access back.',
+      confirmLabel: verb,
+      isDestructive: banned,
+    );
+    if (!ok || !mounted) return;
+    var done = 0;
+    try {
+      for (final u in targets) {
+        await ref.read(adminRepositoryProvider).setUserBanned(u.id, banned);
+        done++;
+      }
+      if (mounted) adminToast(context, '${banned ? 'Suspended' : 'Restored'} $done');
+    } catch (e) {
+      if (mounted) adminToast(context, 'Changed $done of ${targets.length}. $e');
+    }
+    if (!mounted) return;
+    setState(() => _picked = null);
+    ref.invalidate(adminUsersProvider);
+  }
+
   Future<void> _refresh() async {
     ref.invalidate(adminUsersProvider);
     await ref.read(adminUsersProvider.future);
@@ -43,6 +76,7 @@ class _UsersPageState extends ConsumerState<UsersPage> {
           for (final u in all)
             if (q.isEmpty || u.email.toLowerCase().contains(q) || (u.displayName ?? '').toLowerCase().contains(q)) u,
         ];
+        final picked = _picked;
         return ListView(
           key: const Key('user-list'),
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
@@ -58,12 +92,43 @@ class _UsersPageState extends ConsumerState<UsersPage> {
                 variant: AppButtonVariant.secondary,
                 onPressed: () => AppSheet.show<void>(
                   context: context,
-                  title: 'Broadcast to everyone',
+                  title: 'Broadcast notification',
                   builder: (_) => const _BroadcastSheet(),
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                TextButton(
+                  key: const Key('user-select'),
+                  onPressed: () => setState(() => _picked = picked == null ? <String>{} : null),
+                  child: Text(picked == null ? 'Select' : 'Cancel'),
+                ),
+                if (picked != null) ...[
+                  Text('${picked.length} selected', style: TextStyle(color: t.textSecondary)),
+                  TextButton(
+                    key: const Key('user-select-all'),
+                    onPressed: () => setState(
+                      () => _picked = toggleAll(picked, shown.where((u) => !u.isSuperadmin).map((u) => u.id)),
+                    ),
+                    child: const Text('All'),
+                  ),
+                  TextButton(
+                    key: const Key('user-bulk-ban'),
+                    onPressed: picked.isEmpty ? null : () => _bulkBan(all, true),
+                    child: const Text('Suspend'),
+                  ),
+                  TextButton(
+                    key: const Key('user-bulk-unban'),
+                    onPressed: picked.isEmpty ? null : () => _bulkBan(all, false),
+                    child: const Text('Restore'),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 4),
             if (shown.isEmpty)
               const EmptyState(
                 icon: Icons.person_search_rounded,
@@ -83,11 +148,23 @@ class _UsersPageState extends ConsumerState<UsersPage> {
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
-                      onTap: () => _open(context, u),
+                      onTap: picked == null
+                          ? () => _open(context, u)
+                          : u.isSuperadmin
+                          ? null
+                          : () => setState(() => picked.contains(u.id) ? picked.remove(u.id) : picked.add(u.id)),
                       child: Padding(
                         padding: const EdgeInsets.all(12),
                         child: Row(
                           children: [
+                            if (picked != null) ...[
+                              Icon(
+                                picked.contains(u.id) ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
+                                size: 18,
+                                color: u.isSuperadmin ? t.textMuted : t.primaryAccent,
+                              ),
+                              const SizedBox(width: 8),
+                            ],
                             AppAvatar(name: u.label, size: 40),
                             const SizedBox(width: 12),
                             Expanded(
@@ -97,32 +174,32 @@ class _UsersPageState extends ConsumerState<UsersPage> {
                                   Text(
                                     u.label,
                                     maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontWeight: FontWeight.w700, color: t.textPrimary),
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(fontWeight: FontWeight.w700, color: t.textPrimary),
+                                  ),
+                                  Text(
+                                    u.email,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(fontSize: 12.5, color: t.textSecondary),
+                                  ),
+                                  Text(
+                                    'Joined ${adminDate(u.createdAt)}${u.signupSource == null ? '' : ' · ${u.signupSource}'}',
+                                    style: TextStyle(fontSize: 11.5, color: t.textMuted),
+                                  ),
+                                ],
                               ),
-                              Text(
-                                u.email,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: 12.5, color: t.textSecondary),
-                              ),
-                              Text(
-                                'Joined ${adminDate(u.createdAt)}${u.signupSource == null ? '' : ' · ${u.signupSource}'}',
-                                style: TextStyle(fontSize: 11.5, color: t.textMuted),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            if (u.isSuperadmin) AdminPill('SUPERADMIN', color: t.primaryAccent, filled: true),
-                            if (u.banned) ...[const SizedBox(height: 4), AdminPill('BANNED', color: t.colorDanger)],
-                            Icon(Icons.chevron_right_rounded, size: 18, color: t.textMuted),
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                if (u.isSuperadmin) AdminPill('SUPERADMIN', color: t.primaryAccent, filled: true),
+                                if (u.banned) ...[const SizedBox(height: 4), AdminPill('BANNED', color: t.colorDanger)],
+                                Icon(Icons.chevron_right_rounded, size: 18, color: t.textMuted),
+                              ],
+                            ),
                           ],
                         ),
-                      ],
-                    ),
                       ),
                     ),
                   ),
@@ -276,6 +353,7 @@ class _UserActionsSheetState extends ConsumerState<UserActionsSheet> {
               metric('OVERRIDES', '${userOverrides.length}'),
             ],
           ),
+          _UserTrips(userId: u.id),
           const AdminSectionLabel('Flag overrides'),
           if (userOverrides.isNotEmpty)
             for (final o in userOverrides)
@@ -482,6 +560,7 @@ class _BroadcastSheet extends ConsumerStatefulWidget {
 class _BroadcastSheetState extends ConsumerState<_BroadcastSheet> {
   final _title = TextEditingController();
   final _body = TextEditingController();
+  String? _tripId;
   bool _busy = false;
   String? _error;
 
@@ -499,8 +578,10 @@ class _BroadcastSheetState extends ConsumerState<_BroadcastSheet> {
     }
     final ok = await ConfirmDialog.show(
       context: context,
-      title: 'Send to every user?',
-      message: 'This notification goes to everyone and cannot be recalled.',
+      title: _tripId == null ? 'Send to every user?' : "Send to this trip's members?",
+      message: _tripId == null
+          ? 'This notification goes to everyone and cannot be recalled.'
+          : 'This notification cannot be recalled.',
       confirmLabel: 'Send',
     );
     if (!ok) return;
@@ -509,7 +590,9 @@ class _BroadcastSheetState extends ConsumerState<_BroadcastSheet> {
       _error = null;
     });
     try {
-      final n = await ref.read(adminRepositoryProvider).broadcast(_title.text.trim(), _body.text.trim());
+      final n = await ref
+          .read(adminRepositoryProvider)
+          .broadcast(_title.text.trim(), _body.text.trim(), tripId: _tripId);
       if (!mounted) return;
       Navigator.of(context).pop();
       adminToast(context, 'Sent to $n users');
@@ -529,6 +612,22 @@ class _BroadcastSheetState extends ConsumerState<_BroadcastSheet> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        DropdownButtonFormField<String?>(
+          key: const Key('broadcast-trip'),
+          isExpanded: true,
+          initialValue: _tripId,
+          decoration: const InputDecoration(labelText: 'Send to', isDense: true),
+          items: [
+            const DropdownMenuItem(value: null, child: Text('Everyone (all trips)')),
+            for (final x in ref.watch(adminTripsProvider).value ?? const <AdminTrip>[])
+              DropdownMenuItem(
+                value: x.id,
+                child: Text(x.name, overflow: TextOverflow.ellipsis),
+              ),
+          ],
+          onChanged: (v) => setState(() => _tripId = v),
+        ),
+        const SizedBox(height: 10),
         AppTextField(key: const Key('broadcast-title'), controller: _title, label: 'Title'),
         const SizedBox(height: 10),
         AppTextField(key: const Key('broadcast-body'), controller: _body, label: 'Message', maxLines: 3),
@@ -546,4 +645,37 @@ class _BroadcastSheetState extends ConsumerState<_BroadcastSheet> {
       ],
     ),
   );
+}
+
+/// Trips where this account is a linked member.
+class _UserTrips extends ConsumerWidget {
+  const _UserTrips({required this.userId});
+
+  final String userId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final data = ref.watch(adminFleetProvider).value;
+    final names = data == null
+        ? null
+        : [
+            for (final f in data.trips)
+              if (f.trip.memberIds.any((m) => data.members[m]?.linkedUserId == userId)) f.trip.name,
+          ];
+    return Column(
+      key: const Key('user-trips'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AdminSectionLabel(names == null ? 'Trips' : 'Trips (${names.length})'),
+        Text(
+          names == null
+              ? 'Loading…'
+              : names.isEmpty
+              ? 'Not on any trip.'
+              : names.join(', '),
+          style: TextStyle(color: context.tokens.textSecondary),
+        ),
+      ],
+    );
+  }
 }

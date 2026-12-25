@@ -15,6 +15,13 @@ Future<void> openLedger(WidgetTester tester, Seed s) async {
   await settle(tester, rounds: 14);
 }
 
+/// Trip numbers starts folded: open it before looking for anything inside.
+Future<void> openNumbers(WidgetTester tester) async {
+  await reveal(tester, 'section-analytics');
+  await tester.tap(key('section-analytics'));
+  await settle(tester, rounds: 4);
+}
+
 Future<void> reveal(WidgetTester tester, String k) async {
   await tester.scrollUntilVisible(
     key(k),
@@ -78,6 +85,7 @@ void main() {
     await addExpense(tester, s, amount: 60, paidBy: s.ben, split: [s.me, s.ben]);
     await addExpense(tester, s, amount: 60, paidBy: s.cara, split: [s.me, s.cara]);
     await openLedger(tester, s);
+    await openNumbers(tester);
     await reveal(tester, 'open-insights');
     expect(key('budget-card'), findsNothing);
   });
@@ -88,6 +96,7 @@ void main() {
     await app.prefs.setDouble('trip.budget.${s.tripId}', 100);
     await addExpense(tester, s, amount: 90);
     await openLedger(tester, s);
+    await openNumbers(tester);
     await reveal(tester, 'budget-card');
     expect(tester.widget<Text>(key('budget-status')).data, contains('left'));
     await settle(tester, rounds: 4);
@@ -102,6 +111,7 @@ void main() {
     final s = await seedTrip(tester);
     await addExpense(tester, s, amount: 90);
     await openLedger(tester, s);
+    await openNumbers(tester);
     await reveal(tester, 'budget-card');
     expect(find.text('Set a trip budget'), findsOneWidget);
     await tester.tap(key('budget-card'));
@@ -135,6 +145,7 @@ void main() {
     final s = await seedTrip(tester);
     await addExpense(tester, s, amount: 90);
     await openLedger(tester, s);
+    await openNumbers(tester);
     await reveal(tester, 'share-summary');
     await tester.tap(key('share-summary'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 500)));
@@ -149,6 +160,7 @@ void main() {
       final s = await seedTrip(tester);
       await addExpense(tester, s, amount: 90);
       await openLedger(tester, s);
+      await openNumbers(tester);
       await reveal(tester, 'plan-card');
       expect(find.text('PLAN AND SUGGESTIONS'), findsOneWidget);
       expect(key('suggestion-0'), findsOneWidget);
@@ -177,6 +189,7 @@ void main() {
     );
     await addExpense(tester, s, amount: 90);
     await openLedger(tester, s);
+    await openNumbers(tester);
     expect(key('settle-view-toggle'), findsNothing); // no switch above Who pays whom
     await reveal(tester, 'numbers-tab-people');
     await tester.tap(key('numbers-tab-people'));
@@ -188,12 +201,12 @@ void main() {
     await settle(tester, rounds: 6);
     expect(find.byWidgetPredicate((w) => w.key.toString().contains("'spend-group-")), findsNothing); // people
     await tester.scrollUntilVisible(
-      find.text('Duo pays Asha'),
+      find.text('Duo to Asha'),
       -300,
       scrollable: find.descendant(of: key('ledger-list'), matching: find.byType(Scrollable)),
     );
-    expect(find.text('Duo pays Asha'), findsOneWidget); // Who pays whom did not follow the switch
-    expect(find.text('Ben pays Asha'), findsNothing);
+    expect(find.text('Duo to Asha'), findsOneWidget); // Who pays whom did not follow the switch
+    expect(find.text('Ben to Asha'), findsNothing);
   });
 
   String ymd(DateTime d) => d.toIso8601String().substring(0, 10);
@@ -228,59 +241,6 @@ void main() {
     expect(key('today-card'), findsOneWidget);
     expect(find.descendant(of: key('today-card'), matching: find.text('Day 2 of 5')), findsOneWidget);
     expect(tester.widget<Text>(key('today-spent')).data, '₹ 0.00');
-    expect(key('closeout-prompt'), findsNothing); // the trip is not over
-  });
-
-  testApp('a finished trip shows the wrap-up prompt with the settle step; off with its flag', (tester) async {
-    await pumpApp(tester, user: asha);
-    final s = await seedTrip(tester); // dated in the past
-    await addExpense(tester, s, amount: 90);
-    await openLedger(tester, s);
-    expect(key('closeout-prompt'), findsOneWidget);
-    expect(key('today-card'), findsNothing);
-    expect(tester.widget<Text>(key('closeout-settle-step')).data, contains('payments left'));
-    await tester.tap(key('closeout-close'));
-    await settle(tester, rounds: 6);
-    expect(find.byType(BottomSheet), findsOneWidget); // the existing close-trip sheet
-  });
-
-  testApp('the wrap-up prompt is gone once the trip is settled', (tester) async {
-    await pumpApp(tester, user: asha);
-    final s = await seedTrip(tester); // dated in the past, nothing owed
-    await openLedger(tester, s);
-    expect(key('closeout-prompt'), findsNothing);
-  });
-
-  testApp('a settled trip with payments shows the celebration; not while something is owed; off with the flag', (
-    tester,
-  ) async {
-    await pumpApp(tester, user: asha);
-    final s = await seedTrip(tester);
-    await addExpense(tester, s, amount: 60, split: [s.me, s.ben]); // Ben owes Asha
-    await openLedger(tester, s);
-    expect(key('settled-celebration'), findsNothing);
-    await tester.scrollUntilVisible(
-      key('settle-0'),
-      300,
-      scrollable: find.descendant(of: key('ledger-list'), matching: find.byType(Scrollable)),
-    );
-    await centre(tester, key('settle-0'));
-    await tester.tap(key('settle-0'));
-    await settle(tester, rounds: 6);
-    await tester.tap(key('settle-confirm'));
-    await settle(tester, rounds: 16);
-    await tester.drag(key('ledger-list'), const Offset(0, 2000)); // back to the top
-    await settle(tester, rounds: 4);
-    expect(key('settled-celebration'), findsOneWidget);
-    expect(key('celebrate-share'), findsOneWidget);
-  });
-
-  testApp('a trip with no payments owed from the start also shows it', (tester) async {
-    await pumpApp(tester, user: asha);
-    final s = await seedTrip(tester);
-    await addExpense(tester, s, amount: 50, split: [s.me]);
-    await openLedger(tester, s);
-    expect(key('settled-celebration'), findsOneWidget);
   });
 
   Future<void> openSettleSheet(WidgetTester tester) async {
@@ -310,7 +270,7 @@ void main() {
           .text,
       '280',
     );
-    expect(find.byKey(const Key('settle-remaining')), findsOneWidget); // the 7 left shows as remaining
+    expect(find.textContaining('Remaining'), findsOneWidget); // the 7 left shows as remaining
     await tester.tap(key('settle-confirm'));
     await settle(tester, rounds: 16);
     final settlement = (await expensesOf(tester, s)).cast<Expense>().singleWhere((e) => e.isSettlement);
@@ -325,5 +285,4 @@ void main() {
     await openSettleSheet(tester);
     expect(key('settle-round'), findsNothing);
   });
-
 }

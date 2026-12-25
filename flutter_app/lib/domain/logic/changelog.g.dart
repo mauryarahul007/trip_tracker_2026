@@ -8,6 +8,10 @@ class ChangelogEntry {
 }
 
 const List<ChangelogEntry> changelogEntries = [
+  ChangelogEntry('3.136.0', '2026-12-25', [
+    'Phone app: a few older layout options are gone, so everyone now gets the same trip screens.',
+    'Phone app: the Settle link on an expense is easier to tap, and screen readers read expense rows by name.',
+  ]),
   ChangelogEntry('3.135.0', '2026-12-25', [
     'Phone app: automatic crash reports now record which screen and part of the app had the problem, so it can be fixed faster.',
   ]),
@@ -56,10 +60,5 @@ const List<ChangelogEntry> changelogEntries = [
   ChangelogEntry('3.127.0', '2026-12-21', [
     'Enabled 11 everyday polish features by default for device soak: Simplified vs. Direct debt toggle in Trip Settings, Sticky ledger day headers, Category icon color rings, Manual category reorder, Sync queue inspector, Ambient offline outbox drawer, Settlement date & note, Spend burn-rate forecast, Quiet hours, What’s New hub, and Suggest a Feature feedback.',
     'Retired 11 settled always-on flags (Batch 3: guest join, trip polls, amount keypad, expense multi-select, quick filter chips, first-run tour, pass edit/delete, receipt gallery, trip accent, trip switcher, trips overview) plus legacy boardingPassLogin — bringing the registry down from 160 to 148 live flags (102 ON / 46 OFF, 89 total retired from 237).',
-  ]),
-  ChangelogEntry('3.126.0', '2026-12-21', [
-    'Upgraded Main Settings (Option A) with clear section headers separating Appearance, Preferences, Data & Backup, and This Trip.',
-    'Redesigned Trip Settings (Option A) with a perforated trip-stub identity header (status pill, Owner badge, dates, currency summary), explicit scope-grouped sections (Trip rules, This phone only, Setup & recovery, Owner lifecycle), live Categories and Recycle bin counts, and an outlined Delete trip card.',
-    'Polished five Wave 5 Flutter screens: Global Balances (Night-Green overall net hero), Storage & Data (cache size badge), Category Manager (Calm Passport tint pills), Recycle Bin (monospace expiry pills), and Share Trip (perforated boarding-pass ticket card).',
   ]),
 ];

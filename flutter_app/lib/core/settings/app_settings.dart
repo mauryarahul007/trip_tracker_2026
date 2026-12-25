@@ -63,9 +63,6 @@ final reduceMotionPrefProvider = _boolPref('settings.reduce_motion', false, onCh
 /// Soft click on settle, save and undo. Off by default.
 final soundFeedbackPrefProvider = _boolPref('settings.sound_feedback', false, onChange: (v) => AppFeedback.sound = v);
 
-/// Open the Summary with Trip numbers folded away. Only honoured while `enableSummaryCollapse` is on.
-final summaryCollapsePrefProvider = _boolPref('settings.summary_collapse', false);
-
 /// 'all' | 'important' | 'off'. Falls back to the old on/off `settings.haptics` switch so nobody's choice resets.
 final hapticsLevelPrefProvider = NotifierProvider<_PrefNotifier<HapticsLevel>, HapticsLevel>(
   () => _PrefNotifier<HapticsLevel>(

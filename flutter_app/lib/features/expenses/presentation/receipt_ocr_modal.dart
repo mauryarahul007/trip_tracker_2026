@@ -413,11 +413,7 @@ class _ReceiptOcrModalState extends ConsumerState<ReceiptOcrModal> {
                               const SizedBox(width: 8),
                               Text(
                                 parsed.total > 0 ? '${((item.amount / parsed.total) * 100).round()}%' : '0%',
-                                style: TextStyle(
-                                  fontSize: 10.5,
-                                  fontFamily: 'monospace',
-                                  color: tokens.textMuted,
-                                ),
+                                style: TextStyle(fontSize: 10.5, fontFamily: 'monospace', color: tokens.textMuted),
                               ),
                             ],
                           ),

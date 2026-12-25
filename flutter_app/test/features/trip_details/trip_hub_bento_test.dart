@@ -16,7 +16,7 @@ Future<void> goTo(WidgetTester tester, String path) async {
 }
 
 void main() {
-  const compass = {'enableCompassNav', 'enableCompassSpend', 'enableCompassMoney'};
+  const compass = {'enableCalmPassportUi'}; // as the app ships
 
   group('TripHubScreen grouped trip page', () {
     testApp('renders grouped rows and no bento tiles', (tester) async {
@@ -24,7 +24,7 @@ void main() {
       final s = await seedTrip(tester);
       await goTo(tester, '/trip/${s.tripId}/ledger');
 
-      await tester.tap(find.descendant(of: key('calm-dock'), matching: find.text('Trip')));
+      await tester.tap(find.descendant(of: key('calm-dock'), matching: find.text('Hub')));
       await settle(tester, rounds: 14);
 
       expect(find.byType(BentoTile), findsNothing);

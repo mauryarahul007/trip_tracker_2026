@@ -118,10 +118,6 @@ void main() {
           containerOf(tester).read(tripSettlementProvider(s.tripId))!.transfers.fold<double>(0, (a, t) => a + t.amount);
       await goTo(tester, '/trip/${s.tripId}/expenses');
       expect(owed(), 60);
-      await tester.tap(find.byKey(const Key('tab-menu')));
-      await settle(tester);
-      await tester.tap(find.text('Expand all days'));
-      await settle(tester);
       await tester.tap(find.text('Dinner'));
       await settle(tester, rounds: 8);
       await tester.ensureVisible(key('detail-count-switch'));
@@ -139,10 +135,6 @@ void main() {
       final s = await seedTrip(tester);
       await addExpense(tester, s, title: 'Beach lunch');
       await goTo(tester, '/trip/${s.tripId}/expenses');
-      await tester.tap(find.byKey(const Key('tab-menu')));
-      await settle(tester);
-      await tester.tap(find.text('Expand all days'));
-      await settle(tester);
       await tester.drag(find.text('Beach lunch'), const Offset(600, 0));
       await settle(tester, rounds: 10);
       expect((await stored(tester, s)).single.excludeFromTotals, isTrue);
@@ -162,10 +154,6 @@ void main() {
         () => containerOf(tester).read(expenseRepositoryProvider).update(e.copyWith(excludeFromTotals: true)),
       );
       await goTo(tester, '/trip/${s.tripId}/expenses');
-      await tester.tap(find.byKey(const Key('tab-menu')));
-      await settle(tester);
-      await tester.tap(find.text('Expand all days'));
-      await settle(tester);
       await revealChips(tester);
       await tester.tap(key('chip-personal'));
       await settle(tester, rounds: 6);
@@ -181,10 +169,6 @@ void main() {
       await addExpense(tester, s, title: 'Beach lunch');
       await addExpense(tester, s, title: 'Taxi', category: 'cat-transport');
       await goTo(tester, '/trip/${s.tripId}/expenses');
-      await tester.tap(find.byKey(const Key('tab-menu')));
-      await settle(tester);
-      await tester.tap(find.text('Expand all days'));
-      await settle(tester);
       expect(key('save-filter'), findsNothing); // nothing to save yet
       await revealChips(tester);
       await tester.tap(key('chip-personal'));
@@ -205,7 +189,6 @@ void main() {
       await settle(tester, rounds: 4);
       expect(key('saved-filter-Mine'), findsNothing);
     });
-
   });
 
   group('undo a recorded payment', () {

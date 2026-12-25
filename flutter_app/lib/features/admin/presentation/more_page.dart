@@ -8,6 +8,7 @@ import 'bug_ledger_page.dart';
 import 'controls_page.dart';
 import 'features_page.dart';
 import 'flags_page.dart';
+import 'testing_page.dart';
 import 'tools_page.dart';
 import 'trips_page.dart';
 import 'users_page.dart';
@@ -42,7 +43,11 @@ class AdminSubPage extends StatelessWidget {
 }
 
 void openAdminPage(BuildContext context, String title, Widget page) {
-  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AdminSubPage(title: title, child: page)));
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => AdminSubPage(title: title, child: page),
+    ),
+  );
 }
 
 class _HubEntry extends StatelessWidget {
@@ -100,7 +105,11 @@ class _HubEntry extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Container(width: 6, height: 6, decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+                          ),
                           const SizedBox(width: 6),
                           Text(
                             tag,
@@ -247,6 +256,15 @@ class SystemHubPage extends StatelessWidget {
           title: 'Tools',
           sub: 'Service health, recycle bin, password',
           onTap: () => openAdminPage(context, 'Tools', const ToolsPage()),
+        ),
+        _HubEntry(
+          entryKey: const Key('more-testing'),
+          tag: 'LAB',
+          dot: t.colorSuccess,
+          icon: Icons.science_outlined,
+          title: 'Testing',
+          sub: 'Tagging rules, integrity scan, demo trip, webhook',
+          onTap: () => openAdminPage(context, 'Testing', const TestingPage()),
         ),
         _HubEntry(
           entryKey: const Key('more-analytics'),

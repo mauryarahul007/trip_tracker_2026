@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:trip_tracker/core/platform/webhook_ping.dart';
+import 'package:trip_tracker/domain/models/admin.dart';
 import 'package:trip_tracker/domain/repositories/repositories.dart';
 import 'package:trip_tracker/features/admin/admin_mode.dart';
 import 'package:trip_tracker/features/admin/application/admin_providers.dart';
@@ -199,6 +201,9 @@ void main() {
       await open(tester, 'more-analytics');
       await inTab(tester, 'Overview');
       expect(key('ov-glance'), findsOneWidget);
+      for (final label in ['TOTAL VOLUME', 'ACTIVE TRIPS', 'SETTLED']) {
+        expect(find.descendant(of: key('ov-glance'), matching: find.text(label)), findsOneWidget);
+      }
       expect(find.descendant(of: key('ov-glance'), matching: find.text('5')), findsOneWidget); // transactions
       expect(find.descendant(of: key('an-lifecycle'), matching: find.text('6')), findsOneWidget); // active trips
       expect(find.text('98d'), findsOneWidget); // T1 is the stalest trip
@@ -223,6 +228,47 @@ void main() {
       await inTab(tester, 'Health');
       expect(find.textContaining('20 users opened · 1 stuck · 2 failed'), findsOneWidget);
       expect(find.textContaining('4 expenses are waiting'), findsOneWidget);
+    });
+  });
+
+  group('testing tools', () {
+    testApp('simulator follows an added keyword, scan runs and the webhook is pinged', (tester) async {
+      final pinged = <Uri>[];
+      final app = await pumpApp(
+        tester,
+        user: root,
+        overrides: [
+          adminModeProvider.overrideWith(_AdminOn.new),
+          webhookPingProvider.overrideWithValue((url, _) async {
+            pinged.add(url);
+            return 200;
+          }),
+        ],
+        setup: (a) => a.admin.config = const AdminConfig({'ops_webhook_url': 'https://hooks.test/x'}),
+      );
+      await tester.tap(find.descendant(of: key('admin-nav'), matching: find.text('System')));
+      await settle(tester);
+      await tapKey(tester, 'more-testing');
+      Future<void> type(String k, String text) async {
+        await tester.enterText(key(k), text);
+        await settle(tester);
+      }
+
+      await type('test-sim', 'zorbing session');
+      expect(find.text('No rule matched.'), findsOneWidget);
+      await tapKey(tester, 'test-cat-cat-activities');
+      await type('test-keyword', 'Zorbing');
+      await tapKey(tester, 'test-keyword-add');
+      expect(tester.widget<Text>(key('test-sim-result')).data, contains('Activities'));
+
+      final list = find.descendant(of: key('testing-list'), matching: find.byType(Scrollable)).first;
+      await tester.scrollUntilVisible(key('test-scan'), 200, scrollable: list);
+      await tapKey(tester, 'test-scan');
+      expect(key('test-scan-summary'), findsOneWidget);
+      await tester.scrollUntilVisible(key('test-webhook'), 200, scrollable: list);
+      await tapKey(tester, 'test-webhook');
+      expect(pinged, [Uri.parse('https://hooks.test/x')]);
+      expect(app.admin.calls, isEmpty);
     });
   });
 

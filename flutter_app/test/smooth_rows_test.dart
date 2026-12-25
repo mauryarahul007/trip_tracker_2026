@@ -12,8 +12,12 @@ void main() {
       overrides: [flagProvider(('enableSmoothUi', null)).overrideWith((ref) => Stream.value(on))],
       child: MaterialApp(
         home: sliver
-            ? CustomScrollView(slivers: [SmoothSliverRows<String>(items: items, idOf: (s) => s, builder: row)])
-            : ListView(children: [SmoothColumn<String>(items: items, idOf: (s) => s, builder: row)]),
+            ? CustomScrollView(
+                slivers: [SmoothSliverRows<String>(items: items, idOf: (s) => s, builder: row)],
+              )
+            : ListView(
+                children: [SmoothColumn<String>(items: items, idOf: (s) => s, builder: row)],
+              ),
       ),
     );
   }

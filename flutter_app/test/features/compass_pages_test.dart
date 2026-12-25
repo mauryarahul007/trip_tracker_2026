@@ -13,7 +13,7 @@ import '../support/seed.dart';
 
 Finder key(String k) => find.byKey(Key(k));
 
-const on = {'enableCompassNav', 'enableCompassMoney', 'enableCompassTripPages'};
+const on = {'enableCalmPassportUi'}; // as the app ships
 
 Future<void> goTo(WidgetTester tester, String path) async {
   await settle(tester);

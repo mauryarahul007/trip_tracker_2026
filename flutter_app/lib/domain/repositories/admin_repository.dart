@@ -13,6 +13,12 @@ class AdminUnavailable implements Exception {
 abstract class AdminRepository {
   Future<List<AdminBug>> bugs();
   Future<AdminBug?> bug(String id);
+
+  /// Every column of every bug, as stored (for the JSON export).
+  Future<List<Map<String, dynamic>>> exportBugs();
+  Future<void> deleteBug(String id);
+
+  /// Status, severity and assignee changes are appended to the bug's activity log.
   Future<AdminBug?> updateBug(
     String id, {
     String? status,
@@ -34,12 +40,17 @@ abstract class AdminRepository {
   Future<List<AdminUser>> users();
   Future<void> setUserBanned(String userId, bool banned);
   Future<void> deleteUser(String userId);
-  Future<int> broadcast(String title, String body);
+
+  /// [tripId] limits it to one trip's members.
+  Future<int> broadcast(String title, String body, {String? tripId});
 
   Future<List<AdminTrip>> trips();
   Future<void> setTripFrozen(AdminTrip trip, bool frozen);
   Future<void> setTripArchived(AdminTrip trip, bool archived);
   Future<void> deleteTrip(AdminTrip trip);
+
+  /// Deletes every trip the signed-in account owns; returns how many.
+  Future<int> deleteOwnTrips();
 
   Future<List<FlagOverride>> flagOverrides();
 
@@ -78,6 +89,9 @@ abstract class AdminRepository {
 
   /// Every trip, member and non-deleted expense on the platform (for the growth and spend analytics).
   Future<FleetData> fleet();
+
+  /// Every category id on the platform (custom ones included).
+  Future<Set<String>> categoryIds();
 
   // --- Tools ------------------------------------------------------------------------------------------------
   Future<int> recycledExpenseCount();

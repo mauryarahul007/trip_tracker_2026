@@ -15,8 +15,8 @@ Future<void> _openTrip(WidgetTester tester) async {
 }
 
 void main() {
-  testApp('Compass nav: sync and bell only, no menu', (tester) async {
-    await pumpApp(tester, user: asha, flagsOn: {'enableCompassNav'});
+  testApp('Calm Passport bar: sync and bell only, no menu', (tester) async {
+    await pumpApp(tester, user: asha, flagsOn: {'enableCalmPassportUi'});
     await _openTrip(tester);
     expect(key('action-trip-more'), findsNothing);
     expect(key('action-trip-map'), findsNothing);
@@ -34,7 +34,7 @@ void main() {
   });
 
   testApp('Legacy bar: loose Share and Settings buttons and a smaller menu', (tester) async {
-    await pumpApp(tester, user: asha, flagsOff: {'enableCleanTopBar', 'enableCompassNav'});
+    await pumpApp(tester, user: asha, flagsOff: {'enableCleanTopBar'});
     await _openTrip(tester);
     expect(key('action-trip-map'), findsNothing);
     expect(find.byTooltip('Share Trip'), findsOneWidget);

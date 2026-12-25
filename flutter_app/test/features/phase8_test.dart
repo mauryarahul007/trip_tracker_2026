@@ -129,7 +129,6 @@ void main() {
     expect(find.text('Passport'), findsOneWidget);
     expect(find.text('0 of 1'), findsOneWidget);
 
-    expect(key('checklist-category-progress'), findsOneWidget);
     expect(find.text('General'), findsWidgets);
     await tester.tap(key('packing-suggest'));
     await settle(tester, rounds: 8);
@@ -145,7 +144,6 @@ void main() {
     await settle(tester, rounds: 8);
     final saved = containerOf(tester).read(tripProvider(s.tripId)).value!.notes.single.content;
     expect(saved, 'See https://example.com/map');
-    expect(key('note-link-https://example.com/map'), findsOneWidget);
 
     await tester.tap(find.descendant(of: key('notes-panes'), matching: find.text('Passes')));
     await settle(tester, rounds: 4);
@@ -211,6 +209,7 @@ void main() {
 
     await tap(key('check-c0')); // tile
     expect([done('c0'), done('c1'), done('c2')], [true, false, false]);
+    await tap(key('check-done-toggle')); // ticked items move into the folded "Done" list
     await tap(key('check-toggle-c1')); // checkbox, a different item
     expect([done('c0'), done('c1'), done('c2')], [true, true, false]);
     await tap(key('check-c2')); // a third one
@@ -246,6 +245,8 @@ void main() {
     item = containerOf(tester).read(tripProvider(s.tripId)).value!.checklist.single;
     expect(item.completed, isTrue);
     await settle(tester, rounds: 4);
+    await tester.tap(key('check-done-toggle')); // ticked items move into the folded "Done" list
+    await settle(tester, rounds: 6);
     expect(deco(), TextDecoration.lineThrough);
 
     // Edit from the menu: rename and make it "anyone".

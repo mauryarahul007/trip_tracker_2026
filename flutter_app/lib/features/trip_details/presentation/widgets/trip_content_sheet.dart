@@ -20,7 +20,7 @@ class TripContentSheet extends StatefulWidget {
   final ValueChanged<bool>? onFullChange;
   final bool startFull;
 
-  /// Settle with a spring that carries the release velocity (flag `enableNavPolish`) instead of a fixed 350ms curve.
+  /// Settle with a spring that carries the release velocity instead of a fixed 350ms curve.
   final bool spring;
 
   /// Horizon Home: no grabber, corners, or map-peek shadow — the page sits flush under the header.
@@ -238,7 +238,9 @@ class TripContentSheetState extends State<TripContentSheet> with TickerProviderS
           child: IgnorePointer(
             ignoring: progress < 0.8 || widget.hideHandle,
             child: ColoredBox(
-              color: widget.hideHandle ? Colors.transparent : Colors.black.withValues(alpha: progress > 0.01 ? progress * 0.45 : 0),
+              color: widget.hideHandle
+                  ? Colors.transparent
+                  : Colors.black.withValues(alpha: progress > 0.01 ? progress * 0.45 : 0),
             ),
           ),
         ),

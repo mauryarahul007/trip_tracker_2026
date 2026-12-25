@@ -75,11 +75,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             title: steps[i].$2,
                             body: steps[i].$3,
                             art: OnboardingArt(
-                              const [
-                                OnboardingArtKind.stamp,
-                                OnboardingArtKind.route,
-                                OnboardingArtKind.receipt,
-                              ][i],
+                              const [OnboardingArtKind.stamp, OnboardingArtKind.route, OnboardingArtKind.receipt][i],
                               size: 148,
                             ),
                           )

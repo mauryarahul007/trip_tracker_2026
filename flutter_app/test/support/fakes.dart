@@ -480,6 +480,20 @@ class FakeAdmin implements AdminRepository {
   Future<AdminBug?> bug(String id) async => bugList.where((b) => b.id == id).firstOrNull;
 
   @override
+  Future<List<Map<String, dynamic>>> exportBugs() async => [
+    for (final b in bugList) {'id': b.id, 'title': b.title},
+  ];
+
+  @override
+  Future<void> deleteBug(String id) async {
+    calls.add('deleteBug:$id');
+    bugList = [
+      for (final b in bugList)
+        if (b.id != id) b,
+    ];
+  }
+
+  @override
   Future<AdminBug?> updateBug(
     String id, {
     String? status,
@@ -551,8 +565,8 @@ class FakeAdmin implements AdminRepository {
   }
 
   @override
-  Future<int> broadcast(String title, String body) async {
-    calls.add('broadcast:$title');
+  Future<int> broadcast(String title, String body, {String? tripId}) async {
+    calls.add('broadcast:$title${tripId == null ? '' : ':$tripId'}');
     return userList.length;
   }
 
@@ -577,6 +591,12 @@ class FakeAdmin implements AdminRepository {
       for (final t in tripList)
         if (t.id != trip.id) t,
     ];
+  }
+
+  @override
+  Future<int> deleteOwnTrips() async {
+    calls.add('wipeOwnTrips');
+    return 1;
   }
 
   @override
@@ -618,6 +638,9 @@ class FakeAdmin implements AdminRepository {
     AdminFeature(id: 'FEAT-2', title: 'Offline export', description: '', category: 'sync', status: 'shipped'),
   ];
   int recycled = 4;
+
+  @override
+  Future<Set<String>> categoryIds() async => {'cat-food'};
   bool pingOk = true;
 
   @override

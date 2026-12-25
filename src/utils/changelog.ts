@@ -9,6 +9,14 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.136.0',
+    date: '2026-12-25',
+    changes: [
+      'Phone app: a few older layout options are gone, so everyone now gets the same trip screens.',
+      'Phone app: the Settle link on an expense is easier to tap, and screen readers read expense rows by name.',
+    ],
+  },
+  {
     version: '3.135.0',
     date: '2026-12-25',
     changes: [

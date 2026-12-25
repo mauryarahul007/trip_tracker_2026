@@ -6505,3 +6505,12 @@ This document logs all meaningful technical decisions, library choices, design p
 - The same message on two screens is reported twice, and reports without a stack are fingerprinted by screen and widget.
 - Dialogs and sheets do not change the route, so their screen is the one underneath.
 - The phone Ops Deck bottom tabs are Home, Bugs, Run, People and System; the More sheet is gone.
+
+## 360. Ops Deck Parity on the Phone, and Twelve Layout Flags Retired (v3.136.0)
+
+- The Flutter Ops Deck now covers the web Ops Deck's modules: bug tools, integrity scan, flag recipes, Command Center (Today, Money, Health, Activity), trip inspector, testing page, exports and cover gallery. Categories and Traveller Preview are left out on purpose. The visual redesign is parked (`docs/plans/flutter-ops-deck-ui-revamp.md`).
+- Web Ops Deck no longer shows made-up spend figures or a fake Auto-Heal button, and the danger zone says what it really deletes.
+- Twelve flags are retired (registry 155 to 143): the six Compass flags, `enableHorizonNav`, `enableNavPolish`, `enableNotchNav`, `enableInsightsV2`, `enableSummaryCollapse` and `enableSummaryFocus`. Their ON behaviour is permanent; the notch bar and old Insights page are deleted. Database overrides for them no longer do anything.
+- Older widget tests ran layouts that never shipped. Running them as shipped exposed a short Settle button, an unnamed swipe row, unnamed edge tap zones and a low-contrast category chip, all fixed here.
+- Left for later: `enableCategoryColorRings` and `enableTidyExpenses` have no effect in the phone app, and the look flags (Calm Passport, Horizon, web visual flags) remain.
+

@@ -21,7 +21,8 @@ const trip = Trip(
   updatedAt: 0,
 );
 
-Member member(String id, String name) => Member.fromJson({'id': id, 'name': name, 'tripId': 't', 'linkedUserId': 'u-$id'});
+Member member(String id, String name) =>
+    Member.fromJson({'id': id, 'name': name, 'tripId': 't', 'linkedUserId': 'u-$id'});
 
 Expense bill(String id, String paidBy, double amount, Map<String, double> shares) => Expense.fromJson({
   'id': id,

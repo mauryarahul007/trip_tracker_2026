@@ -210,6 +210,9 @@ void main() {
     testApp('At a Glance shows the four numbers when Trip numbers is open', (tester) async {
       await pumpApp(tester, user: asha);
       await owed(tester);
+      await centre(tester, key('section-analytics')); // Trip numbers starts folded
+      await tester.tap(key('section-analytics'));
+      await settle(tester, rounds: 4);
       await centre(tester, key('at-a-glance'));
       for (final k in ['total', 'per-head', 'top-category', 'top-spender']) {
         expect(key('glance-$k'), findsOneWidget, reason: k);

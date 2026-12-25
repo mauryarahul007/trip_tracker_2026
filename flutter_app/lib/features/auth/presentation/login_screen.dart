@@ -959,11 +959,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   /// Traveler sign-in — Stitch Option B: Live Trip Preview First (`node_307321012006520021`).
   Widget _buildWebTraveler(BuildContext context, {required bool paused, required bool apple}) {
     final l10n = context.l10n;
-    const linkStyle = TextStyle(
-      color: AppColors.calmTeal,
-      fontSize: 12,
-      fontWeight: FontWeight.w600,
-    );
+    const linkStyle = TextStyle(color: AppColors.calmTeal, fontSize: 12, fontWeight: FontWeight.w600);
     return Scaffold(
       backgroundColor: AppColors.calmPaper,
       body: SafeArea(
@@ -975,10 +971,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   width: 28,
                   height: 28,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: AppColors.calmNight,
-                    borderRadius: BorderRadius.circular(9),
-                  ),
+                  decoration: BoxDecoration(color: AppColors.calmNight, borderRadius: BorderRadius.circular(9)),
                   child: const Icon(Icons.explore_outlined, size: 16, color: AppColors.calmPaper),
                 ),
                 const SizedBox(width: 8),
@@ -1148,11 +1141,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const Expanded(
                       child: Text(
                         'Works offline · Free for groups',
-                        style: TextStyle(
-                          fontFamily: AppTypography.fontBody,
-                          fontSize: 12,
-                          color: AppColors.calmMute,
-                        ),
+                        style: TextStyle(fontFamily: AppTypography.fontBody, fontSize: 12, color: AppColors.calmMute),
                       ),
                     ),
                     Semantics(
@@ -1173,10 +1162,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           children: [
                             Icon(Icons.lock_outline_rounded, size: 13),
                             SizedBox(width: 4),
-                            Text(
-                              'Staff',
-                              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
-                            ),
+                            Text('Staff', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
                             Icon(Icons.chevron_right_rounded, size: 14),
                           ],
                         ),
@@ -1295,10 +1281,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   const SizedBox(height: 12),
                   Container(
                     padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
-                    decoration: BoxDecoration(
-                      color: AppColors.calmNight,
-                      borderRadius: BorderRadius.circular(24),
-                    ),
+                    decoration: BoxDecoration(color: AppColors.calmNight, borderRadius: BorderRadius.circular(24)),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -1546,11 +1529,7 @@ class _OptionBLivePreviewCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(24),
           border: Border.all(color: AppColors.calmLine),
           boxShadow: [
-            BoxShadow(
-              color: AppColors.calmInk.withValues(alpha: 0.06),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-            ),
+            BoxShadow(color: AppColors.calmInk.withValues(alpha: 0.06), blurRadius: 20, offset: const Offset(0, 8)),
           ],
         ),
         child: Column(
@@ -1558,10 +1537,7 @@ class _OptionBLivePreviewCard extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-              decoration: BoxDecoration(
-                color: AppColors.calmNight,
-                borderRadius: BorderRadius.circular(16),
-              ),
+              decoration: BoxDecoration(color: AppColors.calmNight, borderRadius: BorderRadius.circular(16)),
               child: Row(
                 children: [
                   const Expanded(

@@ -19,12 +19,7 @@ Future<void> stickExpense(WidgetTester tester, Seed s) async {
   }
 }
 
-Future<void> expandDays(WidgetTester tester) async {
-  await tester.tap(find.byKey(const Key('tab-menu')));
-  await settle(tester);
-  await tester.tap(find.text('Expand all days'));
-  await settle(tester);
-}
+Future<void> expandDays(WidgetTester tester) async {}
 
 void main() {
   conflictSheetTests();

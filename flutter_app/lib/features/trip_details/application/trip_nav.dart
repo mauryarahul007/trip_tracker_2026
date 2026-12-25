@@ -17,8 +17,8 @@ import '../../../shared/widgets/loading_placeholder.dart';
 final tripProvider = StreamProvider.family<Trip?, String>((ref, id) => ref.watch(tripRepositoryProvider).watchTrip(id));
 
 /// Bottom-nav pages for a trip. One navigation ships: the Calm Passport dock (Balances, Spend, Activity, Chat, Hub)
-/// with Plans and People as extra pages opened from the Hub. The old Compass dock and the chat-first legacy bar are retired in the app,
-/// so `enableCompassNav`, `enableCalmPassportUi` and `enableChatFirstNav` no longer change it. Notes, passes and chat
+/// with Plans and People as extra pages opened from the Hub. The chat-first legacy bar is retired in the app,
+/// so `enableCalmPassportUi` and `enableChatFirstNav` no longer change it. Notes, passes and chat
 /// flags (per-trip overrides apply) still decide whether Plans and Chat appear.
 final visibleTabsProvider = Provider.family<List<TripNavTab>, String>((ref, tripId) {
   // While flags load, use the registry defaults so the tab bar never flickers.
@@ -42,8 +42,7 @@ final visibleTabsProvider = Provider.family<List<TripNavTab>, String>((ref, trip
 final dockTabsProvider = Provider.family<List<TripNavTab>, String>((ref, tripId) {
   bool flag(String key) => ref.watch(flagProvider((key, tripId))).value ?? (defaultFeatureFlags[key] ?? false);
   if (ref.watch(legacyNavAllowedProvider) && !ref.watch(compassFlagProvider((calmPassportFlag, tripId)))) {
-    if (!ref.watch(compassFlagProvider((compassNavFlag, tripId)))) return ref.watch(visibleTabsProvider(tripId));
-    return compassDockTabs();
+    return ref.watch(visibleTabsProvider(tripId));
   }
   if (ref.watch(compassFlagProvider((horizonUiFlag, tripId)))) {
     return horizonDockTabs(
@@ -54,15 +53,8 @@ final dockTabsProvider = Provider.family<List<TripNavTab>, String>((ref, tripId)
   return calmDockTabs(chatEnabled: flag('enableTripChat'));
 });
 
-/// The retired Compass and legacy tab sets, reachable only with [legacyNavAllowedProvider] (older tests).
+/// The retired legacy tab set, reachable only with [legacyNavAllowedProvider] (older tests).
 List<TripNavTab> _legacyTabs(Ref ref, String tripId, bool Function(String) flag) {
-  if (ref.watch(compassFlagProvider((compassNavFlag, tripId)))) {
-    return compassPagerTabs(
-      chatEnabled: flag('enableTripChat'),
-      // Chat lives inside Notes, so a trip with chat on keeps the Notes page even when notes and passes are off.
-      showNotesTab: flag('enableNotesAndChecklist') || flag('enableTravelPasses') || flag('enableTripChat'),
-    );
-  }
   final chatFirst = flag('enableChatFirstNav');
   return visibleTripTabs(
     isChatFirstNav: chatFirst,

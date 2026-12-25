@@ -65,9 +65,7 @@ void main() {
         flingMs = fling.elapsedMilliseconds;
       }
       // ignore: avoid_print
-      print(
-        'PERF $tab: open=${sw.elapsedMilliseconds} ms widgets=$built texts=$texts fling=$flingMs ms',
-      );
+      print('PERF $tab: open=${sw.elapsedMilliseconds} ms widgets=$built texts=$texts fling=$flingMs ms');
       expect(sw.elapsedMilliseconds, lessThan(_budgetMs));
     }
   });

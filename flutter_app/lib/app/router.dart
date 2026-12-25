@@ -152,8 +152,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           final path = state.uri.path;
           if (path != '/trip/$id' && path != '/trip/$id/') return null;
           final tabs = ref.read(visibleTabsProvider(id));
-          // Compass nav lists Spend first but a trip still opens on Balances (who owes what), as it always did.
-          final first = ref.read(compassFlagProvider((compassNavFlag, id))) && tabs.contains(TripNavTab.ledger)
+          // A trip opens on Balances (who owes what).
+          final first = tabs.contains(TripNavTab.ledger)
               ? TripNavTab.ledger
               : (tabs.isEmpty ? TripNavTab.expenses : tabs.first);
           return '/trip/$id/${first.name}';

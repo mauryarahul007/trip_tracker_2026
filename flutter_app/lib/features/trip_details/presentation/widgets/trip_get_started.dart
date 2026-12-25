@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/flags/compass_flags.dart';
 import '../../../../core/platform/share_service.dart';
 import '../../../../domain/logic/trip_utilities.dart' show buildCanonicalJoinLink;
 import '../../../../l10n/l10n_ext.dart';
@@ -30,7 +29,6 @@ class TripGetStarted extends ConsumerWidget {
     final l10n = context.l10n;
     final trip = ref.watch(tripProvider(tripId)).value;
     final members = ref.watch(visibleMembersProvider(tripId)).length;
-    final compass = ref.watch(compassFlagProvider((compassNavFlag, tripId)));
     final code = trip?.joinCode ?? '';
     final link = code.isEmpty ? '' : buildCanonicalJoinLink(code);
 
@@ -126,7 +124,7 @@ class TripGetStarted extends ConsumerWidget {
         step(Icons.receipt_long_outlined, l10n.getStartedFirstExpenseTitle, l10n.getStartedFirstExpenseBody, [
           FilledButton.icon(
             key: const Key('started-add-expense'),
-            style: compass ? FilledButton.styleFrom(backgroundColor: t.sun, foregroundColor: t.onSun) : null,
+            style: FilledButton.styleFrom(backgroundColor: t.sun, foregroundColor: t.onSun),
             onPressed: () => startAddExpense(context, ref, tripId),
             icon: const Icon(Icons.add_rounded),
             label: Text(l10n.expAdd),

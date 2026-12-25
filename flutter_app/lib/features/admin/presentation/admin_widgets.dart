@@ -56,19 +56,23 @@ class AdminFilterChip extends StatelessWidget {
           onTap: onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 160),
-            alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
               color: selected ? t.primaryAccent.withValues(alpha: 0.16) : t.bgSurface,
               borderRadius: BorderRadius.circular(99),
               border: Border.all(color: selected ? t.primaryAccent : t.borderColor),
             ),
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: selected ? t.textPrimary : t.textSecondary,
+            // Hug the label: a plain `alignment` stretches the chip to the full row inside a Wrap.
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: selected ? t.textPrimary : t.textSecondary,
+                ),
               ),
             ),
           ),
@@ -185,3 +189,9 @@ String adminDate(DateTime? d) {
 void adminToast(BuildContext context, String message) => ScaffoldMessenger.of(context)
   ..hideCurrentSnackBar()
   ..showSnackBar(SnackBar(content: Text(message)));
+
+/// "Select all" in bulk modes: picks every id on screen, or clears them if they are all picked already.
+Set<String> toggleAll(Set<String> picked, Iterable<String> shown) {
+  final ids = shown.toSet();
+  return picked.containsAll(ids) ? picked.difference(ids) : picked.union(ids);
+}

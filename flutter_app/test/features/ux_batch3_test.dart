@@ -132,7 +132,6 @@ void main() {
       expect(find.textContaining('PINNED'), findsNothing);
       expect(app.prefs.getStringList('trips.pinned'), isEmpty);
     });
-
   });
 
   group('receipt gallery', () {
@@ -189,6 +188,15 @@ void main() {
       await addExpense(tester, s, title: 'Hotel', amount: 90);
       await addExpense(tester, s, title: 'Taxi', amount: 30, paidBy: s.ben, userId: 'u2');
       await goTo(tester, '/trip/${s.tripId}/ledger');
+      // Trip numbers starts folded.
+      await tester.scrollUntilVisible(
+        key('section-analytics'),
+        300,
+        scrollable: find.descendant(of: key('ledger-list'), matching: find.byType(Scrollable)),
+      );
+      await centre(tester, key('section-analytics'));
+      await tester.tap(key('section-analytics'));
+      await settle(tester, rounds: 4);
       await tester.scrollUntilVisible(
         key('numbers-tab-people'),
         300,
@@ -210,6 +218,15 @@ void main() {
       final s = await seedTrip(tester);
       await addExpense(tester, s, title: 'Hotel', amount: 90);
       await goTo(tester, '/trip/${s.tripId}/ledger');
+      // Trip numbers starts folded.
+      await tester.scrollUntilVisible(
+        key('section-analytics'),
+        300,
+        scrollable: find.descendant(of: key('ledger-list'), matching: find.byType(Scrollable)),
+      );
+      await centre(tester, key('section-analytics'));
+      await tester.tap(key('section-analytics'));
+      await settle(tester, rounds: 4);
       await tester.scrollUntilVisible(
         key('numbers-tab-people'),
         300,
@@ -395,46 +412,11 @@ void main() {
       await settle(tester, rounds: 8);
       expect(key('plan-card'), findsOneWidget);
     });
-
-    testApp('by default, and with the flag off, Trip numbers are open', (tester) async {
-      await pumpApp(tester, user: asha);
-      final s = await seedTrip(tester);
-      await addExpense(tester, s, amount: 90);
-      await goTo(tester, '/trip/${s.tripId}/ledger');
-      await tester.scrollUntilVisible(
-        key('plan-card'),
-        300,
-        scrollable: find.descendant(of: key('ledger-list'), matching: find.byType(Scrollable)),
-      );
-      expect(key('plan-card'), findsOneWidget);
-    });
-
-    testApp('flag off ignores the saved setting', (tester) async {
-      await pumpApp(
-        tester,
-        user: asha,
-        prefsExtra: {'settings.summary_collapse': true},
-        flagsOff: {'enableSummaryCollapse'},
-      );
-      final s = await seedTrip(tester);
-      await addExpense(tester, s, amount: 90);
-      await goTo(tester, '/trip/${s.tripId}/ledger');
-      await tester.scrollUntilVisible(
-        key('plan-card'),
-        300,
-        scrollable: find.descendant(of: key('ledger-list'), matching: find.byType(Scrollable)),
-      );
-      expect(key('plan-card'), findsOneWidget);
-    });
   });
 
   group('expense history', () {
     Future<void> openDetail(WidgetTester tester, Seed s, String title) async {
       await goTo(tester, '/trip/${s.tripId}/expenses');
-      await tester.tap(key('tab-menu'));
-      await settle(tester);
-      await tester.tap(find.text('Expand all days')); // rows start folded under their day
-      await settle(tester);
       await tester.tap(find.text(title));
       await settle(tester, rounds: 8);
     }
@@ -464,7 +446,6 @@ void main() {
       await settle(tester, rounds: 8);
       expect(find.text('Edited'), findsOneWidget);
     });
-
   });
 
   group('pending sync dot', () {
@@ -551,7 +532,6 @@ void main() {
       )).single;
       expect(trip.checklist, isEmpty);
     });
-
   });
 
   group('two panes on wide screens', () {
@@ -580,7 +560,6 @@ void main() {
       expect(key('ledger-two-pane'), findsNothing);
       expect(key('ledger-list'), findsOneWidget);
     });
-
   });
 
   group('invite card', () {
@@ -629,7 +608,6 @@ void main() {
       await settle(tester, rounds: 8);
       expect(app.shareService.pngs.single, startsWith('invite_'));
     });
-
   });
 
   group('app icon shortcuts', () {
@@ -661,6 +639,5 @@ void main() {
       expect(key('amount-field'), findsNothing);
       expect(key('trip-title'), findsNothing);
     });
-
   });
 }

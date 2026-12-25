@@ -14,29 +14,8 @@ Widget host(Widget child, {ThemeData? theme}) => MaterialApp(
 );
 
 void main() {
-  group('Compass tab lists (flag enableCompassNav)', () {
-    test('dock is Balances, Spend, Activity, Trip: Chat is not repeated there', () {
-      expect(compassDockTabs(), [TripNavTab.ledger, TripNavTab.expenses, TripNavTab.activity, TripNavTab.hub]);
-      expect(compassDockTabs(), isNot(contains(TripNavTab.chat)));
-    });
-
-    test('pager keeps People and Notes as pages so old links still open them', () {
-      final pages = compassPagerTabs(chatEnabled: true, showNotesTab: true);
-      expect(pages, containsAll([TripNavTab.members, TripNavTab.notes, TripNavTab.hub, TripNavTab.chat]));
-      expect(compassPagerTabs(chatEnabled: false, showNotesTab: true), isNot(contains(TripNavTab.chat)));
-      expect(compassPagerTabs(chatEnabled: true, showNotesTab: false), isNot(contains(TripNavTab.notes)));
-    });
-
-    test('Chat, People and Notes light up the Trip dock item; others map to themselves', () {
-      expect(compassDockTabFor(TripNavTab.chat), TripNavTab.hub);
-      expect(compassDockTabFor(TripNavTab.members), TripNavTab.hub);
-      expect(compassDockTabFor(TripNavTab.notes), TripNavTab.hub);
-      expect(compassDockTabFor(TripNavTab.expenses), TripNavTab.expenses);
-    });
-
-    test('legacy tab list never contains the hub', () {
-      expect(visibleTripTabs(isChatFirstNav: true, showNotesTab: true), isNot(contains(TripNavTab.hub)));
-    });
+  test('legacy tab list never contains the hub', () {
+    expect(visibleTripTabs(isChatFirstNav: true, showNotesTab: true), isNot(contains(TripNavTab.hub)));
   });
 
   group('Compass dock', () {

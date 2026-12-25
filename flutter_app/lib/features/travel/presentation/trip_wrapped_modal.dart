@@ -232,7 +232,15 @@ class _TripWrappedModalState extends ConsumerState<TripWrappedModal> {
               children: [
                 KeyedSubtree(
                   key: const ValueKey('wrapped-slide-welcome'),
-                  child: _buildSlideWelcome(trip, members, archetype, bgCardColor, textPrimary, textSecondary, accentColor),
+                  child: _buildSlideWelcome(
+                    trip,
+                    members,
+                    archetype,
+                    bgCardColor,
+                    textPrimary,
+                    textSecondary,
+                    accentColor,
+                  ),
                 ),
                 KeyedSubtree(
                   key: const ValueKey('wrapped-slide-vibe'),

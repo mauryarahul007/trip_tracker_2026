@@ -8,8 +8,9 @@ import '../../../shared/widgets/app_surface.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
 import '../application/admin_providers.dart';
 import 'admin_widgets.dart';
+import 'tools_data.dart';
 
-/// System tools: service health, recycle-bin purge and the superadmin password.
+/// System tools: service health, recycle bin, password, backups, covers, storage and the danger zone.
 class ToolsPage extends ConsumerStatefulWidget {
   const ToolsPage({super.key});
 
@@ -189,13 +190,7 @@ class _ToolsPageState extends ConsumerState<ToolsPage> {
             ],
           ),
         ),
-        const AdminSectionLabel('Still in the web Ops Deck'),
-        Text(
-          'Landing cover gallery, brand keyword tagging, the fleet financial integrity scanner, '
-          'backup and demo data, and the growth panels (activation funnel, win-back list) are only in the web portal. '
-          'Use the open-in-browser button at the top.',
-          style: TextStyle(color: t.textSecondary, height: 1.35),
-        ),
+        const ToolsData(),
       ],
     );
   }

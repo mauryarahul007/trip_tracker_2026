@@ -147,5 +147,4 @@ void main() {
     await settle(tester, rounds: 12);
     expect(key('trip-title'), findsOneWidget); // opened the trip
   });
-
 }

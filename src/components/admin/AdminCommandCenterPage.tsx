@@ -420,13 +420,9 @@ export function AdminCommandCenterPage({
         });
       }
 
-      const hasRealSpend = dailySpend.some((v) => v > 0);
-      const demoSeed = [22000, 31500, 18400, 42000, 29000, 56000, 48000];
-      const baseScale = spendMetrics.avgSpendPerTrip > 0 ? spendMetrics.avgSpendPerTrip * 0.45 : 1;
-
       points = dailySpend.map((spend, i) => {
-        const val = hasRealSpend ? spend : Math.round(demoSeed[i] * (baseScale / 30000 || 1));
-        const tx = hasRealSpend ? dailyTx[i] : Math.round(val / 3200) || 1;
+        const val = spend;
+        const tx = dailyTx[i];
         totalVolume += val;
         return {
           x: 24 + i * (652 / 6),
@@ -467,13 +463,9 @@ export function AdminCommandCenterPage({
         });
       }
 
-      const hasRealSpend = bucketSpend.some((v) => v > 0);
-      const demoSeed = [34000, 48000, 31000, 62000, 45000, 78000, 52000, 89000, 71000, 94000];
-      const baseScale = spendMetrics.totalNormalizedSpend > 0 ? spendMetrics.totalNormalizedSpend : 120000;
-
       points = bucketSpend.map((spend, i) => {
-        const val = hasRealSpend ? spend : Math.round(demoSeed[i] * (baseScale / 600000));
-        const tx = hasRealSpend ? bucketTx[i] : Math.max(1, Math.round(val / 4500));
+        const val = spend;
+        const tx = bucketTx[i];
         totalVolume += val;
         return {
           x: 24 + i * (652 / 9),
@@ -514,13 +506,9 @@ export function AdminCommandCenterPage({
         });
       }
 
-      const hasRealSpend = weekSpend.some((v) => v > 0);
-      const demoSeed = [42000, 68000, 51000, 95000, 58000, 84000, 62000, 118000, 74000, 102000, 86000, 134000];
-      const baseScale = spendMetrics.totalNormalizedSpend > 0 ? spendMetrics.totalNormalizedSpend * 1.5 : 250000;
-
       points = weekSpend.map((spend, i) => {
-        const val = hasRealSpend ? spend : Math.round(demoSeed[i] * (baseScale / 900000));
-        const tx = hasRealSpend ? weekTx[i] : Math.max(2, Math.round(val / 5200));
+        const val = spend;
+        const tx = weekTx[i];
         totalVolume += val;
         return {
           x: 24 + i * (652 / 11),
@@ -532,10 +520,15 @@ export function AdminCommandCenterPage({
         };
       });
     } else {
-      subtitle = 'Year-to-date cumulative trajectory & total platform throughput (2026)';
-      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'];
-      const monthSpend = new Array(9).fill(0);
-      const monthTx = new Array(9).fill(0);
+      const today = new Date(nowMs);
+      const year = today.getFullYear();
+      subtitle = `Year-to-date spend by month (${year})`;
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].slice(
+        0,
+        today.getMonth() + 1
+      );
+      const monthSpend = new Array(monthNames.length).fill(0);
+      const monthTx = new Array(monthNames.length).fill(0);
 
       if (cleanExpenses.length > 0) {
         cleanExpenses.forEach((e) => {
@@ -543,9 +536,9 @@ export function AdminCommandCenterPage({
           const fromCurr = (e.currency || trip?.baseCurrency || primaryCurrency).toUpperCase();
           const converted = convertCurrency(e.amount, fromCurr, primaryCurrency, FALLBACK_USD_RATES).convertedAmount;
           const d = new Date(e.date || e.createdAt);
-          if (d.getFullYear() === 2026) {
+          if (d.getFullYear() === year) {
             const m = d.getMonth();
-            if (m >= 0 && m < 9) {
+            if (m < monthNames.length) {
               monthSpend[m] += converted;
               monthTx[m] += 1;
             }
@@ -553,19 +546,15 @@ export function AdminCommandCenterPage({
         });
       }
 
-      const hasRealSpend = monthSpend.some((v) => v > 0);
-      const demoSeed = [28000, 44000, 62000, 85000, 115000, 148000, 192000, 245000, 310000];
-      const baseScale = spendMetrics.totalNormalizedSpend > 0 ? spendMetrics.totalNormalizedSpend * 2.2 : 400000;
-
       points = monthSpend.map((spend, i) => {
-        const val = hasRealSpend ? spend : Math.round(demoSeed[i] * (baseScale / 1200000));
-        const tx = hasRealSpend ? monthTx[i] : Math.max(3, Math.round(val / 6000));
+        const val = spend;
+        const tx = monthTx[i];
         totalVolume += val;
         return {
-          x: 24 + i * (652 / 8),
+          x: 24 + i * (652 / Math.max(1, monthNames.length - 1)),
           y: 0,
           label: monthNames[i],
-          sublabel: `2026 ${monthNames[i]}`,
+          sublabel: `${year} ${monthNames[i]}`,
           value: val,
           txCount: tx,
         };
@@ -610,18 +599,10 @@ export function AdminCommandCenterPage({
       totalVolume,
       subtitle,
     };
-  }, [cleanExpenses, tripMap, primaryCurrency, spendMetrics, timeframe]);
+  }, [cleanExpenses, tripMap, primaryCurrency, timeframe]);
 
   // Concept 4: Expense Categories Concentric Donut Breakdown
   const categoryBreakdown = useMemo(() => {
-    if (cleanExpenses.length === 0) {
-      return [
-        { name: 'Travel & Flights', pct: 40, color: '#FF7A00', amount: 0 },
-        { name: 'Stays & Hotels', pct: 30, color: '#10B981', amount: 0 },
-        { name: 'Food & Dining', pct: 18, color: '#00F2FE', amount: 0 },
-        { name: 'Activities & Misc', pct: 12, color: '#FB7185', amount: 0 },
-      ];
-    }
     const catMap: Record<string, number> = {};
     let total = 0;
     cleanExpenses.forEach((e) => {
@@ -872,7 +853,7 @@ export function AdminCommandCenterPage({
                   fill="none"
                   stroke="#FF7A00"
                   strokeWidth="9"
-                  strokeDasharray={`${(categoryBreakdown[0]?.pct || 38) * 3.77} 377`}
+                  strokeDasharray={`${(categoryBreakdown[0]?.pct ?? 0) * 3.77} 377`}
                   strokeLinecap="round"
                   transform="rotate(-90 80 80)"
                   style={{ filter: 'drop-shadow(0 0 6px rgba(255, 122, 0, 0.5))' }}
@@ -886,7 +867,7 @@ export function AdminCommandCenterPage({
                   fill="none"
                   stroke="#10B981"
                   strokeWidth="9"
-                  strokeDasharray={`${(categoryBreakdown[1]?.pct || 28) * 2.76} 276`}
+                  strokeDasharray={`${(categoryBreakdown[1]?.pct ?? 0) * 2.76} 276`}
                   strokeLinecap="round"
                   transform="rotate(-90 80 80)"
                   style={{ filter: 'drop-shadow(0 0 6px rgba(16, 185, 129, 0.5))' }}
@@ -900,7 +881,7 @@ export function AdminCommandCenterPage({
                   fill="none"
                   stroke="#00F2FE"
                   strokeWidth="7"
-                  strokeDasharray={`${(categoryBreakdown[2]?.pct || 18) * 1.76} 176`}
+                  strokeDasharray={`${(categoryBreakdown[2]?.pct ?? 0) * 1.76} 176`}
                   strokeLinecap="round"
                   transform="rotate(-90 80 80)"
                   style={{ filter: 'drop-shadow(0 0 5px rgba(0, 242, 254, 0.5))' }}
@@ -916,6 +897,7 @@ export function AdminCommandCenterPage({
             </div>
 
             <div className="ops-donut-legend-grid">
+              {categoryBreakdown.length === 0 && <span>No spend yet</span>}
               {categoryBreakdown.map((cat, idx) => (
                 <div key={idx} className="ops-donut-pill" title={`${cat.name}: ${cat.pct}%`}>
                   <span style={{ display: 'inline-flex', alignItems: 'center', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>

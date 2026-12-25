@@ -90,6 +90,32 @@ void main() {
       expect(find.text('Map is blank'), findsOneWidget);
     });
 
+    testApp('bulk resolve asks first, then updates each picked bug', (tester) async {
+      final app = await openPortal(tester);
+      await tab(tester, 'Bugs');
+      await tapKey(tester, 'bug-select');
+      await tapKey(tester, 'bug-BUG-1');
+      await tapKey(tester, 'bug-bulk-resolved');
+      expect(app.admin.calls, isEmpty);
+      await tester.tap(find.text('Resolve'));
+      await settle(tester);
+      expect(app.admin.calls, ['bug:BUG-1:resolved:-:Resolved via bulk action']);
+    });
+
+    testApp('copies an AI prompt, exports the ledger and deletes after confirming', (tester) async {
+      final app = await openPortal(tester);
+      await tab(tester, 'Bugs');
+      await tapKey(tester, 'bug-export');
+      expect(app.shareService.files, ['trip-tracker-bugs.json']);
+      await tapKey(tester, 'bug-BUG-1');
+      await tapKey(tester, 'bug-copy-prompt');
+      expect(app.shareService.copied.single, contains('[BUG-1] Crash on settle'));
+      await tapKey(tester, 'bug-delete');
+      await tester.tap(find.text('Delete').last);
+      await settle(tester);
+      expect(app.admin.calls, ['deleteBug:BUG-1']);
+    });
+
     testApp('a failed load shows the error and a retry', (tester) async {
       await pumpApp(
         tester,

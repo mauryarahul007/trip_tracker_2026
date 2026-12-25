@@ -81,6 +81,17 @@ void main() {
     final s = await seedTrip(tester);
     await addExpense(tester, s, amount: 60, paidBy: s.ben, split: [s.me, s.ben], userId: 'u2');
     await openTab(tester, s, 'ledger');
+    // Trip numbers starts folded; open it so there is enough page to scroll the balance card away.
+    await tester.scrollUntilVisible(
+      key('section-analytics'),
+      300,
+      scrollable: find.descendant(of: key('ledger-list'), matching: find.byType(Scrollable)),
+    );
+    await centre(tester, key('section-analytics'));
+    await tester.tap(key('section-analytics'));
+    await settle(tester, rounds: 4);
+    await tester.drag(key('ledger-list'), const Offset(0, 3000)); // back to the top
+    await settle(tester, rounds: 6);
     expect(key('mini-pass'), findsNothing);
     await tester.drag(key('ledger-list'), const Offset(0, -900));
     await settle(tester, rounds: 6);
@@ -93,7 +104,7 @@ void main() {
 
   group('settlement pass flip', () {
     testApp('tap anywhere flips to You paid / Your share / You owe and back; the strip is gone', (tester) async {
-      await pumpApp(tester, user: asha, flagsOn: {'enableCompassTripPages'}, flagsOff: {'enableSettleStatusPass'});
+      await pumpApp(tester, user: asha, flagsOff: {'enableSettleStatusPass'});
       final s = await seedTrip(tester);
       await addExpense(tester, s, amount: 60, paidBy: s.ben, split: [s.me, s.ben], userId: 'u2');
       await openTab(tester, s, 'ledger');
@@ -119,21 +130,8 @@ void main() {
       expect(key('hero-amount'), findsOneWidget);
     });
 
-    testApp('calm pages off (default in tests): the old Difference label and Open payments stub return', (
-      tester,
-    ) async {
-      await pumpApp(tester, user: asha, flagsOff: {'enableSettleStatusPass'});
-      final s = await seedTrip(tester);
-      await addExpense(tester, s, amount: 60, paidBy: s.ben, split: [s.me, s.ben], userId: 'u2');
-      await openTab(tester, s, 'ledger');
-      expect(find.text('OPEN PAYMENTS'), findsWidgets);
-      await tester.tap(key('hero-amount'));
-      await settle(tester, rounds: 8);
-      expect(find.text('DIFFERENCE'), findsOneWidget);
-    });
-
     testApp('settle-up status back: ring, how much is settled and the empty payment list', (tester) async {
-      await pumpApp(tester, user: asha, flagsOn: {'enableCompassTripPages'});
+      await pumpApp(tester, user: asha);
       final s = await seedTrip(tester);
       await addExpense(tester, s, amount: 60, paidBy: s.ben, split: [s.me, s.ben], userId: 'u2');
       await openTab(tester, s, 'ledger');

@@ -79,11 +79,7 @@ class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen> {
                 email,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: AppTypography.fontMono,
-                  fontSize: 11,
-                  color: t.textMuted,
-                ),
+                style: TextStyle(fontFamily: AppTypography.fontMono, fontSize: 11, color: t.textMuted),
               ),
           ],
         ),
@@ -122,11 +118,7 @@ class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen> {
               borderRadius: BorderRadius.circular(999),
               border: Border.all(color: t.borderColor),
               boxShadow: [
-                BoxShadow(
-                  color: t.shadowBase.withValues(alpha: 0.08),
-                  blurRadius: 16,
-                  offset: const Offset(0, 4),
-                ),
+                BoxShadow(color: t.shadowBase.withValues(alpha: 0.08), blurRadius: 16, offset: const Offset(0, 4)),
               ],
             ),
             child: Row(
