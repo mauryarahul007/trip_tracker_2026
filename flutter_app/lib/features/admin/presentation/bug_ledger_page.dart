@@ -26,6 +26,8 @@ class _BugLedgerPageState extends ConsumerState<BugLedgerPage> {
   String _query = '';
   String _status = 'active'; // active = open + in progress
   String _severity = '';
+  String _view = 'list';
+  String? _selectedId;
 
   Future<void> _refresh() async {
     ref.invalidate(adminBugsProvider);
@@ -142,6 +144,26 @@ class _BugLedgerPageState extends ConsumerState<BugLedgerPage> {
                   ],
                 ),
               ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  AdminFilterChip(
+                    key: const Key('bug-view-list'),
+                    label: 'List',
+                    selected: _view == 'list',
+                    onTap: () => setState(() => _view = 'list'),
+                  ),
+                  AdminFilterChip(
+                    key: const Key('bug-view-board'),
+                    label: 'Board',
+                    selected: _view == 'board',
+                    onTap: () => setState(() {
+                      _view = 'board';
+                      _status = 'all';
+                    }),
+                  ),
+                ],
+              ),
               const SizedBox(height: 12),
               if (shown.isEmpty)
                 const EmptyState(
@@ -149,17 +171,51 @@ class _BugLedgerPageState extends ConsumerState<BugLedgerPage> {
                   title: 'No bugs here',
                   subtitle: 'Nothing matches these filters.',
                 )
+              else if (_view == 'board')
+                _BugBoard(
+                  bugs: shown,
+                  onOpen: (b) {
+                    setState(() => _selectedId = b.id);
+                    _open(context, b);
+                  },
+                )
               else
                 for (final b in shown)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
-                    child: BugTicket(key: Key('bug-${b.id}'), bug: b, onTap: () => _open(context, b)),
+                    child: BugTicket(
+                      key: Key('bug-${b.id}'),
+                      bug: b,
+                      onTap: () {
+                        setState(() => _selectedId = b.id);
+                        _open(context, b);
+                      },
+                    ),
                   ),
+              if (_selectedId != null)
+                for (final b in shown)
+                  if (b.id == _selectedId)
+                    _BugInspector(
+                      bug: b,
+                      onOpen: () => _open(context, b),
+                      onStart: () => _setStatus(b, 'in_progress'),
+                      onFix: () => _open(context, b),
+                    ),
             ],
           );
         },
       ),
     );
+  }
+
+  Future<void> _setStatus(AdminBug bug, String status) async {
+    final who = ref.read(authStateProvider).user?.email ?? 'superadmin';
+    try {
+      await ref.read(adminRepositoryProvider).updateBug(bug.id, status: status, resolvedBy: who);
+      ref.invalidate(adminBugsProvider);
+    } catch (e) {
+      if (mounted) adminToast(context, '$e');
+    }
   }
 
   Future<void> _open(BuildContext context, AdminBug bug) async {
@@ -177,6 +233,92 @@ class _BugLedgerPageState extends ConsumerState<BugLedgerPage> {
       ref.invalidate(adminBugsProvider);
       if (context.mounted) adminToast(context, id.isEmpty ? 'Bug filed' : '$id filed');
     }
+  }
+}
+
+class _BugBoard extends StatelessWidget {
+  const _BugBoard({required this.bugs, required this.onOpen});
+
+  final List<AdminBug> bugs;
+  final ValueChanged<AdminBug> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget column(String title, bool Function(AdminBug) match) {
+      final items = [for (final b in bugs) if (match(b)) b];
+      return Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('$title · ${items.length}', style: TextStyle(fontSize: 12, color: context.tokens.textMuted)),
+            const SizedBox(height: 8),
+            for (final b in items)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: BugTicket(key: Key('bug-${b.id}'), bug: b, onTap: () => onOpen(b)),
+              ),
+          ],
+        ),
+      );
+    }
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        column('Open', (b) => b.status == 'open'),
+        const SizedBox(width: 8),
+        column('Doing', (b) => b.status == 'in_progress'),
+        const SizedBox(width: 8),
+        column('Done', (b) => b.status == 'resolved' || b.status == 'wont_fix'),
+      ],
+    );
+  }
+}
+
+class _BugInspector extends StatelessWidget {
+  const _BugInspector({
+    required this.bug,
+    required this.onOpen,
+    required this.onStart,
+    required this.onFix,
+  });
+
+  final AdminBug bug;
+  final VoidCallback onOpen;
+  final VoidCallback onStart;
+  final VoidCallback onFix;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Container(
+      key: const Key('bug-inspector'),
+      margin: const EdgeInsets.only(top: 8, bottom: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: t.bgSurface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: t.borderColor),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Selected', style: TextStyle(fontSize: 11, color: t.textMuted)),
+          Text('${bug.id} · ${bug.title}', style: TextStyle(fontWeight: FontWeight.w700, color: t.textPrimary)),
+          Text('${bug.status} · ${bug.severity}', style: TextStyle(fontSize: 12, color: t.textSecondary)),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(child: AppButton(label: 'Start', variant: AppButtonVariant.secondary, onPressed: onStart)),
+              const SizedBox(width: 8),
+              Expanded(child: AppButton(label: 'Fix', variant: AppButtonVariant.secondary, onPressed: onFix)),
+              const SizedBox(width: 8),
+              Expanded(child: AppButton(label: 'Open', onPressed: onOpen)),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }
 

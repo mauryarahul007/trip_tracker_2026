@@ -21,6 +21,12 @@ Future<void> tab(WidgetTester tester, String label) async {
   await settle(tester);
 }
 
+Future<void> openHub(WidgetTester tester, String tabLabel, String entry) async {
+  await tab(tester, tabLabel);
+  await tester.tap(find.byKey(Key(entry)));
+  await settle(tester);
+}
+
 Finder key(String k) => find.byKey(Key(k));
 
 /// Taps a widget that may sit in a horizontally scrolling chip row.
@@ -100,7 +106,7 @@ void main() {
   group('users', () {
     testApp('ban asks first, then bans; superadmins are protected', (tester) async {
       final app = await openPortal(tester);
-      await tab(tester, 'Users');
+      await openHub(tester, 'People', 'people-users');
       await tester.tap(key('user-root'));
       await settle(tester);
       expect(key('user-ban'), findsNothing);
@@ -120,7 +126,7 @@ void main() {
 
     testApp('broadcast confirms, then sends', (tester) async {
       final app = await openPortal(tester);
-      await tab(tester, 'Users');
+      await openHub(tester, 'People', 'people-users');
       await tester.tap(key('user-broadcast'));
       await settle(tester);
       await tester.enterText(find.descendant(of: key('broadcast-title'), matching: find.byType(TextField)), 'Hello');
@@ -139,7 +145,7 @@ void main() {
   group('trips', () {
     testApp('ground and delete (with confirmation)', (tester) async {
       final app = await openPortal(tester);
-      await tab(tester, 'Trips');
+      await openHub(tester, 'Run', 'run-trips');
       expect(find.text('ACTIVE'), findsOneWidget);
       await tester.tap(key('trip-t1'));
       await settle(tester);
@@ -163,7 +169,7 @@ void main() {
   group('flags', () {
     testApp('the global switch writes an override; the sheet can reset it', (tester) async {
       final app = await openPortal(tester);
-      await tab(tester, 'Flags');
+      await openHub(tester, 'Run', 'run-flags');
       await tester.enterText(find.byType(TextField).first, 'enableCloneLastExpense');
       await settle(tester);
       // Default ON; flip it OFF.
@@ -181,7 +187,7 @@ void main() {
 
     testApp('adds and removes a per-trip override', (tester) async {
       final app = await openPortal(tester);
-      await tab(tester, 'Flags');
+      await openHub(tester, 'Run', 'run-flags');
       await tester.enterText(find.byType(TextField).first, 'enableCloneLastExpense');
       await settle(tester);
       await tester.tap(key('flag-enableCloneLastExpense'));

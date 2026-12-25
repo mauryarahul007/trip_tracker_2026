@@ -21,6 +21,7 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
+| 2026-12-25 | 3.134.0 | FLUTTER-OPS-DECK-NAV | [Flutter: Superadmin Ops Deck Home, Bugs, Run, People, System](#flutter-ops-deck-nav) |
 | 2026-12-24 | 3.134.0 | WEB-TRIP-MORE-MENU | [Web: trip ⋯ menu is Trip, Activity, Map](#web-trip-more-menu) |
 | 2026-12-24 | 3.134.0 | REPEAT-LAST-TRIP-PAGE | [Repeat last only; Hub is one Trip page (web + Flutter)](#repeat-last-trip-page) |
 | 2026-12-24 | 3.134.0 | FLUTTER-DROP-HUB-COVER-MAP | [Flutter: hub cover and Map and photos removed; expense receipts stay](#flutter-drop-hub-cover-map) |
@@ -6951,3 +6952,24 @@ Flags: `enableAllSettledHome` ON, Horizon Blue Look ON. Phone app, Trips list. N
 Flag OFF (`enableAllSettledHome`): the usual home with quick actions stays; trip totals still fill in.
 
 Pass: past-trip numbers show shortly after home opens, and opening a trip still shows chat, itinerary, and recycle-bin items.
+
+<a id="flutter-ops-deck-nav"></a>
+## Flutter: Superadmin Ops Deck Home, Bugs, Run, People, System
+
+**Flags:** none (reachable only after Superadmin login). Phone app.
+
+1. Sign in with Superadmin login. Bottom tabs read **Home, Bugs, Run, People, System**. There is no More sheet.
+2. Home shows search, a status line, the exception queue, shortcuts (Arm a flag, Find a user, Pause sign-in), and quiet counts for bugs, users, trips, and overrides.
+3. Search a bug id, user email, trip name, or flag key. Matching rows appear. Opening a bug goes to the Bugs tab.
+4. Bugs tab: Open / Resolved / Won't fix / All, severity chips, List and Board, New bug, tap a bug to set status and a resolution note. After tapping a bug, the inspector shows Start, Fix, and Open.
+5. Run lists Flags, Trips, Bugs, and Features. Each opens the same tools as before: flag packs and overrides, trip ground/archive/delete, feature ship/log/delete.
+6. People lists Users and Audit. Ban, delete, broadcast, audit filters, and purge still confirm first.
+7. System lists Controls, Tools, and Analytics. Maintenance, sign-in gate, limits, landing copy, ping, recycle bin, password, and all five Analytics tabs still work.
+8. Header icons still open the signed-in web Ops Deck and Sign out.
+
+**Negative checks:** a non-superadmin is still rejected at Superadmin login. Destructive actions still ask first.
+
+### Pass
+- Every previous Ops Deck page is reachable in two taps or fewer.
+- Bugs stays a bottom tab.
+- No overflow at 360 px width.

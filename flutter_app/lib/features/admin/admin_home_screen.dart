@@ -7,24 +7,18 @@ import '../../l10n/l10n_ext.dart';
 import '../../shared/theme/app_colors.dart';
 import '../../shared/theme/app_tokens.dart';
 import '../../shared/theme/app_typography.dart';
-import '../../shared/widgets/app_sheet.dart';
 import 'admin_mode.dart';
 import 'ops_deck_link.dart';
 import 'presentation/bug_ledger_page.dart';
-import 'presentation/flags_page.dart';
 import 'presentation/more_page.dart';
 import 'presentation/overview_page.dart';
-import 'presentation/trips_page.dart';
-import 'presentation/users_page.dart';
 
 /// The web Ops Deck still has Analytics, Audit and Tools; the app hands the session over to it for those.
 /// This is the EC2 deployment (deploy-ec2.yml), built with the real Supabase project. The GitHub Pages copy is a
 /// dummy build and can never sign anyone in. Override per build with `--dart-define=WEB_APP_URL=...`.
 const _webAppUrl = String.fromEnvironment('WEB_APP_URL', defaultValue: 'https://trip-tracker.blackmaroon.in/');
 
-/// The native Superadmin portal a superadmin lands on after the admin sign-in: Executive Paper Console with a
-/// clean 5-slot floating pill dock (`Overview | Bugs | Users | Trips | Flags`). `More`, `Open web Ops Deck`, and
-/// `Sign out` live in the header bar so navigation never crowds 6 tabs.
+/// Native Superadmin portal: Home, Bugs, Run, People, System. Every current Ops Deck page stays reachable.
 class AdminHomeScreen extends ConsumerStatefulWidget {
   const AdminHomeScreen({super.key});
 
@@ -35,14 +29,16 @@ class AdminHomeScreen extends ConsumerStatefulWidget {
 class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen> {
   int _tab = 0;
 
-  static const _titles = ['Overview', 'Bugs', 'Users', 'Trips', 'Flags'];
+  static const _titles = ['Home', 'Bugs', 'Run', 'People', 'System'];
   static const _icons = [
     (Icons.dashboard_outlined, Icons.dashboard_rounded),
     (Icons.bug_report_outlined, Icons.bug_report_rounded),
-    (Icons.people_outline_rounded, Icons.people_alt_rounded),
-    (Icons.luggage_outlined, Icons.luggage_rounded),
     (Icons.flag_outlined, Icons.flag_rounded),
+    (Icons.people_outline_rounded, Icons.people_alt_rounded),
+    (Icons.tune_outlined, Icons.tune_rounded),
   ];
+
+  void _go(int tab) => setState(() => _tab = tab);
 
   @override
   Widget build(BuildContext context) {
@@ -50,11 +46,11 @@ class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen> {
     final t = context.tokens;
     final email = ref.watch(authRepositoryProvider).currentUser?.email;
     final pages = <Widget>[
-      OverviewPage(onGo: (i) => setState(() => _tab = i)),
+      OverviewPage(onGoTab: _go),
       const BugLedgerPage(),
-      const UsersPage(),
-      const TripsPage(),
-      const FlagsPage(),
+      const RunHubPage(),
+      const PeopleHubPage(),
+      const SystemHubPage(),
     ];
     return Scaffold(
       key: const Key('admin-portal'),
@@ -93,21 +89,10 @@ class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen> {
         ),
         actions: [
           IconButton(
-            key: const Key('admin-more-tools'),
-            tooltip: 'More tools',
-            icon: const Icon(Icons.tune_rounded, size: 21),
-            onPressed: () => AppSheet.show<void>(
-              context: context,
-              title: 'Ops Deck · More',
-              builder: (_) => const SizedBox(height: 520, child: MorePage()),
-            ),
-          ),
-          IconButton(
             key: const Key('admin-open-ops-deck'),
             tooltip: l10n.adminOpenOpsDeck,
             icon: const Icon(Icons.open_in_new_rounded, size: 20),
             onPressed: () async {
-              // Hand the session to the web portal so the superadmin is not asked to sign in twice.
               final tokens = await ref.read(authRepositoryProvider).sessionTokens();
               await ref.read(externalLauncherProvider)(opsDeckUri(Uri.parse(_webAppUrl), tokens));
             },
@@ -154,7 +139,7 @@ class _AdminHomeScreenState extends ConsumerState<AdminHomeScreen> {
                       label: _titles[i],
                       child: InkWell(
                         borderRadius: BorderRadius.circular(999),
-                        onTap: () => setState(() => _tab = i),
+                        onTap: () => _go(i),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 180),
                           height: 48,

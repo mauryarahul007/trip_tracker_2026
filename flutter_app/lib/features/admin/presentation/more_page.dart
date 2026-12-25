@@ -4,21 +4,73 @@ import '../../../shared/theme/app_tokens.dart';
 import '../../../shared/theme/app_typography.dart';
 import 'analytics_page.dart';
 import 'audit_page.dart';
+import 'bug_ledger_page.dart';
 import 'controls_page.dart';
 import 'features_page.dart';
+import 'flags_page.dart';
 import 'tools_page.dart';
+import 'trips_page.dart';
+import 'users_page.dart';
 
-/// The rest of the Ops Deck console in Executive Paper hairline style.
-class MorePage extends StatelessWidget {
-  const MorePage({super.key});
+/// Pushes a full Ops Deck page above the tab shell, with a back affordance.
+class AdminSubPage extends StatelessWidget {
+  const AdminSubPage({required this.title, required this.child, super.key});
+
+  final String title;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    Widget entry(Key key, String tag, Color dot, IconData icon, String title, String sub, Widget page) => Padding(
+    return Scaffold(
+      backgroundColor: t.bgApp,
+      appBar: AppBar(
+        backgroundColor: t.bgApp,
+        surfaceTintColor: Colors.transparent,
+        title: Text(
+          title,
+          style: TextStyle(fontWeight: FontWeight.w800, color: t.textPrimary),
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(height: 1, color: t.borderColor),
+        ),
+      ),
+      body: child,
+    );
+  }
+}
+
+void openAdminPage(BuildContext context, String title, Widget page) {
+  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AdminSubPage(title: title, child: page)));
+}
+
+class _HubEntry extends StatelessWidget {
+  const _HubEntry({
+    required this.entryKey,
+    required this.tag,
+    required this.dot,
+    required this.icon,
+    required this.title,
+    required this.sub,
+    required this.onTap,
+  });
+
+  final Key entryKey;
+  final String tag;
+  final Color dot;
+  final IconData icon;
+  final String title;
+  final String sub;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
-        key: key,
+        key: entryKey,
         color: t.bgSurface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
@@ -26,11 +78,7 @@ class MorePage extends StatelessWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => _SubPage(title: title, child: page),
-            ),
-          ),
+          onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
             child: Row(
@@ -82,84 +130,134 @@ class MorePage extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Flags, trips, features, plus a Bugs shortcut so the operations map stays complete.
+class RunHubPage extends StatelessWidget {
+  const RunHubPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
     return ListView(
-      key: const Key('admin-more'),
+      key: const Key('admin-run'),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
-        entry(
-          const Key('more-analytics'),
-          'METRICS',
-          t.primaryAccent,
-          Icons.insights_rounded,
-          'Analytics',
-          'Signups, retention, reliability, delivery',
-          const AnalyticsPage(),
+        _HubEntry(
+          entryKey: const Key('run-flags'),
+          tag: 'FLAGS',
+          dot: t.colorWarning,
+          icon: Icons.flag_outlined,
+          title: 'Flags',
+          sub: 'Global, trip, and person overrides',
+          onTap: () => openAdminPage(context, 'Flags', const FlagsPage()),
         ),
-        entry(
-          const Key('more-features'),
-          'ROADMAP',
-          t.colorSuccess,
-          Icons.lightbulb_outline_rounded,
-          'Features',
-          'Roadmap and requests',
-          const FeaturesPage(),
+        _HubEntry(
+          entryKey: const Key('run-trips'),
+          tag: 'TRIPS',
+          dot: t.colorSuccess,
+          icon: Icons.luggage_outlined,
+          title: 'Trips',
+          sub: 'Ground, archive, delete, overrides',
+          onTap: () => openAdminPage(context, 'Trips', const TripsPage()),
         ),
-        entry(
-          const Key('more-audit'),
-          'LEDGER',
-          t.colorWarning,
-          Icons.fact_check_outlined,
-          'Audit log',
-          'Who did what, with retention purge',
-          const AuditPage(),
+        _HubEntry(
+          entryKey: const Key('run-bugs'),
+          tag: 'BUGS',
+          dot: t.colorDanger,
+          icon: Icons.bug_report_outlined,
+          title: 'Bugs',
+          sub: 'Also on the Bugs tab',
+          onTap: () => openAdminPage(context, 'Bugs', const BugLedgerPage()),
         ),
-        entry(
-          const Key('more-controls'),
-          'GATES',
-          t.colorDanger,
-          Icons.tune_rounded,
-          'Controls',
-          'Maintenance, sign-in gate, limits, landing copy',
-          const ControlsPage(),
-        ),
-        entry(
-          const Key('more-tools'),
-          'OPS',
-          t.textSecondary,
-          Icons.build_outlined,
-          'Tools',
-          'Service health, recycle bin, password',
-          const ToolsPage(),
+        _HubEntry(
+          entryKey: const Key('more-features'),
+          tag: 'ROADMAP',
+          dot: t.colorSuccess,
+          icon: Icons.lightbulb_outline_rounded,
+          title: 'Features',
+          sub: 'Roadmap and requests',
+          onTap: () => openAdminPage(context, 'Features', const FeaturesPage()),
         ),
       ],
     );
   }
 }
 
-class _SubPage extends StatelessWidget {
-  const _SubPage({required this.title, required this.child});
-
-  final String title;
-  final Widget child;
+/// Users and the audit trail.
+class PeopleHubPage extends StatelessWidget {
+  const PeopleHubPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
-    return Scaffold(
-      backgroundColor: t.bgApp,
-      appBar: AppBar(
-        backgroundColor: t.bgApp,
-        surfaceTintColor: Colors.transparent,
-        title: Text(
-          title,
-          style: TextStyle(fontWeight: FontWeight.w800, color: t.textPrimary),
+    return ListView(
+      key: const Key('admin-people'),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      children: [
+        _HubEntry(
+          entryKey: const Key('people-users'),
+          tag: 'USERS',
+          dot: t.primaryAccent,
+          icon: Icons.people_outline_rounded,
+          title: 'Users',
+          sub: 'Ban, delete, broadcast, overrides',
+          onTap: () => openAdminPage(context, 'Users', const UsersPage()),
         ),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1),
-          child: Divider(height: 1, color: t.borderColor),
+        _HubEntry(
+          entryKey: const Key('more-audit'),
+          tag: 'LEDGER',
+          dot: t.colorWarning,
+          icon: Icons.fact_check_outlined,
+          title: 'Audit log',
+          sub: 'Who did what, with retention purge',
+          onTap: () => openAdminPage(context, 'Audit log', const AuditPage()),
         ),
-      ),
-      body: child,
+      ],
+    );
+  }
+}
+
+/// Controls, tools, and analytics.
+class SystemHubPage extends StatelessWidget {
+  const SystemHubPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.tokens;
+    return ListView(
+      key: const Key('admin-system'),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      children: [
+        _HubEntry(
+          entryKey: const Key('more-controls'),
+          tag: 'GATES',
+          dot: t.colorDanger,
+          icon: Icons.tune_rounded,
+          title: 'Controls',
+          sub: 'Maintenance, sign-in gate, limits, landing copy',
+          onTap: () => openAdminPage(context, 'Controls', const ControlsPage()),
+        ),
+        _HubEntry(
+          entryKey: const Key('more-tools'),
+          tag: 'OPS',
+          dot: t.textSecondary,
+          icon: Icons.build_outlined,
+          title: 'Tools',
+          sub: 'Service health, recycle bin, password',
+          onTap: () => openAdminPage(context, 'Tools', const ToolsPage()),
+        ),
+        _HubEntry(
+          entryKey: const Key('more-analytics'),
+          tag: 'METRICS',
+          dot: t.primaryAccent,
+          icon: Icons.insights_rounded,
+          title: 'Analytics',
+          sub: 'Signups, retention, reliability, delivery',
+          onTap: () => openAdminPage(context, 'Analytics', const AnalyticsPage()),
+        ),
+      ],
     );
   }
 }

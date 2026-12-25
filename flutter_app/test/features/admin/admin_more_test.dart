@@ -24,7 +24,12 @@ Future<TestApp> open(WidgetTester tester, String entry) async {
     // The fleet fixture is dated 9 Oct 2026; pin the analytics clock to it so ages do not drift with the real date.
     overrides: [adminModeProvider.overrideWith(_AdminOn.new), adminNowProvider.overrideWithValue(() => fleetNow)],
   );
-  await tester.tap(key('admin-more-tools'));
+  final tab = switch (entry) {
+    'more-features' => 'Run',
+    'more-audit' => 'People',
+    _ => 'System',
+  };
+  await tester.tap(find.descendant(of: key('admin-nav'), matching: find.text(tab)));
   await settle(tester);
   await tester.tap(key(entry));
   await settle(tester);
@@ -40,7 +45,9 @@ Future<void> tapKey(WidgetTester tester, String k) async {
 void main() {
   testApp('flags are grouped into the consumer packs, with a filter per pack', (tester) async {
     await pumpApp(tester, user: root, overrides: [adminModeProvider.overrideWith(_AdminOn.new)]);
-    await tester.tap(find.descendant(of: key('admin-nav'), matching: find.text('Flags')));
+    await tester.tap(find.descendant(of: key('admin-nav'), matching: find.text('Run')));
+    await settle(tester);
+    await tester.tap(key('run-flags'));
     await settle(tester);
     expect(key('flag-section-core'), findsOneWidget);
     expect(find.textContaining('Core'), findsWidgets);
@@ -49,11 +56,21 @@ void main() {
     expect(key('flag-section-pro'), findsOneWidget);
   });
 
-  testApp('More lists every extra section', (tester) async {
+  testApp('Run, People, and System list every remaining section', (tester) async {
     await pumpApp(tester, user: root, overrides: [adminModeProvider.overrideWith(_AdminOn.new)]);
-    await tester.tap(key('admin-more-tools'));
+    await tester.tap(find.descendant(of: key('admin-nav'), matching: find.text('Run')));
     await settle(tester);
-    for (final k in ['more-analytics', 'more-features', 'more-audit', 'more-controls', 'more-tools']) {
+    for (final k in ['run-flags', 'run-trips', 'run-bugs', 'more-features']) {
+      expect(key(k), findsOneWidget, reason: k);
+    }
+    await tester.tap(find.descendant(of: key('admin-nav'), matching: find.text('People')));
+    await settle(tester);
+    for (final k in ['people-users', 'more-audit']) {
+      expect(key(k), findsOneWidget, reason: k);
+    }
+    await tester.tap(find.descendant(of: key('admin-nav'), matching: find.text('System')));
+    await settle(tester);
+    for (final k in ['more-controls', 'more-tools', 'more-analytics']) {
       expect(key(k), findsOneWidget, reason: k);
     }
   });
