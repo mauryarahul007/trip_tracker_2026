@@ -27,6 +27,7 @@ import '../mappers/row_mappers.dart';
 import '../remote/expense_online_api.dart';
 import '../sync/outbox_store.dart';
 import '../sync/outbox_types.dart';
+import '../sync/trip_pull_sync.dart';
 
 /// Re-runs [load] now and after every write to any of [tables].
 ///
@@ -306,8 +307,7 @@ class DriftTripRepository extends _DriftRepo implements TripRepository {
     await (db.delete(db.tripMessagesTable)..where((t) => t.tripId.equals(id))).go();
     await (db.delete(db.itineraryTable)..where((t) => t.tripId.equals(id))).go();
     await (db.delete(db.tripsTable)..where((t) => t.id.equals(id))).go();
-    // TripPullSync's cursor for this trip.
-    await (db.delete(db.syncMetaTable)..where((t) => t.key.equals('cursor:$id'))).go();
+    await (db.delete(db.syncMetaTable)..where((t) => t.key.isIn(TripPullSync.cursorKeys(id)))).go();
     // Anything still queued for this trip is moot once it is gone.
     for (final i in await outbox.all()) {
       if (i.tripId == id) await outbox.markDone(i.id);

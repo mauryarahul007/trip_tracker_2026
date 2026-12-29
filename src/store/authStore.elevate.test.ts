@@ -130,6 +130,24 @@ describe('elevateIfSuperadmin via auth lifecycle', () => {
     expect(setIsTravelerPreviewMock).toHaveBeenCalledWith(false);
   });
 
+  it('asks once when startup and the auth listener overlap, and again later', async () => {
+    let answer!: (r: unknown) => void;
+    rpcMock.mockReturnValueOnce(new Promise((r) => { answer = r; }));
+    getSessionMock.mockResolvedValue({ data: { session: realSession() } });
+    useAuthStore.getState().initialize();
+    const handler = onAuthStateChangeMock.mock.calls[0]?.[0];
+    handler('INITIAL_SESSION', realSession());
+    await vi.waitFor(() => expect(rpcMock).toHaveBeenCalledTimes(1));
+    answer({ data: false, error: null });
+    await vi.waitFor(() => expect(useAuthStore.getState().initialized).toBe(true));
+    expect(setIsSuperadminMock).toHaveBeenLastCalledWith(false);
+    expect(rpcMock).toHaveBeenCalledTimes(1);
+
+    rpcMock.mockResolvedValue({ data: true, error: null });
+    handler('TOKEN_REFRESHED', realSession());
+    await vi.waitFor(() => expect(setIsSuperadminMock).toHaveBeenLastCalledWith(true));
+  });
+
   it('does not call RPC for demo/guest sessions', async () => {
     getSessionMock.mockResolvedValue({
       data: {

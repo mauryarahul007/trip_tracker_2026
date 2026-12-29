@@ -6514,3 +6514,14 @@ This document logs all meaningful technical decisions, library choices, design p
 - Older widget tests ran layouts that never shipped. Running them as shipped exposed a short Settle button, an unnamed swipe row, unnamed edge tap zones and a low-contrast category chip, all fixed here.
 - Left for later: `enableCategoryColorRings` and `enableTidyExpenses` have no effect in the phone app, and the look flags (Calm Passport, Horizon, web visual flags) remain.
 
+
+## 361. One Request for the Trips Home (v3.136.1)
+
+* **Context:** A phone sync made 1 + 4 x trips requests (57 for 14 trips): ids, then `get_trip_changes`, recycle bin, whole chat history and itinerary for each trip, again on every return to the app. The web hid saved trips behind a loader through a chain of requests, and home balances silently stopped at PostgREST's 1,000 row limit.
+* **Decision:**
+  - Migration 0130 adds `get_home_changes(p_cursors)`: the `get_trip_changes` payload for every trip the caller owns or belongs to, plus recycle bin rows. The phone saves it in one transaction, so its lists reload once.
+  - Chat and itinerary load when a trip opens. `trip_messages.updated_at` (trigger) lets chat read only what is new or changed, including edits, deletes, reactions, votes and pins.
+  - Overlapping phone syncs share one run. Regained network and a new sign-in add one more pass, since the running one may have started too early.
+  - The web list is one nested select with named foreign keys (trips and members are also joined through other tables). Saved trips paint at once, only for the account that saved them, because signing out leaves them in the browser.
+  - No flag: nothing new is offered to travellers. Apps fall back to the earlier requests when the migration or the embed is missing.
+* **Trade-offs Accepted:** Chat and itinerary of a trip never opened on a phone are not there offline. A superadmin's phone home lists only their own trips. A web copy fetched while a trip is being edited is fetched again, at most twice.

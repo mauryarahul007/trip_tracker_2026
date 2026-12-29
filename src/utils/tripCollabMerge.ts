@@ -97,3 +97,34 @@ export function mergeTripRoster(
     groups: nextGroups,
   };
 }
+
+/**
+ * Replace the home list with a fresh server copy that was fetched while the
+ * app was already usable. Trips the server cannot know about yet stay: ones
+ * still queued offline (`queuedTripIds`), and ones added after the fetch
+ * began (not in `idsAtStart`).
+ */
+export function mergeHomeGraph(
+  local: { trips: Trip[]; members: Record<string, Member>; groups: Record<string, Group> },
+  graph: { trips: Trip[]; members: Record<string, Member>; groups: Record<string, Group> },
+  idsAtStart: Set<string>,
+  queuedTripIds: Set<string>,
+  keepLocalCollab: boolean
+): { trips: Trip[]; members: Record<string, Member>; groups: Record<string, Group> } {
+  const localById = new Map(local.trips.map((t) => [t.id, t]));
+  const remoteIds = new Set(graph.trips.map((t) => t.id));
+  const unsent = local.trips.filter((t) => !remoteIds.has(t.id) && (queuedTripIds.has(t.id) || !idsAtStart.has(t.id)));
+  const members = { ...graph.members };
+  const groups = { ...graph.groups };
+  for (const trip of unsent) {
+    for (const id of trip.memberIds) if (local.members[id]) members[id] = local.members[id];
+    for (const id of trip.groupIds) if (local.groups[id]) groups[id] = local.groups[id];
+  }
+  const trips = graph.trips.map((remote) => {
+    const mine = keepLocalCollab ? localById.get(remote.id) : undefined;
+    return mine
+      ? { ...remote, checklist: mine.checklist, notes: mine.notes, passes: mine.passes, fxConfig: mine.fxConfig, budget: mine.budget }
+      : remote;
+  });
+  return { trips: [...trips, ...unsent], members, groups };
+}

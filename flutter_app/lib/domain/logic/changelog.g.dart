@@ -8,6 +8,11 @@ class ChangelogEntry {
 }
 
 const List<ChangelogEntry> changelogEntries = [
+  ChangelogEntry('3.136.1', '2026-12-29', [
+    'Your trips load faster. The phone app now asks for the whole home screen at once, and loads chat and itinerary when you open a trip.',
+    'On the web, your saved trips appear right away and update in the background.',
+    'Fixed: on the web, home totals could leave out expenses once you had more than 1,000 across your trips.',
+  ]),
   ChangelogEntry('3.136.0', '2026-12-25', [
     'Phone app: a few older layout options are gone, so everyone now gets the same trip screens.',
     'Phone app: the Settle link on an expense is easier to tap, and screen readers read expense rows by name.',
@@ -56,9 +61,5 @@ const List<ChangelogEntry> changelogEntries = [
   ]),
   ChangelogEntry('3.127.1', '2026-12-21', [
     'Fixed Collapse all on Trip Home so older expense days revealed by tapping View more (or Load more past 50 items) stay collapsed consistently instead of opening half-collapsed and half-expanded.',
-  ]),
-  ChangelogEntry('3.127.0', '2026-12-21', [
-    'Enabled 11 everyday polish features by default for device soak: Simplified vs. Direct debt toggle in Trip Settings, Sticky ledger day headers, Category icon color rings, Manual category reorder, Sync queue inspector, Ambient offline outbox drawer, Settlement date & note, Spend burn-rate forecast, Quiet hours, What’s New hub, and Suggest a Feature feedback.',
-    'Retired 11 settled always-on flags (Batch 3: guest join, trip polls, amount keypad, expense multi-select, quick filter chips, first-run tour, pass edit/delete, receipt gallery, trip accent, trip switcher, trips overview) plus legacy boardingPassLogin — bringing the registry down from 160 to 148 live flags (102 ON / 46 OFF, 89 total retired from 237).',
   ]),
 ];

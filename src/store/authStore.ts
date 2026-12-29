@@ -30,7 +30,7 @@ async function flushSignupAttribution(userId: string) {
 }
 
 /** Elevate to Ops Deck when the live session passes is_superadmin(); never trust email alone. */
-async function elevateIfSuperadmin(session: Session | null | undefined): Promise<void> {
+async function runSuperadminCheck(session: Session | null | undefined): Promise<void> {
   const trip = useTripStore.getState();
   // Offline / unconfigured env: leave whatever signInSuperadmin mock set alone.
   if (isMissingSupabaseEnv) return;
@@ -63,6 +63,19 @@ async function elevateIfSuperadmin(session: Session | null | undefined): Promise
   } catch {
     trip.setIsSuperadmin(false);
   }
+}
+
+// getSession() and the auth listener's first event both ask at startup, for
+// the same session. Checks that overlap share one; a later one asks anew.
+let superadminCheck: { token: string | undefined; result: Promise<void> } | null = null;
+
+function elevateIfSuperadmin(session: Session | null | undefined): Promise<void> {
+  const token = session?.access_token;
+  if (superadminCheck && superadminCheck.token === token) return superadminCheck.result;
+  const check = { token, result: runSuperadminCheck(session) };
+  superadminCheck = check;
+  void check.result.finally(() => { if (superadminCheck === check) superadminCheck = null; });
+  return check.result;
 }
 
 interface AuthStore {

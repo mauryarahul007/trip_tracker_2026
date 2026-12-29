@@ -9,6 +9,15 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.136.1',
+    date: '2026-12-29',
+    changes: [
+      'Your trips load faster. The phone app now asks for the whole home screen at once, and loads chat and itinerary when you open a trip.',
+      'On the web, your saved trips appear right away and update in the background.',
+      'Fixed: on the web, home totals could leave out expenses once you had more than 1,000 across your trips.',
+    ],
+  },
+  {
     version: '3.136.0',
     date: '2026-12-25',
     changes: [

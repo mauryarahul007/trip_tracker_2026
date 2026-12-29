@@ -21,6 +21,7 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
+| 2026-12-29 | 3.136.1 | FASTER-HOME-LOADING | [Web + Flutter: faster trips home](#web--flutter-faster-trips-home) |
 | 2026-12-25 | unreleased | FLAG-CLEANUP-1-3 | [Web + Flutter: twelve layout flags retired](#web--flutter-twelve-layout-flags-retired) |
 | 2026-12-25 | unreleased | WEB-OPS-DECK-FIXES | [Web: Ops Deck data and wording fixes](#web-ops-deck-data-and-wording-fixes) |
 | 2026-12-25 | unreleased | FLUTTER-OPS-DECK-PARITY | [Flutter: Ops Deck parity with web](#flutter-ops-deck-parity-with-web) |
@@ -7042,3 +7043,32 @@ Removed from the registry (155 to 143): `enableCompassNav`, `enableCompassSpend`
 ### Pass
 - With default flags nothing looks different from the previous build, apart from a taller "Settle" link and a darker category chip on Spend.
 
+
+## Web + Flutter: faster trips home
+
+Bug fix, no flag. Apply migration `0130_home_changes_and_chat_cursor.sql` first. Without it the phone app still works, using one request per trip.
+
+### Flutter (Android and iOS)
+1. Sign in on a fresh install with an account that has several trips. All trips appear together, with totals.
+2. In the Supabase API logs, one home load shows one `get_home_changes` call and no `trip_messages`, `trip_itinerary_items` or `get_trip_changes` calls.
+3. Open a trip: chat and itinerary fill in. Go back, have a teammate edit, delete and react to old messages, then open the trip again: all three changes show.
+4. Delete an expense on another device, pull to refresh home, go offline, open Recycle bin: the expense is there and restores.
+5. Edit an expense offline, then reconnect: the edit stays and syncs.
+6. Get removed from a trip on another device, then refresh: the trip leaves the list.
+7. Sign in as a superadmin: home lists only trips that account owns or belongs to.
+
+### Web
+1. Load the app once, then reload on a slow network: saved trips show at once, with no full-screen loader. Changes made elsewhere appear shortly after.
+2. Sign out and sign in with a different account in the same browser: the first account's trips never appear.
+3. Reload on a slow network and rename a trip straight away: the new name stays.
+4. Open a `?trip=` link to a trip you joined on another device: it opens once the list has refreshed.
+5. With more than 1,000 expenses across trips, home totals match the totals inside each trip.
+
+### Negative check
+- Without migration 0130 the phone home still loads, and chat still loads in full.
+
+### Known limit
+- Chat and itinerary of a trip never opened on that phone are not available offline.
+
+### Pass
+- Every step works, and no trip, expense or message goes missing.

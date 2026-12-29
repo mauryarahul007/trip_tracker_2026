@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trip_tracker/data/local/app_database.dart';
 import 'package:trip_tracker/data/realtime/realtime_manager.dart';
@@ -115,11 +117,76 @@ void main() {
     c.dispose();
     await db.close();
   });
+
+  test('calls during a sync share it; regained network or a new sign-in adds one more pass', () async {
+    log.clear();
+    final db = AppDatabase.memory();
+    final store = OutboxStore(db);
+    final reader = _GatedReader();
+    final c = SyncCoordinator(
+      engine: SyncEngine(store: store, remote: _Remote(), isOnline: () async => true, ensureSession: () async => true),
+      pull: TripPullSync(db, store, reader),
+      realtime: RealtimeManager(source: _Source(), db: db, onResync: (_) async {}),
+    );
+    final states = <bool>[];
+    final sub = c.pullingChanges.listen(states.add);
+
+    var all = Future.wait([c.syncNow(), c.onForeground(), c.syncNow()]);
+    await pumpEventQueue();
+    reader.gate.complete();
+    await all;
+    await pumpEventQueue();
+    expect(log, ['pull']);
+    expect(states, [true, false]);
+
+    log.clear();
+    reader.gate = Completer<void>();
+    all = Future.wait([c.syncNow(), c.onConnectivityRegained(), c.onConnectivityRegained()]);
+    await pumpEventQueue();
+    reader.gate.complete();
+    await all;
+    expect(log, ['pull', 'pull']);
+    await sub.cancel();
+    c.dispose();
+    await db.close();
+  });
+
+  test('a first pull that fails is retried once', () async {
+    final db = AppDatabase.memory();
+    final store = OutboxStore(db);
+    final reader = _ThrowingReader();
+    final c = SyncCoordinator(
+      engine: SyncEngine(store: store, remote: _Remote(), isOnline: () async => true, ensureSession: () async => true),
+      pull: TripPullSync(db, store, reader),
+      realtime: RealtimeManager(source: _Source(), db: db, onResync: (_) async {}),
+      retryEmptyAfter: const Duration(milliseconds: 20),
+    );
+    await c.start();
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    expect(reader.calls, 2);
+    c.dispose();
+    await db.close();
+  });
+}
+
+class _GatedReader extends _Reader {
+  Completer<void> gate = Completer<void>();
+  @override
+  Future<List<String>> myTripIds() async {
+    log.add('pull');
+    await gate.future;
+    return [];
+  }
 }
 
 class _ThrowingReader extends TripRemoteReader {
+  var calls = 0;
   @override
-  Future<List<String>> myTripIds() async => throw Exception('offline');
+  Future<List<String>> myTripIds() async {
+    calls++;
+    throw Exception('offline');
+  }
+
   @override
   Future<Map<String, dynamic>> tripChanges(String tripId, DateTime? since) async => {};
 }

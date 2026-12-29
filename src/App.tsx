@@ -638,6 +638,7 @@ export default function App() {
   // replaceState (keeping history.state) so it never disturbs back-stack entries.
   const deepLinkOn = true;
   const extendedUndoOn = isFeatureEnabled('enableExtendedUndo', { tripId: activeTripId ?? undefined, userId: userId || undefined });
+  const homeRefreshing = useTripStore((s) => s.homeRefreshing);
   const pendingDeepLinkRef = useRef<DeepLink | null | undefined>(undefined);
   if (pendingDeepLinkRef.current === undefined) {
     const parsed = parseDeepLink(window.location.search);
@@ -647,11 +648,13 @@ export default function App() {
   useEffect(() => {
     const pending = pendingDeepLinkRef.current;
     if (!deepLinkOn || !initialized || !pending?.tripId) return;
+    const known = trips.some((t) => t.id === pending.tripId);
+    if (!known && homeRefreshing) return; // a trip shared since the last visit is still on its way
     pendingDeepLinkRef.current = null;
-    if (!trips.some((t) => t.id === pending.tripId)) return;
+    if (!known) return;
     if (pending.tab) deepLinkTabRef.current = { tripId: pending.tripId, tab: pending.tab };
     if (activeTripId !== pending.tripId) void selectTrip(pending.tripId);
-  }, [deepLinkOn, initialized, trips, activeTripId, selectTrip]);
+  }, [deepLinkOn, initialized, homeRefreshing, trips, activeTripId, selectTrip]);
   useEffect(() => {
     const target = deepLinkTabRef.current;
     if (!target || target.tripId !== activeTripId) return;

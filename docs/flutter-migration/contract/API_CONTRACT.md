@@ -370,6 +370,7 @@ The following RPCs execute with elevated `security definer` rights to provide sa
 | `record_signup_source` | `p_source jsonb` | `void` | Authenticated | Yes | Client attribution & UTM recorder (Migration 0113) |
 | `upsert_expense_v1` | `p_id, p_trip_id, p_title, p_amount, p_currency, p_category, p_date, p_paid_by, p_split_mode, p_split_member_ids, ...` | `public.expenses` | Authenticated | Yes | Atomic idempotent expense upsert (Migration 0115) |
 | `get_trip_changes` | `p_trip_id uuid, p_since timestamptz default '-infinity'` | `jsonb` | Authenticated | Yes | Incremental delta sync query & tombstones (Migration 0115) |
+| `get_home_changes` | `p_cursors jsonb` (`{trip id: timestamptz}`) | `jsonb` | Authenticated | Yes | `get_trip_changes` payloads plus `recycled` rows for all of the caller's own trips in one call (Migration 0130) |
 
 ---
 

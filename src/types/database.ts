@@ -468,6 +468,7 @@ export interface Database {
           kind: string;
           payload: Record<string, unknown> | null;
           created_at: string;
+          updated_at: string;
           edited_at: string | null;
           deleted_at: string | null;
           reply_to_id: string | null;

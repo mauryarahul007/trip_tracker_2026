@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import type { Expense, Trip } from '../types';
+import { useEffect, useMemo, useState } from 'react';
+import type { Expense, Group, Member, Trip } from '../types';
 import { useTripStore } from '../store/tripStore';
 import { fetchAllExpensesForTrips } from '../services/tripApi';
 import { calculateSettlements, isSettlementExpense } from '../utils/settlement';
@@ -62,67 +62,72 @@ export function sumTripSpending(server: SpendRow[], local: SpendRow[]): Record<s
 // only holds a trip's full expense set once that trip has actually been
 // opened, so computing balances from it for other trips can be wrong.
 export function useCrossTripBalances(trips: Trip[], userId: string | null): CrossTripBalances {
-  const [result, setResult] = useState<CrossTripBalances>(() => ({
-    byCurrency: {},
-    getByCurrency: {},
-    payByCurrency: {},
-    settledTripIds: {},
-    tripSpending: getLocalSpending(),
-    netByTripId: {},
-  }));
+  const [loaded, setLoaded] = useState<{ key: string; expenses: Expense[] } | null>(null);
+  const members = useTripStore((s) => s.members);
+  const groups = useTripStore((s) => s.groups);
   const tripIdsKey = trips.map((t) => t.id).join(',');
+  const loadKey = `${userId ?? ''}|${tripIdsKey}`;
 
   useEffect(() => {
-    const localSpending = getLocalSpending();
-    const empty = {
-      byCurrency: {},
-      getByCurrency: {},
-      payByCurrency: {},
-      settledTripIds: {},
-      tripSpending: localSpending,
-      netByTripId: {},
-    };
-    if (!userId || trips.length === 0 || !navigator.onLine) {
-      setResult(empty);
+    if (!userId || !tripIdsKey || !navigator.onLine) {
+      setLoaded(null);
       return;
     }
     let cancelled = false;
-    const tripsSnapshot = trips;
-    fetchAllExpensesForTrips(tripsSnapshot.map((t) => t.id))
-      .then((allExpenses) => {
-        if (cancelled) return;
-        const { members: curMembers, groups: curGroups } = useTripStore.getState();
-        const byCurrency: Record<string, number> = {};
-        const getByCurrency: Record<string, number> = {};
-        const payByCurrency: Record<string, number> = {};
-        const settledTripIds: Record<string, boolean> = {};
-        const netByTripId: Record<string, number> = {};
-        const tripSpending = sumTripSpending(allExpenses, useTripStore.getState().expenses || []);
-
-        tripsSnapshot.forEach((trip) => {
-          const tripGroups = Object.values(curGroups).filter((g) => trip.groupIds.includes(g.id));
-          const { balances: tripBalances, transfers } = calculateSettlements(trip, curMembers, allExpenses, tripGroups);
-          settledTripIds[trip.id] = transfers.length === 0;
-
-          const myMemberId = trip.memberIds.find((id) => curMembers[id]?.linkedUserId === userId);
-          if (!myMemberId) return;
-          const mine = tripBalances.find((b) => b.memberId === myMemberId)?.balance ?? 0;
-          netByTripId[trip.id] = Math.abs(mine) < 0.01 ? 0 : Number(mine.toFixed(2));
-          if (Math.abs(mine) < 0.01) return;
-          const cur = trip.baseCurrency;
-          byCurrency[cur] = Number(((byCurrency[cur] || 0) + mine).toFixed(2));
-          if (mine > 0) {
-            getByCurrency[cur] = Number(((getByCurrency[cur] || 0) + mine).toFixed(2));
-          } else {
-            payByCurrency[cur] = Number(((payByCurrency[cur] || 0) + -mine).toFixed(2));
-          }
-        });
-        setResult({ byCurrency, getByCurrency, payByCurrency, settledTripIds, tripSpending, netByTripId });
-      })
-      .catch(() => { if (!cancelled) setResult(empty); });
+    fetchAllExpensesForTrips(tripIdsKey.split(','))
+      .then((expenses) => { if (!cancelled) setLoaded({ key: loadKey, expenses }); })
+      .catch(() => { if (!cancelled) setLoaded(null); });
     return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- members/groups read fresh via getState() at resolve time, not tracked as deps
-  }, [tripIdsKey, userId]);
+  }, [tripIdsKey, userId, loadKey]);
 
-  return result;
+  // Members and groups can arrive after the expenses (saved trips paint
+  // first, the server copy follows), so the totals follow them too.
+  return useMemo(
+    () => (userId && loaded?.key === loadKey
+      ? computeCrossTripBalances(trips, userId, members, groups, loaded.expenses)
+      : {
+          byCurrency: {},
+          getByCurrency: {},
+          payByCurrency: {},
+          settledTripIds: {},
+          tripSpending: getLocalSpending(),
+          netByTripId: {},
+        }),
+    [trips, userId, members, groups, loaded, loadKey]
+  );
+}
+
+export function computeCrossTripBalances(
+  trips: Trip[],
+  userId: string,
+  members: Record<string, Member>,
+  groups: Record<string, Group>,
+  allExpenses: Expense[]
+): CrossTripBalances {
+  const byCurrency: Record<string, number> = {};
+  const getByCurrency: Record<string, number> = {};
+  const payByCurrency: Record<string, number> = {};
+  const settledTripIds: Record<string, boolean> = {};
+  const netByTripId: Record<string, number> = {};
+  const tripSpending = sumTripSpending(allExpenses, useTripStore.getState().expenses || []);
+
+  trips.forEach((trip) => {
+    const tripGroups = Object.values(groups).filter((g) => trip.groupIds.includes(g.id));
+    const { balances: tripBalances, transfers } = calculateSettlements(trip, members, allExpenses, tripGroups);
+    settledTripIds[trip.id] = transfers.length === 0;
+
+    const myMemberId = trip.memberIds.find((id) => members[id]?.linkedUserId === userId);
+    if (!myMemberId) return;
+    const mine = tripBalances.find((b) => b.memberId === myMemberId)?.balance ?? 0;
+    netByTripId[trip.id] = Math.abs(mine) < 0.01 ? 0 : Number(mine.toFixed(2));
+    if (Math.abs(mine) < 0.01) return;
+    const cur = trip.baseCurrency;
+    byCurrency[cur] = Number(((byCurrency[cur] || 0) + mine).toFixed(2));
+    if (mine > 0) {
+      getByCurrency[cur] = Number(((getByCurrency[cur] || 0) + mine).toFixed(2));
+    } else {
+      payByCurrency[cur] = Number(((payByCurrency[cur] || 0) + -mine).toFixed(2));
+    }
+  });
+  return { byCurrency, getByCurrency, payByCurrency, settledTripIds, tripSpending, netByTripId };
 }

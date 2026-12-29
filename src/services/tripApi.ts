@@ -132,7 +132,79 @@ export function expenseCountFromEmbedded(row: unknown): number {
   return 0;
 }
 
+function buildTripGraph(
+  tripRows: TripRow[],
+  memberRows: (MemberRow & { profile?: { avatar_url: string | null } | null })[],
+  groupRows: GroupRow[],
+  groupMemberRows: { group_id: string; member_id: string }[],
+  expenseCounts: Record<string, number>
+): TripGraph {
+  const members: Record<string, Member> = {};
+  const memberIdsByTrip: Record<string, string[]> = {};
+  memberRows.forEach((row) => {
+    members[row.id] = mapMember(row);
+    (memberIdsByTrip[row.trip_id] ??= []).push(row.id);
+  });
+
+  const memberIdsByGroup: Record<string, string[]> = {};
+  groupMemberRows.forEach((row) => {
+    (memberIdsByGroup[row.group_id] ??= []).push(row.member_id);
+  });
+
+  const groups: Record<string, Group> = {};
+  const groupIdsByTrip: Record<string, string[]> = {};
+  groupRows.forEach((row) => {
+    groups[row.id] = mapGroup(row, memberIdsByGroup[row.id] ?? []);
+    (groupIdsByTrip[row.trip_id] ??= []).push(row.id);
+  });
+
+  const trips: Trip[] = tripRows.map((row) => {
+    const trip = mapTrip(row, memberIdsByTrip[row.id] ?? [], groupIdsByTrip[row.id] ?? []);
+    trip.expenseCount = expenseCounts[row.id] || 0;
+    return trip;
+  });
+
+  return { trips, members, groups };
+}
+
+// Foreign keys are named because trips and members are also joined through
+// chat read cursors and live locations; PostgREST refuses an ambiguous embed.
+export const TRIP_GRAPH_SELECT =
+  '*, expenses(count), members!members_trip_id_fkey(*, profile:linked_user_id(avatar_url)), groups!groups_trip_id_fkey(*, group_members!group_members_group_id_fkey(group_id, member_id))';
+
+type EmbeddedTripRow = TripRow & {
+  members: (MemberRow & { profile?: { avatar_url: string | null } | null })[];
+  groups: (GroupRow & { group_members: { group_id: string; member_id: string }[] })[];
+};
+
+// One request for the whole home list. Falls back to the step-by-step reads
+// only when the server rejects the embed itself (a PGRST schema error); a
+// network failure is thrown as is, not retried three more times.
 export async function fetchMyTripGraph(): Promise<TripGraph> {
+  const { data, error } = await supabase
+    .from('trips')
+    .select(TRIP_GRAPH_SELECT)
+    .order('created_at', { ascending: true });
+  if (error) {
+    if (error.code?.startsWith('PGRST2')) return fetchTripGraphInSteps();
+    throw error;
+  }
+  const rows = (data ?? []) as unknown as EmbeddedTripRow[];
+  const expenseCounts: Record<string, number> = {};
+  rows.forEach((row) => {
+    expenseCounts[row.id] = expenseCountFromEmbedded(row);
+  });
+  const groupRows = rows.flatMap((row) => row.groups);
+  return buildTripGraph(
+    rows,
+    rows.flatMap((row) => row.members),
+    groupRows,
+    groupRows.flatMap((g) => g.group_members),
+    expenseCounts
+  );
+}
+
+async function fetchTripGraphInSteps(): Promise<TripGraph> {
   const embedded = await supabase
     .from('trips')
     .select('*, expenses(count)')
@@ -180,30 +252,7 @@ export async function fetchMyTripGraph(): Promise<TripGraph> {
     : { data: [] as { group_id: string; member_id: string }[], error: null };
   if (groupMembersRes.error) throw groupMembersRes.error;
 
-  const members: Record<string, Member> = {};
-  (membersRes.data ?? []).forEach((row) => {
-    members[row.id] = mapMember(row);
-  });
-
-  const memberIdsByGroup: Record<string, string[]> = {};
-  (groupMembersRes.data ?? []).forEach((row) => {
-    (memberIdsByGroup[row.group_id] ??= []).push(row.member_id);
-  });
-
-  const groups: Record<string, Group> = {};
-  (groupsRes.data ?? []).forEach((row) => {
-    groups[row.id] = mapGroup(row, memberIdsByGroup[row.id] ?? []);
-  });
-
-  const trips: Trip[] = (tripRows ?? []).map((row) => {
-    const memberIds = (membersRes.data ?? []).filter((m) => m.trip_id === row.id).map((m) => m.id);
-    const gIds = (groupsRes.data ?? []).filter((g) => g.trip_id === row.id).map((g) => g.id);
-    const trip = mapTrip(row, memberIds, gIds);
-    trip.expenseCount = expenseCounts[row.id] || 0;
-    return trip;
-  });
-
-  return { trips, members, groups };
+  return buildTripGraph(tripRows ?? [], membersRes.data ?? [], groupsRes.data ?? [], groupMembersRes.data ?? [], expenseCounts);
 }
 
 export async function fetchCategoriesForTrip(tripId: string): Promise<Category[]> {
@@ -237,20 +286,31 @@ export async function fetchExpensesForTrip(tripId: string): Promise<Expense[]> {
 const ADMIN_EXPENSE_COLUMNS =
   'id, trip_id, title, amount, currency, category, date, paid_by, paid_by_shares, split_mode, split_member_ids, split_config, resolved_shares, receipt_path, is_settlement, approval_status, created_by_user_id, created_at, updated_at';
 
+// PostgREST returns at most this many rows per request (`max_rows`), and
+// says nothing when it cuts the rest off.
+const EXPENSE_PAGE_SIZE = 1000;
+
 export async function fetchAllExpensesForTrips(tripIds: string[], titleQuery?: string): Promise<Expense[]> {
   if (tripIds.length === 0) return [];
-  let query = supabase
+  const base = () => supabase
     .from('expenses')
     .select(ADMIN_EXPENSE_COLUMNS)
     .in('trip_id', tripIds)
     .is('deleted_at', null);
   if (titleQuery) {
     const escaped = titleQuery.replace(/[%_]/g, '\\$&');
-    query = query.ilike('title', `%${escaped}%`).order('date', { ascending: false }).limit(50);
+    const { data, error } = await base().ilike('title', `%${escaped}%`).order('date', { ascending: false }).limit(50);
+    if (error) throw error;
+    return (data ?? []).map((row) => mapExpense(row as ExpenseRow));
   }
-  const { data, error } = await query;
-  if (error) throw error;
-  return (data ?? []).map((row) => mapExpense(row as ExpenseRow));
+  const all: Expense[] = [];
+  for (;;) {
+    const { data, error } = await base().order('id').range(all.length, all.length + EXPENSE_PAGE_SIZE - 1);
+    if (error) throw error;
+    const rows = data ?? [];
+    all.push(...rows.map((row) => mapExpense(row as ExpenseRow)));
+    if (rows.length < EXPENSE_PAGE_SIZE) return all;
+  }
 }
 
 export async function fetchDeletedExpensesForTrip(tripId: string): Promise<Expense[]> {

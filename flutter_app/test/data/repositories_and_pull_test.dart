@@ -25,6 +25,22 @@ class FakeReader extends TripRemoteReader {
   var changeCalls = 0;
   Completer<void>? extrasGate;
 
+  /// When set, the server has `get_home_changes` and answers with [responses] in one go.
+  bool homeRpc = false;
+  final homeCursors = <Map<String, DateTime>>[];
+  final messageSince = <DateTime?>[];
+
+  @override
+  Future<List<Map<String, dynamic>>?> homeChanges(Map<String, DateTime> cursors) async {
+    if (!homeRpc) return null;
+    homeCursors.add(cursors);
+    final snapshot = [
+      for (final id in ids) {...responses[id]!, 'trip_id': id, 'recycled': recycled},
+    ];
+    await gate?.future;
+    return snapshot;
+  }
+
   @override
   Future<List<Map<String, dynamic>>> itineraryItems(String tripId) async {
     itineraryCalls++;
@@ -42,6 +58,7 @@ class FakeReader extends TripRemoteReader {
   @override
   Future<List<Map<String, dynamic>>> tripMessages(String tripId, {DateTime? since}) async {
     messageCalls++;
+    messageSince.add(since);
     await extrasGate?.future;
     return messages;
   }
@@ -319,22 +336,28 @@ void main() {
       expect((item.text, item.completed), ('Card reader dongle', true));
     });
 
-    test('home pull writes trip money before chat, itinerary and the recycle bin', () async {
+    test('home pull leaves chat and itinerary for when a trip opens', () async {
       reader.ids = ['t1'];
       reader.responses['t1'] = changes(trip: tripRow('t1'), expenses: [expRow('e1')]);
-      reader.extrasGate = Completer<void>();
-      final done = pull.syncAll();
-      await Future<void>.delayed(Duration.zero);
-      for (var i = 0; i < 20 && (await expenses.watchActive('t1').first).isEmpty; i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-      }
+      await pull.syncAll();
       expect((await expenses.watchActive('t1').first).single.id, 'e1');
-      expect(reader.messageCalls, 0);
-      expect(reader.itineraryCalls, 0);
+      expect((reader.messageCalls, reader.itineraryCalls, reader.recycledCalls), (0, 0, 0));
+      await pull.syncTrip('t1');
+      expect((reader.messageCalls, reader.itineraryCalls, reader.recycledCalls), (1, 1, 1));
+    });
+
+    test('opening a trip reads chat, itinerary, recycle bin and changes at the same time', () async {
+      reader.ids = ['t1'];
+      reader.responses['t1'] = changes(trip: tripRow('t1'));
+      reader
+        ..gate = Completer<void>()
+        ..extrasGate = Completer<void>();
+      final done = pull.syncTrip('t1');
+      await pumpEventQueue();
+      expect((reader.changeCalls, reader.messageCalls, reader.itineraryCalls, reader.recycledCalls), (1, 1, 1, 1));
+      reader.gate!.complete();
       reader.extrasGate!.complete();
       await done;
-      expect(reader.messageCalls, 1);
-      expect(reader.itineraryCalls, 1);
     });
 
     test('home pull fetches several trips at once', () async {
@@ -426,6 +449,147 @@ void main() {
       );
       await pull.syncAll();
       expect((await trips.watchTrips().first).single.id, id);
+    });
+  });
+
+  group('one-request home (get_home_changes)', () {
+    setUp(() => reader.homeRpc = true);
+
+    Map<String, dynamic> trip2({Object? serverTime = '2026-01-03T00:00:00Z'}) => {
+      'server_time': serverTime,
+      'trip': tripRow('t2'),
+      'members': [
+        {'id': 'n1', 'trip_id': 't2', 'name': 'Cara', 'archived': false},
+      ],
+    };
+
+    test('saves every trip from one request, in one go', () async {
+      reader.ids = ['t1', 't2'];
+      reader.responses['t1'] = changes(trip: tripRow('t1'), expenses: [expRow('e1')]);
+      reader.responses['t2'] = trip2();
+      final seen = <int>[];
+      final sub = trips.watchTrips().listen((t) => seen.add(t.length));
+      await pumpEventQueue();
+      final results = await pull.syncAll();
+      await pumpEventQueue();
+      expect(results.keys, ['t1', 't2']);
+      expect(reader.homeCursors, hasLength(1));
+      expect((reader.changeCalls, reader.messageCalls, reader.itineraryCalls, reader.recycledCalls), (0, 0, 0, 0));
+      expect((await expenses.watchActive('t1').first).single.id, 'e1');
+      expect(seen, [0, 2]); // the list never paints half a home
+      await sub.cancel();
+    });
+
+    test('sends a cursor per held trip; a trip whose row was lost is asked for in full', () async {
+      reader.ids = ['t1'];
+      reader.responses['t1'] = changes(trip: tripRow('t1'));
+      await pull.syncAll();
+      expect(reader.homeCursors.last, isEmpty);
+      await pull.syncAll();
+      expect(reader.homeCursors.last, {'t1': DateTime.utc(2026, 1, 3).subtract(TripPullSync.skew)});
+      await db.delete(db.tripsTable).go();
+      await pull.syncAll();
+      expect(reader.homeCursors.last, isEmpty);
+    });
+
+    test('a removed trip goes; a deleted expense stays restorable without another request', () async {
+      reader.ids = ['t1', 't2'];
+      reader.responses['t1'] = changes(trip: tripRow('t1'), expenses: [expRow('e1')]);
+      reader.responses['t2'] = trip2();
+      await pull.syncAll();
+      reader.ids = ['t1'];
+      reader.responses['t1'] = changes(tombstones: ['e1']);
+      reader.recycled = [
+        {...expRow('e1'), 'deleted_at': '2026-01-02T10:00:00Z'},
+      ];
+      await pull.syncAll();
+      expect((await trips.watchTrips().first).map((t) => t.id), ['t1']);
+      expect(await expenses.watchActive('t1').first, isEmpty);
+      expect((await expenses.watchRecycled('t1').first).single.id, 'e1');
+      expect(reader.recycledCalls, 0);
+    });
+
+    test('an unsent edit survives and is reported as a conflict', () async {
+      reader.ids = ['t1'];
+      reader.responses['t1'] = changes(trip: tripRow('t1'), expenses: [expRow('e1')]);
+      await pull.syncAll();
+      await expenses.update((await expenses.watchActive('t1').first).single.copyWith(amount: 999));
+      reader.responses['t1'] = changes(expenses: [expRow('e1', amount: 200)]);
+      final res = await pull.syncAll();
+      expect((await expenses.watchActive('t1').first).single.amount, 999);
+      expect(res['t1']!.conflicts.single.server.amount, 200);
+    });
+
+    test('a write made while the request is in flight makes it ask again', () async {
+      reader.ids = ['t1'];
+      reader.responses['t1'] = changes(trip: tripRow('t1'));
+      await pull.syncAll();
+      reader.gate = Completer<void>();
+      final slow = pull.syncAll();
+      await pumpEventQueue();
+      await expenses.add(localExpense('e9'));
+      reader.gate!.complete();
+      await slow;
+      expect(reader.homeCursors, hasLength(3));
+      expect((await expenses.watchActive('t1').first).single.id, 'e9');
+    });
+
+    test('one trip that cannot be saved does not take the others down', () async {
+      reader.ids = ['t2', 't1'];
+      reader.responses['t1'] = changes(trip: tripRow('t1'), expenses: [expRow('e1')]);
+      reader.responses['t2'] = trip2(serverTime: null);
+      await expectLater(pull.syncAll(), throwsA(anything));
+      expect((await trips.watchTrips().first).map((t) => t.id), ['t1']);
+      expect(await pull.cursor('t2'), isNull);
+    });
+  });
+
+  group('chat is read from where it left off', () {
+    Map<String, dynamic> msg(String id, String updatedAt, {String body = 'hi'}) => {
+      'id': id,
+      'trip_id': 't1',
+      'member_id': 'm1',
+      'body': body,
+      'kind': 'text',
+      'created_at': '2026-01-02T00:00:00Z',
+      'updated_at': updatedAt,
+    };
+
+    setUp(() {
+      reader.ids = ['t1'];
+      reader.responses['t1'] = changes(trip: tripRow('t1'));
+    });
+
+    test('the next read starts at the newest change, and earlier messages stay', () async {
+      reader.messages = [msg('a', '2026-01-02T00:00:00Z'), msg('b', '2026-01-02T09:00:00Z')];
+      await pull.syncTrip('t1');
+      reader.messages = [msg('a', '2026-01-02T10:00:00Z', body: 'edited')];
+      await pull.syncTrip('t1');
+      expect(reader.messageSince, [null, DateTime.utc(2026, 1, 2, 9).subtract(TripPullSync.skew)]);
+      final rows = {for (final r in await db.select(db.tripMessagesTable).get()) r.id: r.message};
+      expect(rows, {'a': 'edited', 'b': 'hi'});
+    });
+
+    test('a server without updated_at keeps sending the whole thread', () async {
+      reader.messages = [msg('a', '')..remove('updated_at')];
+      await pull.syncTrip('t1');
+      await pull.syncTrip('t1');
+      expect(reader.messageSince, [null, null]);
+    });
+
+    test('a message held back by an unsent local change is read again', () async {
+      await outbox.enqueue(OutboxType.deleteMessage, {'id': 'a', 'deleted_at': 'x'}, tripId: 't1');
+      reader.messages = [msg('a', '2026-01-02T00:00:00Z')];
+      await pull.syncTrip('t1');
+      await pull.syncTrip('t1');
+      expect(reader.messageSince, [null, null]);
+    });
+
+    test('deleting the trip forgets the chat cursor too', () async {
+      reader.messages = [msg('a', '2026-01-02T00:00:00Z')];
+      await pull.syncTrip('t1');
+      await trips.deleteTrip('t1');
+      expect(await db.select(db.syncMetaTable).get(), isEmpty);
     });
   });
 

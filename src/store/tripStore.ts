@@ -13,7 +13,7 @@ import { getCurrencyDecimals } from '../utils/currency';
 import { isSettlementExpense } from '../utils/settlement';
 import { FORMER_MEMBER, type RemovedEntry } from '../utils/coverShare';
 import { newId } from '../utils/uuid';
-import { applyLiveCollabRow, mergeTripRoster } from '../utils/tripCollabMerge';
+import { applyLiveCollabRow, mergeHomeGraph, mergeTripRoster } from '../utils/tripCollabMerge';
 import { reconcileServerBudget } from '../utils/tripBudgetSync';
 import { fetchResolvedFeatureFlags, fetchAllFeatureFlagOverrides, setFeatureFlagOverride } from '../services/featureFlagApi';
 import { supabase, isMissingSupabaseEnv } from '../services/supabaseClient';
@@ -235,6 +235,13 @@ interface SyncQueueItem {
 
 interface TripStore extends TripState {
   initialized: boolean;
+  // Whose trips the persisted copy holds. Signing out leaves that copy in the
+  // browser, so it may only be shown before the server answers when the same
+  // account is back.
+  cachedTripsUserId: string | null;
+  // True while saved trips are on screen and the first server copy is still
+  // on its way: a trip missing from `trips` may simply not have arrived.
+  homeRefreshing: boolean;
   storageError: string | null;
   // Set to a trip id while that trip's expenses are being (re)fetched from
   // the server, cleared on both success and failure -- lets ExpenseList
@@ -793,6 +800,19 @@ export function detectExpenseConflicts(
   return conflicts;
 }
 
+// The app is usable while this runs, so a trip, member or group edited
+// meanwhile would be undone by a copy fetched before the edit: read again,
+// a few times at most.
+async function fetchSettledTripGraph(get: () => TripStore) {
+  for (let attempt = 1; ; attempt++) {
+    const before = get();
+    const graph = await fetchMyTripGraph();
+    const after = get();
+    const unchanged = after.trips === before.trips && after.members === before.members && after.groups === before.groups;
+    if (unchanged || attempt === 3) return graph;
+  }
+}
+
 let userDismissedStorageError = false;
 let collabWritesInFlight = 0;
 let sharedRefreshInFlight = false;
@@ -981,6 +1001,28 @@ export const useTripStore = create<TripStore>()(
   persist(
     (set, get) => {
   /** Puts the plan on the trip, leaving state alone when nothing changed. */
+  // First load of the open trip's expenses and categories.
+  const loadActiveTripExpenses = async () => {
+    const tripId = get().activeTripId;
+    if (!tripId) return;
+    const [serverExpenses, customCategories] = await Promise.all([
+      fetchExpensesForTrip(tripId),
+      fetchCategoriesForTrip(tripId),
+    ]);
+    const dirtyIds = collectDirtyExpenseIds(get().syncQueue);
+    set((state) => ({
+      expenses: mergeServerExpenses(state.expenses, serverExpenses, tripId, dirtyIds),
+      pendingConflicts: detectExpenseConflicts(
+        state.expenses.filter((e) => e.tripId === tripId),
+        serverExpenses,
+        dirtyIds,
+        state.syncQueue
+      ),
+      // The person may have moved to another trip while this was loading.
+      ...(state.activeTripId === tripId ? { categories: [...DEFAULT_CATEGORIES, ...customCategories] } : {}),
+    }));
+  };
+
   const applyItinerary = (tripId: string, records: ItineraryItem[]) => {
     const plan = onPlan(records);
     set((state) => {
@@ -1070,6 +1112,8 @@ export const useTripStore = create<TripStore>()(
     deletedExpenses: [],
     categories: DEFAULT_CATEGORIES,
     initialized: false,
+    cachedTripsUserId: null,
+    homeRefreshing: false,
     storageError: null,
     expensesLoadingTripId: null,
     userId: null,
@@ -1341,45 +1385,49 @@ export const useTripStore = create<TripStore>()(
         return;
       }
 
+      // The same account's saved trips go on screen now; the server copy
+      // replaces them below. Anyone else's stay behind the loader.
+      const showSaved = userId !== null && get().cachedTripsUserId === userId;
+      if (showSaved) {
+        set({ userId, userDisplayName, initialized: true, homeRefreshing: true, storageError: null });
+      }
+
+      void get().loadFeatureFlags();
+      if (userId) {
+        void fetchMutedTripIds(userId).then((ids) => set({ mutedTripIds: new Set(ids) })).catch(() => {});
+      }
+
       try {
-        const graph = await fetchMyTripGraph();
+        const idsAtStart = new Set(get().trips.map((t) => t.id));
+        const [graph] = await Promise.all([
+          fetchSettledTripGraph(get),
+          showSaved ? loadActiveTripExpenses() : Promise.resolve(),
+        ]);
         const { sanitizedTrips: cleanGraphTrips } = sanitizeTripsPasses(reconcileGraphBudgets(graph.trips, true));
         graph.trips = cleanGraphTrips;
 
-        const activeTripId = get().activeTripId;
-        const activeTrip = activeTripId ? graph.trips.find((t) => t.id === activeTripId) : undefined;
-
-        if (activeTrip) {
-          const [serverExpenses, customCategories] = await Promise.all([
-            fetchExpensesForTrip(activeTrip.id),
-            fetchCategoriesForTrip(activeTrip.id),
-          ]);
-          const dirtyIds = collectDirtyExpenseIds(get().syncQueue);
-          set((state) => ({
-            expenses: mergeServerExpenses(state.expenses, serverExpenses, activeTrip.id, dirtyIds),
-            pendingConflicts: detectExpenseConflicts(
-              state.expenses.filter((e) => e.tripId === activeTrip.id),
-              serverExpenses,
-              dirtyIds,
-              state.syncQueue
-            ),
-            categories: [...DEFAULT_CATEGORIES, ...customCategories],
-          }));
+        if (!showSaved && graph.trips.some((t) => t.id === get().activeTripId)) {
+          await loadActiveTripExpenses();
         }
 
-        set({
-          ...graph,
-          activeTripId: activeTrip ? activeTrip.id : null,
-          userId,
-          userDisplayName,
-          initialized: true,
-          storageError: null,
+        set((state) => {
+          const queuedTripIds = new Set<string>(
+            state.syncQueue.filter((i) => i.type === 'createTrip').map((i) => i.payload?.tripTempId)
+          );
+          const next = showSaved
+            ? mergeHomeGraph(state, graph, idsAtStart, queuedTripIds, collabWritesInFlight > 0)
+            : graph;
+          return {
+            ...next,
+            activeTripId: next.trips.some((t) => t.id === state.activeTripId) ? state.activeTripId : null,
+            userId,
+            userDisplayName,
+            cachedTripsUserId: userId,
+            initialized: true,
+            homeRefreshing: false,
+            storageError: null,
+          };
         });
-
-        void get().loadFeatureFlags();
-        if (userId) {
-          void fetchMutedTripIds(userId).then((ids) => set({ mutedTripIds: new Set(ids) })).catch(() => {});
-        }
 
         if (get().syncQueue.length > 0) {
           get().processQueue();
@@ -1391,6 +1439,7 @@ export const useTripStore = create<TripStore>()(
           userId,
           userDisplayName,
           initialized: true,
+          homeRefreshing: false,
           storageError: (navigator.onLine && !isMissingSupabaseEnv) ? 'Failed to load your trips. Check your connection and reload.' : null,
         });
       }
@@ -1410,7 +1459,7 @@ export const useTripStore = create<TripStore>()(
       try {
         const graph = await fetchMyTripGraph();
         const { sanitizedTrips: cleanGraphTrips } = sanitizeTripsPasses(reconcileGraphBudgets(graph.trips, true));
-        set({ ...graph, trips: cleanGraphTrips, storageError: null });
+        set({ ...graph, trips: cleanGraphTrips, cachedTripsUserId: get().userId, storageError: null });
       } catch (e) {
         setError(e);
       }
@@ -3888,6 +3937,7 @@ export const useTripStore = create<TripStore>()(
             return p;
           }),
         })),
+        cachedTripsUserId: state.cachedTripsUserId,
         activeTripId: state.activeTripId,
         members: state.members,
         groups: state.groups,
