@@ -12122,5 +12122,32 @@
     "resolvedBy": "claude-cli",
     "resolvedAt": "2026-12-25T17:24:18.834Z",
     "resolutionNote": "48px link, named rows, edge zones hidden from screen readers, darker chip text. v3.136.0, commit b54c1418"
+  },
+  {
+    "id": "BUG-393",
+    "title": "Trips home loads slowly: many Supabase requests per trip",
+    "description": "The phone home made 1 + 4 x trips requests on every sync (57 for 14 trips), including full chat history. The web hid saved trips behind a loader through a chain of requests, and home totals stopped at 1,000 expenses.",
+    "severity": "high",
+    "category": "performance",
+    "status": "resolved",
+    "foundBy": "human",
+    "environment": {
+      "platform": "android",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Sign in with an account that has many trips",
+      "Open the app on the trips home",
+      "Watch the Supabase API logs"
+    ],
+    "expectedBehavior": "One request loads the home",
+    "actualBehavior": "Several requests per trip",
+    "diagnostics": {},
+    "createdAt": "2026-12-29T13:57:17.022Z",
+    "updatedAt": "2026-12-29T13:57:17.129Z",
+    "resolvedBy": "claude-cli",
+    "resolvedAt": "2026-12-29T13:57:17.129Z",
+    "resolutionNote": "One get_home_changes call on the phone, chat and itinerary load when a trip opens, saved trips show at once on the web, paged expense totals. Needs migration 0130. v3.136.1, commit d9fdd284"
   }
 ]

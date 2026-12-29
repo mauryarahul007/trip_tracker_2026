@@ -21,7 +21,7 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
-| 2026-12-29 | 3.136.1 | FASTER-HOME-LOADING | [Web + Flutter: faster trips home](#web--flutter-faster-trips-home) |
+| 2026-12-29 | 3.136.1 | BUG-393 | [Web + Flutter: faster trips home](#web--flutter-faster-trips-home) |
 | 2026-12-25 | unreleased | FLAG-CLEANUP-1-3 | [Web + Flutter: twelve layout flags retired](#web--flutter-twelve-layout-flags-retired) |
 | 2026-12-25 | unreleased | WEB-OPS-DECK-FIXES | [Web: Ops Deck data and wording fixes](#web-ops-deck-data-and-wording-fixes) |
 | 2026-12-25 | unreleased | FLUTTER-OPS-DECK-PARITY | [Flutter: Ops Deck parity with web](#flutter-ops-deck-parity-with-web) |
