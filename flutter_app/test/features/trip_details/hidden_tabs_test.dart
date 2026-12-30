@@ -10,12 +10,7 @@ import '../../support/pump_app.dart';
 
 void main() {
   testApp('a tab off screen ignores data updates and catches up when shown', (tester) async {
-    await pumpApp(
-      tester,
-      user: asha,
-      legacyNav: false,
-      flagsOn: {'enableCalmPassportUi', 'enableHorizonUi'},
-    );
+    await pumpApp(tester, user: asha, legacyNav: false, flagsOn: {'enableCalmPassportUi', 'enableHorizonUi'});
     final c = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
     final id = await real(
       tester,

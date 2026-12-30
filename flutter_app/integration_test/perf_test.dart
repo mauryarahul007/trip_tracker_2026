@@ -277,7 +277,7 @@ class _EmptyReader extends TripRemoteReader {
 }
 
 class _LocalPull extends TripPullSync {
-  _LocalPull(AppDatabase db, OutboxStore outbox, TripRemoteReader reader) : super(db, outbox, reader);
+  _LocalPull(super.db, super.outbox, super.reader);
 
   @override
   Future<Map<String, PullResult>> syncAll() async => {};
