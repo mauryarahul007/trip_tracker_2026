@@ -5,6 +5,9 @@ class AppTypography {
   static const String fontBody = 'Figtree';
   static const String fontMono = 'IBM Plex Mono';
 
+  /// Plex Mono has no rupee or baht sign. Take them from the bundled fonts so they look the same on every phone.
+  static const List<String> fontFallback = [fontBody, fontTitle];
+
   /// Display serif for the two hero screens (login, Journeys); everything else stays Bricolage.
   static const String fontSerif = 'Playfair Display';
 

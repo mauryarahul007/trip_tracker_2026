@@ -76,6 +76,7 @@ import 'widgets/summary_extras.dart';
 import 'widgets/settlement_card.dart';
 import 'widgets/settle_sheet.dart';
 import '../../../shared/theme/app_colors.dart';
+import '../../../shared/widgets/app_segmented.dart';
 
 /// "₹1,200.00" -> ("₹1,200", ".00") so the decimals can be dimmed (MoneyText).
 (String, String?) _splitMoney(String formatted) {
@@ -706,16 +707,15 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
             ),
             // The same Groups / People choice as the switch at the top of the page (one shared state).
             if (viewSwitchOn)
-              SegmentedButton<bool>(
+              AppSegmented<bool>(
                 key: const Key('spend-view-toggle'),
-                showSelectedIcon: false,
-                style: const ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(0, 48))), // a full 48 px target
+                expand: false,
                 segments: [
-                  ButtonSegment(value: false, label: Text(l10n.ledSpendGroups, maxLines: 1)),
-                  ButtonSegment(value: true, label: Text(l10n.ledSpendMembers, maxLines: 1)),
+                  AppSegment(false, Text(l10n.ledSpendGroups, maxLines: 1)),
+                  AppSegment(true, Text(l10n.ledSpendMembers, maxLines: 1)),
                 ],
-                selected: {_personView},
-                onSelectionChanged: (v) => setState(() => _personView = v.first),
+                selected: _personView,
+                onChanged: (v) => setState(() => _personView = v),
               ),
           ],
         ),
@@ -1278,6 +1278,7 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
               ? (heroBalance > 0 ? '${myGroup.name} is owed' : '${myGroup.name} owes')
               : (heroBalance > 0 ? 'Owed to you' : 'You owe');
           final calmWhoItems = <({String name, String amount})>[];
+          var whoTotal = 0.0;
           if (calmDesk && iAmIn && !iAmSquare) {
             final byName = <String, double>{};
             for (final t in horizonSettleOrder(transfers, mine)) {
@@ -1292,6 +1293,7 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
             if (byName.isNotEmpty && byName.length <= 3) {
               for (final e in byName.entries) {
                 calmWhoItems.add((name: e.key, amount: formatMoney(context, e.value, cur)));
+                whoTotal += e.value;
               }
             }
           }
@@ -1376,6 +1378,7 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
             detail: calmDetail,
             detailItems: progressFlow ? progressDetailItems : calmDetailItems,
             whoItems: calmWhoItems,
+            whoTotal: whoTotal > 0 ? formatMoney(context, whoTotal, cur) : '',
             settleLabel: showHeroSettle ? l10n.horizonSettleUp : '',
             onSettle: showHeroSettle && openHorizonSettle != null ? () => unawaited(openHorizonSettle!()) : null,
             onWhy: calmDesk && !progressFlow && (calmDetailItems.isNotEmpty || calmDetail.isNotEmpty)
@@ -1687,15 +1690,14 @@ class _LedgerTabState extends ConsumerState<LedgerTab> {
             if (canToggle)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: SegmentedButton<bool>(
+                child: AppSegmented<bool>(
                   key: const Key('simplify-toggle'),
-                  showSelectedIcon: false,
                   segments: [
-                    ButtonSegment(value: true, label: Text(l10n.ledModeFewest, maxLines: 1)),
-                    ButtonSegment(value: false, label: Text(l10n.ledModePerPerson, maxLines: 1)),
+                    AppSegment(true, Text(l10n.ledModeFewest, maxLines: 1)),
+                    AppSegment(false, Text(l10n.ledModePerPerson, maxLines: 1)),
                   ],
-                  selected: {trip.simplifyDebts},
-                  onSelectionChanged: (v) => ref.read(tripRepositoryProvider).setSimplifyDebts(id, v.first),
+                  selected: trip.simplifyDebts,
+                  onChanged: (v) => ref.read(tripRepositoryProvider).setSimplifyDebts(id, v),
                 ),
               ),
             if (counts != null && counts.direct > 0)

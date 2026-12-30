@@ -389,6 +389,10 @@ class HorizonHomeGlanceTiles extends StatelessWidget {
 
     final settlePill = settledCount <= 0 ? (settled ? 'All settled' : 'Settle now') : '$settledCount settled up';
 
+    // A tick only for money that has moved; an open trip reads as something to do.
+    final settleDone = settled || settledCount > 0;
+    final settleTone = settleDone ? t.colorSuccess : t.colorWarning;
+
     Widget card({required Key key, required VoidCallback onTap, required Widget child}) {
       return Material(
         color: tileBg,
@@ -436,23 +440,7 @@ class HorizonHomeGlanceTiles extends StatelessWidget {
                                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: t.textPrimary),
                               ),
                             ),
-                            Container(
-                              padding: const EdgeInsets.fromLTRB(9, 4, 6, 4),
-                              decoration: BoxDecoration(
-                                color: t.bgSurface.withValues(alpha: 0.72),
-                                borderRadius: BorderRadius.circular(99),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    'Analytics',
-                                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: t.textSecondary),
-                                  ),
-                                  Icon(Icons.chevron_right_rounded, size: 14, color: t.textSecondary),
-                                ],
-                              ),
-                            ),
+                            Icon(Icons.chevron_right_rounded, size: 18, color: t.textMuted),
                           ],
                         ),
                         const SizedBox(height: 12),
@@ -503,24 +491,24 @@ class HorizonHomeGlanceTiles extends StatelessWidget {
                               child: Container(
                                 padding: const EdgeInsets.fromLTRB(8, 4, 9, 4),
                                 decoration: BoxDecoration(
-                                  color: t.colorSuccess.withValues(alpha: 0.12),
+                                  color: settleTone.withValues(alpha: 0.12),
                                   borderRadius: BorderRadius.circular(99),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.check_circle_rounded, size: 13, color: t.colorSuccess),
+                                    Icon(
+                                      settleDone ? Icons.check_circle_rounded : Icons.schedule_rounded,
+                                      size: 13,
+                                      color: settleTone,
+                                    ),
                                     const SizedBox(width: 4),
                                     Flexible(
                                       child: Text(
                                         settlePill,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w700,
-                                          color: t.colorSuccess,
-                                        ),
+                                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: settleTone),
                                       ),
                                     ),
                                   ],

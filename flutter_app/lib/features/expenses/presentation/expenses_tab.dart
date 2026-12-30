@@ -459,6 +459,13 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
     final showExpenseDays = !sectionChipsOn || _section != _SpendSection.settlements;
     final showSettlements = !sectionChipsOn || _section == _SpendSection.all || _section == _SpendSection.settlements;
     final dayGroups = showExpenseDays ? groupByDay(shown.where(isActualExpense).toList()) : const <DayGroup>[];
+    // The list may stop at "View more", but a day's total and count always cover every matching expense of that day.
+    final wholeDays = <String, DayGroup>{};
+    if (showExpenseDays) {
+      for (final e in filteredExpenses) {
+        (wholeDays[e.date] ??= DayGroup(e.date, [])).expenses.add(e);
+      }
+    }
     final settlementGroups = showSettlements
         ? groupByDay(shown.where((e) => !isActualExpense(e)).toList())
         : const <DayGroup>[];
@@ -656,14 +663,15 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
       final calmDesk = tokens.horizon && ref.watch(calmDeskProvider(id));
       final Map<String, double> cumulativeByDate = {};
       if (calmDesk && !isSettlement && groups.isNotEmpty) {
-        final chronological = [...groups]..sort((a, b) => a.date.compareTo(b.date));
+        final chronological = [...wholeDays.values]..sort((a, b) => a.date.compareTo(b.date));
         var running = 0.0;
         for (final g in chronological) {
           running += g.total;
           cumulativeByDate[g.date] = running;
         }
       }
-      SliverPersistentHeader headerFor(DayGroup g, {required bool expanded}) {
+      SliverPersistentHeader headerFor(DayGroup shownDay, {required bool expanded}) {
+        final g = isSettlement ? shownDay : (wholeDays[shownDay.date] ?? shownDay);
         final key = dayKey(g, settlement: isSettlement);
         final cum = cumulativeByDate[g.date];
         return SliverPersistentHeader(
@@ -904,8 +912,8 @@ class _ExpensesTabState extends ConsumerState<ExpensesTab> {
                 children: [
                   Expanded(
                     child: Text(
-                      dayGroups.isNotEmpty
-                          ? '${dayGroups.length} ${dayGroups.length == 1 ? 'day' : 'days'}'
+                      wholeDays.isNotEmpty
+                          ? '${wholeDays.length} ${wholeDays.length == 1 ? 'day' : 'days'}'
                           : l10n.expSettlements,
                       style: TextStyle(
                         fontFamily: AppTypography.fontMono,
@@ -1586,7 +1594,11 @@ class _DayHeader extends SliverPersistentHeaderDelegate {
   final Color textColor;
   final Color mutedColor;
 
-  double get _h => (horizon ? 40.0 : (tidy ? 64.0 : 48.0)) + (textScale - 1).clamp(0.0, 1.0) * 40;
+  /// Large text: the totals move under the day, so neither is cut off.
+  bool get _stacked => horizon && cumulative != null && textScale > 1.1;
+
+  double get _h =>
+      _stacked ? 26 + 34 * textScale : (horizon ? 40.0 : (tidy ? 64.0 : 48.0)) + (textScale - 1).clamp(0.0, 1.0) * 40;
 
   @override
   double get minExtent => _h;
@@ -1664,35 +1676,27 @@ class _DayHeader extends SliverPersistentHeaderDelegate {
     ),
   );
 
-  Widget _horizonHeader() => Material(
-    color: background,
-    child: Semantics(
-      button: collapsible,
-      label: semantics,
-      child: InkWell(
-        key: Key('day-$date'),
-        onTap: collapsible ? onTap : null,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 14, 16, 8),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: AppTypography.fontMono,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 1.2,
-                    color: mutedColor,
-                  ),
-                ),
-              ),
-              if (cumulative != null) ...[
-                const SizedBox(width: 8),
+  Widget _horizonHeader() {
+    final day = Text(
+      label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontFamily: AppTypography.fontMono,
+        fontSize: 12,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 1.2,
+        color: mutedColor,
+      ),
+    );
+    final totals = cumulative == null
+        ? null
+        : FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: _stacked ? Alignment.centerLeft : Alignment.centerRight,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
                 Text(
                   'Day $total',
                   key: Key('day-total-$date'),
@@ -1717,16 +1721,50 @@ class _DayHeader extends SliverPersistentHeaderDelegate {
                   ),
                 ),
               ],
-              if (collapsible) ...[
-                const SizedBox(width: 4),
-                Icon(expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 18, color: mutedColor),
-              ],
-            ],
+            ),
+          );
+    return Material(
+      color: background,
+      child: Semantics(
+        button: collapsible,
+        label: semantics,
+        child: InkWell(
+          key: Key('day-$date'),
+          onTap: collapsible ? onTap : null,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 16, 8),
+            child: LayoutBuilder(
+              builder: (context, box) => Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: _stacked
+                        ? Column(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [day, totals!],
+                          )
+                        : day,
+                  ),
+                  if (totals != null && !_stacked) ...[
+                    const SizedBox(width: 8),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: box.maxWidth * 0.68),
+                      child: totals,
+                    ),
+                  ],
+                  if (collapsible) ...[
+                    const SizedBox(width: 4),
+                    Icon(expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 18, color: mutedColor),
+                  ],
+                ],
+              ),
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) => horizon

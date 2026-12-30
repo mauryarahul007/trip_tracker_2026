@@ -8,6 +8,12 @@ class ChangelogEntry {
 }
 
 const List<ChangelogEntry> changelogEntries = [
+  ChangelogEntry('3.136.2', '2026-12-30', [
+    'Phone app fixed: the total for a day now counts every expense that day, including those behind View more.',
+    'Phone app: the trips and trip home screens stay readable with large text, and Remind all is easier to read in dark mode.',
+    'Phone app: the balance card shows how much is settled and the full amount when several people owe you.',
+    'Phone app: people keep the same avatar colour everywhere, tab switchers look the same, and an empty checklist has one clear way to add an item.',
+  ]),
   ChangelogEntry('3.136.1', '2026-12-29', [
     'Your trips load faster. The phone app now asks for the whole home screen at once, and loads chat and itinerary when you open a trip.',
     'On the web, your saved trips appear right away and update in the background.',
@@ -58,8 +64,5 @@ const List<ChangelogEntry> changelogEntries = [
     'Web: trip Home, Itinerary, Checklist, Chat and Trip settings now look and work like the phone app.',
     'Web: add a person with just their name. Their email appears when they join with Google, and trip admins can tap a member to edit.',
     'Fixed: a changed member email now saves, and no Gmail address is guessed from a name any more.',
-  ]),
-  ChangelogEntry('3.127.1', '2026-12-21', [
-    'Fixed Collapse all on Trip Home so older expense days revealed by tapping View more (or Load more past 50 items) stay collapsed consistently instead of opening half-collapsed and half-expanded.',
   ]),
 ];

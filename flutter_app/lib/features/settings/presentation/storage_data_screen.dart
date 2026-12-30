@@ -159,7 +159,7 @@ class StorageDataScreen extends ConsumerWidget {
     final usage = ref.watch(storageUsageProvider);
     if (context.tokens.horizon) return _horizon(context, ref, usage.value);
     return AppScaffold(
-      backgroundColor: context.tokens.bgSurface,
+      backgroundColor: context.tokens.bgPage,
       appBar: AppBar(title: const Text('Storage and Data')),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 32),

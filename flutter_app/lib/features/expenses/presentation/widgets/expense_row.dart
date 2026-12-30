@@ -115,16 +115,19 @@ class _ExpenseRowState extends State<ExpenseRow> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.cloud_upload_outlined, size: 11, color: tone.accent),
-              const SizedBox(width: 3),
-              Text(
-                l10n.horizonQueued,
-                style: TextStyle(
-                  fontFamily: AppTypography.fontBody,
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
-                  color: tone.accent,
+              // Large text: the icon alone, so the expense name keeps the room.
+              if (MediaQuery.textScalerOf(context).scale(1) < 1.25) ...[
+                const SizedBox(width: 3),
+                Text(
+                  l10n.horizonQueued,
+                  style: TextStyle(
+                    fontFamily: AppTypography.fontBody,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    color: tone.accent,
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),

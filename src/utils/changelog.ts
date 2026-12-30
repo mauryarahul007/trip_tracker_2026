@@ -9,6 +9,16 @@ export interface ChangelogEntry {
 // parsed from decisions.md/BUGS.md: those are prose for developers, not client data.
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: '3.136.2',
+    date: '2026-12-30',
+    changes: [
+      'Phone app fixed: the total for a day now counts every expense that day, including those behind View more.',
+      'Phone app: the trips and trip home screens stay readable with large text, and Remind all is easier to read in dark mode.',
+      'Phone app: the balance card shows how much is settled and the full amount when several people owe you.',
+      'Phone app: people keep the same avatar colour everywhere, tab switchers look the same, and an empty checklist has one clear way to add an item.',
+    ],
+  },
+  {
     version: '3.136.1',
     date: '2026-12-29',
     changes: [

@@ -40,6 +40,7 @@ ChipThemeData _horizonChipTheme(AppTokens t) {
   final label = TextStyle(
     // Chips do not inherit the theme's body font; without this they fall back to the platform font.
     fontFamily: AppTypography.fontBody,
+    fontFamilyFallback: AppTypography.fontFallback,
     color: WidgetStateColor.resolveWith((s) => s.contains(WidgetState.selected) ? t.primaryAccent : t.textSecondary),
     fontSize: 13,
     fontWeight: FontWeight.w600,
@@ -96,6 +97,7 @@ ThemeData _build(AppTokens t, Brightness brightness) {
     brightness: brightness,
     scaffoldBackgroundColor: t.bgPage,
     fontFamily: AppTypography.fontBody,
+    fontFamilyFallback: AppTypography.fontFallback,
     colorScheme: base.copyWith(
       primary: t.primaryAccent,
       secondary: t.secondaryAccent,
@@ -173,14 +175,22 @@ ThemeData _build(AppTokens t, Brightness brightness) {
         side: BorderSide(color: t.borderColor),
         shape: t.horizon ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)) : const StadiumBorder(),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        textStyle: const TextStyle(fontFamily: AppTypography.fontBody, fontWeight: FontWeight.w600),
+        textStyle: const TextStyle(
+          fontFamily: AppTypography.fontBody,
+          fontFamilyFallback: AppTypography.fontFallback,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: t.actionInk,
         shape: t.horizon ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)) : const StadiumBorder(),
-        textStyle: const TextStyle(fontFamily: AppTypography.fontBody, fontWeight: FontWeight.w600),
+        textStyle: const TextStyle(
+          fontFamily: AppTypography.fontBody,
+          fontFamilyFallback: AppTypography.fontFallback,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     ),
     // Ink FAB: the single primary action per screen.

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
@@ -45,6 +46,10 @@ class TripDashboardHeader extends ConsumerWidget {
     required this.tab,
     this.onTitleTap,
   });
+
+  /// Height of the title row. The Horizon title has two lines, so it grows with the phone's text size.
+  static double rowHeight(BuildContext context) =>
+      context.tokens.horizon ? math.max(52, 6 + MediaQuery.textScalerOf(context).scale(1) * 41) : 52;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -175,7 +180,7 @@ class TripDashboardHeader extends ConsumerWidget {
               children: [
                 // Top Row (Always visible): Back Button + Title + Actions
                 SizedBox(
-                  height: 52,
+                  height: rowHeight(context),
                   child: t.horizon
                       ? Row(
                           children: [

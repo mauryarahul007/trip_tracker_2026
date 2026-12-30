@@ -37,6 +37,7 @@ import '../../trips/presentation/widgets/share_trip_sheet.dart';
 import 'widgets/cover_share_actions.dart';
 import 'widgets/cover_share_dialog.dart';
 import '../../../shared/widgets/animated_money_text.dart';
+import '../../../shared/widgets/app_segmented.dart';
 
 class MembersTab extends ConsumerStatefulWidget {
   const MembersTab({required this.tripId, super.key});
@@ -393,21 +394,14 @@ class _MembersTabState extends ConsumerState<MembersTab> {
       ),
     );
 
-    final segment = SegmentedButton<bool>(
+    final segment = AppSegmented<bool>(
       key: const Key('people-segment'),
-      showSelectedIcon: false,
-      style: SegmentedButton.styleFrom(
-        textStyle: const TextStyle(fontFamily: AppTypography.fontBody, fontWeight: FontWeight.w700),
-      ),
       segments: [
-        ButtonSegment(value: false, label: Text(l10n.horizonPeopleMembers(active.length))),
-        ButtonSegment(
-          value: true,
-          label: Text(l10n.horizonPeopleGroups(groups.length), key: const Key('people-groups')),
-        ),
+        AppSegment(false, Text(l10n.horizonPeopleMembers(active.length))),
+        AppSegment(true, Text(l10n.horizonPeopleGroups(groups.length), key: const Key('people-groups'))),
       ],
-      selected: {_horizonGroups},
-      onSelectionChanged: (v) => setState(() => _horizonGroups = v.first),
+      selected: _horizonGroups,
+      onChanged: (v) => setState(() => _horizonGroups = v),
     );
 
     final lastSynced = ref.watch(lastSyncedProvider);

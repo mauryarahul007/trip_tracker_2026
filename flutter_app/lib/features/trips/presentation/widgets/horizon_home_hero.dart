@@ -381,7 +381,11 @@ class HorizonQuickActions extends StatelessWidget {
                 shape: const StadiumBorder(),
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 visualDensity: VisualDensity.compact,
-                textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                textStyle: const TextStyle(
+                  fontFamily: AppTypography.fontBody,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
         ],

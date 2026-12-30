@@ -25,7 +25,7 @@ class ArchivedTripsScreen extends ConsumerWidget {
     final me = ref.watch(authStateProvider).userId;
     final repo = ref.watch(tripRepositoryProvider);
     return AppScaffold(
-      backgroundColor: context.tokens.bgSurface,
+      backgroundColor: context.tokens.bgPage,
       appBar: AppBar(title: const Text('Archived Trips')),
       body: archived.isEmpty
           ? const EmptyState(

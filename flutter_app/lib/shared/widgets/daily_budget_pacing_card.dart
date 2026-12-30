@@ -140,8 +140,8 @@ class DailyBudgetPacingCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                RichText(
-                  text: TextSpan(
+                Text.rich(
+                  TextSpan(
                     style: TextStyle(fontSize: 12, color: tokens.textMuted),
                     children: [
                       const TextSpan(text: "Today's spend: "),
@@ -152,8 +152,8 @@ class DailyBudgetPacingCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                RichText(
-                  text: TextSpan(
+                Text.rich(
+                  TextSpan(
                     style: TextStyle(fontSize: 11, color: tokens.textMuted),
                     children: [
                       const TextSpan(text: 'Daily target: '),

@@ -27,6 +27,7 @@ import '../../../shared/theme/app_tokens.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../domain/models/trip.dart';
 import '../../../shared/theme/app_typography.dart';
+import '../../../shared/widgets/app_segmented.dart';
 import '../../../shared/widgets/app_text_field.dart';
 import '../../../shared/widgets/discard_guard.dart';
 import '../../../shared/widgets/skeleton_loader.dart';
@@ -172,13 +173,13 @@ class _NotesTabState extends ConsumerState<NotesTab> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-          child: SegmentedButton<String>(
+          child: AppSegmented<String>(
             key: const Key('notes-panes'),
             segments: [
               for (final p in panes)
-                ButtonSegment(
-                  value: p.$1,
-                  label: p.$1 == 'chat' && unread
+                AppSegment(
+                  p.$1,
+                  p.$1 == 'chat' && unread
                       ? Text(p.$2, key: const Key('notes-chat-unread'), maxLines: 1)
                       : switch (p.$1) {
                           'itinerary' => _countLabel(p.$2, itineraryItems.length),
@@ -189,17 +190,8 @@ class _NotesTabState extends ConsumerState<NotesTab> {
                         },
                 ),
             ],
-            showSelectedIcon: false,
-            style: SegmentedButton.styleFrom(
-              shape: const StadiumBorder(),
-              side: BorderSide.none,
-              backgroundColor: context.tokens.bgSurface,
-              selectedBackgroundColor: context.tokens.primaryAccent.withValues(alpha: 0.18),
-              selectedForegroundColor: context.tokens.textPrimary,
-              textStyle: const TextStyle(fontFamily: AppTypography.fontBody, fontWeight: FontWeight.w700),
-            ),
-            selected: {_pane},
-            onSelectionChanged: (s) => setState(() => _pane = s.first),
+            selected: _pane,
+            onChanged: (s) => setState(() => _pane = s),
           ),
         ),
         Expanded(
@@ -353,16 +345,15 @@ class _NotesTabState extends ConsumerState<NotesTab> {
         if (sortOn && passes.length >= 3)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: SegmentedButton<PassSort>(
+            child: AppSegmented<PassSort>(
               key: const Key('pass-sort'),
-              showSelectedIcon: false,
               segments: [
-                ButtonSegment(value: PassSort.time, label: Text(l10n.notesSortTime)),
-                ButtonSegment(value: PassSort.leg, label: Text(l10n.notesSortLeg)),
-                ButtonSegment(value: PassSort.name, label: Text(l10n.notesSortName)),
+                AppSegment(PassSort.time, Text(l10n.notesSortTime)),
+                AppSegment(PassSort.leg, Text(l10n.notesSortLeg)),
+                AppSegment(PassSort.name, Text(l10n.notesSortName)),
               ],
-              selected: {_passSort},
-              onSelectionChanged: (v) => setState(() => _passSort = v.first),
+              selected: _passSort,
+              onChanged: (v) => setState(() => _passSort = v),
             ),
           ),
         for (final p in shown) ...[
@@ -450,7 +441,7 @@ class _NotesTabState extends ConsumerState<NotesTab> {
       key: const Key('checklist'),
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 88), // clear of the floating Add
       children: [
-        if (t.horizon)
+        if (t.horizon && (items.isNotEmpty || !_flag('enableCoachEmptyStates')))
           // Horizon ("Plans, checklist" mockup): title and count over one progress bar.
           Container(
             key: const Key('checklist-progress-horizon'),
@@ -515,7 +506,7 @@ class _NotesTabState extends ConsumerState<NotesTab> {
               ],
             ),
           )
-        else
+        else if (!t.horizon)
           BentoTile(
             tone: BentoTone.mint,
             padding: const EdgeInsets.all(16),
@@ -599,19 +590,14 @@ class _NotesTabState extends ConsumerState<NotesTab> {
             key: const Key('checklist-empty'),
             icon: Icons.checklist_rounded,
             title: l10n.coachChecklistTitle,
-            subtitle: l10n.coachChecklistBody,
+            // Horizon adds from the field right below; the older layout has a floating button.
+            subtitle: t.horizon
+                ? 'Add what to bring or book below, and tick things off together.'
+                : l10n.coachChecklistBody,
             action: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (context.tokens.horizon)
-                  AppButton(
-                    key: const Key('check-add-empty'),
-                    label: l10n.notesAddItem,
-                    icon: Icons.add_rounded,
-                    onPressed: () => _editItem(context, items),
-                  ),
                 if (packing) ...[
-                  if (context.tokens.horizon) const SizedBox(height: 8),
                   AppButton(
                     key: const Key('packing-suggest'),
                     label: l10n.notesPacking,

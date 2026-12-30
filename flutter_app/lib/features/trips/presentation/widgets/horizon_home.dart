@@ -383,35 +383,42 @@ class HorizonTripListRow extends StatelessWidget {
                     ),
                     if (total != null || pill != null) ...[
                       const SizedBox(width: 8),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          if (total != null)
-                            Text(
-                              total!,
-                              style: TextStyle(
-                                fontFamily: AppTypography.fontMono,
-                                fontFeatures: AppTypography.tabularFigures,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: t.textPrimary,
-                              ),
-                            ),
-                          if (pill != null)
-                            Container(
-                              key: const Key('trip-money'),
-                              margin: const EdgeInsets.only(top: 3),
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: pc.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(99),
-                              ),
-                              child: Text(
-                                pill!,
-                                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: pc),
-                              ),
-                            ),
-                        ],
+                      // Large text: the money shrinks to fit rather than pushing the trip name out.
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.45),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              if (total != null)
+                                Text(
+                                  total!,
+                                  style: TextStyle(
+                                    fontFamily: AppTypography.fontMono,
+                                    fontFeatures: AppTypography.tabularFigures,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: t.textPrimary,
+                                  ),
+                                ),
+                              if (pill != null)
+                                Container(
+                                  key: const Key('trip-money'),
+                                  margin: const EdgeInsets.only(top: 3),
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: pc.withValues(alpha: 0.12),
+                                    borderRadius: BorderRadius.circular(99),
+                                  ),
+                                  child: Text(
+                                    pill!,
+                                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: pc),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
                       ),
                     ],
                   ],
@@ -681,9 +688,9 @@ class HorizonWhoOwesBlock extends StatelessWidget {
                 TextButton(
                   key: const Key('horizon-remind-all'),
                   onPressed: onRemindAll,
-                  child: const Text(
+                  child: Text(
                     'Remind all',
-                    style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF1B5C4A)),
+                    style: TextStyle(fontWeight: FontWeight.w700, color: t.actionInk),
                   ),
                 ),
               ],
@@ -696,25 +703,9 @@ class HorizonWhoOwesBlock extends StatelessWidget {
                 final n = shown.length;
                 final cols = n == 4 ? 2 : 3;
                 final tileW = (box.maxWidth - gap * (cols - 1)) / cols;
-                const fills = [
-                  Color(0xFFD7E8F8),
-                  Color(0xFFF5DCC8),
-                  Color(0xFFE6D7F5),
-                  Color(0xFFD4EFE4),
-                  Color(0xFFF5D6DE),
-                ];
-                const inks = [
-                  Color(0xFF3A6A9A),
-                  Color(0xFF9A5A32),
-                  Color(0xFF6B4A9A),
-                  Color(0xFF2F6B54),
-                  Color(0xFF8A3A54),
-                ];
                 const remindGreen = Color(0xFF1B5C4A);
                 Widget tile(HorizonOwedPerson p) {
                   final first = p.name.split(RegExp(r'\s+')).first;
-                  final i = AppAvatar.colorForNameIndex(p.name) % fills.length;
-                  final letter = first.isEmpty ? '?' : first[0].toUpperCase();
                   return SizedBox(
                     width: tileW,
                     child: Material(
@@ -728,16 +719,7 @@ class HorizonWhoOwesBlock extends StatelessWidget {
                         padding: const EdgeInsets.fromLTRB(10, 14, 10, 12),
                         child: Column(
                           children: [
-                            Container(
-                              width: 48,
-                              height: 48,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(color: fills[i], shape: BoxShape.circle),
-                              child: Text(
-                                letter,
-                                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: inks[i]),
-                              ),
-                            ),
+                            AppAvatar(name: p.name, size: 48),
                             const SizedBox(height: 8),
                             Text(
                               first,
@@ -746,16 +728,19 @@ class HorizonWhoOwesBlock extends StatelessWidget {
                               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: t.textPrimary),
                             ),
                             const SizedBox(height: 2),
-                            Text(
-                              p.amount,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontFamily: AppTypography.fontMono,
-                                fontFeatures: AppTypography.tabularFigures,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: t.colorSuccess,
+                            // An amount is never cut off: large text shrinks to fit instead.
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                p.amount,
+                                maxLines: 1,
+                                style: TextStyle(
+                                  fontFamily: AppTypography.fontMono,
+                                  fontFeatures: AppTypography.tabularFigures,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: t.colorSuccess,
+                                ),
                               ),
                             ),
                             const SizedBox(height: 10),
@@ -769,7 +754,11 @@ class HorizonWhoOwesBlock extends StatelessWidget {
                                   minimumSize: const Size(0, 34),
                                   padding: const EdgeInsets.symmetric(horizontal: 8),
                                   shape: const StadiumBorder(),
-                                  textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                                  textStyle: const TextStyle(
+                                    fontFamily: AppTypography.fontBody,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                                 onPressed: p.onRemind,
                                 child: const Text('Remind'),

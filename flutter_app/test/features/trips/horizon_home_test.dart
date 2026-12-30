@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:trip_tracker/data/providers.dart';
+import 'package:trip_tracker/shared/widgets/app_avatar.dart';
 
 import '../../support/pump_app.dart';
 import '../../support/seed.dart';
@@ -59,6 +60,20 @@ void main() {
       expect(find.text('Still open'), findsOneWidget);
       expect(find.text('Ben'), findsWidgets);
       expect(find.text('Cara'), findsWidgets);
+    });
+
+    testApp('dark mode: Remind all is readable, and people keep their avatar colour', (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      await pumpApp(tester, user: asha, flagsOn: {'enableHorizonUi', 'enableWebTealTheme'});
+      final s = await seedTrip(tester);
+      await addExpense(tester, s, amount: 90);
+      await home(tester);
+      final label = find.descendant(of: key('horizon-remind-all'), matching: find.byType(Text));
+      final ink = tester.widget<Text>(label).style!.color!.computeLuminance();
+      final page = Theme.of(tester.element(label)).scaffoldBackgroundColor.computeLuminance();
+      expect((ink + 0.05) / (page + 0.05), greaterThan(4.5));
+      expect(find.descendant(of: key('horizon-who-owes'), matching: find.byType(AppAvatar)), findsNWidgets(2));
     });
 
     testApp('live trip hero, Coming up, and folded settled past', (tester) async {

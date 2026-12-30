@@ -111,7 +111,10 @@ Future<void> openSummaryNumbers(WidgetTester tester, Seed s) async {
   // Trip numbers starts folded, below the hero and the payments: scroll to it and open it.
   final list = find.descendant(of: find.byKey(const Key('ledger-list')), matching: find.byType(Scrollable));
   await tester.scrollUntilVisible(find.byKey(const Key('section-analytics')), 300, scrollable: list);
+  // Centre it: at the bottom edge the floating Add button covers it.
   await tester.ensureVisible(find.byKey(const Key('section-analytics')));
+  await Scrollable.ensureVisible(tester.element(find.byKey(const Key('section-analytics'))), alignment: 0.5);
+  await settle(tester);
   await tester.tap(find.byKey(const Key('section-analytics')));
   await settle(tester, rounds: 4);
   await tester.scrollUntilVisible(find.byKey(const Key('stat-total')), 300, scrollable: list);

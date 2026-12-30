@@ -740,7 +740,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ref,
       HomeTab.me,
       AppScaffold(
-        backgroundColor: tokens.bgSurface,
+        backgroundColor: tokens.bgPage,
         appBar: AppBar(
           title: Text(context.l10n.horizonMeTitle),
           actions: [
@@ -899,7 +899,7 @@ class _SettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      backgroundColor: context.tokens.bgSurface,
+      backgroundColor: context.tokens.bgPage,
       appBar: AppBar(title: Text(title)),
       body: Align(
         alignment: Alignment.topCenter,

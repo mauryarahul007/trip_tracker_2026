@@ -20,6 +20,7 @@ import '../../../shared/theme/app_typography.dart';
 import '../../../shared/widgets/app_avatar.dart';
 import '../../../shared/widgets/app_scaffold.dart';
 import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_segmented.dart';
 import '../../../shared/widgets/app_surface.dart';
 import '../../../shared/widgets/bento_tile.dart';
 import '../../../shared/widgets/empty_state.dart';
@@ -164,6 +165,7 @@ class BalancesScreen extends ConsumerWidget {
                                     text: ' -${formatMoney(context, debt.net.abs(), debt.currency)}',
                                     style: TextStyle(
                                       fontFamily: AppTypography.fontMono,
+                                      fontFamilyFallback: AppTypography.fontFallback,
                                       fontFeatures: AppTypography.tabularFigures,
                                       fontWeight: FontWeight.w800,
                                       color: tokens.colorDanger,
@@ -203,6 +205,7 @@ class BalancesScreen extends ConsumerWidget {
                                     text: ' +${formatMoney(context, owedTo.net, owedTo.currency)}',
                                     style: TextStyle(
                                       fontFamily: AppTypography.fontMono,
+                                      fontFamilyFallback: AppTypography.fontFallback,
                                       fontFeatures: AppTypography.tabularFigures,
                                       fontWeight: FontWeight.w800,
                                       color: tokens.colorSuccess,
@@ -289,6 +292,7 @@ class _NetRow extends StatelessWidget {
               text: '${owed ? '+' : '-'}$amount',
               style: TextStyle(
                 fontFamily: AppTypography.fontMono,
+                fontFamilyFallback: AppTypography.fontFallback,
                 fontFeatures: AppTypography.tabularFigures,
                 fontSize: light ? 32 : 16,
                 fontWeight: FontWeight.w800,
@@ -482,19 +486,15 @@ class _HorizonPeopleFilteredState extends ConsumerState<_HorizonPeopleFiltered> 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SegmentedButton<int>(
+        AppSegmented<int>(
           key: const Key('balances-filter'),
-          showSelectedIcon: false,
-          style: SegmentedButton.styleFrom(
-            textStyle: const TextStyle(fontFamily: AppTypography.fontBody, fontWeight: FontWeight.w700),
-          ),
           segments: [
-            ButtonSegment(value: 0, label: Text(l10n.horizonFilterAll)),
-            ButtonSegment(value: 1, label: Text(l10n.horizonFilterOwed, key: const Key('balances-filter-owed'))),
-            ButtonSegment(value: 2, label: Text(l10n.horizonFilterOwe, key: const Key('balances-filter-owe'))),
+            AppSegment(0, Text(l10n.horizonFilterAll)),
+            AppSegment(1, Text(l10n.horizonFilterOwed, key: const Key('balances-filter-owed'))),
+            AppSegment(2, Text(l10n.horizonFilterOwe, key: const Key('balances-filter-owe'))),
           ],
-          selected: {_filter},
-          onSelectionChanged: (v) => setState(() => _filter = v.first),
+          selected: _filter,
+          onChanged: (v) => setState(() => _filter = v),
         ),
         const SizedBox(height: 14),
         if (shown.isEmpty)

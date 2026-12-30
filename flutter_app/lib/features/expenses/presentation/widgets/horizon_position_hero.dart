@@ -25,6 +25,7 @@ class HorizonPositionHero extends StatelessWidget {
     this.detail = '',
     this.detailItems = const [],
     this.whoItems = const [],
+    this.whoTotal = '',
     this.settleLabel = '',
     this.onSettle,
     this.onWhy,
@@ -60,6 +61,9 @@ class HorizonPositionHero extends StatelessWidget {
 
   /// Up to three counterparty pairs ("Upama ₹ 166.67"), kept together so breaks only happen between people.
   final List<({String name, String amount})> whoItems;
+
+  /// Everyone in [whoItems] added up; shown when the line reads "Cara +1 more".
+  final String whoTotal;
 
   /// Primary Settle up CTA label shown on open trips when you owe or are owed.
   final String settleLabel;
@@ -132,13 +136,8 @@ class HorizonPositionHero extends StatelessWidget {
         : owed
         ? 'Owed to you${amount.isNotEmpty ? ' · $amount' : ''}'
         : (eyebrow.isNotEmpty ? eyebrow : 'Trip balance');
-    final ringCaption = settled
-        ? 'Settled'
-        : owe
-        ? 'You owe'
-        : owed
-        ? 'Owed'
-        : 'Open';
+    // The ring is how much of the trip's debt is paid back, whichever way you stand.
+    const ringCaption = 'Settled';
     final crewCount = crewNames.length;
     final crewLabel = settled
         ? (crewCount <= 0 ? 'All settled' : 'All $crewCount settled')
@@ -241,42 +240,45 @@ class HorizonPositionHero extends StatelessWidget {
                             ),
                           ),
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (settled)
-                                  Icon(Icons.check_rounded, size: 17, color: ringColor)
-                                else
-                                  Icon(
-                                    owe ? Icons.south_west_rounded : Icons.north_east_rounded,
-                                    size: 15,
-                                    color: ringColor,
+                            padding: const EdgeInsets.all(14),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (settled)
+                                    Icon(Icons.check_rounded, size: 17, color: ringColor)
+                                  else
+                                    Icon(
+                                      owe ? Icons.south_west_rounded : Icons.north_east_rounded,
+                                      size: 15,
+                                      color: ringColor,
+                                    ),
+                                  const SizedBox(height: 1),
+                                  Text(
+                                    '$pct%',
+                                    key: const Key('horizon-position-progress'),
+                                    style: const TextStyle(
+                                      fontFamily: AppTypography.fontMono,
+                                      fontFeatures: AppTypography.tabularFigures,
+                                      fontSize: 21,
+                                      fontWeight: FontWeight.w800,
+                                      height: 1.05,
+                                      color: _paper,
+                                    ),
                                   ),
-                                const SizedBox(height: 1),
-                                Text(
-                                  '$pct%',
-                                  key: const Key('horizon-position-progress'),
-                                  style: const TextStyle(
-                                    fontFamily: AppTypography.fontMono,
-                                    fontFeatures: AppTypography.tabularFigures,
-                                    fontSize: 21,
-                                    fontWeight: FontWeight.w800,
-                                    height: 1.05,
-                                    color: _paper,
+                                  Text(
+                                    ringCaption,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: _paper.withValues(alpha: 0.82),
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  ringCaption,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    color: _paper.withValues(alpha: 0.82),
-                                  ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ],
@@ -412,7 +414,8 @@ class HorizonPositionHero extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                firstWho.amount,
+                                extraWho > 0 && whoTotal.isNotEmpty ? whoTotal : firstWho.amount,
+                                key: const Key('horizon-hero-who-amount'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(

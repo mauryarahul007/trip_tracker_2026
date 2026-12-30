@@ -5,6 +5,7 @@ import '../../../l10n/l10n_ext.dart';
 
 import '../../../shared/theme/app_tokens.dart';
 import '../../../shared/widgets/app_avatar.dart';
+import '../../../shared/widgets/app_segmented.dart';
 import '../../../shared/widgets/section_label.dart';
 
 /// Tinted rounded icon tile shown at the start of a settings row (Horizon `.tile.sm`).
@@ -557,47 +558,12 @@ class SettingsTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.tokens;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      child: Container(
-        padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(color: t.bgSurfaceHover, borderRadius: BorderRadius.circular(14)),
-        child: Row(
-          children: [
-            for (final (i, label) in labels.indexed)
-              Expanded(
-                child: Semantics(
-                  button: true,
-                  selected: i == selected,
-                  child: Material(
-                    color: i == selected ? t.bgSurface : Colors.transparent,
-                    borderRadius: BorderRadius.circular(11),
-                    child: InkWell(
-                      key: Key('settings-tab-$i'),
-                      borderRadius: BorderRadius.circular(11),
-                      onTap: () => onChanged(i),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 48),
-                        child: Center(
-                          child: Text(
-                            label,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontFamily: AppTypography.fontBody,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: i == selected ? t.primaryAccent : t.textSecondary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
+      child: AppSegmented<int>(
+        segments: [for (final (i, label) in labels.indexed) AppSegment(i, Text(label), key: Key('settings-tab-$i'))],
+        selected: selected,
+        onChanged: onChanged,
       ),
     );
   }

@@ -396,7 +396,8 @@ class _TripShellScreenState extends ConsumerState<TripShellScreen> {
             hideHandle: true,
             spring: true,
             progressNotifier: _sheetProgressNotifier,
-            headerHeight: 60.0, // 4 + 52 toolbar + 4, the squeezed header's height below the status bar
+            headerHeight:
+                TripDashboardHeader.rowHeight(context) + 8, // the squeezed header's height below the status bar
             collapsedFraction: wide ? 0.0 : 0.50,
             child: Column(
               children: [

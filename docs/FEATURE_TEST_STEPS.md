@@ -21,6 +21,7 @@ After implementing any **customer-facing** feature or UX fix that needs manual v
 
 | Shipped | Version | Id | Section |
 |--------|---------|-----|---------|
+| 2026-12-30 | 3.136.2 | BUG-394 | [Flutter: twelve screen fixes from the UI review](#flutter-twelve-screen-fixes-from-the-ui-review) |
 | 2026-12-29 | 3.136.1 | BUG-393 | [Web + Flutter: faster trips home](#web--flutter-faster-trips-home) |
 | 2026-12-25 | unreleased | FLAG-CLEANUP-1-3 | [Web + Flutter: twelve layout flags retired](#web--flutter-twelve-layout-flags-retired) |
 | 2026-12-25 | unreleased | WEB-OPS-DECK-FIXES | [Web: Ops Deck data and wording fixes](#web-ops-deck-data-and-wording-fixes) |
@@ -7072,3 +7073,26 @@ Bug fix, no flag. Apply migration `0130_home_changes_and_chat_cursor.sql` first.
 
 ### Pass
 - Every step works, and no trip, expense or message goes missing.
+
+## Flutter: twelve screen fixes from the UI review
+
+Fixes to existing screens, no new flag. Default flags (`enableHorizonUi`, `enableWebTealTheme`, `enableWebCalmDesk` ON).
+
+1. Trip Home, a trip with more expenses than fit before "View more": each day's total and the running total match the full day, before and after tapping "View more".
+2. Set the phone's text size to the largest. On Trips and Trip Home nothing is cut by a yellow and black stripe, day names stay visible, and amounts owed are shown in full.
+3. Dark mode, Trips: "Remind all" is easy to read.
+4. Trip Home balance card: the ring always says "Settled", with how much of the debt is paid back. It starts at 0%.
+5. Settlements tile, before any payment: "Settle now" is amber with a clock. After one payment it shows a green tick.
+6. Balance card with two or more people: "Cara +1 more" shows the total for all of them. With one person it shows that person's amount.
+7. Total Spend tile: the title is not cut at normal text size. Tapping the tile still opens the numbers.
+8. The rupee sign looks the same everywhere, including Balances, "My trips".
+9. Checklist and Notes, Balances, People, Settings and the split choices use the same switcher: a grey track with a white tile on the selected choice.
+10. A person has the same avatar colour on Trips, Balances and inside the trip.
+11. Me has the same paper background as the other tabs, in light and dark.
+12. Empty checklist: one place to add an item (the field), plus "Suggest packing" when that is on. After adding an item the progress card appears.
+
+### Negative check
+- With `enableHorizonUi` OFF, the checklist still has its floating "Add item" button.
+
+### Pass
+- Every step reads as described in light and dark.

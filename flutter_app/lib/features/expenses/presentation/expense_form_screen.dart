@@ -50,6 +50,7 @@ import '../application/expense_form_controller.dart';
 import '../application/expenses_providers.dart';
 import '../application/just_saved.dart';
 import '../../../app/auth_state.dart';
+import '../../../shared/widgets/app_segmented.dart';
 import '../../../shared/widgets/undo_snackbar.dart';
 import 'receipt_ocr_modal.dart';
 import 'widgets/form_sheets.dart';
@@ -497,18 +498,11 @@ class _FormBodyState extends ConsumerState<_FormBody> {
           onSelected: (on) => c.applyGroup(g.memberIds, checked: on),
         ),
     ];
-    final modeButton = SegmentedButton<String>(
+    final modeButton = AppSegmented<String>(
       key: const Key('split-modes'),
-      showSelectedIcon: false,
-      segments: [
-        for (final m in modes)
-          ButtonSegment(
-            value: m.$1,
-            label: Text(m.$2, key: Key('mode-${m.$1}')),
-          ),
-      ],
-      selected: {s.splitMode},
-      onSelectionChanged: (v) => c.setSplitMode(v.first),
+      segments: [for (final m in modes) AppSegment(m.$1, Text(m.$2, key: Key('mode-${m.$1}')))],
+      selected: s.splitMode,
+      onChanged: (v) => c.setSplitMode(v),
     );
     final itemizedEditor = _Itemized(state: s, controller: c, members: members, currency: s.currency);
     // Nothing beyond Equal to fold away (no advanced modes, no groups): keep the plain layout.

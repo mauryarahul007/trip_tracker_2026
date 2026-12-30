@@ -433,6 +433,73 @@ void main() {
       expect(find.text('Meal 1', skipOffstage: false), findsOneWidget);
     });
 
+    testApp('Day totals count the expenses still behind View more', (tester) async {
+      await pumpApp(tester, user: asha, flagsOn: {'enableHorizonUi', 'enableWebTealTheme', 'enableWebCalmDesk'});
+      final s = await seedTrip(tester);
+      for (var i = 1; i <= 4; i++) {
+        await addExpense(tester, s, title: 'Later $i', amount: 10, date: '2026-10-07');
+      }
+      await addExpense(tester, s, title: 'Villa', amount: 500, date: '2026-10-06');
+      await addExpense(tester, s, title: 'Taxi', amount: 70, date: '2026-10-06');
+      containerOf(tester).read(routerProvider).go('/trip/${s.tripId}/ledger');
+      await settle(tester, rounds: 14);
+      expect(find.byKey(const Key('home-spend-view-more'), skipOffstage: false), findsOneWidget);
+      String text(String key) => tester.widget<Text>(find.byKey(Key(key), skipOffstage: false)).data!;
+      expect(text('day-total-2026-10-06'), 'Day ₹ 570.00');
+      expect(text('day-cumulative-2026-10-06'), '· Total ₹ 570.00');
+      expect(text('day-cumulative-2026-10-07'), '· Total ₹ 610.00');
+    });
+
+    testApp('Balance card: the ring says Settled, the open tile has no tick, two debtors show their total', (
+      tester,
+    ) async {
+      await pumpApp(tester, user: asha, flagsOn: {'enableHorizonUi', 'enableWebTealTheme', 'enableWebCalmDesk'});
+      final s = await seedTrip(tester);
+      await addExpense(tester, s, amount: 300, date: '2026-10-06');
+      containerOf(tester).read(routerProvider).go('/trip/${s.tripId}/ledger');
+      await settle(tester, rounds: 14);
+      expect(find.descendant(of: find.byKey(const Key('horizon-position')), matching: find.text('Settled')), findsOne);
+      expect(tester.widget<Text>(find.byKey(const Key('horizon-hero-who'))).data, endsWith('+1 more'));
+      expect(tester.widget<Text>(find.byKey(const Key('horizon-hero-who-amount'))).data, '₹ 200.00');
+      final tile = find.byKey(const Key('open-trip-settlements'));
+      expect(find.descendant(of: tile, matching: find.text('Settle now')), findsOneWidget);
+      expect(find.descendant(of: tile, matching: find.byIcon(Icons.check_circle_rounded)), findsNothing);
+      expect(find.text('Analytics'), findsNothing);
+    });
+
+    testApp('An empty checklist offers one way to add an item', (tester) async {
+      await pumpApp(tester, user: asha, flagsOn: {'enableHorizonUi', 'enableWebTealTheme', 'enableWebCalmDesk'});
+      final s = await seedTrip(tester);
+      containerOf(tester).read(routerProvider).go('/trip/${s.tripId}/notes');
+      await settle(tester, rounds: 14);
+      expect(find.byKey(const Key('checklist-empty')), findsOneWidget);
+      expect(find.byKey(const Key('check-quick-add-input')), findsOneWidget);
+      expect(find.text('Start list'), findsNothing);
+      expect(find.byKey(const Key('check-add-empty')), findsNothing);
+      await tester.enterText(find.byKey(const Key('check-quick-add-input')), 'Tent');
+      await tester.tap(find.byKey(const Key('check-quick-add-send')));
+      await settle(tester);
+      expect(find.text('Tent'), findsOneWidget);
+      expect(find.byKey(const Key('checklist-progress-horizon')), findsOneWidget);
+    });
+
+    for (final scale in [1.3, 2.0]) {
+      testApp('Home at ${scale}x text: nothing overflows and the day keeps its name', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpApp(tester, user: asha, flagsOn: {'enableHorizonUi', 'enableWebTealTheme', 'enableWebCalmDesk'});
+        final s = await seedTrip(tester);
+        await addExpense(tester, s, amount: 123456, date: '2026-10-06');
+        containerOf(tester).read(routerProvider).go('/trip/${s.tripId}/ledger');
+        await settle(tester, rounds: 14);
+        expect(tester.takeException(), isNull);
+        final header = find.byKey(const Key('day-2026-10-06'), skipOffstage: false);
+        final day = find.descendant(of: header, matching: find.byType(Text), skipOffstage: false).first;
+        expect(tester.widget<Text>(day).data, contains('6 OCT'));
+        expect(tester.getSize(day).width, greaterThan(100));
+      });
+    }
+
     testApp('Phase 3: Spend day headers show cumulative mono spend under Calm Desk', (tester) async {
       await pumpApp(tester, user: asha, flagsOn: {'enableHorizonUi', 'enableWebTealTheme', 'enableWebCalmDesk'});
       final s = await seedTrip(tester);
