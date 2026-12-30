@@ -9,10 +9,10 @@
 
 | Metric | Count | Status Notes |
 | :--- | :--- | :--- |
-| **Total Tracked** | **393** | All recorded bugs across sessions |
+| **Total Tracked** | **394** | All recorded bugs across sessions |
 | **🟢 Open** | **0** | No critical blockers, 0 High |
 | **🟡 In Progress** | **0** | Active investigation or fix |
-| **✅ Resolved** | **335** | Verified & closed |
+| **✅ Resolved** | **336** | Verified & closed |
 | **⚪ Won't Fix** | **58** | Expected behavior / deferred |
 
 ---
@@ -389,6 +389,7 @@ The ListTile is wrapped in a DecoratedBox that has a background color. Because L
 | **BUG-391** | Web Ops Deck showed made-up figures and a fake Auto-Heal button | `general` | `medium` | `claude-cli` | `claude-cli` | Removed sample data and the button, matched trips by linked user, reworded the danger zone. v3.136.0, commit b54c1418 |
 | **BUG-392** | Flutter accessibility: short Settle link, unnamed rows and edge zones, low-contrast chip | `general` | `medium` | `claude-cli` | `claude-cli` | 48px link, named rows, edge zones hidden from screen readers, darker chip text. v3.136.0, commit b54c1418 |
 | **BUG-393** | Trips home loads slowly: many Supabase requests per trip | `performance` | `high` | `human` | `claude-cli` | One get_home_changes call on the phone, chat and itinerary load when a trip opens, saved trips show at once on the web, paged expense totals. Needs migration 0130. v3.136.1, commit d9fdd284 |
+| **BUG-394** | Phone app: wrong day totals and eleven screen faults | `ui-ux` | `high` | `human` | `claude-cli` | Totals use every expense of the day; the other eleven screen faults are fixed with tests. v3.136.2, commit 7a27baba |
 
 ---
 

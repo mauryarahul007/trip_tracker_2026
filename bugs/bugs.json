@@ -12149,5 +12149,31 @@
     "resolvedBy": "claude-cli",
     "resolvedAt": "2026-12-29T13:57:17.129Z",
     "resolutionNote": "One get_home_changes call on the phone, chat and itinerary load when a trip opens, saved trips show at once on the web, paged expense totals. Needs migration 0130. v3.136.1, commit d9fdd284"
+  },
+  {
+    "id": "BUG-394",
+    "title": "Phone app: wrong day totals and eleven screen faults",
+    "description": "Day totals on trip Home left out expenses behind View more. Also: large text broke Home, Remind all was unreadable in dark mode, and labels, amounts, switchers, avatars and the empty checklist were unclear or inconsistent.",
+    "severity": "high",
+    "category": "ui-ux",
+    "status": "resolved",
+    "foundBy": "human",
+    "environment": {
+      "platform": "android",
+      "isOnline": true,
+      "appVersion": "1.0.0"
+    },
+    "reproSteps": [
+      "Open a trip on the phone with more expenses than fit before View more",
+      "Compare a day's total with its expenses after tapping View more"
+    ],
+    "expectedBehavior": "The total covers the whole day",
+    "actualBehavior": "The total covered only the rows on screen",
+    "diagnostics": {},
+    "createdAt": "2026-12-30T08:38:39.047Z",
+    "updatedAt": "2026-12-30T08:38:39.124Z",
+    "resolvedBy": "claude-cli",
+    "resolvedAt": "2026-12-30T08:38:39.124Z",
+    "resolutionNote": "Totals use every expense of the day; the other eleven screen faults are fixed with tests. v3.136.2, commit 7a27baba"
   }
 ]
